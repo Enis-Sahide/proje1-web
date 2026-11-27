@@ -99,11 +99,11 @@ export default function SevenLayersDailyGuidePage() {
     try {
       oscRef.current?.stop();
       oscRef.current?.disconnect();
-    } catch {}
+    } catch { }
     try {
       lfoRef.current?.stop();
       lfoRef.current?.disconnect();
-    } catch {}
+    } catch { }
     oscRef.current = null;
     lfoRef.current = null;
     setPlayingChakraHz(null);
@@ -149,7 +149,7 @@ export default function SevenLayersDailyGuidePage() {
       oscRef.current = osc;
       lfoRef.current = lfo;
       setPlayingChakraHz(hz);
-    } catch {}
+    } catch { }
   };
 
   useEffect(() => {
@@ -205,7 +205,7 @@ export default function SevenLayersDailyGuidePage() {
             transitTimeStr: params.tTime,
           })
         );
-      } catch {}
+      } catch { }
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -252,7 +252,7 @@ export default function SevenLayersDailyGuidePage() {
         setTransitDateStr(qDate);
         if (qTime) setTransitTimeStr(qTime);
       }
-    } catch {}
+    } catch { }
   }, []);
 
   const shiftDateStrByDays = (baseDateStr: string, deltaDays: number): string => {
@@ -295,8 +295,8 @@ export default function SevenLayersDailyGuidePage() {
       scheduleMode === 'month'
         ? new Date(Date.UTC(scheduleYear, scheduleMonth0 + 1, 0)).getUTCDate()
         : (scheduleYear % 4 === 0 && scheduleYear % 100 !== 0) || scheduleYear % 400 === 0
-        ? 366
-        : 365;
+          ? 366
+          : 365;
 
     return scanActiveChartScheduleRange(
       transitData.natalChart.planets,
@@ -414,13 +414,12 @@ export default function SevenLayersDailyGuidePage() {
     return (
       <div
         key={`${slot.isDay ? 'd' : 'n'}-${slot.index}`}
-        className={`rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 ${
-          slot.isCurrentNow
-            ? 'bg-emerald-500/20 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
-            : slot.isGoldenForToday
+        className={`rounded-2xl p-3.5 border transition-all flex items-center justify-between gap-3 ${slot.isCurrentNow
+          ? 'bg-emerald-500/20 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+          : slot.isGoldenForToday
             ? 'bg-[#D4AF37]/15 border-[#D4AF37]/50'
             : 'bg-black/40 border-white/10'
-        }`}
+          }`}
       >
         <div className="flex items-center gap-3">
           <div
@@ -808,11 +807,10 @@ export default function SevenLayersDailyGuidePage() {
                   <button
                     type="button"
                     onClick={() => setShowSchedulePanel((prev) => !prev)}
-                    className={`text-[11px] font-extrabold px-3 py-1 rounded-full border transition-all flex items-center gap-1.5 cursor-pointer ${
-                      showSchedulePanel
-                        ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
-                        : 'bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 text-[#FDE68A] border-[#D4AF37]/40'
-                    }`}
+                    className={`text-[11px] font-extrabold px-3 py-1 rounded-full border transition-all flex items-center gap-1.5 cursor-pointer ${showSchedulePanel
+                      ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
+                      : 'bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 text-[#FDE68A] border-[#D4AF37]/40'
+                      }`}
                   >
                     <Calendar size={12} />
                     <span>
@@ -848,22 +846,20 @@ export default function SevenLayersDailyGuidePage() {
                         <button
                           type="button"
                           onClick={() => setScheduleMode('month')}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
-                            scheduleMode === 'month'
-                              ? 'bg-[#D4AF37] text-black'
-                              : 'text-gray-300 hover:text-white'
-                          }`}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${scheduleMode === 'month'
+                            ? 'bg-[#D4AF37] text-black'
+                            : 'text-gray-300 hover:text-white'
+                            }`}
                         >
                           Aylık (Gün Gün)
                         </button>
                         <button
                           type="button"
                           onClick={() => setScheduleMode('year')}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${
-                            scheduleMode === 'year'
-                              ? 'bg-[#D4AF37] text-black'
-                              : 'text-gray-300 hover:text-white'
-                          }`}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-extrabold transition-colors cursor-pointer ${scheduleMode === 'year'
+                            ? 'bg-[#D4AF37] text-black'
+                            : 'text-gray-300 hover:text-white'
+                            }`}
                         >
                           Yıllık (365 Gün)
                         </button>
@@ -912,22 +908,20 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('ALL')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'ALL'
-                          ? 'bg-white text-black border-white'
-                          : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'ALL'
+                        ? 'bg-white text-black border-white'
+                        : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                        }`}
                     >
                       Tüm Günler ({scheduleCounts.total})
                     </button>
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('ACTIVE_ONLY')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'ACTIVE_ONLY'
-                          ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
-                          : 'bg-[#D4AF37]/15 text-[#FDE68A] border-[#D4AF37]/35 hover:bg-[#D4AF37]/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'ACTIVE_ONLY'
+                        ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
+                        : 'bg-[#D4AF37]/15 text-[#FDE68A] border-[#D4AF37]/35 hover:bg-[#D4AF37]/25'
+                        }`}
                     >
                       ⚡ Sadece Aktif Haritalı Günler (
                       {scheduleCounts.assiah +
@@ -939,22 +933,20 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('ASSIAH')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'ASSIAH'
-                          ? 'bg-amber-400 text-black border-amber-400'
-                          : 'bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'ASSIAH'
+                        ? 'bg-amber-400 text-black border-amber-400'
+                        : 'bg-amber-500/15 text-amber-300 border-amber-500/35 hover:bg-amber-500/25'
+                        }`}
                     >
                       1. Beden Haritası (Assiah): {scheduleCounts.assiah} Gün
                     </button>
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('YETZIRAH')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'YETZIRAH'
-                          ? 'bg-purple-400 text-black border-purple-400'
-                          : 'bg-purple-500/15 text-purple-300 border-purple-500/35 hover:bg-purple-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'YETZIRAH'
+                        ? 'bg-purple-400 text-black border-purple-400'
+                        : 'bg-purple-500/15 text-purple-300 border-purple-500/35 hover:bg-purple-500/25'
+                        }`}
                     >
                       2. Ruh Haritası (Drakonik): {scheduleCounts.yetzirah} Gün
                     </button>
@@ -972,22 +964,20 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('BOTH')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'BOTH'
-                          ? 'bg-cyan-400 text-black border-cyan-400'
-                          : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35 hover:bg-cyan-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'BOTH'
+                        ? 'bg-cyan-400 text-black border-cyan-400'
+                        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35 hover:bg-cyan-500/25'
+                        }`}
                     >
                       Çoklu Harita Birlikte: {scheduleCounts.both} Gün
                     </button>
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('REST')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'REST'
-                          ? 'bg-emerald-400 text-black border-emerald-400'
-                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'REST'
+                        ? 'bg-emerald-400 text-black border-emerald-400'
+                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
+                        }`}
                     >
                       🌿 Doğal Akış: {scheduleCounts.rest} Gün
                     </button>
@@ -1028,11 +1018,10 @@ export default function SevenLayersDailyGuidePage() {
                                 tTime: transitTimeStr,
                               });
                             }}
-                            className={`rounded-xl p-3 border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-                              isSelectedDay
-                                ? 'bg-[#D4AF37]/20 border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.25)]'
-                                : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10'
-                            }`}
+                            className={`rounded-xl p-3 border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${isSelectedDay
+                              ? 'bg-[#D4AF37]/20 border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.25)]'
+                              : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10'
+                              }`}
                           >
                             <div className="flex flex-wrap items-center gap-2.5">
                               <span className="text-xs font-black text-white tabular-nums min-w-[138px]">
@@ -1155,11 +1144,10 @@ export default function SevenLayersDailyGuidePage() {
 
             {/* KATMAN 1: GÜNLÜK DERECELİ ÇAKRA & CANLI FREKANS ÇALAR */}
             <div
-              className={`rounded-3xl p-5 sm:p-7 border shadow-xl space-y-4 ${
-                dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
-                  ? 'bg-emerald-500/5 border-emerald-500/30'
-                  : 'bg-[#0B0F19]/90 border-[#D4AF37]/40'
-              }`}
+              className={`rounded-3xl p-5 sm:p-7 border shadow-xl space-y-4 ${dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
+                ? 'bg-emerald-500/5 border-emerald-500/30'
+                : 'bg-[#0B0F19]/90 border-[#D4AF37]/40'
+                }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
                 <div>
@@ -1172,11 +1160,10 @@ export default function SevenLayersDailyGuidePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span
-                    className={`text-[10px] font-extrabold px-3 py-1 rounded-full border ${
-                      dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                        : 'bg-[#D4AF37]/15 text-[#FDE68A] border-[#D4AF37]/30'
-                    }`}
+                    className={`text-[10px] font-extrabold px-3 py-1 rounded-full border ${dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                      : 'bg-[#D4AF37]/15 text-[#FDE68A] border-[#D4AF37]/30'
+                      }`}
                   >
                     {dailyGuide.chakraPrescription.badge}
                   </span>
@@ -1220,11 +1207,10 @@ export default function SevenLayersDailyGuidePage() {
                         <button
                           type="button"
                           onClick={() => toggleWebChakraHz(item.hz)}
-                          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer border flex items-center gap-1.5 ${
-                            isPlayingThis
-                              ? 'bg-red-500/20 border-red-500 text-red-300'
-                              : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37] text-[#FDE68A]'
-                          }`}
+                          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer border flex items-center gap-1.5 ${isPlayingThis
+                            ? 'bg-red-500/20 border-red-500 text-red-300'
+                            : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37] text-[#FDE68A]'
+                            }`}
                         >
                           {isPlayingThis ? <Square size={13} /> : <Play size={13} />}
                           <span>{isPlayingThis ? 'Durdur' : `${item.hz} Hz Aç`}</span>
@@ -1423,15 +1409,14 @@ export default function SevenLayersDailyGuidePage() {
                   </span>
 
                   <div
-                    className={`w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-700 ${
-                      !isBreathingActive
-                        ? 'border-cyan-500/40 bg-cyan-500/10 scale-100'
-                        : breathPhase === 'INHALE'
+                    className={`w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-700 ${!isBreathingActive
+                      ? 'border-cyan-500/40 bg-cyan-500/10 scale-100'
+                      : breathPhase === 'INHALE'
                         ? 'border-emerald-400 bg-emerald-500/20 scale-110 shadow-[0_0_30px_rgba(16,185,129,0.3)]'
                         : breathPhase === 'HOLD'
-                        ? 'border-amber-400 bg-amber-500/20 scale-110 shadow-[0_0_30px_rgba(245,158,11,0.3)]'
-                        : 'border-cyan-400 bg-cyan-500/15 scale-95'
-                    }`}
+                          ? 'border-amber-400 bg-amber-500/20 scale-110 shadow-[0_0_30px_rgba(245,158,11,0.3)]'
+                          : 'border-cyan-400 bg-cyan-500/15 scale-95'
+                      }`}
                   >
                     {isBreathingActive ? (
                       <>
@@ -1439,8 +1424,8 @@ export default function SevenLayersDailyGuidePage() {
                           {breathPhase === 'INHALE'
                             ? 'NEFES AL'
                             : breathPhase === 'HOLD'
-                            ? 'MERKEZDE TUT'
-                            : 'YAVAŞÇA VER'}
+                              ? 'MERKEZDE TUT'
+                              : 'YAVAŞÇA VER'}
                         </span>
                         <span className="text-3xl font-black text-white tabular-nums my-0.5">
                           {breathSecondsLeft} sn
@@ -1695,6 +1680,65 @@ export default function SevenLayersDailyGuidePage() {
                       </span>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+
+            {/* EN ALT BÖLÜM: BU ANALİZİN KADİM EZOTERİK DEĞERİ & MATEMATİKSEL TEMELİ */}
+            <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-900/15 border border-[#D4AF37]/35 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+              <div className="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                    <Sparkles size={14} /> KADİM BİLGELİK & METODOLOJİ MÜHRÜ
+                  </span>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
+                    Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+                  </h2>
+                </div>
+                <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] w-fit">
+                  Sıfır Rastgelelik • Tam Astronomik & Teürjik Hesaplama
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Bu modül; gökyüzündeki gerçek astronomik veriyi (Swiss Ephemeris & NASA/JPL hassasiyetinde) alıp kişiye özel <strong className="text-white">uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine</strong> dönüştüren 5 kadim disiplinin kesişimidir:
+              </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
+                    1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+                  </h3>
+                  <p className="text-xs text-gray-300 leading-relaxed">
+                    Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı <strong className="text-white">24 saat içinde tam 0°00&apos; sıfır noktasında kestiği (Kemâl / Partile)</strong> gündür. Haritanızda tam 0°00&apos; açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi <strong className="text-emerald-300">🌿 Doğal Akış (Sushumna)</strong> dinlenmesine alır.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-purple-300">
+                    2. Kabalistik 3 Âlem Harita Taraması (Beden • Ruh • Zihin)
+                  </h3>
+                  <p className="text-xs text-gray-300 leading-relaxed">
+                    İnsan yalnızca fiziksel bedenden ibaret değildir. Sistem her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden Haritanızı (Assiah / Tropikal)</strong>, enkarnasyon kontratınızı taşıyan <strong className="text-purple-200">2. Ruh Haritanızı (Yetzirah / Drakonik)</strong> ve yüksek bilinç planınızı temsil eden <strong className="text-indigo-200">3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa)</strong> tarar. Fiziksel haritanızda hiçbir açı yokken yaşadığınız derin içsel değişimlerin hangi üst haritadan geldiğini nokta atışı yakalar.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-amber-300">
+                    3. Gerçek Astronomik Keldani Gezegen Saatleri (Hora) & Kraliyet Yıldızları
+                  </h3>
+                  <p className="text-xs text-gray-300 leading-relaxed">
+                    Hermetik gelenekte <em>&ldquo;Zamansız yapılan çalışma, anahtarsız kapıyı zorlamaktır.&rdquo;</em> Bu modül günü sabit 60 dakikalık saatlere bölmez; bulunduğunuz şehrin enlem ve boylamına göre o günkü <strong className="text-white">gerçek Güneş doğuş ve batış saatini</strong> hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren <strong className="text-[#FDE68A]">Altın Meditasyon Saatini</strong> çıkarır.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-cyan-300">
+                    4. Çoklu Çakra Devresi, Swara Yoga Nefesi & 3 Boyutlu Sinir Sistemi Kilidi
+                  </h3>
+                  <p className="text-xs text-gray-300 leading-relaxed">
+                    Alice Bailey&apos;nin <em>Esoteric Astrology</em> ve Tantrik <em>Shiva Swarodaya</em> öğretilerine göre çakralar tek başına değil, devre halinde çalışır. Sert 3. boyut açılarında sempatik sinir sistemini soğutan <strong className="text-white">4-4-8 İda Nadi nefesi</strong>, üst harita ve sabit yıldız günlerinde epifizi (nöron aktivasyonunu) açan <strong className="text-white">4-4-6 Pranayama nefesi</strong>; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde tam bir simya kilidi oluşturur.
+                  </p>
                 </div>
               </div>
             </div>
