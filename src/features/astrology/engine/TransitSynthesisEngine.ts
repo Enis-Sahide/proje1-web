@@ -2826,16 +2826,16 @@ export function generatePersonalTransitOverview(
           const aHouse = getHouseFromLongitude(aObj.longitude, natalHouses);
           exactHits.push({
             chartWorld: 'ATZILUTH',
-            chartWorldLabel: '4. Kudret Haritası (Atziluth / Heliosentrik)',
+            chartWorldLabel: '4. Kudret Haritası (Atziluth / Güneş Merkezli)',
             tPlanet: {
               ...tObj,
-              name: helioTransitName === 'Dünya' ? 'Dünya (Yerküre ⊕)' : `Helio ${helioTransitName}`,
+              name: helioTransitName === 'Dünya' ? 'Dünya (Yerküre ⊕)' : `Güneş Merkezli ${helioTransitName}`,
               longitude: hLonNow,
               sign: hSignNow,
             },
             nPlanet: {
               ...aObj,
-              name: aObj.name === 'Dünya' ? 'Atziluth Dünya (Yerküre ⊕)' : `Atziluth ${aObj.name}`,
+              name: aObj.name === 'Dünya' ? '4. Harita Dünya (Yerküre ⊕)' : `4. Harita ${aObj.name}`,
             },
             tHouse,
             nHouse: aHouse,
@@ -3049,12 +3049,21 @@ export function generatePersonalTransitOverview(
     const houseChk = resolveChakraForHouse(hit.nHouse);
     const areaName = LIFE_AREA_NAMES[hit.nHouse] || `${hit.nHouse}. Ev`;
 
+    const worldActivationGuide =
+      hit.chartWorld === 'ATZILUTH'
+        ? ' ⚡ 4. Harita (Atziluth / Güneş Merkezli) Çalıştırma Anahtarı: Bu haritada Ay (duygusal dalgalanma) ve kişisel ego yoktur. Bugün duygusal alınganlık veya tartışma üretmeyin (enerjiyi 2. haritaya düşürmeyin); 1 saat+ Topraklanma ve Pranayama nefesiyle bu yüksek İlahi İrade akımını net bir söz ve niyet mührü olarak bedeninize indirin.'
+        : hit.chartWorld === 'BERIYAH'
+        ? ' 🧠 3. Harita (Beriyah / Yüksek Zihin) Çalıştırma Anahtarı: Bugün eski düşünce kalıplarını ve zihinsel endişeyi bırakıp olaylara yüksek bilinç planından bakın; aniden gelen yaratıcı fikirleri ve stratejik içgörüleri kaydedin.'
+        : hit.chartWorld === 'YETZIRAH'
+        ? ' 🔮 2. Harita (Yetzirah / Drakonik Ruh) Çalıştırma Anahtarı: Fiziksel dünyada görünür bir sebep olmasa bile bugün bilinçaltı veya enkarnasyon kontratınız tetikleniyor; duygu üretmeden şefkatli gözlemci bilincinde kalın.'
+        : '';
+
     // Birincil: Tetiklenen Ev veya Natal Gezegen Çakrası
     addChakraFocus(nChk, {
       planetSource: `${hit.chartWorldLabel}: ${tName} – ${nName} ${hit.aspectType} (${hit.nHouse}. Ev: ${areaName})`,
       reason: hit.isHarmonious
-        ? `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00') uyumlu ${hit.aspectType} açısında; ${nChk.shortName} (${nChk.hz} Hz) merkeziniz aktive oluyor.`
-        : `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00') ${hit.aspectType} sınavında; ${nChk.shortName} (${nChk.hz} Hz) merkezinizi gözlemci kalarak dengeleyin.`,
+        ? `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00') uyumlu ${hit.aspectType} açısında; ${nChk.shortName} (${nChk.hz} Hz) merkeziniz aktive oluyor.${worldActivationGuide}`
+        : `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00') ${hit.aspectType} sınavında; ${nChk.shortName} (${nChk.hz} Hz) merkezinizi gözlemci kalarak dengeleyin.${worldActivationGuide}`,
       transitPlanet: tName,
       natalPlanet: nName,
       aspectType: hit.aspectType,
@@ -3713,12 +3722,12 @@ export function scanActiveChartScheduleRange(
             const chkA = checkFastCulmination(hPrev, hStart, hNoon, hEnd, hNext, aLon, aLon, aLon, aLon, aLon, aDef.angle);
             if (chkA.culminates) {
               atziluthActive = true;
-              if (!primaryBadge) primaryBadge = '4. Kudret Haritası (Atziluth / Heliosentrik)';
+              if (!primaryBadge) primaryBadge = '4. Kudret Haritası (Atziluth / Güneş Merkezli)';
               const aChk = resolveChakraForPlanetOrSign(aObj.name === 'Dünya' ? 'Uranüs' : aObj.name, getSignFromLon(aLon));
               const tChk = resolveChakraForPlanetOrSign(hTransitName === 'Dünya' ? 'Güneş' : hTransitName, getSignFromLon(hNoon));
               triggers.push({
                 orb: chkA.minOrb,
-                label: `⚡ Helio ${hTransitName} ${aDef.symbol} Atziluth ${aObj.name} (4. Kudret)`,
+                label: `⚡ Güneş Merkezli ${hTransitName} ${aDef.symbol} 4. Harita ${aObj.name} (4. Kudret)`,
                 world: 'ATZILUTH',
                 chakras: Array.from(new Set([aChk.shortName.replace(/^\d+\.\s*/, ''), tChk.shortName.replace(/^\d+\.\s*/, '')])),
               });
