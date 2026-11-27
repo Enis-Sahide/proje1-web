@@ -2387,21 +2387,32 @@ export function generatePersonalTransitOverview(
       }))
     : [];
 
-  // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone)
+  // Kraliyet & Ezoterik Sabit Yıldızları (17 Kadim Sabit Yıldız & Galaktik Merkez)
   const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number; desc: string }> = [
-    { name: 'Alcyone (Pleiades)', lon: 60.0, chakraId: 6, desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı' },
-    { name: 'Aldebaran (Kraliyet Yıldızı)', lon: 69.8, chakraId: 5, desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü' },
-    { name: 'Sirius (İlahi Güneş)', lon: 104.1, chakraId: 6, desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon' },
-    { name: 'Regulus (Kraliyet Yıldızı)', lon: 150.0, chakraId: 4, desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade' },
-    { name: 'Spica', lon: 203.8, chakraId: 6, desc: 'İlahi Armağan & Yüksek İdrak' },
-    { name: 'Antares (Kraliyet Yıldızı)', lon: 249.8, chakraId: 1, desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya' },
-    { name: 'Fomalhaut (Kraliyet Yıldızı)', lon: 333.9, chakraId: 7, desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon' },
+    { name: 'Alpheratz (Andromeda)', lon: 14.30, chakraId: 1, desc: 'Özgürlük & Yeni Bilinç Kapısı' },
+    { name: 'Mirach (Andromeda)', lon: 44.40, chakraId: 4, desc: 'Kozmik Özgürlük & Sevgi Köprüsü' },
+    { name: 'Alcyone (Pleiades)', lon: 59.99, chakraId: 6, desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı' },
+    { name: 'Aldebaran (Kraliyet Yıldızı)', lon: 69.78, chakraId: 5, desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü' },
+    { name: 'Rigel (Orion)', lon: 76.83, chakraId: 5, desc: 'Orion Kadim Bilgelik & Stratejik İrade' },
+    { name: 'Bellatrix (Orion)', lon: 81.10, chakraId: 3, desc: 'Orion Savaşçı Elçisi & Cesur İnisiyasyon' },
+    { name: 'Polaris (Kutup Yıldızı)', lon: 88.57, chakraId: 7, desc: 'Kozmik Pusula & Sarsılmaz İstikamet' },
+    { name: 'Betelgeuse (Orion)', lon: 88.75, chakraId: 4, desc: 'Süpernova Kalp Savaşçısı & Yüksek Bilinç' },
+    { name: 'Sirius (İlahi Güneş)', lon: 104.08, chakraId: 6, desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon' },
+    { name: 'Canopus', lon: 104.97, chakraId: 6, desc: 'Büyük Kozmik Seyyah & Ruhsal Rehberlik' },
+    { name: 'Regulus (Kraliyet Yıldızı)', lon: 149.83, chakraId: 4, desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade' },
+    { name: 'Spica', lon: 203.83, chakraId: 6, desc: 'İlahi Armağan & Yüksek İdrak' },
+    { name: 'Arcturus', lon: 204.24, chakraId: 6, desc: '5. Boyut Bilinç Mimarisi & Geometrik Şifa' },
+    { name: 'Antares (Kraliyet Yıldızı)', lon: 249.77, chakraId: 1, desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya' },
+    { name: 'Galaktik Merkez', lon: 267.05, chakraId: 7, desc: 'Samanyolu Çekirdeği • Doğrudan Kozmik Kaynak' },
+    { name: 'Vega (Lira)', lon: 285.32, chakraId: 5, desc: 'İlahi Ses, Frekans & Sanatsal Simya' },
+    { name: 'Fomalhaut (Kraliyet Yıldızı)', lon: 333.87, chakraId: 7, desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon' },
   ];
 
   let isLunationDay = false;
   let lunationType: 'Yeniay' | 'Dolunay' | null = null;
   let hasFixedStarHit = false;
   let fixedStarName: string | null = null;
+  const matchedFixedStarLabels: string[] = [];
   let hasVertexOrNodeHit = false;
   let hasHard3DFriction = false;
   let hasHighSpiritualVoltage = false;
@@ -2629,7 +2640,7 @@ export function generatePersonalTransitOverview(
       }
     }
 
-    // D) Kraliyet & Ezoterik Sabit Yıldız Tam Derece Kavuşumları (Güneş, Merkür, Venüs, Mars, Jüpiter, Satürn)
+    // D) Kraliyet & Ezoterik Sabit Yıldız Kavuşumları (Tam 0°00' Zirve VEYA ≤ 1.15° Dar Kavuşum Orbu)
     if (isPersonalTransit) {
       for (const star of ESOTERIC_FIXED_STARS) {
         const starCheck = checkExactCulminationOnDay(
@@ -2642,36 +2653,45 @@ export function generatePersonalTransitOverview(
           prevNoon,
           nextNoon
         );
-        if (starCheck.culminates) {
+        const rawDiff = Math.abs(tObj.longitude - star.lon) % 360;
+        const currentOrb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+        if (starCheck.culminates || currentOrb <= 1.15) {
+          const effOrb = starCheck.culminates ? starCheck.minOrb : currentOrb;
+          assiahActive = true;
           hasFixedStarHit = true;
-          fixedStarName = star.name;
+          if (!fixedStarName) fixedStarName = star.name;
+          const shortStar = star.name.split(' (')[0];
+          const pairTag = `${tName} ☌ ${shortStar}`;
+          if (!matchedFixedStarLabels.includes(pairTag)) {
+            matchedFixedStarLabels.push(pairTag);
+          }
           const starHouse = tObj.house || getHouseFromLongitude(star.lon, natalHouses);
           triggeredHousesSet.add(starHouse);
           triggeredPlanetsSet.add(tName);
           if (!primaryChartBadgeLabel) {
-            primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${star.name})`;
+            primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${shortStar})`;
           }
           const starChk = { ...CHAKRA_CATALOG[star.chakraId], rulingPlanetTr: CHAKRA_CATALOG[star.chakraId].defaultRulerTr };
           const houseChk = resolveChakraForHouse(starHouse);
           addChakraFocus(houseChk, {
-            planetSource: `Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev Tam Derece`,
-            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${LIFE_AREA_NAMES[starHouse] || `${starHouse}. Ev`}) ${star.name} sabit yıldızıyla tam derecede kavuşuyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor.`,
+            planetSource: `★ Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev (${effOrb.toFixed(2)}°)`,
+            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${LIFE_AREA_NAMES[starHouse] || `${starHouse}. Ev`}) ${star.name} sabit yıldızıyla kavuşuyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor.`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
-            orb: starCheck.minOrb,
-            chartWorldBadge: '1. Beden Haritası & Sabit Yıldız',
+            orb: effOrb,
+            chartWorldBadge: `★ Sabit Yıldız (${shortStar})`,
           });
           addChakraFocus(starChk, {
-            planetSource: `${star.name} Sabit Yıldız Kanalı (${star.desc})`,
-            reason: `${star.name} sabit yıldız etkileşimi yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor.`,
+            planetSource: `★ ${star.name} Sabit Yıldız Kanalı (${star.desc})`,
+            reason: `${star.name} sabit yıldız etkileşimi (${tName} ☌ ${shortStar}) yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor.`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
-            orb: starCheck.minOrb,
-            chartWorldBadge: 'Sabit Yıldız Kanalı',
+            orb: effOrb,
+            chartWorldBadge: `★ Sabit Yıldız (${shortStar})`,
           });
         }
       }
@@ -2921,8 +2941,24 @@ export function generatePersonalTransitOverview(
       .slice(0, 4);
     const activeChakraIds = new Set(list.map(c => c.chakraId));
 
-    // Tek ve Net Birincil Harita Katmanı Etiketi (Hepsini uç uca eklemeden o günün ana katmanını yazar)
-    const activeWorldsLabel = primaryChartBadgeLabel || (assiahActive ? '1. Beden Haritası (Assiah)' : '2. Ruh Haritası (Drakonik)');
+    // Tek ve Net Harita Katmanı Etiketi (Sabit Yıldız varsa her zaman rozette gösterilir)
+    const fixedStarSummaryBadge =
+      hasFixedStarHit && matchedFixedStarLabels.length > 0
+        ? `★ Sabit Yıldız (${matchedFixedStarLabels.slice(0, 2).join(', ')})`
+        : hasFixedStarHit && fixedStarName
+        ? `★ Sabit Yıldız (${fixedStarName.split(' (')[0]})`
+        : '';
+
+    const baseWorldLabel = isLunationDay
+      ? primaryChartBadgeLabel || '1. Beden & 2. Ruh Haritası'
+      : assiahActive && yetzirahActive
+      ? '1. Beden & 2. Ruh Haritası'
+      : primaryChartBadgeLabel || (assiahActive ? '1. Beden Haritası (Assiah)' : '2. Ruh Haritası (Drakonik)');
+
+    const activeWorldsLabel =
+      fixedStarSummaryBadge && !baseWorldLabel.includes('Sabit Yıldız')
+        ? `${baseWorldLabel} • ${fixedStarSummaryBadge}`
+        : baseWorldLabel;
 
     // 1) Kaynak Temelli Gezegen Saati (Hora) Seçimi (Key of Solomon & Kabalistik Sefirot Yasası):
     const recommendedPlanetaryHoursTr: string[] = [];
@@ -3242,13 +3278,23 @@ export function scanActiveChartScheduleRange(
   ];
 
   const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number }> = [
-    { name: 'Alcyone', lon: 60.0, chakraId: 6 },
-    { name: 'Aldebaran', lon: 69.8, chakraId: 5 },
-    { name: 'Sirius', lon: 104.1, chakraId: 6 },
-    { name: 'Regulus', lon: 150.0, chakraId: 4 },
-    { name: 'Spica', lon: 203.8, chakraId: 6 },
-    { name: 'Antares', lon: 249.8, chakraId: 1 },
-    { name: 'Fomalhaut', lon: 333.9, chakraId: 7 },
+    { name: 'Alpheratz', lon: 14.30, chakraId: 1 },
+    { name: 'Mirach', lon: 44.40, chakraId: 4 },
+    { name: 'Alcyone', lon: 59.99, chakraId: 6 },
+    { name: 'Aldebaran', lon: 69.78, chakraId: 5 },
+    { name: 'Rigel', lon: 76.83, chakraId: 5 },
+    { name: 'Bellatrix', lon: 81.10, chakraId: 3 },
+    { name: 'Polaris', lon: 88.57, chakraId: 7 },
+    { name: 'Betelgeuse', lon: 88.75, chakraId: 4 },
+    { name: 'Sirius', lon: 104.08, chakraId: 6 },
+    { name: 'Canopus', lon: 104.97, chakraId: 6 },
+    { name: 'Regulus', lon: 149.83, chakraId: 4 },
+    { name: 'Spica', lon: 203.83, chakraId: 6 },
+    { name: 'Arcturus', lon: 204.24, chakraId: 6 },
+    { name: 'Antares', lon: 249.77, chakraId: 1 },
+    { name: 'Galaktik Merkez', lon: 267.05, chakraId: 7 },
+    { name: 'Vega', lon: 285.32, chakraId: 5 },
+    { name: 'Fomalhaut', lon: 333.87, chakraId: 7 },
   ];
 
   const results: ActiveChartScheduleDayItem[] = [];
@@ -3379,18 +3425,21 @@ export function scanActiveChartScheduleRange(
         }
       }
 
-      // Sabit Yıldızlar
+      // Sabit Yıldızlar (Tam Zirve VEYA ≤ 1.15° Dar Kavuşum Orbu)
       if (isPersonalTransit) {
         for (const star of ESOTERIC_FIXED_STARS) {
           const sLon = star.lon;
           const chkS = checkFastCulmination(l1Prev, l1Start, l1Noon, l1End, l1Next, sLon, sLon, sLon, sLon, sLon, 0);
-          if (chkS.culminates) {
+          const rawDiff = Math.abs(l1Noon - sLon) % 360;
+          const noonOrb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+          if (chkS.culminates || noonOrb <= 1.15) {
+            const effOrb = chkS.culminates ? chkS.minOrb : noonOrb;
             assiahActive = true;
-            if (!primaryBadge) primaryBadge = `1. Beden Haritası & Sabit Yıldız (${star.name})`;
+            if (!primaryBadge) primaryBadge = `1. Beden Haritası & ★ Sabit Yıldız (${star.name})`;
             const sChk = CHAKRA_CATALOG[star.chakraId];
             triggers.push({
-              orb: chkS.minOrb,
-              label: `${tName} ☌ ${star.name} Yıldızı`,
+              orb: effOrb,
+              label: `★ ${tName} ☌ ${star.name} Yıldızı`,
               world: 'ASSIAH',
               chakras: [sChk.shortName.replace(/^\d+\.\s*/, '')],
             });
