@@ -2697,7 +2697,16 @@ export function generatePersonalTransitOverview(
           hasFixedStarHit = true;
           if (!fixedStarName) fixedStarName = star.name;
           const shortStar = star.name.split(' (')[0];
-          const pairTag = `${tName} ☌ ${shortStar}`;
+          const windowDays =
+            tName === 'Satürn'
+              ? 10
+              : tName === 'Jüpiter'
+              ? 5
+              : tName === 'Mars'
+              ? 2
+              : 1;
+          const totalWindowDays = windowDays * 2 + 1;
+          const pairTag = `${tName} ☌ ${shortStar} • ±${windowDays} Gün Etkili`;
           if (!matchedFixedStarLabels.includes(pairTag)) {
             matchedFixedStarLabels.push(pairTag);
           }
@@ -2706,30 +2715,30 @@ export function generatePersonalTransitOverview(
           triggeredHousesSet.add(starHouse);
           triggeredPlanetsSet.add(tName);
           if (!primaryChartBadgeLabel) {
-            primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${shortStar})`;
+            primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${shortStar} • ±${windowDays} Gün Etkili)`;
           }
 
           const starChk = { ...CHAKRA_CATALOG[star.chakraId], rulingPlanetTr: CHAKRA_CATALOG[star.chakraId].defaultRulerTr };
           const houseChk = resolveChakraForHouse(starHouse);
           addChakraFocus(houseChk, {
-            planetSource: `★ Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev (${starHouseArea}) Tam Derece`,
-            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${starHouseArea}) ${star.name} sabit yıldızıyla tam derecede (0°00') kavuşuyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor. 🎯 Nasıl Değerlendirmeli: ${star.howToEvaluate}`,
+            planetSource: `★ Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev (${starHouseArea}) [Tam 0°00' Zirve • ±${windowDays} Gün Etkili]`,
+            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${starHouseArea}) ${star.name} sabit yıldızıyla tam derecede (0°00') zirve yapıyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor. ⏳ Etki Penceresi: Bu sabit yıldız kapısı bugün tam zirvededir ve ±${windowDays} gün boyunca (toplam ${totalWindowDays} gün) aktif rezonansını sürdürür. 🎯 Nasıl Değerlendirmeli: ${star.howToEvaluate}`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
             orb: effOrb,
-            chartWorldBadge: `1. Beden Haritası & Sabit Yıldız`,
+            chartWorldBadge: `1. Beden Haritası & Sabit Yıldız (±${windowDays} Gün)`,
           });
           addChakraFocus(starChk, {
-            planetSource: `★ ${star.name} Sabit Yıldız Kanalı (${star.desc})`,
-            reason: `${star.name} sabit yıldız etkileşimi (${tName} ☌ ${shortStar}) yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor. 🎯 Değerlendirme Niyeti: ${star.howToEvaluate}`,
+            planetSource: `★ ${star.name} Sabit Yıldız Kanalı (${star.desc} • ±${windowDays} Gün Etkili)`,
+            reason: `${star.name} sabit yıldız etkileşimi (${tName} ☌ ${shortStar}) yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor (Bugün tam zirve • ±${windowDays} gün etkili). 🎯 Değerlendirme Niyeti: ${star.howToEvaluate}`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
             orb: effOrb,
-            chartWorldBadge: `Sabit Yıldız Kanalı`,
+            chartWorldBadge: `Sabit Yıldız Kanalı (±${windowDays} Gün)`,
           });
         }
       }
@@ -3453,18 +3462,26 @@ export function scanActiveChartScheduleRange(
         }
       }
 
-      // Sabit Yıldızlar (Yalnızca Tam 0°00' Zirve Günü)
+      // Sabit Yıldızlar (Yalnızca Tam 0°00' Zirve Günü • ±X Gün Etki Süresi Notuyla)
       if (isPersonalTransit) {
+        const windowDays =
+          tName === 'Satürn'
+            ? 10
+            : tName === 'Jüpiter'
+            ? 5
+            : tName === 'Mars'
+            ? 2
+            : 1;
         for (const star of ESOTERIC_FIXED_STARS) {
           const sLon = star.lon;
           const chkS = checkFastCulmination(l1Prev, l1Start, l1Noon, l1End, l1Next, sLon, sLon, sLon, sLon, sLon, 0);
           if (chkS.culminates) {
             assiahActive = true;
-            if (!primaryBadge) primaryBadge = `1. Beden Haritası & ★ Sabit Yıldız (${star.name})`;
+            if (!primaryBadge) primaryBadge = `1. Beden Haritası & ★ Sabit Yıldız (${star.name} • ±${windowDays} Gün)`;
             const sChk = CHAKRA_CATALOG[star.chakraId];
             triggers.push({
               orb: chkS.minOrb,
-              label: `★ ${tName} ☌ ${star.name} Yıldızı`,
+              label: `★ ${tName} ☌ ${star.name} Yıldızı (Tam Zirve • ±${windowDays} Gün Etkili)`,
               world: 'ASSIAH',
               chakras: [sChk.shortName.replace(/^\d+\.\s*/, '')],
             });
