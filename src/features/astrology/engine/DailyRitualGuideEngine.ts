@@ -718,6 +718,7 @@ export function generate7LayersDailyGuide(params: {
   lat: number;
   lon: number;
   cityName: string;
+  natalBirthDate?: Date | string;
 }): SevenLayersDailyGuideReport | null {
   const {
     transitPlanets,
@@ -729,6 +730,7 @@ export function generate7LayersDailyGuide(params: {
     lat,
     lon,
     cityName,
+    natalBirthDate,
   } = params;
 
   const personalOverview = generatePersonalTransitOverview(
@@ -736,7 +738,8 @@ export function generate7LayersDailyGuide(params: {
     allTransitAspects,
     natalPlanets,
     natalHouses,
-    targetDate
+    targetDate,
+    natalBirthDate
   );
   if (!personalOverview) return null;
 

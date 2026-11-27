@@ -74,13 +74,13 @@ export default function SevenLayersDailyGuidePage() {
   const [transitData, setTransitData] = useState<TransitChartData | null>(null);
   const [showFullHoraTable, setShowFullHoraTable] = useState(false);
 
-  // Aylık / Yıllık Aktif Harita Takvimi (1. Beden Haritası vs 2. Ruh Haritası vs 3. Zihin Haritası vs Doğal Akış)
+  // Aylık / Yıllık Aktif Harita Takvimi (1. Beden • 2. Ruh • 3. Zihin • 4. Kudret • Doğal Akış)
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
   const [scheduleMode, setScheduleMode] = useState<'month' | 'year'>('month');
   const [scheduleYear, setScheduleYear] = useState<number>(() => today.getFullYear());
   const [scheduleMonth0, setScheduleMonth0] = useState<number>(() => today.getMonth());
   const [scheduleFilter, setScheduleFilter] = useState<
-    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST'
+    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
 
   // Canlı Frekans Çalar (Web Audio)
@@ -285,8 +285,9 @@ export default function SevenLayersDailyGuidePage() {
       lat: activeCity?.lat ?? 41.0082,
       lon: activeCity?.lon ?? 28.9784,
       cityName: activeCity?.name || 'İstanbul',
+      natalBirthDate: `${natalDateStr}T${natalTimeStr || '12:00'}:00`,
     });
-  }, [transitData, appliedDateStr, appliedTimeStr, cityKey, transitCityKey]);
+  }, [transitData, appliedDateStr, appliedTimeStr, cityKey, transitCityKey, natalDateStr, natalTimeStr]);
 
   const scheduleItems: ActiveChartScheduleDayItem[] = useMemo(() => {
     if (!transitData || !showSchedulePanel) return [];
@@ -303,24 +304,27 @@ export default function SevenLayersDailyGuidePage() {
       transitData.natalChart.houses,
       scheduleYear,
       startM,
-      daysCount
+      daysCount,
+      `${natalDateStr}T${natalTimeStr || '12:00'}:00`
     );
-  }, [transitData, showSchedulePanel, scheduleMode, scheduleYear, scheduleMonth0]);
+  }, [transitData, showSchedulePanel, scheduleMode, scheduleYear, scheduleMonth0, natalDateStr, natalTimeStr]);
 
   const scheduleCounts = useMemo(() => {
     let assiah = 0;
     let yetzirah = 0;
     let beriyah = 0;
+    let atziluth = 0;
     let both = 0;
     let rest = 0;
     for (const it of scheduleItems) {
       if (it.worldCode === 'ASSIAH') assiah++;
       else if (it.worldCode === 'YETZIRAH') yetzirah++;
       else if (it.worldCode === 'BERIYAH') beriyah++;
+      else if (it.worldCode === 'ATZILUTH') atziluth++;
       else if (it.worldCode === 'BOTH') both++;
       else rest++;
     }
-    return { assiah, yetzirah, beriyah, both, rest, total: scheduleItems.length };
+    return { assiah, yetzirah, beriyah, atziluth, both, rest, total: scheduleItems.length };
   }, [scheduleItems]);
 
   const filteredScheduleItems = useMemo(() => {
@@ -927,6 +931,7 @@ export default function SevenLayersDailyGuidePage() {
                       {scheduleCounts.assiah +
                         scheduleCounts.yetzirah +
                         scheduleCounts.beriyah +
+                        scheduleCounts.atziluth +
                         scheduleCounts.both}
                       )
                     </button>
@@ -953,13 +958,22 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={() => setScheduleFilter('BERIYAH')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        scheduleFilter === 'BERIYAH'
-                          ? 'bg-indigo-400 text-black border-indigo-400'
-                          : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'BERIYAH'
+                        ? 'bg-indigo-400 text-black border-indigo-400'
+                        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
+                        }`}
                     >
                       3. Zihin Haritası (Beriyah): {scheduleCounts.beriyah} Gün
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setScheduleFilter('ATZILUTH')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${scheduleFilter === 'ATZILUTH'
+                        ? 'bg-rose-400 text-black border-rose-400'
+                        : 'bg-rose-500/15 text-rose-200 border-rose-500/35 hover:bg-rose-500/25'
+                        }`}
+                    >
+                      4. Kudret Haritası (Atziluth): {scheduleCounts.atziluth} Gün
                     </button>
                     <button
                       type="button"
@@ -996,12 +1010,14 @@ export default function SevenLayersDailyGuidePage() {
                           item.worldCode === 'ASSIAH'
                             ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
                             : item.worldCode === 'YETZIRAH'
-                            ? 'bg-purple-500/20 text-purple-200 border-purple-400/50'
-                            : item.worldCode === 'BERIYAH'
-                            ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
-                            : item.worldCode === 'BOTH'
-                            ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50'
-                            : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                              ? 'bg-purple-500/20 text-purple-200 border-purple-400/50'
+                              : item.worldCode === 'BERIYAH'
+                                ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
+                                : item.worldCode === 'ATZILUTH'
+                                  ? 'bg-rose-500/20 text-rose-200 border-rose-400/50'
+                                  : item.worldCode === 'BOTH'
+                                    ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50'
+                                    : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
 
                         return (
                           <div
@@ -1452,11 +1468,10 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={toggleBreathTimer}
-                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                        isBreathingActive
-                          ? 'bg-red-500/20 border border-red-500 text-red-300'
-                          : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
-                      }`}
+                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${isBreathingActive
+                        ? 'bg-red-500/20 border border-red-500 text-red-300'
+                        : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
+                        }`}
                     >
                       {isBreathingActive ? <Square size={14} /> : <Play size={14} />}
                       <span>
@@ -1467,19 +1482,17 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={toggleHolisticSession}
-                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
-                        isBreathingActive && playingChakraHz !== null
-                          ? 'bg-red-500/20 border-red-500 text-red-300'
-                          : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37]/60 text-[#FDE68A]'
-                      }`}
+                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${isBreathingActive && playingChakraHz !== null
+                        ? 'bg-red-500/20 border-red-500 text-red-300'
+                        : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37]/60 text-[#FDE68A]'
+                        }`}
                     >
                       <Volume2 size={14} />
                       <span>
                         {isBreathingActive && playingChakraHz !== null
                           ? 'Bütünsel Seansı (Ses + Nefes) Durdur'
-                          : `🧘 Bütünsel Seans (${
-                              dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
-                            } Hz + Nefes) Başlat`}
+                          : `🧘 Bütünsel Seans (${dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
+                          } Hz + Nefes) Başlat`}
                       </span>
                     </button>
                   </div>
@@ -1716,10 +1729,10 @@ export default function SevenLayersDailyGuidePage() {
 
                 <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
                   <h3 className="text-xs sm:text-sm font-extrabold text-purple-300">
-                    2. Kabalistik 3 Âlem Harita Taraması (Beden • Ruh • Zihin)
+                    2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
                   </h3>
                   <p className="text-xs text-gray-300 leading-relaxed">
-                    İnsan yalnızca fiziksel bedenden ibaret değildir. Sistem her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden Haritanızı (Assiah / Tropikal)</strong>, enkarnasyon kontratınızı taşıyan <strong className="text-purple-200">2. Ruh Haritanızı (Yetzirah / Drakonik)</strong> ve yüksek bilinç planınızı temsil eden <strong className="text-indigo-200">3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa)</strong> tarar. Fiziksel haritanızda hiçbir açı yokken yaşadığınız derin içsel değişimlerin hangi üst haritadan geldiğini nokta atışı yakalar.
+                    İnsan yalnızca fiziksel bedenden ibaret değildir (Lurianik Kabala <em>ABYA</em> & Alice Bailey <em>Esoteric Astrology</em>). Sistem her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden Haritanızı (Assiah / Tropikal)</strong>, enkarnasyon kontratınızı taşıyan <strong className="text-purple-200">2. Ruh Haritanızı (Yetzirah / Drakonik)</strong>, yüksek bilinç planınızı temsil eden <strong className="text-indigo-200">3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa)</strong> ve merkezinde Güneş&apos;in (İlahi Öz / Monad) yer aldığı <strong className="text-rose-200">4. Kudret Haritanızı (Atziluth / Heliosentrik Güneş Merkezli)</strong> tarar. Fiziksel haritanızda hiçbir açı yokken yaşadığınız derin içsel sıçramaların hangi üst âlemden geldiğini nokta atışı yakalar.
                   </p>
                 </div>
 
