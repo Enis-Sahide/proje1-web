@@ -99,6 +99,9 @@ export interface FivePillarDailySummary {
   planetaryHourSummary: string;
   colorSummary: string;
   colorHex: string;
+  directionGeometrySummary: string;
+  mudraMantraSummary: string;
+  crystalAromaSummary: string;
   activeWorldsSummary: string;
 }
 
@@ -989,6 +992,12 @@ export function generate7LayersDailyGuide(params: {
     .map((c) => c.shortName.replace(/^\d+\.\s*/, ''))
     .join(' - ');
 
+  const shortDirection = `${directionTattvaGuide.compassDirectionTr.split(' (')[0]} (${directionTattvaGuide.compassCode}) • ${primaryTattva.tattvaGeometryName}`;
+  const shortMudraMantra = `${(firstMudra?.mudraName || 'Surya Mudra').split(' (')[0]} • "${firstMudra?.bijaMantra || 'RAM'}"`;
+  const firstCrystalClean = (combinedCrystals[0] || 'Kuvars').split(' (')[0];
+  const firstAromaClean = (combinedIncense[0] || 'Sedir Ağacı').split(' (')[0];
+  const shortCrystalAroma = `${firstCrystalClean} • ${firstAromaClean}`;
+
   const fivePillarSummary: FivePillarDailySummary = {
     activeChakrasSummary:
       chakraPrescription.mode === 'NATURAL_REST'
@@ -999,6 +1008,9 @@ export function generate7LayersDailyGuide(params: {
     planetaryHourSummary: `${planetaryHourGuide.targetPlanetsTr.join(' + ')} Saati`,
     colorSummary: resolvedColorName,
     colorHex: resolvedColorHex,
+    directionGeometrySummary: shortDirection,
+    mudraMantraSummary: shortMudraMantra,
+    crystalAromaSummary: shortCrystalAroma,
     activeWorldsSummary:
       chakraPrescription.activeWorldsLabel || 'Kişisel Harita Tam Derece Açısı',
   };

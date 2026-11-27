@@ -2387,6 +2387,17 @@ export function generatePersonalTransitOverview(
       }))
     : [];
 
+  // 3. Harita: Zihin Alemi (Beriyah / 9. Harmonik Navamsa Haritası) Hesaplaması: Boylam * 9 (mod 360)
+  const shiftBeriyah = (lon: number) => ((lon * 9) % 360 + 360) % 360;
+  const beriyahPlanets: AstroPoint[] = natalPlanets.map(p => ({
+    ...p,
+    longitude: shiftBeriyah(p.longitude),
+  }));
+  const beriyahHouses: AstroPoint[] = natalHouses.map(h => ({
+    ...h,
+    longitude: shiftBeriyah(h.longitude),
+  }));
+
   // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone - 2026 Presesyonlu Boylamlar)
   const ESOTERIC_FIXED_STARS: Array<{
     name: string;
@@ -2457,6 +2468,7 @@ export function generatePersonalTransitOverview(
   let hasPowerActivation = false;
   let assiahActive = false;
   let yetzirahActive = false;
+  let beriyahActive = false;
   let primaryChartBadgeLabel = '';
   const triggeredPlanetsSet = new Set<string>();
   const triggeredHousesSet = new Set<number>();
@@ -2551,7 +2563,7 @@ export function generatePersonalTransitOverview(
   ]);
 
   interface EsotericExactHit {
-    chartWorld: 'ASSIAH' | 'YETZIRAH';
+    chartWorld: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH';
     chartWorldLabel: string;
     tPlanet: AstroPoint;
     nPlanet: AstroPoint;
@@ -2673,6 +2685,43 @@ export function generatePersonalTransitOverview(
             aspectType: aDef.type,
             isHarmonious: isHarm,
             minOrb: checkDrac.minOrb,
+          });
+        }
+      }
+    }
+
+    // C2) 3. Harita: Zihin Alemi (Beriyah - 9. Harmonik Navamsa Haritası) Esas Açılar (0°, 90°, 180° + Kişisel Gezegen 120°)
+    for (const bObj of beriyahPlanets) {
+      if (!['Güneş', 'Ay', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn'].includes(bObj.name)) continue;
+      for (const aDef of zicAspectDefs) {
+        if (aDef.angle === 60) continue;
+        if (aDef.angle === 120 && !isPersonalTransit) continue;
+        const checkBer = checkExactCulminationOnDay(
+          (d) => getZicEclipticLonAt(tName, d),
+          () => bObj.longitude,
+          aDef.angle,
+          dayStart,
+          dayNoon,
+          dayEnd,
+          prevNoon,
+          nextNoon
+        );
+        if (checkBer.culminates) {
+          const tHouse = tObj.house || getHouseFromLongitude(tObj.longitude, natalHouses);
+          const bHouse = bObj.house || getHouseFromLongitude(bObj.longitude, beriyahHouses);
+          const isHarm =
+            aDef.harm &&
+            !(aDef.type === 'Kavuşum' && ['Mars', 'Satürn', 'Plüton'].includes(tName));
+          exactHits.push({
+            chartWorld: 'BERIYAH',
+            chartWorldLabel: '3. Zihin Haritası (Beriyah / 9. Harmonik)',
+            tPlanet: tObj,
+            nPlanet: bObj,
+            tHouse,
+            nHouse: bHouse,
+            aspectType: aDef.type,
+            isHarmonious: isHarm,
+            minOrb: checkBer.minOrb,
           });
         }
       }
@@ -2831,6 +2880,10 @@ export function generatePersonalTransitOverview(
   for (const hit of exactHits) {
     if (hit.chartWorld === 'ASSIAH') assiahActive = true;
     if (hit.chartWorld === 'YETZIRAH') yetzirahActive = true;
+    if (hit.chartWorld === 'BERIYAH') {
+      beriyahActive = true;
+      hasHighSpiritualVoltage = true;
+    }
     if (!primaryChartBadgeLabel) {
       primaryChartBadgeLabel = hit.chartWorldLabel;
     }
@@ -2996,11 +3049,21 @@ export function generatePersonalTransitOverview(
         ? `★ Sabit Yıldız (${fixedStarName.split(' (')[0]})`
         : '';
 
+    const activeWorldParts: string[] = [];
+    if (assiahActive) activeWorldParts.push('1. Beden (Assiah)');
+    if (yetzirahActive) activeWorldParts.push('2. Ruh (Drakonik)');
+    if (beriyahActive) activeWorldParts.push('3. Zihin (Beriyah)');
+
     const baseWorldLabel = isLunationDay
       ? primaryChartBadgeLabel || '1. Beden & 2. Ruh Haritası'
-      : assiahActive && yetzirahActive
-      ? '1. Beden & 2. Ruh Haritası'
-      : primaryChartBadgeLabel || (assiahActive ? '1. Beden Haritası (Assiah)' : '2. Ruh Haritası (Drakonik)');
+      : activeWorldParts.length > 1
+      ? `${activeWorldParts.join(' & ')} Haritası`
+      : primaryChartBadgeLabel ||
+        (assiahActive
+          ? '1. Beden Haritası (Assiah)'
+          : yetzirahActive
+          ? '2. Ruh Haritası (Drakonik / Yetzirah)'
+          : '3. Zihin Haritası (Beriyah / 9. Harmonik)');
 
     const activeWorldsLabel =
       fixedStarSummaryBadge && !baseWorldLabel.includes('Sabit Yıldız')
@@ -3196,7 +3259,7 @@ export interface ActiveChartScheduleDayItem {
   monthIndex: number;
   year: number;
   weekdayTr: string;
-  worldCode: 'ASSIAH' | 'YETZIRAH' | 'BOTH' | 'REST';
+  worldCode: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST';
   worldBadgeLabel: string;
   triggerSummary: string;
   activeChakrasText: string;
@@ -3310,6 +3373,12 @@ export function scanActiveChartScheduleRange(
       }))
     : [];
 
+  const shiftBeriyah = (lon: number) => ((lon * 9) % 360 + 360) % 360;
+  const beriyahPlanets: AstroPoint[] = natalPlanets.map((p) => ({
+    ...p,
+    longitude: shiftBeriyah(p.longitude),
+  }));
+
   const allowedNatalTargets = new Set([
     'Güneş', 'Ay', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn',
     'Uranüs', 'Neptün', 'Plüton', 'Kiron', 'Lilith', 'Vertex (Vx)',
@@ -3353,9 +3422,10 @@ export function scanActiveChartScheduleRange(
 
     let assiahActive = false;
     let yetzirahActive = false;
+    let beriyahActive = false;
     let isLunationDay = false;
     let primaryBadge = '';
-    const triggers: Array<{ orb: number; label: string; world: 'ASSIAH' | 'YETZIRAH' | 'BOTH'; chakras: string[] }> = [];
+    const triggers: Array<{ orb: number; label: string; world: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH'; chakras: string[] }> = [];
 
     // 1) Yeniay / Dolunay Kontrolü
     const moonArr = lonTable['Ay'];
@@ -3462,6 +3532,29 @@ export function scanActiveChartScheduleRange(
         }
       }
 
+      // 3. Harita: Beriyah / Zihin Haritası (9. Harmonik Navamsa)
+      for (const bObj of beriyahPlanets) {
+        if (!['Güneş', 'Ay', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn'].includes(bObj.name)) continue;
+        const bLon = bObj.longitude;
+        for (const aDef of zicAspectDefs) {
+          if (aDef.angle === 60) continue;
+          if (aDef.angle === 120 && !isPersonalTransit) continue;
+          const chkB = checkFastCulmination(l1Prev, l1Start, l1Noon, l1End, l1Next, bLon, bLon, bLon, bLon, bLon, aDef.angle);
+          if (chkB.culminates) {
+            beriyahActive = true;
+            if (!primaryBadge) primaryBadge = '3. Zihin Haritası (Beriyah / 9. Harmonik)';
+            const bChk = resolveChakraForPlanetOrSign(bObj.name, getSignFromLon(bLon));
+            const tChk = resolveChakraForPlanetOrSign(tName, getSignFromLon(l1Noon));
+            triggers.push({
+              orb: chkB.minOrb,
+              label: `${tName} ${aDef.symbol} Beriyah ${bObj.name} (3. Zihin)`,
+              world: 'BERIYAH',
+              chakras: Array.from(new Set([bChk.shortName.replace(/^\d+\.\s*/, ''), tChk.shortName.replace(/^\d+\.\s*/, '')])),
+            });
+          }
+        }
+      }
+
       // Sabit Yıldızlar (Yalnızca Tam 0°00' Zirve Günü • ±X Gün Etki Süresi Notuyla)
       if (isPersonalTransit) {
         const windowDays =
@@ -3521,17 +3614,25 @@ export function scanActiveChartScheduleRange(
 
     triggers.sort((a, b) => a.orb - b.orb);
 
-    let worldCode: 'ASSIAH' | 'YETZIRAH' | 'BOTH' | 'REST' = 'REST';
+    let worldCode: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST' = 'REST';
     let worldBadgeLabel = '🌿 Doğal Akış (Sushumna)';
-    if (assiahActive && yetzirahActive) {
+    const activeParts: string[] = [];
+    if (assiahActive) activeParts.push('1. Beden');
+    if (yetzirahActive) activeParts.push('2. Ruh');
+    if (beriyahActive) activeParts.push('3. Zihin');
+
+    if (activeParts.length > 1) {
       worldCode = 'BOTH';
-      worldBadgeLabel = isLunationDay ? primaryBadge : '1. Beden & 2. Ruh Haritası';
+      worldBadgeLabel = isLunationDay ? primaryBadge : `${activeParts.join(' & ')} Haritası`;
     } else if (assiahActive) {
       worldCode = 'ASSIAH';
       worldBadgeLabel = primaryBadge || '1. Beden Haritası (Assiah)';
     } else if (yetzirahActive) {
       worldCode = 'YETZIRAH';
       worldBadgeLabel = primaryBadge || '2. Ruh Haritası (Drakonik / Yetzirah)';
+    } else if (beriyahActive) {
+      worldCode = 'BERIYAH';
+      worldBadgeLabel = primaryBadge || '3. Zihin Haritası (Beriyah / 9. Harmonik)';
     }
 
     const allChakras = Array.from(new Set(triggers.flatMap((t) => t.chakras))).slice(0, 3);

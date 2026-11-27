@@ -74,13 +74,13 @@ export default function SevenLayersDailyGuidePage() {
   const [transitData, setTransitData] = useState<TransitChartData | null>(null);
   const [showFullHoraTable, setShowFullHoraTable] = useState(false);
 
-  // Aylık / Yıllık Aktif Harita Takvimi (1. Beden Haritası vs 2. Ruh Haritası vs Doğal Akış)
+  // Aylık / Yıllık Aktif Harita Takvimi (1. Beden Haritası vs 2. Ruh Haritası vs 3. Zihin Haritası vs Doğal Akış)
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
   const [scheduleMode, setScheduleMode] = useState<'month' | 'year'>('month');
   const [scheduleYear, setScheduleYear] = useState<number>(() => today.getFullYear());
   const [scheduleMonth0, setScheduleMonth0] = useState<number>(() => today.getMonth());
   const [scheduleFilter, setScheduleFilter] = useState<
-    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BOTH' | 'REST'
+    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST'
   >('ALL');
 
   // Canlı Frekans Çalar (Web Audio)
@@ -310,15 +310,17 @@ export default function SevenLayersDailyGuidePage() {
   const scheduleCounts = useMemo(() => {
     let assiah = 0;
     let yetzirah = 0;
+    let beriyah = 0;
     let both = 0;
     let rest = 0;
     for (const it of scheduleItems) {
       if (it.worldCode === 'ASSIAH') assiah++;
       else if (it.worldCode === 'YETZIRAH') yetzirah++;
+      else if (it.worldCode === 'BERIYAH') beriyah++;
       else if (it.worldCode === 'BOTH') both++;
       else rest++;
     }
-    return { assiah, yetzirah, both, rest, total: scheduleItems.length };
+    return { assiah, yetzirah, beriyah, both, rest, total: scheduleItems.length };
   }, [scheduleItems]);
 
   const filteredScheduleItems = useMemo(() => {
@@ -368,6 +370,23 @@ export default function SevenLayersDailyGuidePage() {
     if (isBreathingActive) {
       setIsBreathingActive(false);
       return;
+    }
+    setBreathPhase('INHALE');
+    setBreathSecondsLeft(dailyGuide.breathGuide.inhaleSec);
+    setBreathRound(1);
+    setIsBreathingActive(true);
+  };
+
+  const toggleHolisticSession = () => {
+    if (!dailyGuide) return;
+    const primaryHz = dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528;
+    if (isBreathingActive && playingChakraHz !== null) {
+      setIsBreathingActive(false);
+      stopWebChakraAudio();
+      return;
+    }
+    if (playingChakraHz !== primaryHz) {
+      toggleWebChakraHz(primaryHz);
     }
     setBreathPhase('INHALE');
     setBreathSecondsLeft(dailyGuide.breathGuide.inhaleSec);
@@ -776,11 +795,11 @@ export default function SevenLayersDailyGuidePage() {
               </div>
             </div>
 
-            {/* 5'li Ezoterik Reçete Özeti (Çakra • Nefes • Topraklanma • Gezegen Saati • Renk) & 4 Adımlı Plan */}
+            {/* 8'li Ezoterik Reçete Özeti (Çakra • Nefes • Topraklanma • Gezegen Saati • Renk • Yön/Geometri • Mudra/Mantra • Kristal/Aroma) & 4 Adımlı Plan */}
             <div className="bg-gradient-to-br from-[#D4AF37]/15 via-black/60 to-[#0EA5E9]/10 border border-[#D4AF37]/40 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-black uppercase tracking-wider text-[#FDE68A] flex items-center gap-2">
-                  <Sparkles size={15} /> GÜNÜN 5&apos;Lİ EZOTERİK REÇETESİ & UYGULAMA PLANI ({appliedDateStr})
+                  <Sparkles size={15} /> GÜNÜN 8&apos;Lİ EZOTERİK REÇETESİ & UYGULAMA PLANI ({appliedDateStr})
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/10 text-white border border-white/15">
@@ -911,7 +930,11 @@ export default function SevenLayersDailyGuidePage() {
                       }`}
                     >
                       ⚡ Sadece Aktif Haritalı Günler (
-                      {scheduleCounts.assiah + scheduleCounts.yetzirah + scheduleCounts.both})
+                      {scheduleCounts.assiah +
+                        scheduleCounts.yetzirah +
+                        scheduleCounts.beriyah +
+                        scheduleCounts.both}
+                      )
                     </button>
                     <button
                       type="button"
@@ -937,6 +960,17 @@ export default function SevenLayersDailyGuidePage() {
                     </button>
                     <button
                       type="button"
+                      onClick={() => setScheduleFilter('BERIYAH')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                        scheduleFilter === 'BERIYAH'
+                          ? 'bg-indigo-400 text-black border-indigo-400'
+                          : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
+                      }`}
+                    >
+                      3. Zihin Haritası (Beriyah): {scheduleCounts.beriyah} Gün
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => setScheduleFilter('BOTH')}
                       className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
                         scheduleFilter === 'BOTH'
@@ -944,7 +978,7 @@ export default function SevenLayersDailyGuidePage() {
                           : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35 hover:bg-cyan-500/25'
                       }`}
                     >
-                      1. Beden & 2. Ruh Birlikte: {scheduleCounts.both} Gün
+                      Çoklu Harita Birlikte: {scheduleCounts.both} Gün
                     </button>
                     <button
                       type="button"
@@ -973,6 +1007,8 @@ export default function SevenLayersDailyGuidePage() {
                             ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
                             : item.worldCode === 'YETZIRAH'
                             ? 'bg-purple-500/20 text-purple-200 border-purple-400/50'
+                            : item.worldCode === 'BERIYAH'
+                            ? 'bg-indigo-500/20 text-indigo-200 border-indigo-400/50'
                             : item.worldCode === 'BOTH'
                             ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/50'
                             : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
@@ -1022,8 +1058,8 @@ export default function SevenLayersDailyGuidePage() {
                 </div>
               )}
 
-              {/* 5'li Hızlı Reçete Şeridi */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              {/* 8'li Hızlı Reçete Şeridi (4x2 Grid) */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                 <div className="bg-black/60 border border-[#D4AF37]/35 rounded-2xl p-3">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#D4AF37] block">
                     1. Aktif Çakra Devresi
@@ -1061,7 +1097,7 @@ export default function SevenLayersDailyGuidePage() {
                   </span>
                 </div>
 
-                <div className="bg-black/60 border border-rose-500/35 rounded-2xl p-3 col-span-2 sm:col-span-1">
+                <div className="bg-black/60 border border-rose-500/35 rounded-2xl p-3">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-300 block">
                     5. Günün Renk Rezonansı
                   </span>
@@ -1074,6 +1110,33 @@ export default function SevenLayersDailyGuidePage() {
                       {dailyGuide.fivePillarSummary.colorSummary}
                     </span>
                   </div>
+                </div>
+
+                <div className="bg-black/60 border border-teal-500/35 rounded-2xl p-3">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-300 block">
+                    6. Meditasyon Yönü & Geometri
+                  </span>
+                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
+                    🧭 {dailyGuide.fivePillarSummary.directionGeometrySummary}
+                  </span>
+                </div>
+
+                <div className="bg-black/60 border border-purple-500/35 rounded-2xl p-3">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300 block">
+                    7. Mudra & Bija Mantra
+                  </span>
+                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
+                    🤲 {dailyGuide.fivePillarSummary.mudraMantraSummary}
+                  </span>
+                </div>
+
+                <div className="bg-black/60 border border-indigo-500/35 rounded-2xl p-3">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300 block">
+                    8. Doğal Taş & Tütsü
+                  </span>
+                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
+                    💎 {dailyGuide.fivePillarSummary.crystalAromaSummary}
+                  </span>
                 </div>
               </div>
 
@@ -1400,20 +1463,41 @@ export default function SevenLayersDailyGuidePage() {
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={toggleBreathTimer}
-                    className={`w-full py-3 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                      isBreathingActive
-                        ? 'bg-red-500/20 border border-red-500 text-red-300'
-                        : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
-                    }`}
-                  >
-                    {isBreathingActive ? <Square size={14} /> : <Play size={14} />}
-                    <span>
-                      {isBreathingActive ? 'Nefes Sayacını Durdur' : 'Canlı Nefes Sayacını Başlat'}
-                    </span>
-                  </button>
+                  <div className="w-full space-y-2">
+                    <button
+                      type="button"
+                      onClick={toggleBreathTimer}
+                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                        isBreathingActive
+                          ? 'bg-red-500/20 border border-red-500 text-red-300'
+                          : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
+                      }`}
+                    >
+                      {isBreathingActive ? <Square size={14} /> : <Play size={14} />}
+                      <span>
+                        {isBreathingActive ? 'Nefes Sayacını Durdur' : 'Sadece Nefes Sayacını Başlat'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={toggleHolisticSession}
+                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${
+                        isBreathingActive && playingChakraHz !== null
+                          ? 'bg-red-500/20 border-red-500 text-red-300'
+                          : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37]/60 text-[#FDE68A]'
+                      }`}
+                    >
+                      <Volume2 size={14} />
+                      <span>
+                        {isBreathingActive && playingChakraHz !== null
+                          ? 'Bütünsel Seansı (Ses + Nefes) Durdur'
+                          : `🧘 Bütünsel Seans (${
+                              dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
+                            } Hz + Nefes) Başlat`}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
