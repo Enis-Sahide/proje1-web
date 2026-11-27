@@ -2473,11 +2473,12 @@ export function generatePersonalTransitOverview(
   // Alice Bailey (Esoteric Astrology), İshak Luria & Dane Rudhyar kuralı: Merkezde Güneş vardır, Evler ve Ay yoktur.
   const atziluthPlanets: AstroPoint[] = computeNatalAtziluthPlanets(natalBirthDate, natalPlanets);
 
-  // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone - 2026 Presesyonlu Boylamlar)
+  // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone - 2026 Presesyonlu Boylamlar & Ptolemy/Robson Kadir Işık Küresi)
   const ESOTERIC_FIXED_STARS: Array<{
     name: string;
     lon: number;
     chakraId: number;
+    starOrbDeg: number; // 1. Kadir Kraliyet Yıldızları & Sirius = 2.6° (±3 gün Güneş), Spica = 2.0° (±2 gün), Alcyone = 1.5° (±2 gün)
     desc: string;
     howToEvaluate: string;
   }> = [
@@ -2485,6 +2486,7 @@ export function generatePersonalTransitOverview(
       name: 'Alcyone (Pleiades)',
       lon: 60.35,
       chakraId: 6,
+      starOrbDeg: 1.6,
       desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı',
       howToEvaluate: 'Rüyalarınızı, sezgisel vizyonlarınızı ve içsel rehberliği kaydetmek; yargısız gözlemde kalmak için değerlendirin.',
     },
@@ -2492,6 +2494,7 @@ export function generatePersonalTransitOverview(
       name: 'Aldebaran (Kraliyet Yıldızı)',
       lon: 70.65,
       chakraId: 5,
+      starOrbDeg: 2.6,
       desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü',
       howToEvaluate: 'Bugün sözlerinizde, anlaşmalarınızda ve niyetlerinizde %100 dürüstlük ve hakkaniyet sınavındasınız; doğrulukla atılan adım büyük başarı getirir.',
     },
@@ -2499,6 +2502,7 @@ export function generatePersonalTransitOverview(
       name: 'Sirius (İlahi Güneş)',
       lon: 104.45,
       chakraId: 6,
+      starOrbDeg: 2.8,
       desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon',
       howToEvaluate: 'Küçük dünyevi adımlarınızın bile kolektif ve kadersel büyük sonuçlar doğuracağı yüksek bir dua, şifa ve kader yazımı kapısıdır.',
     },
@@ -2506,6 +2510,7 @@ export function generatePersonalTransitOverview(
       name: 'Regulus (Kraliyet Yıldızı)',
       lon: 150.20,
       chakraId: 4,
+      starOrbDeg: 2.6,
       desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade',
       howToEvaluate: 'Kibir, öç alma ve güç gösterisinden tamamen uzak durup alçakgönüllü ve adil liderlikle kalp merkezinde kalın.',
     },
@@ -2513,6 +2518,7 @@ export function generatePersonalTransitOverview(
       name: 'Spica',
       lon: 204.20,
       chakraId: 6,
+      starOrbDeg: 2.0,
       desc: 'İlahi Armağan & Yüksek İdrak',
       howToEvaluate: 'Sanatsal üretim, ilahi koruma, zarafet ve ruhsal/maddi bereket niyetlerinizi mühürlemek için en uğurlu yıldız kapısıdır.',
     },
@@ -2520,6 +2526,7 @@ export function generatePersonalTransitOverview(
       name: 'Antares (Kraliyet Yıldızı)',
       lon: 250.15,
       chakraId: 1,
+      starOrbDeg: 2.6,
       desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya',
       howToEvaluate: 'Takıntı, aşırılık ve yıkıcı tutkuları durdurup gölgeyi saf yaşam enerjisine ve ruhsal cesarete dönüştürme sınavıdır.',
     },
@@ -2527,10 +2534,28 @@ export function generatePersonalTransitOverview(
       name: 'Fomalhaut (Kraliyet Yıldızı)',
       lon: 334.25,
       chakraId: 7,
+      starOrbDeg: 2.6,
       desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon',
       howToEvaluate: 'Maddi hırs uğruna ruhsal ideallerinizden taviz vermeyin; saf niyet, rüya ve manevi vizyon çalışmalarını derinleştirin.',
     },
   ];
+
+  const getFixedStarEffectWindowDays = (planetName: string, starOrbDeg: number): number => {
+    if (planetName.includes('Satürn')) return 14;
+    if (planetName.includes('Jüpiter')) return 7;
+    if (planetName.includes('Mars')) return starOrbDeg >= 2.5 ? 5 : 3;
+    if (planetName.includes('Güneş') || planetName.includes('Dünya')) return starOrbDeg >= 2.5 ? 3 : 2;
+    // Merkür ve Venüs (daha hızlı hareket: ~1.25° - 1.5°/gün)
+    return starOrbDeg >= 2.5 ? 2 : 1;
+  };
+
+  const getAspectEffectWindowDays = (planetName: string): number => {
+    if (['Uranüs', 'Neptün', 'Plüton'].some(p => planetName.includes(p))) return 7;
+    if (['Jüpiter', 'Satürn'].some(p => planetName.includes(p))) return 5;
+    if (planetName.includes('Mars')) return 3;
+    if (planetName.includes('Güneş') || planetName.includes('Dünya')) return 2;
+    return 1; // Merkür, Venüs
+  };
 
   let isLunationDay = false;
   let lunationType: 'Yeniay' | 'Dolunay' | null = null;
@@ -2587,11 +2612,11 @@ export function generatePersonalTransitOverview(
       const signChk = resolveChakraForPlanetOrSign('', tMoon.sign);
       triggeredPlanetsSet.add(houseChk.rulingPlanetTr);
       triggeredPlanetsSet.add(signChk.rulingPlanetTr);
-      primaryChartBadgeLabel = `${tMoon.sign} ${lunationType}ı (${moonHouse}. Ev: ${houseArea})`;
+      primaryChartBadgeLabel = `${tMoon.sign} ${lunationType}ı (${moonHouse}. Ev: ${houseArea} • ±3 Gün Etkili)`;
 
       addChakraFocus(houseChk, {
-        planetSource: `${tMoon.sign} ${lunationType}ı • ${moonHouse}. Ev (${houseArea}) [1. Beden & 2. Ruh Haritası]`,
-        reason: `Bugün ${tMoon.sign} burcunda gerçekleşen ${lunationType} doğrudan ${moonHouse}. Evinizde (${houseArea}) tam zirve yapıyor; bu yaşam alanının doğal merkezi olan ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor.`,
+        planetSource: `${tMoon.sign} ${lunationType}ı • ${moonHouse}. Ev (${houseArea}) [1. Beden & 2. Ruh Haritası • ±3 Gün Etkili]`,
+        reason: `Bugün ${tMoon.sign} burcunda gerçekleşen ${lunationType} doğrudan ${moonHouse}. Evinizde (${houseArea}) tam zirve yapıyor; bu yaşam alanının doğal merkezi olan ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor. ⏳ Etki Penceresi: ${lunationType} kapısı bugün tam zirvededir ve ±3 gün boyunca (toplam 7 gün) aktif rezonansını sürdürür.`,
         transitPlanet: lunationType,
         natalPlanet: `${moonHouse}. Ev`,
         aspectType: isFullMoon ? 'Karşıt' : 'Kavuşum',
@@ -2866,14 +2891,7 @@ export function generatePersonalTransitOverview(
           hasFixedStarHit = true;
           if (!fixedStarName) fixedStarName = star.name;
           const shortStar = star.name.split(' (')[0];
-          const windowDays =
-            tName === 'Satürn'
-              ? 10
-              : tName === 'Jüpiter'
-              ? 5
-              : tName === 'Mars'
-              ? 2
-              : 1;
+          const windowDays = getFixedStarEffectWindowDays(tName, star.starOrbDeg);
           const totalWindowDays = windowDays * 2 + 1;
           const pairTag = `${tName} ☌ ${shortStar} • ±${windowDays} Gün Etkili`;
           if (!matchedFixedStarLabels.includes(pairTag)) {
@@ -3059,11 +3077,12 @@ export function generatePersonalTransitOverview(
         : '';
 
     // Birincil: Tetiklenen Ev veya Natal Gezegen Çakrası
+    const hitWindowDays = getAspectEffectWindowDays(tName);
     addChakraFocus(nChk, {
-      planetSource: `${hit.chartWorldLabel}: ${tName} – ${nName} ${hit.aspectType} (${hit.nHouse}. Ev: ${areaName})`,
+      planetSource: `${hit.chartWorldLabel}: ${tName} – ${nName} ${hit.aspectType} (${hit.nHouse}. Ev: ${areaName} • ±${hitWindowDays} Gün Etkili)`,
       reason: hit.isHarmonious
-        ? `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00') uyumlu ${hit.aspectType} açısında; ${nChk.shortName} (${nChk.hz} Hz) merkeziniz aktive oluyor.${worldActivationGuide}`
-        : `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00') ${hit.aspectType} sınavında; ${nChk.shortName} (${nChk.hz} Hz) merkezinizi gözlemci kalarak dengeleyin.${worldActivationGuide}`,
+        ? `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00' Zirve • ±${hitWindowDays} gün etkili) uyumlu ${hit.aspectType} açısında; ${nChk.shortName} (${nChk.hz} Hz) merkeziniz aktive oluyor.${worldActivationGuide}`
+        : `[${hit.chartWorldLabel}] ${hit.nHouse}. Evinizdeki (${areaName}) ${nName}, bugün ${tName} ile tam derecede (0°00' Zirve • ±${hitWindowDays} gün etkili) ${hit.aspectType} sınavında; ${nChk.shortName} (${nChk.hz} Hz) merkezinizi gözlemci kalarak dengeleyin.${worldActivationGuide}`,
       transitPlanet: tName,
       natalPlanet: nName,
       aspectType: hit.aspectType,
@@ -3543,15 +3562,23 @@ export function scanActiveChartScheduleRange(
     { angle: 180, type: 'Karşıt', symbol: '☍' },
   ];
 
-  const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number }> = [
-    { name: 'Alcyone', lon: 60.35, chakraId: 6 },
-    { name: 'Aldebaran', lon: 70.65, chakraId: 5 },
-    { name: 'Sirius', lon: 104.45, chakraId: 6 },
-    { name: 'Regulus', lon: 150.20, chakraId: 4 },
-    { name: 'Spica', lon: 204.20, chakraId: 6 },
-    { name: 'Antares', lon: 250.15, chakraId: 1 },
-    { name: 'Fomalhaut', lon: 334.25, chakraId: 7 },
+  const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number; starOrbDeg: number }> = [
+    { name: 'Alcyone', lon: 60.35, chakraId: 6, starOrbDeg: 1.6 },
+    { name: 'Aldebaran', lon: 70.65, chakraId: 5, starOrbDeg: 2.6 },
+    { name: 'Sirius', lon: 104.45, chakraId: 6, starOrbDeg: 2.8 },
+    { name: 'Regulus', lon: 150.20, chakraId: 4, starOrbDeg: 2.6 },
+    { name: 'Spica', lon: 204.20, chakraId: 6, starOrbDeg: 2.0 },
+    { name: 'Antares', lon: 250.15, chakraId: 1, starOrbDeg: 2.6 },
+    { name: 'Fomalhaut', lon: 334.25, chakraId: 7, starOrbDeg: 2.6 },
   ];
+
+  const getStarWindowDays = (planetName: string, starOrbDeg: number): number => {
+    if (planetName === 'Satürn') return 14;
+    if (planetName === 'Jüpiter') return 7;
+    if (planetName === 'Mars') return starOrbDeg >= 2.5 ? 5 : 3;
+    if (planetName === 'Güneş') return starOrbDeg >= 2.5 ? 3 : 2;
+    return starOrbDeg >= 2.5 ? 2 : 1;
+  };
 
   const results: ActiveChartScheduleDayItem[] = [];
   void baseStartUtc;
@@ -3736,20 +3763,13 @@ export function scanActiveChartScheduleRange(
         }
       }
 
-      // Sabit Yıldızlar (Yalnızca Tam 0°00' Zirve Günü • ±X Gün Etki Süresi Notuyla)
+      // Sabit Yıldızlar (Yalnızca Tam 0°00' Zirve Günü • Yıldız Kadir Derecesi ve Gezegen Hızına Göre ±X Gün Etki Süresi Notuyla)
       if (isPersonalTransit) {
-        const windowDays =
-          tName === 'Satürn'
-            ? 10
-            : tName === 'Jüpiter'
-            ? 5
-            : tName === 'Mars'
-            ? 2
-            : 1;
         for (const star of ESOTERIC_FIXED_STARS) {
           const sLon = star.lon;
           const chkS = checkFastCulmination(l1Prev, l1Start, l1Noon, l1End, l1Next, sLon, sLon, sLon, sLon, sLon, 0);
           if (chkS.culminates) {
+            const windowDays = getStarWindowDays(tName, star.starOrbDeg);
             assiahActive = true;
             if (!primaryBadge) primaryBadge = `1. Beden Haritası & ★ Sabit Yıldız (${star.name} • ±${windowDays} Gün)`;
             const sChk = CHAKRA_CATALOG[star.chakraId];
