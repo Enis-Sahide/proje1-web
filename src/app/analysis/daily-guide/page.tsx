@@ -31,6 +31,7 @@ import {
   generate7LayersDailyGuide,
   SevenLayersDailyGuideReport,
   GuidePlanetaryHourSlot,
+  ConsciousnessPracticeMode,
 } from '@/features/astrology/engine/DailyRitualGuideEngine';
 import {
   scanActiveChartScheduleRange,
@@ -82,6 +83,7 @@ export default function SevenLayersDailyGuidePage() {
   const [scheduleFilter, setScheduleFilter] = useState<
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
+  const [consciousnessMode, setConsciousnessMode] = useState<ConsciousnessPracticeMode>('AUTO');
 
   // Canlı Frekans Çalar (Web Audio)
   const [playingChakraHz, setPlayingChakraHz] = useState<number | null>(null);
@@ -286,8 +288,9 @@ export default function SevenLayersDailyGuidePage() {
       lon: activeCity?.lon ?? 28.9784,
       cityName: activeCity?.name || 'İstanbul',
       natalBirthDate: `${natalDateStr}T${natalTimeStr || '12:00'}:00`,
+      consciousnessMode,
     });
-  }, [transitData, appliedDateStr, appliedTimeStr, cityKey, transitCityKey, natalDateStr, natalTimeStr]);
+  }, [transitData, appliedDateStr, appliedTimeStr, cityKey, transitCityKey, natalDateStr, natalTimeStr, consciousnessMode]);
 
   const scheduleItems: ActiveChartScheduleDayItem[] = useMemo(() => {
     if (!transitData || !showSchedulePanel) return [];
@@ -824,6 +827,67 @@ export default function SevenLayersDailyGuidePage() {
                     </span>
                     {showSchedulePanel ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                   </button>
+                </div>
+              </div>
+
+              {/* KABALİSTİK KAP (KELİ) & KİŞİSEL FREKANS SEVİYESİ ADAPTASYON SEÇİCİSİ */}
+              <div className="bg-black/60 border border-white/10 rounded-2xl p-4 space-y-3">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37] block">
+                      🎚️ ŞU ANKİ FREKANS & BİLİNÇ SEVİYENİZE GÖRE REÇETE ADAPTASYONU (ŞEVİRAT HA-KELİM GÜVENLİĞİ)
+                    </span>
+                    <p className="text-xs text-gray-300 mt-0.5">
+                      Stresli/duygu üreten haldeyken yüksek harita yüklemesi yapmak sinir sistemini yorar; yüksek gözlemci bilincindeyken ise sığ dengeleme etkisiz kalır. Şu anki durumunuzu seçin:
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setConsciousnessMode('AUTO')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                        consciousnessMode === 'AUTO'
+                          ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
+                          : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                      }`}
+                    >
+                      ⚖️ Haritanın Doğal Modu
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConsciousnessMode('GROUNDING_SHIELD')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                        consciousnessMode === 'GROUNDING_SHIELD'
+                          ? 'bg-emerald-400 text-black border-emerald-400'
+                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
+                      }`}
+                    >
+                      🛡️ 1. Beden & Duygu Dengeleme (Stres/Yorgunluk Kalkanı)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConsciousnessMode('QUANTUM_ASCENSION')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
+                        consciousnessMode === 'QUANTUM_ASCENSION'
+                          ? 'bg-indigo-400 text-black border-indigo-400'
+                          : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
+                      }`}
+                    >
+                      ⚡ 2. Üst Bilinç & Sıçrama (3. Zihin / 4. Kudret)
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  className={`rounded-xl p-3 text-xs leading-relaxed border ${
+                    consciousnessMode === 'GROUNDING_SHIELD'
+                      ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                      : consciousnessMode === 'QUANTUM_ASCENSION'
+                      ? 'bg-indigo-500/10 border-indigo-500/35 text-indigo-200'
+                      : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#FDE68A]'
+                  }`}
+                >
+                  {dailyGuide.fivePillarSummary.frequencySafetyAlert}
                 </div>
               </div>
 

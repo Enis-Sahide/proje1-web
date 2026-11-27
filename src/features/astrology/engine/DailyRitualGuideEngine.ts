@@ -92,6 +92,8 @@ export interface CrystalAromaSection {
   dailyRitualChecklist: string[];
 }
 
+export type ConsciousnessPracticeMode = 'AUTO' | 'GROUNDING_SHIELD' | 'QUANTUM_ASCENSION';
+
 export interface FivePillarDailySummary {
   activeChakrasSummary: string;
   breathTypeSummary: string;
@@ -103,6 +105,8 @@ export interface FivePillarDailySummary {
   mudraMantraSummary: string;
   crystalAromaSummary: string;
   activeWorldsSummary: string;
+  consciousnessModeApplied: ConsciousnessPracticeMode;
+  frequencySafetyAlert: string;
 }
 
 export interface SevenLayersDailyGuideReport {
@@ -719,6 +723,7 @@ export function generate7LayersDailyGuide(params: {
   lon: number;
   cityName: string;
   natalBirthDate?: Date | string;
+  consciousnessMode?: ConsciousnessPracticeMode;
 }): SevenLayersDailyGuideReport | null {
   const {
     transitPlanets,
@@ -731,6 +736,7 @@ export function generate7LayersDailyGuide(params: {
     lon,
     cityName,
     natalBirthDate,
+    consciousnessMode = 'AUTO',
   } = params;
 
   const personalOverview = generatePersonalTransitOverview(
@@ -743,7 +749,105 @@ export function generate7LayersDailyGuide(params: {
   );
   if (!personalOverview) return null;
 
-  const { chakraPrescription } = personalOverview;
+  const basePrescription = personalOverview.chakraPrescription;
+  let adaptedChakras = [...basePrescription.recommendedChakras];
+  let adaptedBreathType = basePrescription.breathTypeLabel;
+  let adaptedGrounding = basePrescription.groundingDurationLabel;
+  let adaptedColorName = basePrescription.resonanceColorName;
+  let adaptedColorHex = basePrescription.resonanceColorHex;
+  let adaptedColorReason = basePrescription.resonanceColorReason;
+  let adaptedExplanation = basePrescription.explanation;
+
+  const isUpperWorldDay =
+    (basePrescription.activeWorldsLabel || '').includes('3. Zihin') ||
+    (basePrescription.activeWorldsLabel || '').includes('4. Kudret') ||
+    (basePrescription.activeWorldsLabel || '').includes('2. Ruh') ||
+    Boolean(basePrescription.hasFixedStarHit) ||
+    Boolean(basePrescription.isLunationDay);
+
+  let frequencySafetyAlert = '';
+
+  if (basePrescription.mode === 'NATURAL_REST') {
+    frequencySafetyAlert =
+      '🌿 Kabalistik Kap (Keli) Dengesi: Bugün harita katmanlarınızda tam 0°00\' zirve yapan bir gezegen açısı yok. Enerji bedeniniz kendi doğal Sushumna dengesindedir; aşırı yükleme yapmadan hafif dinlenme modunda kalabilirsiniz.';
+  } else if (consciousnessMode === 'GROUNDING_SHIELD') {
+    // 1. Mod: Beden & Duygu Dengeleme (Düşük/Yoğun/Stresli Frekans Güvenlik Kalkanı - Şevirat Ha-Kelim Koruması)
+    adaptedBreathType = '4-4-8 Nefes';
+    adaptedGrounding = '1 saat+ Topraklan (Sinir Sistemi Sigortası)';
+    adaptedColorName = 'Zümrüt Yeşili & Toprak Tonları (Sinir Sistemi Yatıştırıcı)';
+    adaptedColorHex = '#10B981';
+    adaptedColorReason =
+      'Stres, öfke, kaygı veya yorgunluk anlarında üst harita/yüksek voltaj frekanslarının sinir sisteminde kısa devre (baş ağrısı ve gerginlik) yapmasını önlemek için Kalp ve Toprak dengeleyici Zümrüt Yeşili kullanılır.';
+
+    // Kök Çakra (396 Hz) devrede yoksa en başa koruyucu sigorta olarak ekle, aşırı yüksek Taç (963 Hz) tek başınaysa dengele
+    const hasRoot = adaptedChakras.some((c) => c.chakraId === 1);
+    if (!hasRoot) {
+      adaptedChakras.unshift({
+        chakraId: 1,
+        hz: 396,
+        shortName: '1. Kök Çakra',
+        fullName: '1. Katman: Kök Çakra (Muladhara)',
+        color: '#EF4444',
+        rulingPlanetTr: 'Satürn',
+        planetSource: '🛡️ Beden & Duygu Güvenlik Sigortası (Keli / Kap Koruması)',
+        reason:
+          'Seçtiğiniz "Beden & Duygu Dengeleme Modu" gereği, bugünkü göksel akımın sinir sisteminizi yormaması ve duygu/stres üretmemesi için önce 1. Kök Çakra (396 Hz) ile enerjiyi güvenle toprağa bağlıyoruz.',
+        chartWorldBadge: '🛡️ Güvenli Topraklanma Kalkanı',
+      });
+      adaptedChakras = adaptedChakras.slice(0, 4);
+    }
+
+    frequencySafetyAlert =
+      '🛡️ Beden & Duygu Dengeleme Modu Aktif (Şevirat Ha-Kelim / Kap Koruması): Ezoterik yasalara göre stres, öfke, korku veya yorgunluk halindeyken doğrudan üst çakra (3. Göz/Taç) ve uzun nefes tutma yüklemesi yapmak sinir sisteminde aşırı şarj (baş ağrısı, uykusuzluk, tahammülsüzlük) yaratır. Reçeteniz şu an sinir sisteminizi soğutan 4-4-8 Deşarj Nefesi, 396 Hz Kök Sigortası ve Kalp/Toprak dengesine uyarlanmıştır.';
+    adaptedExplanation = `[🛡️ Beden & Duygu Güvenlik Modu] ${basePrescription.explanation} (Not: Bugün yüksek voltajı güvenle topraklamak için nefesiniz 4-4-8 yatıştırıcı moda ve çakra devreniz Kök korumasına alınmıştır.)`;
+  } else if (consciousnessMode === 'QUANTUM_ASCENSION') {
+    // 2. Mod: Üst Bilinç & Kuantum Sıçrama Modu (3. Beriyah & 4. Atziluth Yüksek Frekans Aktivasyonu)
+    adaptedBreathType = 'Pranayama Nefesi';
+    adaptedGrounding = '1 saat+ Topraklan (Yüksek Voltaj Mühürleme)';
+    if (!basePrescription.hasFixedStarHit) {
+      adaptedColorName = 'İndigo / Mor & Altın Işık (Atziluth-Beriyah Üst Bilinç Frekansı)';
+      adaptedColorHex = '#6366F1';
+      adaptedColorReason =
+        'Gözlemci bilincine geçmiş yüksek frekanslı uygulayıcılarda 1. ve 2. harita açılarının bile üst oktavını (3. Zihin ve 4. Kudret yaratım gücünü) çalıştırmak için İndigo/Altın rezonansı kullanılır.';
+    }
+
+    const hasUpperOctave = adaptedChakras.some((c) => c.chakraId === 6 || c.chakraId === 7);
+    if (!hasUpperOctave) {
+      adaptedChakras.push({
+        chakraId: 6,
+        hz: 852,
+        shortName: '6. Üçüncü Göz',
+        fullName: '6. Katman: Üçüncü Göz Çakrası (Ajna)',
+        color: '#6366F1',
+        rulingPlanetTr: 'Jüpiter',
+        planetSource: '⚡ 3. Zihin (Beriyah) & 4. Kudret (Atziluth) Üst Oktav Sıçrama Köprüsü',
+        reason:
+          'Seçtiğiniz "Üst Bilinç & Kuantum Sıçrama Modu" gereği, bugünkü fiziksel/ruhsal açıyı sadece savunma veya sakinleşmeyle harcamayıp doğrudan epifiz (nöron) aktivasyonu ve söz/irade tezahürüne dönüştürmek için 6. Üçüncü Göz (852 Hz) devreye bağlandı.',
+        chartWorldBadge: '⚡ Üst Harita Sıçrama Köprüsü',
+      });
+      adaptedChakras = adaptedChakras.slice(0, 4);
+    }
+
+    frequencySafetyAlert =
+      '⚡ Üst Bilinç & Kuantum Sıçrama Modu Aktif (3. Beriyah & 4. Atziluth Oktavı): Duygu üretmeyi durdurmuş gözlemci bilincindeki uygulayıcılar için sıradan sakinleşme çalışmaları etkisiz kalır. Reçeteniz şu an sağ-sol beyni eşitleyen 4-4-6 Pranayama nefesi, 852/963 Hz Epifiz-Taç üst oktav köprüsü ve doğrudan Söz/Niyet tezahür mührüne yükseltilmiştir. (Uyarı: Uygulama sırasında öfke veya ego tetiklenirse तुरंत 🛡️ Dengeleme Moduna geçin).';
+    adaptedExplanation = `[⚡ Üst Bilinç & Kuantum Sıçrama Modu] ${basePrescription.explanation} (Not: Bugünkü açıyı 3. Zihin ve 4. Kudret haritası frekansında değerlendirmeniz için Pranayama nöron aktivasyonu ve üst çakra köprüsü devreye alınmıştır.)`;
+  } else {
+    // AUTO (Varsayılan Doğal Harita Modu)
+    frequencySafetyAlert = isUpperWorldDay
+      ? '⚖️ Kabalistik Frekans & Kap (Keli) Uyarısı: Bugün haritanızda üst boyut (2. Ruh, 3. Zihin, 4. Kudret veya Sabit Yıldız) kapısı aktif. Eğer bugün kendinizi gergin, öfkeli, kaygılı veya fiziksel olarak yorgun hissediyorsanız bu yüksek frekans sinir sisteminizi yorabilir; yukarıdan "🛡️ 1. Beden & Duygu Dengeleme Modu"nu seçin. Tam gözlemci ve dingin bilincindeyseniz "⚡ 2. Üst Bilinç & Sıçrama Modu" ile tam kapasite çalıştırabilirsiniz.'
+      : '⚖️ Kabalistik Frekans & Kap (Keli) Uyarısı: Bugün 1. Beden (Assiah) haritanız ön planda. Eğer duygu üretmeyen yüksek gözlemci bilincindeyseniz ve bugünkü fiziksel açıyı sığ bırakmayıp üst haritalara (3. Zihin & 4. Kudret) sıçrama için kullanmak istiyorsanız yukarıdan "⚡ 2. Üst Bilinç & Sıçrama Modu"na geçebilirsiniz.';
+  }
+
+  const chakraPrescription: DailyChakraPrescription = {
+    ...basePrescription,
+    recommendedChakras: adaptedChakras,
+    breathTypeLabel: adaptedBreathType,
+    groundingDurationLabel: adaptedGrounding,
+    resonanceColorName: adaptedColorName,
+    resonanceColorHex: adaptedColorHex,
+    resonanceColorReason: adaptedColorReason,
+    explanation: adaptedExplanation,
+  };
   const primaryChkItem = chakraPrescription.recommendedChakras[0];
   const secondaryChkItem = chakraPrescription.recommendedChakras[1];
 
@@ -1016,6 +1120,8 @@ export function generate7LayersDailyGuide(params: {
     crystalAromaSummary: shortCrystalAroma,
     activeWorldsSummary:
       chakraPrescription.activeWorldsLabel || 'Kişisel Harita Tam Derece Açısı',
+    consciousnessModeApplied: consciousnessMode,
+    frequencySafetyAlert,
   };
 
   const crystalAromaGuide: CrystalAromaSection = {
