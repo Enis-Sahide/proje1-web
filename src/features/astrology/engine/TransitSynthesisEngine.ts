@@ -2387,7 +2387,7 @@ export function generatePersonalTransitOverview(
       }))
     : [];
 
-  // Kraliyet & Hermetik (15 Behenian + 4 Kraliyet + Galaktik) Sabit Yıldızları
+  // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone - 2026 Presesyonlu Boylamlar)
   const ESOTERIC_FIXED_STARS: Array<{
     name: string;
     lon: number;
@@ -2396,171 +2396,52 @@ export function generatePersonalTransitOverview(
     howToEvaluate: string;
   }> = [
     {
-      name: 'Alpheratz (Andromeda)',
-      lon: 14.30,
-      chakraId: 1,
-      desc: 'Özgürlük & Yeni Bilinç Kapısı',
-      howToEvaluate: 'Bugün kendinizi kısıtlanmış hissettiğiniz kalıpları kırmak ve cesur bir başlangıç niyeti koymak için değerlendirin.',
-    },
-    {
-      name: 'Mirach (Andromeda)',
-      lon: 44.40,
-      chakraId: 4,
-      desc: 'Kozmik Özgürlük & Sevgi Köprüsü',
-      howToEvaluate: 'İlişkilerde uzlaşma, affetme ve kalp frekansında alıcı-verici denge kurmak için meditasyon yapın.',
-    },
-    {
-      name: 'Algol (Behenian • Medüz Başı)',
-      lon: 56.17,
-      chakraId: 1,
-      desc: 'Gölge Dönüşümü & Kundalini Gücü',
-      howToEvaluate: 'Öfke ve fevri tepkilerden uzak durun; yoğun içsel gücü yıkıma değil, korkularla yüzleşip ruhsal arınmaya yönlendirin.',
-    },
-    {
-      name: 'Alcyone (Behenian • Pleiades / Ülker)',
-      lon: 59.99,
+      name: 'Alcyone (Pleiades)',
+      lon: 60.35,
       chakraId: 6,
       desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı',
       howToEvaluate: 'Rüyalarınızı, sezgisel vizyonlarınızı ve içsel rehberliği kaydetmek; yargısız gözlemde kalmak için değerlendirin.',
     },
     {
-      name: 'Aldebaran (Kraliyet & Behenian • Doğu Gözcüsü)',
-      lon: 69.78,
+      name: 'Aldebaran (Kraliyet Yıldızı)',
+      lon: 70.65,
       chakraId: 5,
-      desc: 'Başmelek Mikâil • Hakikat & Sözün Dürüstlüğü',
+      desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü',
       howToEvaluate: 'Bugün sözlerinizde, anlaşmalarınızda ve niyetlerinizde %100 dürüstlük ve hakkaniyet sınavındasınız; doğrulukla atılan adım büyük başarı getirir.',
     },
     {
-      name: 'Rigel (Orion)',
-      lon: 76.83,
-      chakraId: 5,
-      desc: 'Orion Kadim Bilgelik & Stratejik İrade',
-      howToEvaluate: 'Bilginizi paylaşmak, öğrenmek ve uzun vadeli stratejik bir vizyonu hayata geçirmek için değerlendirin.',
-    },
-    {
-      name: 'Bellatrix (Orion)',
-      lon: 81.10,
-      chakraId: 3,
-      desc: 'Orion Savaşçı Elçisi & Cesur İnisiyasyon',
-      howToEvaluate: 'Ertelediğiniz zor bir kararı gölgeyle yüzleşerek ve iradenizi ortaya koyarak netleştirmek için kullanın.',
-    },
-    {
-      name: 'Capella (Behenian • Auriga)',
-      lon: 81.85,
-      chakraId: 5,
-      desc: 'Bağımsız Zihin, Merak & Koruyucu Bereket',
-      howToEvaluate: 'Zihinsel esneklik, yeni bir araştırma/öğrenme kapısı açmak ve özgür fikir üretmek için değerlendirin.',
-    },
-    {
-      name: 'Polaris (Kutup Yıldızı)',
-      lon: 88.57,
-      chakraId: 7,
-      desc: 'Kozmik Pusula & Sarsılmaz İstikamet',
-      howToEvaluate: 'Hayat yönünüzü ve en yüksek ruhsal hedefinizi yeniden hizalamak; savrulmadan merkezde kalmak için meditasyon yapın.',
-    },
-    {
-      name: 'Betelgeuse (Orion)',
-      lon: 88.75,
-      chakraId: 4,
-      desc: 'Süpernova Kalp Savaşçısı & Yüksek Bilinç',
-      howToEvaluate: 'Eski kalıpları geride bırakıp yüksek kalp bilinciyle liderlik ve yardımseverlik sergilemek için değerlendirin.',
-    },
-    {
-      name: 'Sirius (Behenian • Şi\'râ / İlahi Güneş)',
-      lon: 104.08,
+      name: 'Sirius (İlahi Güneş)',
+      lon: 104.45,
       chakraId: 6,
       desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon',
       howToEvaluate: 'Küçük dünyevi adımlarınızın bile kolektif ve kadersel büyük sonuçlar doğuracağı yüksek bir dua, şifa ve kader yazımı kapısıdır.',
     },
     {
-      name: 'Canopus',
-      lon: 104.97,
-      chakraId: 6,
-      desc: 'Büyük Kozmik Seyyah & Ruhsal Rehberlik',
-      howToEvaluate: 'Karmaşık krizlerin içinden bilgelikle çıkmak ve içsel pusulanıza güvenmek için değerlendirin.',
-    },
-    {
-      name: 'Procyon (Behenian • Şi\'râ-yı Şâmiyye)',
-      lon: 115.78,
-      chakraId: 3,
-      desc: 'Hızlı Tezahür & Atılım Kapısı',
-      howToEvaluate: 'Fırsatları hızlıca somut eyleme dökmek, ancak sabırsızlık ve kibre kapılmadan sonucu sağlamlaştırmak için kullanın.',
-    },
-    {
-      name: 'Regulus (Kraliyet & Behenian • Kuzey Gözcüsü)',
-      lon: 149.83,
+      name: 'Regulus (Kraliyet Yıldızı)',
+      lon: 150.20,
       chakraId: 4,
-      desc: 'Başmelek İsrâfil (Raphaël) • Kalp & İlahi İrade',
+      desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade',
       howToEvaluate: 'Kibir, öç alma ve güç gösterisinden tamamen uzak durup alçakgönüllü ve adil liderlikle kalp merkezinde kalın.',
     },
     {
-      name: 'Alkaid (Behenian • Büyük Ayı)',
-      lon: 176.93,
-      chakraId: 1,
-      desc: 'Atasal Hafıza & Eski Döngülerin Kapanışı',
-      howToEvaluate: 'Artık hizmet etmeyen alışkanlıkları ve geçmiş yükleri toprağa bırakıp kök çakrayı arındırmak için değerlendirin.',
-    },
-    {
-      name: 'Algorab (Behenian • Corvus)',
-      lon: 193.45,
-      chakraId: 2,
-      desc: 'Gölge Arınması & İlişkisel Sınav',
-      howToEvaluate: 'İlişkilerde manipülasyon ve kuşkudan uzak durup sınırlarınızı şeffaf ve adil biçimde korumak için gözlemci kalın.',
-    },
-    {
-      name: 'Spica (Behenian • Sünbüle)',
-      lon: 203.83,
+      name: 'Spica',
+      lon: 204.20,
       chakraId: 6,
-      desc: 'İlahi Armağan, Bereket & Yüksek İdrak',
+      desc: 'İlahi Armağan & Yüksek İdrak',
       howToEvaluate: 'Sanatsal üretim, ilahi koruma, zarafet ve ruhsal/maddi bereket niyetlerinizi mühürlemek için en uğurlu yıldız kapısıdır.',
     },
     {
-      name: 'Arcturus (Behenian • Simâk-ı Râmih)',
-      lon: 204.24,
-      chakraId: 6,
-      desc: '5. Boyut Bilinç Mimarisi & Geometrik Şifa',
-      howToEvaluate: 'Adalet, yeni bir yol/sistem kurma ve frekans/geometri şifası çalışmaları için değerlendirin.',
-    },
-    {
-      name: 'Alphecca (Behenian • Kuzey Tacı)',
-      lon: 222.30,
-      chakraId: 4,
-      desc: 'Lütuf Tacı, Sevgiyle Dönüşüm & Sanatsal İlham',
-      howToEvaluate: 'Krizleri zorlamayla değil, kalp zarafeti ve sevgi bilgeliğiyle çözmek için meditasyon yapın.',
-    },
-    {
-      name: 'Antares (Kraliyet & Behenian • Batı Gözcüsü)',
-      lon: 249.77,
+      name: 'Antares (Kraliyet Yıldızı)',
+      lon: 250.15,
       chakraId: 1,
-      desc: 'Başmelek Uriel • Kök Dönüşüm & Simya',
+      desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya',
       howToEvaluate: 'Takıntı, aşırılık ve yıkıcı tutkuları durdurup gölgeyi saf yaşam enerjisine ve ruhsal cesarete dönüştürme sınavıdır.',
     },
     {
-      name: 'Galaktik Merkez',
-      lon: 267.05,
+      name: 'Fomalhaut (Kraliyet Yıldızı)',
+      lon: 334.25,
       chakraId: 7,
-      desc: 'Samanyolu Çekirdeği • Doğrudan Kozmik Kaynak',
-      howToEvaluate: 'Taç çakrayı açarak kaynaktan gelen yüksek sezgi ve vizyon akışını sessiz meditasyonla karşılayın.',
-    },
-    {
-      name: 'Vega (Behenian • Nesr-i Vâkı / Lira)',
-      lon: 285.32,
-      chakraId: 5,
-      desc: 'İlahi Ses, Frekans & Sanatsal Simya',
-      howToEvaluate: 'Ses, müzik, mantra ve frekans çalışmalarıyla aura alanınızı arındırmak ve yaratıcı vizyonunuzu somutlaştırmak için değerlendirin.',
-    },
-    {
-      name: 'Deneb Algedi (Behenian • Oğlak Kuyruğu)',
-      lon: 323.55,
-      chakraId: 7,
-      desc: 'Kozmik Yasalar, Adalet & Bilge Rehberlik',
-      howToEvaluate: 'Toplumsal fayda, sorumluluk, sabır ve ilahi adalete uygun kararlar almak için değerlendirin.',
-    },
-    {
-      name: 'Fomalhaut (Kraliyet Yıldızı • Güney Gözcüsü)',
-      lon: 333.87,
-      chakraId: 7,
-      desc: 'Başmelek Cebrâil • Saf Ruhsal Vizyon',
+      desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon',
       howToEvaluate: 'Maddi hırs uğruna ruhsal ideallerinizden taviz vermeyin; saf niyet, rüya ve manevi vizyon çalışmalarını derinleştirin.',
     },
   ];
@@ -2797,7 +2678,7 @@ export function generatePersonalTransitOverview(
       }
     }
 
-    // D) Kraliyet & Ezoterik Sabit Yıldız Kavuşumları (Tam 0°00' Zirve VEYA ≤ 1.15° Dar Kavuşum Orbu)
+    // D) Kraliyet & Ezoterik Sabit Yıldız Tam Derece (0°00') Kavuşumları (Yalnızca o gün tam sıfır geçişi yaptığında)
     if (isPersonalTransit) {
       for (const star of ESOTERIC_FIXED_STARS) {
         const starCheck = checkExactCulminationOnDay(
@@ -2810,10 +2691,8 @@ export function generatePersonalTransitOverview(
           prevNoon,
           nextNoon
         );
-        const rawDiff = Math.abs(tObj.longitude - star.lon) % 360;
-        const currentOrb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
-        if (starCheck.culminates || currentOrb <= 1.15) {
-          const effOrb = starCheck.culminates ? starCheck.minOrb : currentOrb;
+        if (starCheck.culminates) {
+          const effOrb = starCheck.minOrb;
           assiahActive = true;
           hasFixedStarHit = true;
           if (!fixedStarName) fixedStarName = star.name;
@@ -2830,48 +2709,27 @@ export function generatePersonalTransitOverview(
             primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${shortStar})`;
           }
 
-          // Kişinin kendi doğum (1. Beden) veya Drakonik (2. Ruh) gezegeni bu sabit yıldızla rezonansta mı?
-          let personalResonanceNote = '';
-          for (const np of natalPlanets) {
-            const dN = Math.abs(np.longitude - star.lon) % 360;
-            const orbN = dN > 180 ? 360 - dN : dN;
-            if (orbN <= 2.5 || Math.abs(orbN - 180) <= 2.0 || Math.abs(orbN - 90) <= 2.0) {
-              personalResonanceNote = ` ⚡ KİŞİSEL HARİTA ÇİFT REZONANSI: Bu sabit yıldız aynı zamanda doğum haritanızdaki ${np.name} ile doğrudan bağlantıda!`;
-              break;
-            }
-          }
-          if (!personalResonanceNote) {
-            for (const dp of draconicPlanets) {
-              const dD = Math.abs(dp.longitude - star.lon) % 360;
-              const orbD = dD > 180 ? 360 - dD : dD;
-              if (orbD <= 2.5 || Math.abs(orbD - 180) <= 2.0 || Math.abs(orbD - 90) <= 2.0) {
-                personalResonanceNote = ` ⚡ RUH HARİTASI ÇİFT REZONANSI: Bu sabit yıldız Drakonik (2. Ruh) haritanızdaki ${dp.name} ile doğrudan hizalanıyor!`;
-                break;
-              }
-            }
-          }
-
           const starChk = { ...CHAKRA_CATALOG[star.chakraId], rulingPlanetTr: CHAKRA_CATALOG[star.chakraId].defaultRulerTr };
           const houseChk = resolveChakraForHouse(starHouse);
           addChakraFocus(houseChk, {
-            planetSource: `★ Sabit Yıldız Kapısı: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev (${starHouseArea}) [${effOrb.toFixed(2)}°]`,
-            reason: `Bugün gökyüzünde Transit ${tName}, sizin ${starHouse}. Evinizde (${starHouseArea} yaşam alanınızda) ${star.name} sabit yıldızıyla kavuşuyor (${star.desc}).${personalResonanceNote} 🎯 Nasıl Değerlendirmeli: ${star.howToEvaluate}`,
+            planetSource: `★ Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev (${starHouseArea}) Tam Derece`,
+            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${starHouseArea}) ${star.name} sabit yıldızıyla tam derecede (0°00') kavuşuyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor. 🎯 Nasıl Değerlendirmeli: ${star.howToEvaluate}`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
             orb: effOrb,
-            chartWorldBadge: `★ Sabit Yıldız (${shortStar})`,
+            chartWorldBadge: `1. Beden Haritası & Sabit Yıldız`,
           });
           addChakraFocus(starChk, {
             planetSource: `★ ${star.name} Sabit Yıldız Kanalı (${star.desc})`,
-            reason: `${star.name} sabit yıldız etkileşimi (${tName} ☌ ${shortStar} • ${starHouse}. Ev: ${starHouseArea}) yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor. 🎯 Değerlendirme Niyeti: ${star.howToEvaluate}`,
+            reason: `${star.name} sabit yıldız etkileşimi (${tName} ☌ ${shortStar}) yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor. 🎯 Değerlendirme Niyeti: ${star.howToEvaluate}`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
             orb: effOrb,
-            chartWorldBadge: `★ Sabit Yıldız (${shortStar})`,
+            chartWorldBadge: `Sabit Yıldız Kanalı`,
           });
         }
       }
@@ -3458,30 +3316,13 @@ export function scanActiveChartScheduleRange(
   ];
 
   const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number }> = [
-    { name: 'Alpheratz', lon: 14.30, chakraId: 1 },
-    { name: 'Mirach', lon: 44.40, chakraId: 4 },
-    { name: 'Algol', lon: 56.17, chakraId: 1 },
-    { name: 'Alcyone', lon: 59.99, chakraId: 6 },
-    { name: 'Aldebaran', lon: 69.78, chakraId: 5 },
-    { name: 'Rigel', lon: 76.83, chakraId: 5 },
-    { name: 'Bellatrix', lon: 81.10, chakraId: 3 },
-    { name: 'Capella', lon: 81.85, chakraId: 5 },
-    { name: 'Polaris', lon: 88.57, chakraId: 7 },
-    { name: 'Betelgeuse', lon: 88.75, chakraId: 4 },
-    { name: 'Sirius', lon: 104.08, chakraId: 6 },
-    { name: 'Canopus', lon: 104.97, chakraId: 6 },
-    { name: 'Procyon', lon: 115.78, chakraId: 3 },
-    { name: 'Regulus', lon: 149.83, chakraId: 4 },
-    { name: 'Alkaid', lon: 176.93, chakraId: 1 },
-    { name: 'Algorab', lon: 193.45, chakraId: 2 },
-    { name: 'Spica', lon: 203.83, chakraId: 6 },
-    { name: 'Arcturus', lon: 204.24, chakraId: 6 },
-    { name: 'Alphecca', lon: 222.30, chakraId: 4 },
-    { name: 'Antares', lon: 249.77, chakraId: 1 },
-    { name: 'Galaktik Merkez', lon: 267.05, chakraId: 7 },
-    { name: 'Vega', lon: 285.32, chakraId: 5 },
-    { name: 'Deneb Algedi', lon: 323.55, chakraId: 7 },
-    { name: 'Fomalhaut', lon: 333.87, chakraId: 7 },
+    { name: 'Alcyone', lon: 60.35, chakraId: 6 },
+    { name: 'Aldebaran', lon: 70.65, chakraId: 5 },
+    { name: 'Sirius', lon: 104.45, chakraId: 6 },
+    { name: 'Regulus', lon: 150.20, chakraId: 4 },
+    { name: 'Spica', lon: 204.20, chakraId: 6 },
+    { name: 'Antares', lon: 250.15, chakraId: 1 },
+    { name: 'Fomalhaut', lon: 334.25, chakraId: 7 },
   ];
 
   const results: ActiveChartScheduleDayItem[] = [];
@@ -3612,20 +3453,17 @@ export function scanActiveChartScheduleRange(
         }
       }
 
-      // Sabit Yıldızlar (Tam Zirve VEYA ≤ 1.15° Dar Kavuşum Orbu)
+      // Sabit Yıldızlar (Yalnızca Tam 0°00' Zirve Günü)
       if (isPersonalTransit) {
         for (const star of ESOTERIC_FIXED_STARS) {
           const sLon = star.lon;
           const chkS = checkFastCulmination(l1Prev, l1Start, l1Noon, l1End, l1Next, sLon, sLon, sLon, sLon, sLon, 0);
-          const rawDiff = Math.abs(l1Noon - sLon) % 360;
-          const noonOrb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
-          if (chkS.culminates || noonOrb <= 1.15) {
-            const effOrb = chkS.culminates ? chkS.minOrb : noonOrb;
+          if (chkS.culminates) {
             assiahActive = true;
             if (!primaryBadge) primaryBadge = `1. Beden Haritası & ★ Sabit Yıldız (${star.name})`;
             const sChk = CHAKRA_CATALOG[star.chakraId];
             triggers.push({
-              orb: effOrb,
+              orb: chkS.minOrb,
               label: `★ ${tName} ☌ ${star.name} Yıldızı`,
               world: 'ASSIAH',
               chakras: [sChk.shortName.replace(/^\d+\.\s*/, '')],
