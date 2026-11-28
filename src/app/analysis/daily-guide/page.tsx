@@ -545,23 +545,23 @@ export default function SevenLayersDailyGuidePage() {
 
         <div className="bg-red-950/30 border border-red-500/35 rounded-2xl p-4 space-y-2 md:col-span-2">
           <h3 className="text-xs sm:text-sm font-extrabold text-rose-300">
-            5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim / Keli Güvenlik Yasası)
+            5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (4&apos;lü Çapraz Doğrulama &amp; Şevirat Ha-Kelim Güvenlik Yasası)
           </h3>
           <p className="text-xs text-gray-200 leading-relaxed">
-            Lurianik Kabala&apos;daki <strong className="text-rose-200">Şevirat Ha-Kelim (Kapların Kırılması)</strong> ve İbn Arabî&apos;nin <em>İstidat (Kapasite)</em> yasasına göre, gökyüzünde 3. Zihin veya 4. Kudret haritası aktif olsa dahi uygulayıcının o anki sinir sistemi kabı (Keli) hazır değilse yüksek frekans yüklemesi zarar verir:
+            Lurianik Kabala&apos;daki <strong className="text-rose-200">Şevirat Ha-Kelim (Kapların Kırılması)</strong> ve İbn Arabî&apos;nin <em>İstidat (Kapasite)</em> yasasına göre sistem tek başına nefes saniyesine bakmaz; <strong className="text-white">1) Akciğer/Kondisyon Adalet Filtresi</strong> (sporcu veya solunum hassasiyeti düzeltmesi), <strong className="text-white">2) Swara Burun Kanalı &amp; Zorlamasız Vagus/BOLT Nefes Eşiği</strong>, <strong className="text-white">3) Somatik Beden Zırhı (çene/omuz/mide gerilimi)</strong> ve <strong className="text-white">4) Ters Köşe Ruhsal Ego (Klipot) Testi</strong> ile gerçek bilinç katmanınızı doğrular:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
             <div className="p-3 rounded-xl bg-black/50 border border-red-500/25 text-red-100/90 leading-relaxed">
               <strong className="text-red-300 block mb-1">
                 ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah) Yapılmaması Gerekenler:
               </strong>
-              Korku, öfke, panik, uykusuzluk veya nefes tutma kapasitesinin <strong className="text-white">&lt; 25 saniye</strong> olduğu sempatik sinir sistemi yükünde; kesinlikle <strong className="text-white">852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi</strong>, uzun nefes tutma (<em>Kumbhaka</em>) ve soyut 4. Kudret (Heliosentrik) sıçrama çalışmaları <u>yapılmamalıdır</u>. Topraklanmamış bedende üst çakra zorlaması baş ağrısı, baş dönmesi, sinirsel tahriş ve duygusal patlama yaratır. Önce <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Modu</strong> (396/528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk topraklanma) uygulanmalıdır.
+              Korku, öfke, panik, bedensel gerilim (çene/mide sıkılığı) veya kondisyon ayarlı Vagus/BOLT nefes eşiğinin <strong className="text-white">&lt; 25 saniye</strong> olduğu sempatik sinir sistemi yükünde; kesinlikle <strong className="text-white">852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi</strong>, uzun nefes tutma (<em>Kumbhaka</em>) ve soyut 4. Kudret (Heliosentrik) sıçrama çalışmaları <u>yapılmamalıdır</u>. Topraklanmamış bedende üst çakra zorlaması baş ağrısı, baş dönmesi, sinirsel tahriş ve duygusal patlama yaratır. Önce <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Modu</strong> (396/528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk topraklanma) uygulanmalıdır.
             </div>
             <div className="p-3 rounded-xl bg-black/50 border border-indigo-500/25 text-indigo-100/90 leading-relaxed">
               <strong className="text-indigo-300 block mb-1">
                 ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth) Yapılmaması Gerekenler:
               </strong>
-              Zihnin dingin, çift burun kanalının (<em>Sushumna</em>) dengeli ve nefes tutma kapasitesinin <strong className="text-white">40+ saniye</strong> olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, <strong className="text-white">&ldquo;bana zarar gelmesin&rdquo; korkusuna</strong> veya <strong className="text-white">&ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına</strong> odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise o yüksek enerjiyi gerçek hayatınıza ve bedeninize indirmek için 15 dk topraklanma asla atlanmamalıdır.
+              Somatik bedenin tamamen gevşek, çift burun kanalının (<em>Sushumna</em>) dengeli, kondisyon ayarlı Vagus/BOLT nefes eşiğinin <strong className="text-white">40+ saniye</strong> ve ruhsal kibirden arınmış olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, <strong className="text-white">&ldquo;bana zarar gelmesin&rdquo; korkusuna</strong> veya <strong className="text-white">&ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına</strong> odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise o yüksek enerjiyi gerçek hayatınıza ve bedeninize indirmek için 15 dk topraklanma asla atlanmamalıdır.
             </div>
           </div>
         </div>

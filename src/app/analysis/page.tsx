@@ -354,10 +354,10 @@ export default function AnalysisPage() {
 
                 <div className="bg-red-950/30 border border-red-500/30 rounded-xl p-3 space-y-1 sm:col-span-2">
                   <strong className="text-rose-300 block">
-                    5. Bilinç Seviyesine Göre Güvenlik Yasası (Şevirat Ha-Kelim / Keli Koruması)
+                    5. Bilinç Seviyesine Göre Güvenlik Yasası (4&apos;lü Çapraz Doğrulama &amp; Şevirat Ha-Kelim Koruması)
                   </strong>
                   <p className="text-gray-200 text-[11px] leading-relaxed">
-                    Kişi stresli/yorgun frekanstayken (<strong className="text-white">&lt; 25 sn nefes</strong>) sinir sistemini yoracak <strong className="text-white">852/963 Hz üst çakra yüklemesini otomatik filtreleyip</strong> <strong className="text-emerald-300">🛡️ Beden &amp; Duygu Dengeleme Kalkanına</strong> alır; yüksek gözlemci bilincindeyken (<strong className="text-white">40+ sn nefes</strong>) ise <strong className="text-indigo-300">⚡ Üst Bilinç &amp; Sıçrama Modunu</strong> açar.
+                    Yalnızca nefes saniyesine bakmaz; <strong className="text-white">1) Akciğer/Kondisyon Adalet Filtresi</strong> (sporcu veya solunum hassasiyeti düzeltmesi), <strong className="text-white">2) Swara Burun Kanalı &amp; Zorlamasız Vagus/BOLT Nefes Eşiği</strong>, <strong className="text-white">3) Somatik Beden Zırhı (Çene/Mide gerilimi)</strong> ve <strong className="text-white">4) Ters Köşe Ruhsal Ego (Klipot) Testi</strong> ile gerçek bilinç katmanınızı doğrular. Stres/savunma yükündeyken sinir sistemini yoracak <strong className="text-white">852/963 Hz üst çakra yüklemesini otomatik filtreleyip</strong> <strong className="text-emerald-300">🛡️ Beden &amp; Duygu Dengeleme Kalkanına</strong> alır; doğrulanmış saf gözlemci bilincindeyken ise <strong className="text-indigo-300">⚡ Üst Bilinç &amp; Sıçrama Modunu</strong> açar.
                   </p>
                 </div>
               </div>
