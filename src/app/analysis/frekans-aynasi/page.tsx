@@ -70,10 +70,6 @@ export default function FrekansAynasiPage() {
         if (parsed.natalTimeStr) setTimeStr(parsed.natalTimeStr);
         if (parsed.cityKey) setCityKey(parsed.cityKey);
       }
-      const savedCal = localStorage.getItem(CALIBRATED_CONSCIOUSNESS_KEY);
-      if (savedCal) {
-        setCalibrationResult(JSON.parse(savedCal));
-      }
     } catch { }
   }, []);
 
@@ -272,6 +268,10 @@ export default function FrekansAynasiPage() {
     try {
       setIsLoading(true);
       setErrorStr('');
+      setCalibrationResult(null);
+      setSelectedWorldReaction(null);
+      setShadowCheck(null);
+      setTestError('');
 
       if (!dateStr || !timeStr || !cityKey) {
         throw new Error("Lütfen tüm tarih, saat ve şehir alanlarını doldurunuz.");
@@ -424,7 +424,13 @@ export default function FrekansAynasiPage() {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => { setActiveConsciousness(null); }}
+                    onClick={() => {
+                      setActiveConsciousness(null);
+                      setCalibrationResult(null);
+                      setSelectedWorldReaction(null);
+                      setShadowCheck(null);
+                      setTestError('');
+                    }}
                     className="flex items-center gap-1.5 text-xs text-mystic-text-muted hover:text-white px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 transition-colors border border-white/10"
                   >
                     <RefreshCw size={14} />
