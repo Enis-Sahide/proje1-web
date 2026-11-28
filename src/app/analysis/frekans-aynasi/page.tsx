@@ -479,15 +479,15 @@ export default function FrekansAynasiPage() {
                 </div>
               </div>
 
-              {/* 4 Alem Spektrumu (Referans Aynası - Test Sonucunda Otomatik Parlar) */}
-              {activeConsciousness.spectrum && (
-                <div className="mb-8">
+              {/* 4 Alem Spektrumu (Sadece Kör Test Tamamlandıktan Sonra Açılır) */}
+              {activeConsciousness.spectrum && calibrationResult && (
+                <div className="mb-8 animate-in fade-in duration-500">
                   <div className="mb-4">
                     <h5 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                      <span>🪞 4 Âlem Frekans Aynası: Bilinç Spektrumunuz</span>
+                      <span>🪞 4 Âlem Frekans Aynası: Bilinç Spektrumunuz &amp; Tespit Edilen Haritanız</span>
                     </h5>
                     <p className="text-xs text-mystic-text-muted mt-1">
-                      Bu gökyüzü sınavının 4 farklı bilinç boyutundaki yansıması aşağıdadır. Şu an gerçekte hangi haritayı çalıştırdığınızı öğrenmek için <strong>aşağıdaki Kör Kalibrasyon Testini</strong> tamamlayın; sistemin tespit ettiği harita burada otomatik olarak işaretlenecektir:
+                      Kör kalibrasyon testinizin sonucuna göre şu an aktif olarak çalıştırdığınız harita <strong>🎯 AKTİF HARİTANIZ</strong> rozetiyle işaretlenmiştir; diğer 3 âlem ise aynı sınavın diğer bilinç katmanlarındaki karşılığını gösterir:
                     </p>
                   </div>
 
@@ -629,18 +629,34 @@ export default function FrekansAynasiPage() {
                   </p>
                 </div>
 
-                {/* 1. EKSEN: KÖR İÇSEL TEPKİ SEÇİMİ (KARMA SIRALI & ETİKETSİZ) */}
+                {/* 1. EKSEN: KÖR İÇSEL TEPKİ SEÇİMİ (KİTABİ METİNLERDEN BAĞIMSIZ DOĞAL İÇ SES CÜMLELERİ) */}
                 {activeConsciousness.spectrum && (
                   <div className="space-y-2 pb-2 border-b border-white/10">
                     <label className="text-xs font-extrabold text-[#0EA5E9] block">
-                      1. Eksen: Bugünkü Gündeminiz / Sınavınız Karşısında İçinize En Yakın Gelen Düşünce Hangisi? (Kör Seçim)
+                      1. Eksen: Yukarıdaki Göksel Sınav / Gündeminiz Karşısında Şu An İçinizden Geçen En Dürüst İç Ses Hangisi? (Kör Seçim)
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {[
-                        { key: 'beriyah' as WorldKey, code: 'A', text: activeConsciousness.spectrum.beriyah.reaction },
-                        { key: 'assiah' as WorldKey, code: 'B', text: activeConsciousness.spectrum.assiah.reaction },
-                        { key: 'atzilut' as WorldKey, code: 'C', text: activeConsciousness.spectrum.atzilut.reaction },
-                        { key: 'yetzirah' as WorldKey, code: 'D', text: activeConsciousness.spectrum.yetzirah.reaction },
+                        {
+                          key: 'beriyah' as WorldKey,
+                          code: 'A',
+                          text: '"Yaşadığım bu sürecin zorlayıcı yanlarını görüyorum ama \'Neden başıma geldi?\' diye dövünmek yerine \'Bu olay bana hangi alışkanlığımı değiştirmemi veya neyi fark etmemi öğretiyor?\' diye sakin bir gözle bakabiliyorum."',
+                        },
+                        {
+                          key: 'assiah' as WorldKey,
+                          code: 'B',
+                          text: '"Zihnim sürekli bu konuyu nasıl çözeceğimle, olası aksiliklerle veya karşı tarafın hatasıyla meşgul; bir an önce somut bir müdahale yapıp kontrolü elime almazsam işler sarpa saracakmış gibi hissediyorum."',
+                        },
+                        {
+                          key: 'atzilut' as WorldKey,
+                          code: 'C',
+                          text: '"Bu konuda üzerime düşeni yaptım ve artık sonucun nasıl olacağına dair hiçbir endişem ya da inadım kalmadı; her şeyin tam olması gerektiği gibi aktığını biliyorum ve içimde derin bir sessizlik var."',
+                        },
+                        {
+                          key: 'yetzirah' as WorldKey,
+                          code: 'D',
+                          text: '"Dışarıdan güçlü durmaya çalışsam da bu gündem duygusal olarak beni yoruyor; aslında en çok anlaşılmaya, içimdeki kırgınlığın yatışmasına ve kendimi güvende hissetmeye ihtiyacım olduğunu fark ediyorum."',
+                        },
                       ].map((opt) => (
                         <button
                           key={opt.key}
