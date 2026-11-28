@@ -276,38 +276,115 @@ export default function AnalysisPage() {
         </div>
       )}
 
-      {/* Günlük Meditasyon Rehberi Kilit & Talep Penceresi */}
+      {/* Günlük Meditasyon Rehberi Kilit, Metodoloji Mührü & Talep Penceresi */}
       {showDailyGuideLockModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto"
           onClick={() => setShowDailyGuideLockModal(false)}
         >
           <div
-            className="bg-[#0F111A] border border-[#D4AF37]/40 rounded-3xl max-w-md w-full p-7 text-center shadow-[0_0_40px_rgba(212,175,55,0.2)] relative animate-in fade-in zoom-in duration-200"
+            className="bg-[#0F111A] border border-[#D4AF37]/45 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-[0_0_50px_rgba(212,175,55,0.22)] relative animate-in fade-in zoom-in duration-200 my-auto max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#D4AF37] mx-auto mb-4 flex items-center justify-center">
-              <Lock size={28} />
+            <div className="text-center">
+              <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#D4AF37] mx-auto mb-3 flex items-center justify-center">
+                <Lock size={26} />
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] text-[10px] font-extrabold uppercase tracking-wider mb-2">
+                <Sparkles size={11} /> Sıfır Rastgelelik • Tam Astronomik &amp; Teürjik Hesaplama
+              </span>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-2">
+                Günlük Meditasyon Rehberi
+              </h3>
+              <p className="text-mystic-text-muted text-xs sm:text-sm mb-5 leading-relaxed max-w-xl mx-auto">
+                Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz <strong className="text-[#FDE68A]">İletişim</strong> bölümünden <strong className="text-white">&ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo;</strong> talebinde bulunabilirsiniz.
+              </p>
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">
-              Günlük Meditasyon Rehberi
-            </h3>
-            <p className="text-mystic-text-muted text-sm mb-7 leading-relaxed">
-              Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz <strong className="text-[#FDE68A]">İletişim</strong> bölümünden <strong className="text-white">&ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo;</strong> talebinde bulunabilirsiniz.
-            </p>
-            <div className="flex items-center gap-3">
+
+            {/* HERKESE AÇIK KADİM BİLGELİK & METODOLOJİ MÜHRÜ TANITIMI */}
+            <div className="text-left bg-gradient-to-br from-[#D4AF37]/10 via-black/70 to-purple-900/15 border border-[#D4AF37]/35 rounded-2xl p-4 sm:p-5 mb-5 space-y-3.5">
+              <div className="border-b border-white/10 pb-2.5">
+                <span className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                  <Sparkles size={12} /> KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
+                </span>
+                <h4 className="text-sm sm:text-base font-extrabold text-white mt-0.5">
+                  Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+                </h4>
+                <p className="text-xs text-gray-300 mt-1 leading-relaxed">
+                  <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, standart uygulamalar gibi genel burç yorumu veya herkese aynı jenerik meditasyonu önermez; gökyüzündeki gerçek astronomik veriyi (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) kişiye özel <strong className="text-white">8 sütunlu bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine</strong> dönüştüren 5 kadim disiplinin kesişimidir:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div className="bg-black/50 border border-white/10 rounded-xl p-3 space-y-1">
+                  <strong className="text-[#FDE68A] block">
+                    1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+                  </strong>
+                  <p className="text-gray-300 text-[11px] leading-relaxed">
+                    Bîrûnî ve İbn Arabî geleneğine göre bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı <strong className="text-white">24 saat içinde tam 0°00&apos; sıfır noktasında kestiği</strong> gündür. Tam açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve bedeni <strong className="text-emerald-300">🌿 Doğal Akış (Sushumna)</strong> dinlenmesine alır.
+                  </p>
+                </div>
+
+                <div className="bg-black/50 border border-white/10 rounded-xl p-3 space-y-1">
+                  <strong className="text-purple-300 block">
+                    2. Kabalistik 4 Âlem Harita Taraması (Aylık &amp; Yıllık)
+                  </strong>
+                  <p className="text-gray-300 text-[11px] leading-relaxed">
+                    Her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden (Assiah / Tropikal)</strong>, <strong className="text-purple-200">2. Ruh (Yetzirah / Drakonik)</strong>, <strong className="text-indigo-200">3. Zihin (Beriyah / 9. Harmonik)</strong> ve <strong className="text-rose-200">4. Kudret (Atziluth / Güneş Merkezli Heliosentrik)</strong> haritalarınızı tarar; yılın hangi günü hangi haritanızın çalıştığını takvimde listeler.
+                  </p>
+                </div>
+
+                <div className="bg-black/50 border border-white/10 rounded-xl p-3 space-y-1">
+                  <strong className="text-amber-300 block">
+                    3. Astronomik Gezegen Saatleri (Hora) &amp; Kraliyet Yıldızları
+                  </strong>
+                  <p className="text-gray-300 text-[11px] leading-relaxed">
+                    Bulunduğunuz şehrin koordinatlarına göre o günkü gerçek <strong className="text-white">Güneş doğuş ve batış saatini</strong> hesaplayıp günü 24 Keldani gezegen saatine böler; aktif çakra devrenizle tam rezonansa giren <strong className="text-[#FDE68A]">Altın Meditasyon Saatini</strong> ve 7 Kraliyet Yıldızı temaslarını çıkarır.
+                  </p>
+                </div>
+
+                <div className="bg-black/50 border border-white/10 rounded-xl p-3 space-y-1">
+                  <strong className="text-cyan-300 block">
+                    4. 8 Sütunlu Simya Kilidi &amp; Canlı Seans Modu
+                  </strong>
+                  <p className="text-gray-300 text-[11px] leading-relaxed">
+                    Canlı <strong className="text-white">Solfeggio Çakra Hz Ses Sentezleyicisi</strong>, interaktif <strong className="text-white">Swara Yoga Nefes Sayacı</strong>, Topraklanma süresi, Mudra (parmak mührü), Bija Mantra, Pusula Yönü, Kutsal Geometri, Doğal Taş ve Tütsü reçetesini tek ekranda birleştirir.
+                  </p>
+                </div>
+
+                <div className="bg-red-950/30 border border-red-500/30 rounded-xl p-3 space-y-1 sm:col-span-2">
+                  <strong className="text-rose-300 block">
+                    5. Bilinç Seviyesine Göre Güvenlik Yasası (Şevirat Ha-Kelim / Keli Koruması)
+                  </strong>
+                  <p className="text-gray-200 text-[11px] leading-relaxed">
+                    Kişi stresli/yorgun frekanstayken (<strong className="text-white">&lt; 25 sn nefes</strong>) sinir sistemini yoracak <strong className="text-white">852/963 Hz üst çakra yüklemesini otomatik filtreleyip</strong> <strong className="text-emerald-300">🛡️ Beden &amp; Duygu Dengeleme Kalkanına</strong> alır; yüksek gözlemci bilincindeyken (<strong className="text-white">40+ sn nefes</strong>) ise <strong className="text-indigo-300">⚡ Üst Bilinç &amp; Sıçrama Modunu</strong> açar.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-2.5">
               <button
                 onClick={() => setShowDailyGuideLockModal(false)}
-                className="flex-1 bg-white/5 hover:bg-white/10 border border-white/15 text-gray-300 font-semibold py-3 px-4 rounded-xl transition-all cursor-pointer"
+                className="w-full sm:flex-1 bg-white/5 hover:bg-white/10 border border-white/15 text-gray-300 font-semibold py-3 px-4 rounded-xl transition-all cursor-pointer text-xs sm:text-sm"
               >
                 Kapat
               </button>
               <button
                 onClick={() => {
                   setShowDailyGuideLockModal(false);
+                  router.push('/analysis/daily-guide');
+                }}
+                className="w-full sm:flex-1 bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/45 text-[#FDE68A] font-bold py-3 px-4 rounded-xl transition-all cursor-pointer text-xs sm:text-sm"
+              >
+                📖 Metodolojiyi Tam Sayfa Gör
+              </button>
+              <button
+                onClick={() => {
+                  setShowDailyGuideLockModal(false);
                   router.push('/iletisim?topic=daily-guide');
                 }}
-                className="flex-1 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/20"
+                className="w-full sm:flex-1 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-extrabold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/20 text-xs sm:text-sm"
               >
                 İletişim&apos;den Talep Et
               </button>

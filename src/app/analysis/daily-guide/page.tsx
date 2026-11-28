@@ -486,6 +486,89 @@ export default function SevenLayersDailyGuidePage() {
     );
   };
 
+  const renderMethodologySeal = () => (
+    <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-900/15 border border-[#D4AF37]/35 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+      <div className="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+            <Sparkles size={14} /> KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
+          </span>
+          <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
+            Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+          </h2>
+        </div>
+        <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] w-fit">
+          Sıfır Rastgelelik • Tam Astronomik &amp; Teürjik Hesaplama
+        </span>
+      </div>
+
+      <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Bu modül; gökyüzündeki gerçek astronomik veriyi (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) alıp kişiye özel <strong className="text-white">uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine</strong> dönüştüren 5 kadim disiplinin kesişimidir:
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+        <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+          <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
+            1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+          </h3>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı <strong className="text-white">24 saat içinde tam 0°00&apos; sıfır noktasında kestiği (Kemâl / Partile)</strong> gündür. Haritanızda tam 0°00&apos; açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi <strong className="text-emerald-300">🌿 Doğal Akış (Sushumna)</strong> dinlenmesine alır.
+          </p>
+        </div>
+
+        <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+          <h3 className="text-xs sm:text-sm font-extrabold text-purple-300">
+            2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
+          </h3>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            İnsan yalnızca fiziksel bedenden ibaret değildir (Lurianik Kabala <em>ABYA</em> &amp; Alice Bailey <em>Esoteric Astrology</em>). Sistem her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden Haritanızı (Assiah / Tropikal)</strong>, enkarnasyon kontratınızı taşıyan <strong className="text-purple-200">2. Ruh Haritanızı (Yetzirah / Drakonik)</strong>, yüksek bilinç planınızı temsil eden <strong className="text-indigo-200">3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa)</strong> ve merkezinde Güneş&apos;in (İlahi Öz / Monad) yer aldığı <strong className="text-rose-200">4. Kudret Haritanızı (Atziluth / Heliosentrik Güneş Merkezli)</strong> tarar. Fiziksel haritanızda hiçbir açı yokken yaşadığınız derin içsel sıçramaların hangi üst âlemden geldiğini nokta atışı yakalar.
+          </p>
+        </div>
+
+        <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+          <h3 className="text-xs sm:text-sm font-extrabold text-amber-300">
+            3. Gerçek Astronomik Keldani Gezegen Saatleri (Hora) &amp; Kraliyet Yıldızları
+          </h3>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            Hermetik gelenekte <em>&ldquo;Zamansız yapılan çalışma, anahtarsız kapıyı zorlamaktır.&rdquo;</em> Bu modül günü sabit 60 dakikalık saatlere bölmez; bulunduğunuz şehrin enlem ve boylamına göre o günkü <strong className="text-white">gerçek Güneş doğuş ve batış saatini</strong> hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren <strong className="text-[#FDE68A]">Altın Meditasyon Saatini</strong> çıkarır.
+          </p>
+        </div>
+
+        <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
+          <h3 className="text-xs sm:text-sm font-extrabold text-cyan-300">
+            4. Çoklu Çakra Devresi, Swara Yoga Nefesi &amp; 3 Boyutlu Sinir Sistemi Kilidi
+          </h3>
+          <p className="text-xs text-gray-300 leading-relaxed">
+            Alice Bailey&apos;nin <em>Esoteric Astrology</em> ve Tantrik <em>Shiva Swarodaya</em> öğretilerine göre çakralar tek başına değil, devre halinde çalışır. Sert 3. boyut açılarında sempatik sinir sistemini soğutan <strong className="text-white">4-4-8 İda Nadi nefesi</strong>, üst harita ve sabit yıldız günlerinde epifizi (nöron aktivasyonunu) açan <strong className="text-white">4-4-6 Pranayama nefesi</strong>; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde tam bir simya kilidi oluşturur.
+          </p>
+        </div>
+
+        <div className="bg-red-950/30 border border-red-500/35 rounded-2xl p-4 space-y-2 md:col-span-2">
+          <h3 className="text-xs sm:text-sm font-extrabold text-rose-300">
+            5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim / Keli Güvenlik Yasası)
+          </h3>
+          <p className="text-xs text-gray-200 leading-relaxed">
+            Lurianik Kabala&apos;daki <strong className="text-rose-200">Şevirat Ha-Kelim (Kapların Kırılması)</strong> ve İbn Arabî&apos;nin <em>İstidat (Kapasite)</em> yasasına göre, gökyüzünde 3. Zihin veya 4. Kudret haritası aktif olsa dahi uygulayıcının o anki sinir sistemi kabı (Keli) hazır değilse yüksek frekans yüklemesi zarar verir:
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
+            <div className="p-3 rounded-xl bg-black/50 border border-red-500/25 text-red-100/90 leading-relaxed">
+              <strong className="text-red-300 block mb-1">
+                ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah) Yapılmaması Gerekenler:
+              </strong>
+              Korku, öfke, panik, uykusuzluk veya nefes tutma kapasitesinin <strong className="text-white">&lt; 25 saniye</strong> olduğu sempatik sinir sistemi yükünde; kesinlikle <strong className="text-white">852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi</strong>, uzun nefes tutma (<em>Kumbhaka</em>) ve soyut 4. Kudret (Heliosentrik) sıçrama çalışmaları <u>yapılmamalıdır</u>. Topraklanmamış bedende üst çakra zorlaması baş ağrısı, baş dönmesi, sinirsel tahriş ve duygusal patlama yaratır. Önce <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Modu</strong> (396/528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk topraklanma) uygulanmalıdır.
+            </div>
+            <div className="p-3 rounded-xl bg-black/50 border border-indigo-500/25 text-indigo-100/90 leading-relaxed">
+              <strong className="text-indigo-300 block mb-1">
+                ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth) Yapılmaması Gerekenler:
+              </strong>
+              Zihnin dingin, çift burun kanalının (<em>Sushumna</em>) dengeli ve nefes tutma kapasitesinin <strong className="text-white">40+ saniye</strong> olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, <strong className="text-white">&ldquo;bana zarar gelmesin&rdquo; korkusuna</strong> veya <strong className="text-white">&ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına</strong> odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise o yüksek enerjiyi gerçek hayatınıza ve bedeninize indirmek için 15 dk topraklanma asla atlanmamalıdır.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
   if (authLoading) {
     return (
       <div className="min-h-screen pt-32 pb-24 px-4 flex items-center justify-center text-white">
@@ -496,24 +579,28 @@ export default function SevenLayersDailyGuidePage() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen pt-32 pb-24 px-4 sm:px-6 relative text-white">
-        <div className="max-w-xl mx-auto bg-black/60 backdrop-blur-xl border border-[#D4AF37]/35 rounded-3xl p-8 text-center space-y-4">
-          <AlertCircle size={40} className="text-[#D4AF37] mx-auto" />
-          <h1 className="text-xl font-extrabold text-white">
-            Günlük Meditasyon Rehberi Şu An Kullanıcılara Kilitlidir
-          </h1>
-          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-            Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz <strong className="text-[#FDE68A]">İletişim</strong> bölümünden <strong className="text-white">&ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo;</strong> talebinde bulunabilirsiniz.
-          </p>
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <AnalysisBackButton hasActiveResult={false} />
-            <a
-              href="/iletisim?topic=daily-guide"
-              className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-bold text-xs sm:text-sm shadow-lg"
-            >
-              İletişim Bölümünden Talep Gönder
-            </a>
+      <div className="min-h-screen pt-28 pb-24 px-4 sm:px-6 relative text-white">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <div className="max-w-2xl mx-auto bg-black/60 backdrop-blur-xl border border-[#D4AF37]/35 rounded-3xl p-8 text-center space-y-4">
+            <AlertCircle size={40} className="text-[#D4AF37] mx-auto" />
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white">
+              Günlük Meditasyon Rehberi Şu An Kullanıcılara Kilitlidir
+            </h1>
+            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+              Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz <strong className="text-[#FDE68A]">İletişim</strong> bölümünden <strong className="text-white">&ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo;</strong> talebinde bulunabilir; aşağıdan bu analizin <strong className="text-[#FDE68A]">Kadim Bilgelik &amp; Metodoloji Mührünü</strong> inceleyebilirsiniz.
+            </p>
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <AnalysisBackButton hasActiveResult={false} />
+              <a
+                href="/iletisim?topic=daily-guide"
+                className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-bold text-xs sm:text-sm shadow-lg"
+              >
+                İletişim Bölümünden Talep Gönder
+              </a>
+            </div>
           </div>
+
+          {renderMethodologySeal()}
         </div>
       </div>
     );
@@ -546,6 +633,7 @@ export default function SevenLayersDailyGuidePage() {
 
         {/* Form or Active Guide */}
         {!dailyGuide ? (
+          <>
           <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-xl border border-white/10 p-6 sm:p-8 rounded-3xl shadow-2xl">
             <h3 className="text-lg font-bold text-[#D4AF37] mb-2 flex items-center gap-2">
               <Sparkles size={20} /> Kişisel Günlük Rehberinizi Oluşturun
@@ -655,6 +743,8 @@ export default function SevenLayersDailyGuidePage() {
               </button>
             </form>
           </div>
+          <div className="mt-8">{renderMethodologySeal()}</div>
+          </>
         ) : (
           <div className="space-y-6">
             {/* Top Toolbar: Past/Future Day Navigator & Profile Switch */}
@@ -857,33 +947,30 @@ export default function SevenLayersDailyGuidePage() {
                     <button
                       type="button"
                       onClick={() => setConsciousnessMode('AUTO')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        consciousnessMode === 'AUTO'
-                          ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
-                          : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${consciousnessMode === 'AUTO'
+                        ? 'bg-[#D4AF37] text-black border-[#D4AF37]'
+                        : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                        }`}
                     >
                       ⚖️ Haritanın Doğal Modu
                     </button>
                     <button
                       type="button"
                       onClick={() => setConsciousnessMode('GROUNDING_SHIELD')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        consciousnessMode === 'GROUNDING_SHIELD'
-                          ? 'bg-emerald-400 text-black border-emerald-400'
-                          : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${consciousnessMode === 'GROUNDING_SHIELD'
+                        ? 'bg-emerald-400 text-black border-emerald-400'
+                        : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
+                        }`}
                     >
                       🛡️ 1. Beden & Duygu Dengeleme (Stres/Yorgunluk Kalkanı)
                     </button>
                     <button
                       type="button"
                       onClick={() => setConsciousnessMode('QUANTUM_ASCENSION')}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${
-                        consciousnessMode === 'QUANTUM_ASCENSION'
-                          ? 'bg-indigo-400 text-black border-indigo-400'
-                          : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${consciousnessMode === 'QUANTUM_ASCENSION'
+                        ? 'bg-indigo-400 text-black border-indigo-400'
+                        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
+                        }`}
                     >
                       ⚡ 2. Üst Bilinç & Sıçrama (3. Zihin / 4. Kudret)
                     </button>
@@ -920,13 +1007,12 @@ export default function SevenLayersDailyGuidePage() {
                 </div>
 
                 <div
-                  className={`rounded-xl p-3 text-xs leading-relaxed border ${
-                    consciousnessMode === 'GROUNDING_SHIELD'
-                      ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
-                      : consciousnessMode === 'QUANTUM_ASCENSION'
+                  className={`rounded-xl p-3 text-xs leading-relaxed border ${consciousnessMode === 'GROUNDING_SHIELD'
+                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                    : consciousnessMode === 'QUANTUM_ASCENSION'
                       ? 'bg-indigo-500/10 border-indigo-500/35 text-indigo-200'
                       : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#FDE68A]'
-                  }`}
+                    }`}
                 >
                   {dailyGuide.fivePillarSummary.frequencySafetyAlert}
                 </div>
@@ -1803,86 +1889,7 @@ export default function SevenLayersDailyGuidePage() {
             </div>
 
             {/* EN ALT BÖLÜM: BU ANALİZİN KADİM EZOTERİK DEĞERİ & MATEMATİKSEL TEMELİ */}
-            <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-900/15 border border-[#D4AF37]/35 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
-              <div className="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-                    <Sparkles size={14} /> KADİM BİLGELİK & METODOLOJİ MÜHRÜ
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
-                    Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
-                  </h2>
-                </div>
-                <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] w-fit">
-                  Sıfır Rastgelelik • Tam Astronomik & Teürjik Hesaplama
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Bu modül; gökyüzündeki gerçek astronomik veriyi (Swiss Ephemeris & NASA/JPL hassasiyetinde) alıp kişiye özel <strong className="text-white">uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine</strong> dönüştüren 5 kadim disiplinin kesişimidir:
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
-                    1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
-                  </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
-                    Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı <strong className="text-white">24 saat içinde tam 0°00&apos; sıfır noktasında kestiği (Kemâl / Partile)</strong> gündür. Haritanızda tam 0°00&apos; açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi <strong className="text-emerald-300">🌿 Doğal Akış (Sushumna)</strong> dinlenmesine alır.
-                  </p>
-                </div>
-
-                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-purple-300">
-                    2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
-                  </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
-                    İnsan yalnızca fiziksel bedenden ibaret değildir (Lurianik Kabala <em>ABYA</em> & Alice Bailey <em>Esoteric Astrology</em>). Sistem her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden Haritanızı (Assiah / Tropikal)</strong>, enkarnasyon kontratınızı taşıyan <strong className="text-purple-200">2. Ruh Haritanızı (Yetzirah / Drakonik)</strong>, yüksek bilinç planınızı temsil eden <strong className="text-indigo-200">3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa)</strong> ve merkezinde Güneş&apos;in (İlahi Öz / Monad) yer aldığı <strong className="text-rose-200">4. Kudret Haritanızı (Atziluth / Heliosentrik Güneş Merkezli)</strong> tarar. Fiziksel haritanızda hiçbir açı yokken yaşadığınız derin içsel sıçramaların hangi üst âlemden geldiğini nokta atışı yakalar.
-                  </p>
-                </div>
-
-                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-amber-300">
-                    3. Gerçek Astronomik Keldani Gezegen Saatleri (Hora) & Kraliyet Yıldızları
-                  </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
-                    Hermetik gelenekte <em>&ldquo;Zamansız yapılan çalışma, anahtarsız kapıyı zorlamaktır.&rdquo;</em> Bu modül günü sabit 60 dakikalık saatlere bölmez; bulunduğunuz şehrin enlem ve boylamına göre o günkü <strong className="text-white">gerçek Güneş doğuş ve batış saatini</strong> hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren <strong className="text-[#FDE68A]">Altın Meditasyon Saatini</strong> çıkarır.
-                  </p>
-                </div>
-
-                <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-cyan-300">
-                    4. Çoklu Çakra Devresi, Swara Yoga Nefesi & 3 Boyutlu Sinir Sistemi Kilidi
-                  </h3>
-                  <p className="text-xs text-gray-300 leading-relaxed">
-                    Alice Bailey&apos;nin <em>Esoteric Astrology</em> ve Tantrik <em>Shiva Swarodaya</em> öğretilerine göre çakralar tek başına değil, devre halinde çalışır. Sert 3. boyut açılarında sempatik sinir sistemini soğutan <strong className="text-white">4-4-8 İda Nadi nefesi</strong>, üst harita ve sabit yıldız günlerinde epifizi (nöron aktivasyonunu) açan <strong className="text-white">4-4-6 Pranayama nefesi</strong>; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde tam bir simya kilidi oluşturur.
-                  </p>
-                </div>
-
-                <div className="bg-red-950/30 border border-red-500/35 rounded-2xl p-4 space-y-2 md:col-span-2">
-                  <h3 className="text-xs sm:text-sm font-extrabold text-rose-300">
-                    5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim / Keli Güvenlik Yasası)
-                  </h3>
-                  <p className="text-xs text-gray-200 leading-relaxed">
-                    Lurianik Kabala&apos;daki <strong className="text-rose-200">Şevirat Ha-Kelim (Kapların Kırılması)</strong> ve İbn Arabî&apos;nin <em>İstidat (Kapasite)</em> yasasına göre, gökyüzünde 3. Zihin veya 4. Kudret haritası aktif olsa dahi uygulayıcının o anki sinir sistemi kabı (Keli) hazır değilse yüksek frekans yüklemesi zarar verir:
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
-                    <div className="p-3 rounded-xl bg-black/50 border border-red-500/25 text-red-100/90 leading-relaxed">
-                      <strong className="text-red-300 block mb-1">
-                        ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah) Yapılmaması Gerekenler:
-                      </strong>
-                      Korku, öfke, panik, uykusuzluk veya nefes tutma kapasitesinin <strong className="text-white">&lt; 25 saniye</strong> olduğu sempatik sinir sistemi yükünde; kesinlikle <strong className="text-white">852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi</strong>, uzun nefes tutma (<em>Kumbhaka</em>) ve soyut 4. Kudret (Heliosentrik) sıçrama çalışmaları <u>yapılmamalıdır</u>. Topraklanmamış bedende üst çakra zorlaması baş ağrısı, baş dönmesi, sinirsel tahriş ve duygusal patlama yaratır. Önce <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Modu</strong> (396/528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk topraklanma) uygulanmalıdır.
-                    </div>
-                    <div className="p-3 rounded-xl bg-black/50 border border-indigo-500/25 text-indigo-100/90 leading-relaxed">
-                      <strong className="text-indigo-300 block mb-1">
-                        ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth) Yapılmaması Gerekenler:
-                      </strong>
-                      Zihnin dingin, çift burun kanalının (<em>Sushumna</em>) dengeli ve nefes tutma kapasitesinin <strong className="text-white">40+ saniye</strong> olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, <strong className="text-white">&ldquo;bana zarar gelmesin&rdquo; korkusuna</strong> veya <strong className="text-white">&ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına</strong> odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise o yüksek enerjiyi gerçek hayatınıza ve bedeninize indirmek için 15 dk topraklanma asla atlanmamalıdır.
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            {renderMethodologySeal()}
           </div>
         )}
       </div>
