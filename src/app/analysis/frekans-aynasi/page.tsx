@@ -47,14 +47,15 @@ export default function FrekansAynasiPage() {
   const [activeConsciousness, setActiveConsciousness] = useState<any>(null);
   const [errorStr, setErrorStr] = useState('');
 
-  // Interactive Consciousness & Nervous System Calibration State (4-Axis Cross-Verification)
-  const [selectedWorldReaction, setSelectedWorldReaction] = useState<WorldKey>('yetzirah');
+  // Interactive Consciousness & Nervous System Calibration State (Blind 5-Axis Cross-Verification)
+  const [selectedWorldReaction, setSelectedWorldReaction] = useState<WorldKey | null>(null);
   const [selectedNostril, setSelectedNostril] = useState<NostrilKey>('IDA');
-  const [kumbhakaSeconds, setKumbhakaSeconds] = useState<number>(28);
+  const [kumbhakaSeconds, setKumbhakaSeconds] = useState<number>(26);
   const [lungProfile, setLungProfile] = useState<LungProfileKey>('STANDARD');
   const [breathRecovery, setBreathRecovery] = useState<BreathRecoveryKey>('CALM');
   const [somaticState, setSomaticState] = useState<SomaticStateKey>('RELAXED');
-  const [shadowCheck, setShadowCheck] = useState<ShadowCheckKey>('SURRENDER');
+  const [shadowCheck, setShadowCheck] = useState<ShadowCheckKey | null>(null);
+  const [testError, setTestError] = useState<string>('');
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
   const [timerElapsed, setTimerElapsed] = useState<number>(0);
   const [calibrationResult, setCalibrationResult] = useState<CalibratedConsciousnessRecord | null>(null);
@@ -97,6 +98,12 @@ export default function FrekansAynasiPage() {
   };
 
   const computeAndSaveCalibration = () => {
+    if (!selectedWorldReaction || !shadowCheck) {
+      setTestError('Lütfen 1. Adımdaki içsel tepki sorusunu ve 2E adımındaki kriz sorusunu yanıtlayınız.');
+      return;
+    }
+    setTestError('');
+
     const psychMap: Record<WorldKey, 1 | 2 | 3 | 4> = {
       assiah: 1,
       yetzirah: 2,
@@ -126,53 +133,69 @@ export default function FrekansAynasiPage() {
       );
     }
 
-    let bioMaxLevel: 1 | 2 | 3 | 4 = 1;
+    let bioScore: 1 | 2 | 3 | 4 = 1;
     if (effectiveSec < 20) {
-      bioMaxLevel = 1;
-    } else if (effectiveSec < 38) {
-      bioMaxLevel = 2;
-    } else if (effectiveSec < 52) {
-      bioMaxLevel = 3;
+      bioScore = 1;
+    } else if (effectiveSec < 36) {
+      bioScore = 2;
+    } else if (effectiveSec < 50) {
+      bioScore = 3;
     } else {
-      bioMaxLevel = selectedNostril === 'SUSHUMNA' ? 4 : 3;
+      bioScore = selectedNostril === 'SUSHUMNA' ? 4 : 3;
     }
 
     // 2. Eksen: Swara Nadi (Sağ burun / Pingala sempatik aktivasyon kontrolü)
+    const nostrilScore = selectedNostril === 'SUSHUMNA' ? 4 : selectedNostril === 'IDA' ? 2.5 : 1.5;
     if (selectedNostril === 'PINGALA' && effectiveSec < 25) {
-      bioMaxLevel = 1;
+      bioScore = 1;
       filterReasons.push(
         'Sağ burun kanalınız (Pingala / Sempatik savaş-kaç sinir sistemi) baskın ve Vagus nefes eşiğiniz düşük olduğu için sinir sisteminiz 1. Assiah (Beden) yükünde.'
       );
     }
 
     // 3. Eksen: Somatik Beden Zırhı (Çene / Omuz / Mide çukuru mikro-gerilim kontrolü)
-    if (somaticState === 'TENSE' && bioMaxLevel > 2) {
-      bioMaxLevel = 2;
+    const somaticScore = somaticState === 'RELAXED' ? 3.5 : 1.5;
+    let bioCeiling: 1 | 2 | 3 | 4 = bioScore;
+    if (somaticState === 'TENSE' && bioCeiling > 2) {
+      bioCeiling = 2;
       filterReasons.push(
         'Nefes tutma süreniz yüksek olsa da çene, omuz veya mide çukurunuzda (Solar Pleksus) somatik beden gerilimi bulunduğu için sinir sisteminizin savunmada olduğu tespit edildi (Maksimum 2. Yetzirah).'
       );
     }
 
-    // 4. Eksen: Ters Köşe "Ruhsal Ego / Klipot" (Spiritual Bypassing) Gölge Doğrulaması
-    let shadowMaxLevel: 1 | 2 | 3 | 4 = 4;
+    // 4. Eksen: Ters Köşe Gölge Doğrulaması
+    let shadowScore = 4;
+    let shadowCeiling: 1 | 2 | 3 | 4 = 4;
     if (shadowCheck === 'CONTROL') {
-      shadowMaxLevel = 1;
+      shadowScore = 1;
+      shadowCeiling = 1;
       if (psychLevel > 1) {
         filterReasons.push(
-          'Ters köşe kriz sorusunda kontrol/öfke/mücadele tepkisi seçildiği için 1. Assiah (Reaktif Madde) haritasının aktif olduğu doğrulandı.'
+          'Kriz sorusunda kontrol/mücadele tepkisi seçildiği için 1. Assiah (Reaktif Madde) haritasının aktif olduğu doğrulandı.'
         );
       }
     } else if (shadowCheck === 'SPIRITUAL_EGO') {
-      shadowMaxLevel = 2;
+      shadowScore = 2;
+      shadowCeiling = 2;
       if (psychLevel >= 3) {
         filterReasons.push(
-          'Ters köşe sorusunda "İlahi adalet/karma onlara dersini verir, ben daha üst bilinçteyim" (Kabalistik Klipot / Ruhsal Ego & Bastırılmış Öfke) şıkkı seçildiği için sahte üst bilinç yanılsaması filtrelendi (2. Yetzirah Duygusal Şifa düzeyi).'
+          'Kriz sorusunda "Karma/ilahi adalet onlara dersini verir" (Kabalistik Klipot / Bastırılmış Kırgınlık) şıkkı seçildiği için üst bilinç yerine 2. Yetzirah (Duygusal Şifa) katmanı tespit edildi.'
         );
       }
     }
 
-    const verifiedLevelNum = Math.min(psychLevel, bioMaxLevel, shadowMaxLevel) as 1 | 2 | 3 | 4;
-    const egoFilterTriggered = verifiedLevelNum < psychLevel;
+    // 5 Eksenli Ağırlıklı Puanlama (%25 Sınav Tepkisi + %25 Gölge Sorusu + %25 Vagus Nefes + %15 Swara + %10 Somatik)
+    const weightedRaw =
+      psychLevel * 0.25 +
+      shadowScore * 0.25 +
+      bioScore * 0.25 +
+      nostrilScore * 0.15 +
+      somaticScore * 0.10;
+    const weightedRounded = Math.max(1, Math.min(4, Math.round(weightedRaw))) as 1 | 2 | 3 | 4;
+
+    // Gerçek Seviye = Ağırlıklı Puanın, Biyolojik Tavan ve Gölge Tavanı ile Kesişimi
+    const verifiedLevelNum = Math.min(weightedRounded, bioCeiling, shadowCeiling) as 1 | 2 | 3 | 4;
+    const egoFilterTriggered = verifiedLevelNum < psychLevel || filterReasons.length > 0;
 
     const levelToWorld: Record<1 | 2 | 3 | 4, WorldKey> = {
       1: 'assiah',
@@ -198,8 +221,8 @@ export default function FrekansAynasiPage() {
     }
 
     const diagnosisSummary = egoFilterTriggered
-      ? `İlk adımda ${psychLevel}. Âlem tepkisini seçtiniz; ancak 4'lü Çapraz Doğrulama Matrisi (Dengelenmiş BOLT Nefes: ${effectiveSec} sn, Somatik Beden Tarayıcısı ve Ters Köşe Gölge Testi) şu an gerçekte ${verifiedLevelNum}. Âlem (${worldLabels[verifiedLevelNum]}) frekansında olduğunuzu ortaya çıkardı. ${filterReasons.join(' ')}`
-      : `4'lü Çapraz Doğrulama Matrisinin tüm eksenleri (Kondisyon ayarlı Vagus/BOLT nefes eşiğiniz: ${effectiveSec} sn, Swara burun açıklığınız, gevşemiş somatik bedeniniz ve egosuz teslimiyet bilinciniz) birbiriyle tam uyum içinde! Şu an gerçekten ${worldLabels[verifiedLevelNum]} frekansını çalıştırıyorsunuz.`;
+      ? `5 Eksenli Kör Kalibrasyon Analizi (Dengelenmiş BOLT Nefes: ${effectiveSec} sn, Swara Nadi, Somatik Beden Tarayıcısı ve Kriz Gölge Testi) sonucunda şu an %100'e yakın doğrulukla ${verifiedLevelNum}. Âlem (${worldLabels[verifiedLevelNum]}) frekansında olduğunuz tespit edildi. ${filterReasons.join(' ')}`
+      : `5 Eksenli Kör Kalibrasyon Matrisinin tüm eksenleri (Kondisyon ayarlı Vagus/BOLT nefes eşiğiniz: ${effectiveSec} sn, Swara burun açıklığınız, gevşemiş somatik bedeniniz ve egosuz teslimiyet bilinciniz) birbiriyle tam uyum içinde! Şu an %100'e yakın doğrulukla ${worldLabels[verifiedLevelNum]} frekansını çalıştırıyorsunuz.`;
 
     const whatNotToDoMap: Record<1 | 2 | 3 | 4, string> = {
       1: 'YAPILMAMASI GEREKENLER (1. ASSİAH UYARISI): Bugün kesinlikle 852 Hz / 963 Hz üst çakra (Alın & Tepe) yüklemesi yapmayın, uzun nefes tutma (Kumbhaka) zorlamalarından ve 4. Kudret (Heliosentrik) soyut sıçrama pratiklerinden uzak durun. Sinir sisteminiz sempatik yükteyken üst çakra zorlaması baş ağrısı, baş dönmesi, uykusuzluk ve anksiyete (Şevirat Ha-Kelim) yaratır. Sadece 396 Hz / 528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk çıplak ayak topraklanma uygulayın.',
@@ -450,38 +473,34 @@ export default function FrekansAynasiPage() {
                 </div>
               </div>
 
-              {/* 4 Alem Spektrumu & 1. ADIM: İNTERAKTİF TEPKİ SEÇİMİ */}
+              {/* 4 Alem Spektrumu (Referans Aynası - Test Sonucunda Otomatik Parlar) */}
               {activeConsciousness.spectrum && (
                 <div className="mb-8">
-                  <div className="mb-4 p-4 rounded-2xl bg-[#0EA5E9]/10 border border-[#0EA5E9]/30">
-                    <span className="text-[11px] font-black uppercase tracking-widest text-[#0EA5E9] block mb-1">
-                      🧪 %100 DOĞRULAMALI CANLI BİLİNÇ & FREKANS KALİBRASYON TESTİ (3 ADIM)
-                    </span>
-                    <h5 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                      <span>1. Adım: Bu Sınav Karşısında İçsel Tepkinizi Seçin (4 Âlem Frekans Aynası)</span>
+                  <div className="mb-4">
+                    <h5 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                      <span>🪞 4 Âlem Frekans Aynası: Bilinç Spektrumunuz</span>
                     </h5>
-                    <p className="text-xs text-gray-300 mt-1 leading-relaxed">
-                      Aşağıdaki 4 âlem tepkisinden, şu an yaşadığınız gündem veya stres karşısında <strong className="text-white">gerçek içsel tutumunuza en yakın olan kartın üzerine tıklayın</strong> (2. adımda biyolojik sinir sistemi doğrulaması ile egosal yanılsama filtrelenecektir):
+                    <p className="text-xs text-mystic-text-muted mt-1">
+                      Bu gökyüzü sınavının 4 farklı bilinç boyutundaki yansıması aşağıdadır. Şu an gerçekte hangi haritayı çalıştırdığınızı öğrenmek için <strong>aşağıdaki Kör Kalibrasyon Testini</strong> tamamlayın; sistemin tespit ettiği harita burada otomatik olarak işaretlenecektir:
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* 1. Assiah */}
                     <div
-                      onClick={() => setSelectedWorldReaction('assiah')}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        selectedWorldReaction === 'assiah'
-                          ? 'border-red-400 bg-red-950/45 shadow-[0_0_25px_rgba(239,68,68,0.25)] scale-[1.01]'
-                          : 'border-red-500/30 bg-red-950/20 hover:border-red-400/60'
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                        calibrationResult?.verifiedWorld === 'assiah'
+                          ? 'border-red-400 bg-red-950/50 shadow-[0_0_28px_rgba(239,68,68,0.3)] scale-[1.01]'
+                          : 'border-red-500/30 bg-red-950/20'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-red-500/20">
-                          <span className="text-xs font-bold text-red-400">1. Âlem (Eylem & Madde / Assiah)</span>
+                          <span className="text-xs font-bold text-red-400">1. Âlem (Eylem &amp; Madde / Assiah)</span>
                           <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${
-                            selectedWorldReaction === 'assiah' ? 'bg-red-500 text-black' : 'bg-red-500/20 text-red-300'
+                            calibrationResult?.verifiedWorld === 'assiah' ? 'bg-red-500 text-black' : 'bg-red-500/20 text-red-300'
                           }`}>
-                            {selectedWorldReaction === 'assiah' ? '✓ SEÇİLDİ' : 'Bu Tepkiyi Seç'}
+                            {calibrationResult?.verifiedWorld === 'assiah' ? '🎯 AKTİF HARİTANIZ' : 'Fiziksel / Reaktif Boyut'}
                           </span>
                         </div>
                         <h6 className="text-sm font-bold text-white mb-2">
@@ -499,20 +518,19 @@ export default function FrekansAynasiPage() {
 
                     {/* 2. Yetzirah */}
                     <div
-                      onClick={() => setSelectedWorldReaction('yetzirah')}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        selectedWorldReaction === 'yetzirah'
-                          ? 'border-sky-400 bg-sky-950/45 shadow-[0_0_25px_rgba(14,165,233,0.25)] scale-[1.01]'
-                          : 'border-sky-500/30 bg-sky-950/20 hover:border-sky-400/60'
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                        calibrationResult?.verifiedWorld === 'yetzirah'
+                          ? 'border-sky-400 bg-sky-950/50 shadow-[0_0_28px_rgba(14,165,233,0.3)] scale-[1.01]'
+                          : 'border-sky-500/30 bg-sky-950/20'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-sky-500/20">
-                          <span className="text-xs font-bold text-sky-400">2. Âlem (Duygu & Şekillendirme / Yetzirah)</span>
+                          <span className="text-xs font-bold text-sky-400">2. Âlem (Duygu &amp; Şekillendirme / Yetzirah)</span>
                           <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${
-                            selectedWorldReaction === 'yetzirah' ? 'bg-sky-400 text-black' : 'bg-sky-500/20 text-sky-300'
+                            calibrationResult?.verifiedWorld === 'yetzirah' ? 'bg-sky-400 text-black' : 'bg-sky-500/20 text-sky-300'
                           }`}>
-                            {selectedWorldReaction === 'yetzirah' ? '✓ SEÇİLDİ' : 'Bu Tepkiyi Seç'}
+                            {calibrationResult?.verifiedWorld === 'yetzirah' ? '🎯 AKTİF HARİTANIZ' : 'Duygusal Şifa'}
                           </span>
                         </div>
                         <h6 className="text-sm font-bold text-white mb-2">
@@ -530,20 +548,19 @@ export default function FrekansAynasiPage() {
 
                     {/* 3. Beriyah */}
                     <div
-                      onClick={() => setSelectedWorldReaction('beriyah')}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        selectedWorldReaction === 'beriyah'
-                          ? 'border-amber-400 bg-amber-950/45 shadow-[0_0_25px_rgba(245,158,11,0.25)] scale-[1.01]'
-                          : 'border-amber-500/30 bg-amber-950/20 hover:border-amber-400/60'
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                        calibrationResult?.verifiedWorld === 'beriyah'
+                          ? 'border-amber-400 bg-amber-950/50 shadow-[0_0_28px_rgba(245,158,11,0.3)] scale-[1.01]'
+                          : 'border-amber-500/30 bg-amber-950/20'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-amber-500/20">
-                          <span className="text-xs font-bold text-amber-400">3. Âlem (Zihin & Yaratım / Beriyah)</span>
+                          <span className="text-xs font-bold text-amber-400">3. Âlem (Zihin &amp; Yaratım / Beriyah)</span>
                           <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${
-                            selectedWorldReaction === 'beriyah' ? 'bg-amber-400 text-black' : 'bg-amber-500/20 text-amber-300'
+                            calibrationResult?.verifiedWorld === 'beriyah' ? 'bg-amber-400 text-black' : 'bg-amber-500/20 text-amber-300'
                           }`}>
-                            {selectedWorldReaction === 'beriyah' ? '✓ SEÇİLDİ' : 'Bu Tepkiyi Seç'}
+                            {calibrationResult?.verifiedWorld === 'beriyah' ? '🎯 AKTİF HARİTANIZ' : 'Bilge İrade'}
                           </span>
                         </div>
                         <h6 className="text-sm font-bold text-white mb-2">
@@ -561,20 +578,19 @@ export default function FrekansAynasiPage() {
 
                     {/* 4. Atzilut */}
                     <div
-                      onClick={() => setSelectedWorldReaction('atzilut')}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between ${
-                        selectedWorldReaction === 'atzilut'
-                          ? 'border-purple-400 bg-purple-950/45 shadow-[0_0_25px_rgba(168,85,247,0.25)] scale-[1.01]'
-                          : 'border-purple-500/30 bg-purple-950/20 hover:border-purple-400/60'
+                      className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col justify-between ${
+                        calibrationResult?.verifiedWorld === 'atzilut'
+                          ? 'border-purple-400 bg-purple-950/50 shadow-[0_0_28px_rgba(168,85,247,0.3)] scale-[1.01]'
+                          : 'border-purple-500/30 bg-purple-950/20'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-purple-500/20">
-                          <span className="text-xs font-bold text-purple-400">4. Âlem (Ruh & Kudret / Atzilut)</span>
+                          <span className="text-xs font-bold text-purple-400">4. Âlem (Ruh &amp; Kudret / Atzilut)</span>
                           <span className={`text-[10px] uppercase px-2 py-0.5 rounded font-bold ${
-                            selectedWorldReaction === 'atzilut' ? 'bg-purple-400 text-black' : 'bg-purple-500/20 text-purple-300'
+                            calibrationResult?.verifiedWorld === 'atzilut' ? 'bg-purple-400 text-black' : 'bg-purple-500/20 text-purple-300'
                           }`}>
-                            {selectedWorldReaction === 'atzilut' ? '✓ SEÇİLDİ' : 'Bu Tepkiyi Seç'}
+                            {calibrationResult?.verifiedWorld === 'atzilut' ? '🎯 AKTİF HARİTANIZ' : 'Kozmik Birlik'}
                           </span>
                         </div>
                         <h6 className="text-sm font-bold text-white mb-2">
@@ -593,41 +609,77 @@ export default function FrekansAynasiPage() {
                 </div>
               )}
 
-              {/* 2. ADIM: BİYOLOJİK SİNİR SİSTEMİ & VAGUS / SWARA DOĞRULAMA PANELİ */}
+              {/* KÖR BİLİNÇ & SİNİR SİSTEMİ KALİBRASYON TESTİ (%100'E YAKIN 5 EKSENLİ ÇAPRAZ DOĞRULAMA) */}
               <div className="p-5 sm:p-6 rounded-2xl bg-black/65 border border-[#D4AF37]/40 mb-8 space-y-5">
                 <div>
                   <span className="text-[11px] font-black uppercase tracking-widest text-[#D4AF37] block">
-                    2. ADIM: BİYOLOJİK SİNİR SİSTEMİ & VAGUS DOĞRULAMASI (EGO YANILSAMA FİLTRESİ)
+                    🧪 %100&apos;E YAKIN ÇAPRAZ DOĞRULAMALI KÖR BİLİNÇ &amp; SİNİR SİSTEMİ KALİBRASYON TESTİ
                   </span>
                   <h4 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
-                    Bedeniniz ve Nefesiniz Seçtiğiniz Bilinç Âlemini Onaylıyor mu?
+                    Şu An Gerçekte Hangi Haritanızı Çalıştırdığınızı Ölçün
                   </h4>
                   <p className="text-xs text-gray-300 mt-1 leading-relaxed">
-                    Kabalistik ve Yogik (<em>Shiva Swarodaya</em>) öğretide zihin kendini yüksek bilinçte sanabilir; ancak <strong className="text-white">aktif burun kanalınız (Swara Nadi)</strong> ve <strong className="text-white">nefes tutma (Kumbhaka / Vagus)</strong> süreniz sinir sisteminizin gerçekte hangi âlemde çalıştığını %100 doğrulukla ele verir:
+                    Önyargısız (kör) ölçüm için aşağıdaki şıklarda hangi cevabın hangi haritaya ait olduğu gizlenmiştir. <strong className="text-white">5 bağımsız ekseni</strong> yanıtlayın; sistem zihinsel yanıtınız ile biyolojik sinir sistemi verinizi çaprazlayarak gerçek aktif haritanızı hesaplasın:
                   </p>
                 </div>
+
+                {/* 1. EKSEN: KÖR İÇSEL TEPKİ SEÇİMİ (KARMA SIRALI & ETİKETSİZ) */}
+                {activeConsciousness.spectrum && (
+                  <div className="space-y-2 pb-2 border-b border-white/10">
+                    <label className="text-xs font-extrabold text-[#0EA5E9] block">
+                      1. Eksen: Bugünkü Gündeminiz / Sınavınız Karşısında İçinize En Yakın Gelen Düşünce Hangisi? (Kör Seçim)
+                    </label>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                      {[
+                        { key: 'beriyah' as WorldKey, code: 'A', text: activeConsciousness.spectrum.beriyah.reaction },
+                        { key: 'assiah' as WorldKey, code: 'B', text: activeConsciousness.spectrum.assiah.reaction },
+                        { key: 'atzilut' as WorldKey, code: 'C', text: activeConsciousness.spectrum.atzilut.reaction },
+                        { key: 'yetzirah' as WorldKey, code: 'D', text: activeConsciousness.spectrum.yetzirah.reaction },
+                      ].map((opt) => (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          onClick={() => setSelectedWorldReaction(opt.key)}
+                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                            selectedWorldReaction === opt.key
+                              ? 'bg-[#0EA5E9]/20 border-[#0EA5E9] text-white shadow-[0_0_15px_rgba(14,165,233,0.25)]'
+                              : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-black text-[#38BDF8]">Seçenek {opt.code}</span>
+                            {selectedWorldReaction === opt.key && (
+                              <span className="text-[10px] font-black px-2 py-0.5 rounded bg-[#0EA5E9] text-black">✓ SEÇİLDİ</span>
+                            )}
+                          </div>
+                          <p className="text-xs text-gray-200 leading-relaxed">{opt.text}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* 2A: Swara Yoga Aktif Burun Kanalı */}
                 <div className="space-y-2">
                   <label className="text-xs font-extrabold text-[#FDE68A] block">
-                    2A. Şu An Hangi Burun Deliğinizden Nefes Daha Rahat Akıyor? (Swara Nadi Kontrolü)
+                    2. Eksen: Şu An Hangi Burun Deliğinizden Nefes Daha Rahat Akıyor? (Swara Nadi Kontrolü)
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {[
                       {
                         key: 'PINGALA' as NostrilKey,
                         title: '🔥 Sağ Burun Daha Açık',
-                        sub: 'Pingala Nadi • Sempatik Sinir Sistemi / Eylem & Stres',
+                        sub: 'Pingala Nadi • Sempatik Sinir Sistemi',
                       },
                       {
                         key: 'IDA' as NostrilKey,
                         title: '🌙 Sol Burun Daha Açık',
-                        sub: 'İda Nadi • Parasempatik Sistem / Duygusal & Alıcı Akış',
+                        sub: 'İda Nadi • Parasempatik Sistem',
                       },
                       {
                         key: 'SUSHUMNA' as NostrilKey,
                         title: '⚖️ İkisi Eşit ve Dengeli',
-                        sub: 'Sushumna Nadi • Sıfır Noktası / Üst Bilinç Kapısı Açık',
+                        sub: 'Sushumna Nadi • Merkez Kanal',
                       },
                     ].map((nOpt) => (
                       <button
@@ -647,12 +699,12 @@ export default function FrekansAynasiPage() {
                   </div>
                 </div>
 
-                {/* 2B: Canlı Kumbhaka (Nefes Tutma) Kronometresi & Hızlı Seçim */}
+                {/* 2B: Canlı Kumbhaka (Nefes Tutma) Kronometresi & Hızlı Seçim (Etiketsiz / Kör Saniye) */}
                 <div className="space-y-3 pt-2 border-t border-white/10">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <label className="text-xs font-extrabold text-cyan-300 block">
-                        2B. Prana / Kumbhaka (Zorlanmadan Nefes Tutma) Sürenizi Ölçün
+                        3. Eksen: Prana / Kumbhaka (Zorlanmadan Nefes Tutma) Sürenizi Ölçün
                       </label>
                       <p className="text-[11px] text-gray-400 mt-0.5">
                         Normal bir nefes alıp tutun; ilk yutkunma veya nefes alma isteği geldiği an kronometreyi durdurun:
@@ -688,13 +740,13 @@ export default function FrekansAynasiPage() {
                     </div>
                   </div>
 
-                  {/* Hızlı Aralık Seçicisi */}
+                  {/* Hızlı Aralık Seçicisi (Hangi haritaya ait olduğu yazmaz - Kör Seçim) */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { sec: 15, label: '< 20 Saniye', desc: '1. Assiah (Yüksek Stres / Kortizol)' },
-                      { sec: 28, label: '20 - 39 Saniye', desc: '2. Yetzirah (Duygusal Akış)' },
-                      { sec: 45, label: '40 - 54 Saniye', desc: '3. Beriyah (9. Harmonik Gözlemci)' },
-                      { sec: 62, label: '55+ Saniye', desc: '4. Atziluth (Sıfır Noktası / Kudret)' },
+                      { sec: 15, label: '20 Saniyenin Altı', desc: 'Kısa nefes tutma süresi' },
+                      { sec: 26, label: '20 - 35 Saniye', desc: 'Orta nefes tutma süresi' },
+                      { sec: 43, label: '36 - 49 Saniye', desc: 'Uzun nefes tutma süresi' },
+                      { sec: 56, label: '50+ Saniye', desc: 'Çok uzun nefes tutma süresi' },
                     ].map((bOpt) => (
                       <button
                         key={bOpt.sec}
@@ -704,7 +756,7 @@ export default function FrekansAynasiPage() {
                           setKumbhakaSeconds(bOpt.sec);
                         }}
                         className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                          Math.abs(kumbhakaSeconds - bOpt.sec) <= 6
+                          Math.abs(kumbhakaSeconds - bOpt.sec) <= 5
                             ? 'bg-cyan-500/20 border-cyan-400 text-white'
                             : 'bg-white/5 border-white/10 text-gray-400 hover:bg-white/10'
                         }`}
@@ -716,11 +768,11 @@ export default function FrekansAynasiPage() {
                   </div>
                 </div>
 
-                {/* 2C: Akciğer / Kondisyon Bazal Filtresi & Kurtarma Nefesi (Zorlama Hilesi Yakalayıcı) */}
+                {/* 4. EKSEN: Akciğer / Kondisyon Bazal Filtresi & Somatik Beden Kontrolü */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-white/10">
                   <div className="space-y-2">
                     <label className="text-xs font-extrabold text-emerald-300 block">
-                      2C. Fiziksel Akciğer &amp; Kondisyon Bazalınız (Adalet Filtresi)
+                      4A. Fiziksel Akciğer &amp; Kondisyon Durumunuz
                     </label>
                     <div className="space-y-1.5">
                       {[
@@ -732,12 +784,12 @@ export default function FrekansAynasiPage() {
                         {
                           key: 'SENSITIVE' as LungProfileKey,
                           title: '🫁 Solunum Hassasiyeti / Sigara / Astım / 55+ Yaş',
-                          sub: 'Fiziksel kısıt nedeniyle +14 sn adalet toleransı eklenir',
+                          sub: 'Fiziksel kısıt nedeniyle adalet toleransı eklenir',
                         },
                         {
                           key: 'ATHLETE' as LungProfileKey,
                           title: '🏊 Sporcu / Yüzücü / Düzenli Nefes Antrenmanlı',
-                          sub: 'Fiziksel kondisyonun bilinci yapay şişirmemesi için -10 sn düzeltilir',
+                          sub: 'Fiziksel kondisyon farkı dengelenir',
                         },
                       ].map((lp) => (
                         <button
@@ -759,7 +811,7 @@ export default function FrekansAynasiPage() {
 
                   <div className="space-y-2">
                     <label className="text-xs font-extrabold text-amber-300 block">
-                      2D. Kurtarma Nefesi &amp; Somatik Beden Zırhı Kontrolü
+                      4B. Nefes Sonu &amp; Beden Kasları Kontrolü
                     </label>
                     <div className="space-y-1.5">
                       <button
@@ -777,7 +829,7 @@ export default function FrekansAynasiPage() {
                             : '⚠️ Nefesi Bırakınca Derin "Oh" Çektim / Son Saniyeleri Zorla Tuttum'}
                         </div>
                         <div className="text-[10px] text-gray-300 mt-0.5">
-                          Değiştirmek için tıklayın (Zorlama varsa ego filtresi süreyi %35 düşürür)
+                          Değiştirmek için tıklayın
                         </div>
                       </button>
 
@@ -792,41 +844,38 @@ export default function FrekansAynasiPage() {
                       >
                         <div className="text-xs font-extrabold">
                           {somaticState === 'RELAXED'
-                            ? '✓ Çenem, Omuzlarım ve Mide Çukurum (Solar Pleksus) Tamamen Gevşek'
+                            ? '✓ Çenem, Omuzlarım ve Mide Çukurum Tamamen Gevşek'
                             : '⚠️ Dişlerimde/Çenemde, Omuzlarımda veya Midemde Hafif Sıkılık Var'}
                         </div>
                         <div className="text-[10px] text-gray-300 mt-0.5">
-                          Değiştirmek için tıklayın (Bedensel zırh varsa sinir sistemi savunmadadır)
+                          Değiştirmek için tıklayın
                         </div>
                       </button>
                     </div>
                   </div>
                 </div>
 
-                {/* 2E: Ters Köşe "Ruhsal Ego / Klipot" (Spiritual Bypassing) Gölge Sorusu */}
+                {/* 5. EKSEN: Kör Ters Köşe Kriz Sorusu (Etiketsiz) */}
                 <div className="space-y-2 pt-3 border-t border-white/10">
                   <label className="text-xs font-extrabold text-purple-300 block">
-                    2E. Ters Köşe Gölge Doğrulaması (Ruhsal Ego / Klipot Filtresi):
+                    5. Eksen: Şu An Gündeminizdeki Bu Konu Hiç Sizin İstediğiniz Gibi Çözülmezse İçinizden Geçen En Dürüst İlk His Hangisi Olur? (Kör Seçim)
                   </label>
-                  <p className="text-xs text-gray-300">
-                    Şu an gündeminizdeki bu sınav hiç sizin istediğiniz gibi çözülmezse ve karşı taraf/şartlar kazanırsa içinizden geçen <strong className="text-white">en dürüst ilk his</strong> hangisi olur?
-                  </p>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     {[
                       {
-                        key: 'CONTROL' as ShadowCheckKey,
-                        title: '🔥 Mücadele & Hak Arama',
-                        desc: '"Haksızlığa tahammül edemem; öfkelenirim veya kendi planımı kabul ettirmek için sonuna kadar zorlarım."',
+                        key: 'SPIRITUAL_EGO' as ShadowCheckKey,
+                        code: '1. Yanıt',
+                        desc: '"Ben zaten elimden geleni yaptım ve onlardan daha olgunum; ilahi adalet veya karma yakında herkese hak ettiği dersi verir diye düşünürüm."',
                       },
                       {
-                        key: 'SPIRITUAL_EGO' as ShadowCheckKey,
-                        title: '🎭 İlahi Ceza / Üstünlük Beklentisi',
-                        desc: '"Ben zaten onlardan daha yüksek bilinçteyim; karma/ilahi adalet yakında onlara dersini verir diye düşünür rahatlarım."',
+                        key: 'CONTROL' as ShadowCheckKey,
+                        code: '2. Yanıt',
+                        desc: '"Haksızlığa veya işlerin sarpa sarmasına kolay kolay razı olamam; içimde stres/öfke uyanır ve sonucu değiştirmek için sonuna kadar zorlarım."',
                       },
                       {
                         key: 'SURRENDER' as ShadowCheckKey,
-                        title: '🕊️ Sıfır Noktası Teslimiyeti',
-                        desc: '"Kimsenin ders almasını beklemem; planımın bozulmasında bile göremediğim daha yüksek bir hayır olduğunu kabul ederim."',
+                        code: '3. Yanıt',
+                        desc: '"Kimsenin ders almasını beklemem; kendi planımın bozulmasında bile şu an göremediğim daha yüksek bir hayır olduğunu kabul edip iç huzurumu korurum."',
                       },
                     ].map((sOpt) => (
                       <button
@@ -839,12 +888,24 @@ export default function FrekansAynasiPage() {
                             : 'bg-white/5 border-white/10 text-gray-300 hover:bg-white/10'
                         }`}
                       >
-                        <div className="text-xs font-extrabold text-white mb-1">{sOpt.title}</div>
-                        <div className="text-[11px] text-gray-300 leading-relaxed">{sOpt.desc}</div>
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-xs font-extrabold text-purple-300">{sOpt.code}</span>
+                          {shadowCheck === sOpt.key && (
+                            <span className="text-[10px] font-black px-2 py-0.5 rounded bg-purple-400 text-black">✓ SEÇİLDİ</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-gray-200 leading-relaxed">{sOpt.desc}</div>
                       </button>
                     ))}
                   </div>
                 </div>
+
+                {testError && (
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs flex items-center gap-2">
+                    <AlertCircle size={16} className="shrink-0" />
+                    <span>{testError}</span>
+                  </div>
+                )}
 
                 {/* Kalibrasyonu Hesapla Butonu */}
                 <button
@@ -853,7 +914,7 @@ export default function FrekansAynasiPage() {
                   className="w-full py-3.5 px-5 rounded-xl font-black text-xs sm:text-sm uppercase tracking-wider text-black bg-gradient-to-r from-[#D4AF37] via-[#FDE68A] to-[#D4AF37] hover:opacity-95 transition-all shadow-lg shadow-[#D4AF37]/20 flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Activity size={18} />
-                  <span>3. Adım: 4&apos;lü Çapraz Doğrulama İle Gerçek Bilinç Seviyemi Mühürle</span>
+                  <span>5 Eksenli Kör Kalibrasyon İle Aktif Haritamı Hesapla &amp; Mühürle</span>
                 </button>
               </div>
 
@@ -880,8 +941,8 @@ export default function FrekansAynasiPage() {
                       }`}
                     >
                       {calibrationResult.egoFilterTriggered
-                        ? '🛡️ Biyolojik Keli Koruması Devrede'
-                        : '✓ %100 Zihin & Sinir Sistemi Uyumu'}
+                        ? '🛡️ Çapraz Biyolojik & Gölge Koruması Devrede'
+                        : '✓ %100\'e Yakın Çok Eksenli Uyum'}
                     </span>
                   </div>
 

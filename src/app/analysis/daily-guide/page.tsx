@@ -940,7 +940,7 @@ export default function SevenLayersDailyGuidePage() {
                       🎚️ ŞU ANKİ FREKANS & BİLİNÇ SEVİYENİZE GÖRE REÇETE ADAPTASYONU (ŞEVİRAT HA-KELİM GÜVENLİĞİ)
                     </span>
                     <p className="text-xs text-gray-300 mt-0.5">
-                      Stresli/duygu üreten haldeyken yüksek harita yüklemesi yapmak sinir sistemini yorar; yüksek gözlemci bilincindeyken ise sığ dengeleme etkisiz kalır. Şu anki durumunuzu seçin veya <strong>Frekans Aynası</strong>&apos;nda %100 doğrulukla test edin:
+                      Stresli/duygu üreten haldeyken yüksek harita yüklemesi yapmak sinir sistemini yorar; yüksek gözlemci bilincindeyken ise sığ dengeleme etkisiz kalır. Şu anki durumunuzu seçin veya <strong>Frekans Aynası</strong>&apos;nda %100&apos;e yakın çapraz doğrulamayla test edin:
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -992,7 +992,7 @@ export default function SevenLayersDailyGuidePage() {
                       <>
                         <strong className="text-[#38BDF8]">🪞 Hangi Bilinç Seviyesinde Olduğunuzdan Emin Değil misiniz? </strong>
                         <span>
-                          4 Âlem tepki aynası ve canlı Vagus / Kumbhaka nefes tutma testi ile gerçek bilinç katmanınızı %100 doğrulukla ölçün.
+                          5 eksenli kör kalibrasyon ve canlı Vagus / Kumbhaka nefes tutma testi ile aktif bilinç katmanınızı %100&apos;e yakın doğrulukla ölçün.
                         </span>
                       </>
                     )}
