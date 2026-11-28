@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Compass,
   Loader2,
@@ -55,6 +56,7 @@ const TR_MONTH_NAMES = [
 ];
 
 export default function SevenLayersDailyGuidePage() {
+  const router = useRouter();
   const { role, isLoading: authLoading } = useAuth();
   const isAdmin = role === 'admin';
   const today = new Date();
@@ -84,6 +86,7 @@ export default function SevenLayersDailyGuidePage() {
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
   const [consciousnessMode, setConsciousnessMode] = useState<ConsciousnessPracticeMode>('AUTO');
+  const [calibratedConsciousness, setCalibratedConsciousness] = useState<any>(null);
 
   // Canlı Frekans Çalar (Web Audio)
   const [playingChakraHz, setPlayingChakraHz] = useState<number | null>(null);
@@ -218,6 +221,15 @@ export default function SevenLayersDailyGuidePage() {
   // Load saved context from localStorage or query params on mount
   useEffect(() => {
     try {
+      const savedCalRaw = localStorage.getItem('7layers_calibrated_consciousness_v1');
+      if (savedCalRaw) {
+        const parsedCal = JSON.parse(savedCalRaw);
+        setCalibratedConsciousness(parsedCal);
+        if (parsedCal?.recommendedMode) {
+          setConsciousnessMode(parsedCal.recommendedMode as ConsciousnessPracticeMode);
+        }
+      }
+
       const searchParams = new URLSearchParams(window.location.search);
       const qDate = searchParams.get('date');
       const qTime = searchParams.get('time');
@@ -838,7 +850,7 @@ export default function SevenLayersDailyGuidePage() {
                       🎚️ ŞU ANKİ FREKANS & BİLİNÇ SEVİYENİZE GÖRE REÇETE ADAPTASYONU (ŞEVİRAT HA-KELİM GÜVENLİĞİ)
                     </span>
                     <p className="text-xs text-gray-300 mt-0.5">
-                      Stresli/duygu üreten haldeyken yüksek harita yüklemesi yapmak sinir sistemini yorar; yüksek gözlemci bilincindeyken ise sığ dengeleme etkisiz kalır. Şu anki durumunuzu seçin:
+                      Stresli/duygu üreten haldeyken yüksek harita yüklemesi yapmak sinir sistemini yorar; yüksek gözlemci bilincindeyken ise sığ dengeleme etkisiz kalır. Şu anki durumunuzu seçin veya <strong>Frekans Aynası</strong>&apos;nda %100 doğrulukla test edin:
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 shrink-0">
@@ -876,6 +888,35 @@ export default function SevenLayersDailyGuidePage() {
                       ⚡ 2. Üst Bilinç & Sıçrama (3. Zihin / 4. Kudret)
                     </button>
                   </div>
+                </div>
+
+                {/* FREKANS AYNASI KALİBRASYON ROZETİ & TEST YÖNLENDİRME BUTONU */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[#0EA5E9]/10 border border-[#0EA5E9]/35">
+                  <div className="text-xs text-sky-100 leading-relaxed">
+                    {calibratedConsciousness ? (
+                      <>
+                        <strong className="text-emerald-300">✓ Frekans Aynası Kalibrasyonunuz Aktif: </strong>
+                        <span>
+                          {calibratedConsciousness.verifiedWorldLabel} (Nefes Tutma: {calibratedConsciousness.kumbhakaSeconds} sn) •{' '}
+                          <span className="text-[#FDE68A] font-bold">{calibratedConsciousness.recommendedModeLabel}</span>
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <strong className="text-[#38BDF8]">🪞 Hangi Bilinç Seviyesinde Olduğunuzdan Emin Değil misiniz? </strong>
+                        <span>
+                          4 Âlem tepki aynası ve canlı Vagus / Kumbhaka nefes tutma testi ile gerçek bilinç katmanınızı %100 doğrulukla ölçün.
+                        </span>
+                      </>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/analysis/frekans-aynasi')}
+                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#0EA5E9] hover:bg-[#38BDF8] text-black transition-all shrink-0 cursor-pointer"
+                  >
+                    🪞 {calibratedConsciousness ? 'Frekans Aynası Testini Yenile →' : 'Frekans Aynası Analizinde Test Et →'}
+                  </button>
                 </div>
 
                 <div
@@ -1816,6 +1857,29 @@ export default function SevenLayersDailyGuidePage() {
                   <p className="text-xs text-gray-300 leading-relaxed">
                     Alice Bailey&apos;nin <em>Esoteric Astrology</em> ve Tantrik <em>Shiva Swarodaya</em> öğretilerine göre çakralar tek başına değil, devre halinde çalışır. Sert 3. boyut açılarında sempatik sinir sistemini soğutan <strong className="text-white">4-4-8 İda Nadi nefesi</strong>, üst harita ve sabit yıldız günlerinde epifizi (nöron aktivasyonunu) açan <strong className="text-white">4-4-6 Pranayama nefesi</strong>; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde tam bir simya kilidi oluşturur.
                   </p>
+                </div>
+
+                <div className="bg-red-950/30 border border-red-500/35 rounded-2xl p-4 space-y-2 md:col-span-2">
+                  <h3 className="text-xs sm:text-sm font-extrabold text-rose-300">
+                    5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim / Keli Güvenlik Yasası)
+                  </h3>
+                  <p className="text-xs text-gray-200 leading-relaxed">
+                    Lurianik Kabala&apos;daki <strong className="text-rose-200">Şevirat Ha-Kelim (Kapların Kırılması)</strong> ve İbn Arabî&apos;nin <em>İstidat (Kapasite)</em> yasasına göre, gökyüzünde 3. Zihin veya 4. Kudret haritası aktif olsa dahi uygulayıcının o anki sinir sistemi kabı (Keli) hazır değilse yüksek frekans yüklemesi zarar verir:
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
+                    <div className="p-3 rounded-xl bg-black/50 border border-red-500/25 text-red-100/90 leading-relaxed">
+                      <strong className="text-red-300 block mb-1">
+                        ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah) Yapılmaması Gerekenler:
+                      </strong>
+                      Korku, öfke, panik, uykusuzluk veya nefes tutma kapasitesinin <strong className="text-white">&lt; 25 saniye</strong> olduğu sempatik sinir sistemi yükünde; kesinlikle <strong className="text-white">852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi</strong>, uzun nefes tutma (<em>Kumbhaka</em>) ve soyut 4. Kudret (Heliosentrik) sıçrama çalışmaları <u>yapılmamalıdır</u>. Topraklanmamış bedende üst çakra zorlaması baş ağrısı, baş dönmesi, sinirsel tahriş ve duygusal patlama yaratır. Önce <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Modu</strong> (396/528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk topraklanma) uygulanmalıdır.
+                    </div>
+                    <div className="p-3 rounded-xl bg-black/50 border border-indigo-500/25 text-indigo-100/90 leading-relaxed">
+                      <strong className="text-indigo-300 block mb-1">
+                        ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth) Yapılmaması Gerekenler:
+                      </strong>
+                      Zihnin dingin, çift burun kanalının (<em>Sushumna</em>) dengeli ve nefes tutma kapasitesinin <strong className="text-white">40+ saniye</strong> olduğu saf gözlemci bilincinde; meditasyonu yalnızca 1. Assiah düzeyindeki maddi kaygı, savunma veya egosal kontrol hırsıyla (&ldquo;benim dediğim olsun&rdquo; dayatmasıyla) sınırlamak yüksek <em>Merkaba / Kuantum Sıçrama</em> kapısını nötrler. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise ışığı fiziksel bedene mühürlemek için 15 dk topraklanma asla atlanmamalıdır.
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
