@@ -597,6 +597,14 @@ interface LiveSkyContext {
   moonSign: string;
   moonDeg: number;
   moonElement: string;
+  morningMoonSign: string;
+  morningElement: string;
+  morningChakra: string;
+  morningHz: string;
+  morningSephirah: string;
+  morningTree: string;
+  hasMidDayIngress: boolean;
+  ingressTimeTr: string | null;
   phaseName: string;
   isFullMoonPortal: boolean;
   isNewMoonPortal: boolean;
@@ -657,6 +665,52 @@ function getLiveSkyContext(date: Date = new Date()): LiveSkyContext {
   const sunDeg = Math.floor(sunLon % 30);
   const moonDeg = Math.floor(moonLon % 30);
 
+  // Türkiye saatiyle (UTC+3) o günün sabah başlangıcındaki (00:05 TR) Ay burcunu kontrol et
+  let morningMoonSign = moonSign;
+  let hasMidDayIngress = false;
+  let ingressTimeTr: string | null = null;
+  try {
+    const trParts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Istanbul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date); // YYYY-MM-DD
+    const startOfDayTr = new Date(`${trParts}T00:05:00+03:00`);
+    if (date.getTime() > startOfDayTr.getTime()) {
+      const mStart = EclipticGeoMoon(startOfDayTr);
+      const startLon = ((mStart.lon % 360) + 360) % 360;
+      const startSignIdx = Math.floor(startLon / 30) % 12;
+      morningMoonSign = LIVE_ZODIAC_SIGNS[startSignIdx];
+
+      if (startSignIdx !== moonSignIdx) {
+        hasMidDayIngress = true;
+        // Binary search exact 0°00' sign ingress time between startOfDayTr and date
+        let lo = startOfDayTr.getTime();
+        let hi = date.getTime();
+        for (let i = 0; i < 12; i++) {
+          const mid = Math.floor((lo + hi) / 2);
+          const mMid = EclipticGeoMoon(new Date(mid));
+          const midLon = ((mMid.lon % 360) + 360) % 360;
+          const midIdx = Math.floor(midLon / 30) % 12;
+          if (midIdx === startSignIdx) {
+            lo = mid;
+          } else {
+            hi = mid;
+          }
+        }
+        ingressTimeTr = new Intl.DateTimeFormat('tr-TR', {
+          timeZone: 'Europe/Istanbul',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date(hi));
+      }
+    }
+  } catch {
+    // fallback
+  }
+
   const diff = ((moonLon - sunLon) % 360 + 360) % 360;
   const rad = (diff * Math.PI) / 180;
   const illuminationPct = Math.round(((1 - Math.cos(rad)) / 2) * 100);
@@ -675,6 +729,7 @@ function getLiveSkyContext(date: Date = new Date()): LiveSkyContext {
   else phaseName = 'Balsamik Ay';
 
   const meta = LIVE_SIGN_META[moonSign] || LIVE_SIGN_META['Boğa'];
+  const morningMeta = LIVE_SIGN_META[morningMoonSign] || meta;
   const dateLabel = new Intl.DateTimeFormat('tr-TR', {
     timeZone: 'Europe/Istanbul',
     day: 'numeric',
@@ -690,6 +745,14 @@ function getLiveSkyContext(date: Date = new Date()): LiveSkyContext {
     moonSign,
     moonDeg,
     moonElement: meta.element,
+    morningMoonSign,
+    morningElement: morningMeta.element,
+    morningChakra: morningMeta.chakra,
+    morningHz: morningMeta.hz,
+    morningSephirah: morningMeta.sephirah,
+    morningTree: morningMeta.tree,
+    hasMidDayIngress,
+    ingressTimeTr,
     phaseName,
     isFullMoonPortal,
     isNewMoonPortal,
@@ -704,39 +767,39 @@ function getLiveSkyContext(date: Date = new Date()): LiveSkyContext {
 
 function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, OngoingDialogueChain[]> {
   const sky = getLiveSkyContext(date);
-  const phaseHeadline = sky.isFullMoonPortal
-    ? `Dolunay (${sky.moonSign} burcunda)`
+  const morningPhaseHeadline = sky.isFullMoonPortal
+    ? `Dolunay (${sky.morningMoonSign} burcunda)`
     : sky.isNewMoonPortal
-    ? `Yeniay (${sky.moonSign} burcunda)`
-    : `${sky.phaseName} ve Ay ${sky.moonSign} geçişi`;
+    ? `Yeniay (${sky.morningMoonSign} burcunda)`
+    : `${sky.phaseName} ve Ay ${sky.morningMoonSign} geçişi`;
 
-  return {
+  const chains: Record<string, OngoingDialogueChain[]> = {
     'genel-meydan': [
       {
         openerKey: 'kuzey',
-        openerText: `Selam meclis! Bugün (${sky.dateLabel}) gökyüzünde ${phaseHeadline} enerjisi aktif. Güneş ${sky.sunSign} burcunda, Ay ise ${sky.moonSign} (${sky.moonElement} elementi) hattında ilerlerken günün Keldani yöneticisi ${sky.dayRuler}. Bugün enerjinizi nasıl hissediyorsunuz?`,
+        openerText: `Selam meclis! Bugün (${sky.dateLabel}) gökyüzünde ${morningPhaseHeadline} enerjisi aktif. Güneş ${sky.sunSign} burcunda, Ay ise ${sky.morningMoonSign} (${sky.morningElement} elementi) hattında ilerlerken günün Keldani yöneticisi ${sky.dayRuler}. Bugün enerjinizi nasıl hissediyorsunuz?`,
         responderKey: 'aurora',
-        responderText: `Selam KuzeyDüğümü! Bugün Ay ${sky.moonSign} geçişiyle birlikte ${sky.activeChakra} (${sky.activeHz}) hattı çok aktif çalışıyor. Su tüketimini artırmak, 4-4-8 nefesiyle sinir sistemini dengelemek ve açık havada topraklanmak günü çok berrak geçirmenizi sağlar.`,
+        responderText: `Selam KuzeyDüğümü! Bugün Ay ${sky.morningMoonSign} geçişiyle birlikte ${sky.morningChakra} (${sky.morningHz}) hattı çok aktif çalışıyor. Su tüketimini artırmak, 4-4-8 nefesiyle sinir sistemini dengelemek ve açık havada topraklanmak günü çok berrak geçirmenizi sağlar.`,
       },
       {
         openerKey: 'hermes',
         openerText: `${sky.dateLabel} gününde ${sky.dayRuler} tesiri altında zihnimizi dış gürültüden çekip kendi içsel merkezimizde kalmak çok kıymetli. Sabah nefes ve frekans pratiği yapan var mı?`,
         responderKey: 'asli',
-        responderText: `Ben sabah ${sky.activeHz} frekansıyla 10 dakika Pranayama nefesi yaptım HermesYolcusu; Ay ${sky.moonSign} burcundayken zihinsel dağınıklığı anında topluyor.`,
+        responderText: `Ben sabah ${sky.morningHz} frekansıyla 10 dakika Pranayama nefesi yaptım HermesYolcusu; Ay ${sky.morningMoonSign} burcundayken zihinsel dağınıklığı anında topluyor.`,
       },
     ],
     'astroloji': [
       {
         openerKey: 'kuzey',
-        openerText: `Bugünkü (${sky.dateLabel}) gökyüzü haritasında Ay ${sky.moonSign} burcunda (${sky.phaseName}), Güneş ise ${sky.sunSign} burcunda ilerliyor. Bu geçiş haritalarımızda ${sky.moonElement} elementi temalarını ve duygusal farkındalığı öne çıkarıyor.`,
+        openerText: `Bugünkü (${sky.dateLabel}) gökyüzü haritasında Ay ${sky.morningMoonSign} burcunda (${sky.phaseName}), Güneş ise ${sky.sunSign} burcunda ilerliyor. Bu geçiş haritalarımızda ${sky.morningElement} elementi temalarını ve duygusal farkındalığı öne çıkarıyor.`,
         responderKey: 'defne',
-        responderText: `Özellikle bugünkü Ay ${sky.moonSign} transitini sadece Tropikal (Beden) haritada değil, Drakonik (Ruh) haritamızdaki gezegenlerle yaptığı kavuşum açılarıyla birlikte okumak çok derin içgörüler veriyor KuzeyDüğümü.`,
+        responderText: `Özellikle bugünkü Ay ${sky.morningMoonSign} transitini sadece Tropikal (Beden) haritada değil, Drakonik (Ruh) haritamızdaki gezegenlerle yaptığı kavuşum açılarıyla birlikte okumak çok derin içgörüler veriyor KuzeyDüğümü.`,
       },
     ],
     'cakra-sifa': [
       {
         openerKey: 'aurora',
-        openerText: `Bugün (${sky.dateLabel}) Ay'ın ${sky.moonSign} (${sky.moonElement} elementi) geçişiyle elektromanyetik bedenimizde en çok ${sky.activeChakra} uyarılıyor. Hücresel denge için suyunuzu yudum yudum içmeyi ve ${sky.activeHz} rezonansını dinlemeyi unutmayın.`,
+        openerText: `Bugün (${sky.dateLabel}) Ay'ın ${sky.morningMoonSign} (${sky.morningElement} elementi) geçişiyle elektromanyetik bedenimizde en çok ${sky.morningChakra} uyarılıyor. Hücresel denge için suyunuzu yudum yudum içmeyi ve ${sky.morningHz} rezonansını dinlemeyi unutmayın.`,
         responderKey: 'derin',
         responderText: `Harika bir hatırlatma AuroraFrekans; bugün sinir sistemindeki fazla yükü boşaltmak için 4-4-8 nefesini uygulamak ve çıplak ayakla toprağa basarak topraklanma yapmak bedeni hemen rahatlatıyor.`,
       },
@@ -744,7 +807,7 @@ function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, 
     'kabala': [
       {
         openerKey: 'sefirot',
-        openerText: `${sky.dateLabel} itibarıyla Ay'ın ${sky.moonSign} geçişi ve günün ${sky.dayRuler} frekansı, Hayat Ağacında Yesod küresinden ${sky.activeSephirah} küresine çok berrak bir akış açıyor.`,
+        openerText: `${sky.dateLabel} itibarıyla Ay'ın ${sky.morningMoonSign} geçişi ve günün ${sky.dayRuler} frekansı, Hayat Ağacında Yesod küresinden ${sky.morningSephirah} küresine çok berrak bir akış açıyor.`,
         responderKey: 'leyla',
         responderText: `Yesod bilinçaltı aynamızdır SefirotGezgini; bugün duygusal tepkilerimizi gözlemleyip Tiferet (kalp) dengesinde kalmak Yetzirah alemindeki düğümleri çözmek için eşsiz bir fırsat.`,
       },
@@ -752,15 +815,15 @@ function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, 
     'sembolizm': [
       {
         openerKey: 'hermes',
-        openerText: `Bugün (${sky.dateLabel}) Ay ${sky.moonSign} hattındayken ve ${sky.phaseName} evresinde ilerlerken rüya sembolleri ve gün içi eşzamanlılıklar çok daha konuşkan hale geliyor. Sabah ilk hatırladığınız imgeyi not etmenizi öneririm.`,
+        openerText: `Bugün (${sky.dateLabel}) Ay ${sky.morningMoonSign} hattındayken ve ${sky.phaseName} evresinde ilerlerken rüya sembolleri ve gün içi eşzamanlılıklar çok daha konuşkan hale geliyor. Sabah ilk hatırladığınız imgeyi not etmenizi öneririm.`,
         responderKey: 'derin',
-        responderText: `Kesinlikle HermesYolcusu; özellikle ${sky.moonSign} geçişlerinde bilinçaltı sembolleri kelimelerle değil arketiplerle mesaj veriyor. Uyumadan önce berrak rüya niyeti yapmak kanalı çok netleştiriyor.`,
+        responderText: `Kesinlikle HermesYolcusu; özellikle ${sky.morningMoonSign} geçişlerinde bilinçaltı sembolleri kelimelerle değil arketiplerle mesaj veriyor. Uyumadan önce berrak rüya niyeti yapmak kanalı çok netleştiriyor.`,
       },
     ],
     'human-design': [
       {
         openerKey: 'cem',
-        openerText: `Bugün (${sky.dateLabel}) Ay ${sky.moonSign} burcunda ilerlerken tanımsız merkezlerimizde dışsal koşullanma artabilir; kararlarınızı zihinle değil kendi İçsel Otoritenizle almaya özen gösterin.`,
+        openerText: `Bugün (${sky.dateLabel}) Ay ${sky.morningMoonSign} burcunda ilerlerken tanımsız merkezlerimizde dışsal koşullanma artabilir; kararlarınızı zihinle değil kendi İçsel Otoritenizle almaya özen gösterin.`,
         responderKey: 'mert',
         responderText: `Çok yerinde bir uyarı Projektör4_6. Gün içinde "bu aciliyet hissi bana mı ait yoksa kolektif alandan mı alıyorum?" diye sormak bile enerji bedenini hemen koruma altına alıyor.`,
       },
@@ -768,20 +831,74 @@ function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, 
     'numeroloji': [
       {
         openerKey: 'emre',
-        openerText: `${sky.dateLabel} gününün sayısal titreşimi ile Ay'ın ${sky.moonSign} rezonansı birleştiğinde yarım kalan işleri sadeleştirme ve içsel denge frekansı öne çıkıyor.`,
+        openerText: `${sky.dateLabel} gününün sayısal titreşimi ile Ay'ın ${sky.morningMoonSign} rezonansı birleştiğinde yarım kalan işleri sadeleştirme ve içsel denge frekansı öne çıkıyor.`,
         responderKey: 'nil',
-        responderText: `Bugün kişisel gün sayımızla uyumlu hareket edip ${sky.activeHz} frekansıyla kısa bir nefes molası vermek zihni çok hızlı toparlıyor Pisagor9.`,
+        responderText: `Bugün kişisel gün sayımızla uyumlu hareket edip ${sky.morningHz} frekansıyla kısa bir nefes molası vermek zihni çok hızlı toparlıyor Pisagor9.`,
       },
     ],
     'kelt-druid': [
       {
         openerKey: 'ogham',
-        openerText: `Kelt bilgeliğinde bugün (${sky.dateLabel}) Ay'ın ${sky.moonSign} geçişi ${sky.activeTree} ağacının arketipiyle rezonansa giriyor. Doğanın ritmi bugün bize köklerimizi ve nefesimizi dengelemeyi hatırlatıyor.`,
+        openerText: `Kelt bilgeliğinde bugün (${sky.dateLabel}) Ay'ın ${sky.morningMoonSign} geçişi ${sky.morningTree} ağacının arketipiyle rezonansa giriyor. Doğanın ritmi bugün bize köklerimizi ve nefesimizi dengelemeyi hatırlatıyor.`,
         responderKey: 'asli',
         responderText: `Aynen öyle OghamBilgesi; bugün beton zeminden uzaklaşıp toprağa veya çimene basarak topraklanma yapmak bedendeki tüm statik elektriği toprağa akıtıyor.`,
       },
     ],
   };
+
+  // Eğer gün içinde Ay burç değiştirdiyse, sabahki şablonu tekrarlamak yerine saatli "Gün İçi Geçiş" mesajı ekle
+  if (sky.hasMidDayIngress && sky.ingressTimeTr) {
+    chains['genel-meydan'].push({
+      openerKey: 'kuzey',
+      openerText: `⚡ Gökyüzü Güncellemesi (${sky.dateLabel} • Saat ${sky.ingressTimeTr} itibarıyla): Sabah saatlerinde ${sky.morningMoonSign} burcunda ilerleyen Ay, bugün saat ${sky.ingressTimeTr} itibarıyla ${sky.moonSign} burcuna (${sky.moonElement} elementi) geçiş yaptı! Enerji ${sky.morningElement} elementinden ${sky.moonSign} burcunun (${sky.activeChakra} • ${sky.activeHz}) frekansına evriliyor. Akşam saatlerinde bu geçişi nasıl hissediyorsunuz?`,
+      responderKey: 'aurora',
+      responderText: `Çok yerinde bir güncelleme KuzeyDüğümü! Saat ${sky.ingressTimeTr} sonrası ${sky.moonSign} geçişiyle birlikte akşam pratiklerinde ${sky.activeHz} frekansına ve ${sky.activeChakra} dengesine geçmek sinir sistemini harika uyumlar.`,
+    });
+    chains['astroloji'].push({
+      openerKey: 'kuzey',
+      openerText: `⚡ Gün İçi Burç Geçişi (${sky.dateLabel} • Saat ${sky.ingressTimeTr}): Sabah ${sky.morningMoonSign} burcunun son derecelerinde olan Ay, saat ${sky.ingressTimeTr} itibarıyla 0° ${sky.moonSign} burcuna (${sky.moonElement} elementi) giriş yaptı. Akşam saatlerinden itibaren haritalarımızda ${sky.moonSign} evimizin temaları aktive oluyor.`,
+      responderKey: 'defne',
+      responderText: `Tam geçiş saatini (${sky.ingressTimeTr}) bilmek gün içindeki duygu ve odak değişimini anlamayı çok kolaylaştırıyor KuzeyDüğümü; ${sky.morningMoonSign} enerjisinden ${sky.moonSign} disiplinine geçiş hemen hissedildi.`,
+    });
+    chains['cakra-sifa'].push({
+      openerKey: 'aurora',
+      openerText: `⚡ Frekans Güncellemesi (${sky.dateLabel} • Saat ${sky.ingressTimeTr} itibarıyla): Ay'ın öğleden sonra saat ${sky.ingressTimeTr}'de ${sky.morningMoonSign} burcundan ${sky.moonSign} (${sky.moonElement} elementi) burcuna geçmesiyle birlikte enerji odağımız ${sky.morningChakra} hattından ${sky.activeChakra} (${sky.activeHz}) merkezine kaydı.`,
+      responderKey: 'derin',
+      responderText: `Teşekkürler AuroraFrekans; akşam nefes ve meditasyon seansında ${sky.activeHz} rezonansına geçmek bu yeni akışla tam uyum sağlıyor.`,
+    });
+    chains['kabala'].push({
+      openerKey: 'sefirot',
+      openerText: `⚡ Gün İçi Sefirot Akışı (${sky.dateLabel} • Saat ${sky.ingressTimeTr}): Sabah saatlerindeki Ay ${sky.morningMoonSign} (${sky.morningSephirah}) yansıması saat ${sky.ingressTimeTr} itibarıyla yerini Ay ${sky.moonSign} geçişine bıraktı; akşam saatlerinde Yesod küresi ${sky.activeSephirah} hattıyla çalışıyor.`,
+      responderKey: 'leyla',
+      responderText: `Gün ortasındaki bu geçişi (${sky.ingressTimeTr}) fark ederek akşam tefekkürünü ${sky.activeSephirah} dengesine yönlendirmek çok kıymetli SefirotGezgini.`,
+    });
+    chains['sembolizm'].push({
+      openerKey: 'hermes',
+      openerText: `⚡ Gün İçi Arketip Değişimi (${sky.dateLabel} • Saat ${sky.ingressTimeTr}): Sabah ${sky.morningMoonSign} hattında çalışan Ay, saat ${sky.ingressTimeTr} itibarıyla ${sky.moonSign} burcuna geçti. Bu geceki rüya sembollerinde ${sky.moonElement} elementi ve ${sky.moonSign} arketipleri çok daha belirgin olacaktır.`,
+      responderKey: 'derin',
+      responderText: `Saat ${sky.ingressTimeTr} geçişiyle birlikte gece uyumadan önce ${sky.moonSign} sembolizmine odaklanarak rüya niyeti yapmak çok berrak mesajlar getirecektir HermesYolcusu.`,
+    });
+    chains['human-design'].push({
+      openerKey: 'cem',
+      openerText: `⚡ Gün İçi Transit Geçişi (${sky.dateLabel} • Saat ${sky.ingressTimeTr}): Sabah ${sky.morningMoonSign} burcunda olan Ay, saat ${sky.ingressTimeTr} itibarıyla ${sky.moonSign} kapılarını aktive etmeye başladı. Akşam saatlerinde karar alırken bu yeni transit etkisini göz önünde bulundurun.`,
+      responderKey: 'mert',
+      responderText: `Saat ${sky.ingressTimeTr} sonrası enerjinin neden bir anda değiştiğini şimdi çok daha net anladım Projektör4_6, paylaşım için teşekkürler.`,
+    });
+    chains['numeroloji'].push({
+      openerKey: 'emre',
+      openerText: `⚡ Gün İçi Ritim Değişimi (${sky.dateLabel} • Saat ${sky.ingressTimeTr}): Günün sayısal frekansı devam ederken Ay saat ${sky.ingressTimeTr} itibarıyla ${sky.morningMoonSign} burcundan ${sky.moonSign} burcuna geçti; akşam saatlerini ${sky.activeHz} rezonansıyla dengelemek çok faydalı olacaktır.`,
+      responderKey: 'nil',
+      responderText: `Saat ${sky.ingressTimeTr} geçişinden sonra akşamı sade ve dingin kapatmak için harika bir hatırlatma Pisagor9.`,
+    });
+    chains['kelt-druid'].push({
+      openerKey: 'ogham',
+      openerText: `🌿 Gün İçi Doğa Ritmi Değişimi (${sky.dateLabel} • Saat ${sky.ingressTimeTr} itibarıyla): Sabah etkili olan Ay ${sky.morningMoonSign} ve ${sky.morningTree} ağacı akışı tamamlandı; saat ${sky.ingressTimeTr} itibarıyla Ay'ın ${sky.moonSign} burcuna geçmesiyle Kelt bilgeliğinde ${sky.activeTree} ağacının arketipi devreye girdi.`,
+      responderKey: 'asli',
+      responderText: `Sabahki ${sky.morningTree} enerjisinden sonra saat ${sky.ingressTimeTr} itibarıyla ${sky.activeTree} arketipine geçişi doğada ve bedenimizde hissetmek muazzam OghamBilgesi.`,
+    });
+  }
+
+  return chains;
 }
 
 const globalForSeed = globalThis as unknown as {
