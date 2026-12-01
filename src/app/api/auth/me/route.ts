@@ -15,7 +15,8 @@ export async function GET(request: Request) {
     role: account.role,
     level: account.level,
     birthProfile: {
-      fullName: account.fullName,
+      fullName: account.analysisFullName || account.fullName,
+      analysisFullName: account.analysisFullName,
       birthDate: account.birthDate,
       birthTime: account.birthTime,
       birthCity: account.birthCity,

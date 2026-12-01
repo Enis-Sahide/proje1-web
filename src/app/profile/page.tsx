@@ -23,6 +23,7 @@ export default function ProfilePage() {
   const todayIso = new Date().toISOString().split('T')[0];
 
   const [name, setName] = useState('');
+  const [analysisFullName, setAnalysisFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthCity, setBirthCity] = useState<AstroCity | null>(null);
@@ -44,6 +45,7 @@ export default function ProfilePage() {
       setName(user.user_metadata?.full_name || user.fullName || '');
     }
     if (birthProfile) {
+      setAnalysisFullName(birthProfile.analysisFullName || '');
       setBirthDate(birthProfile.birthDate || '');
       setBirthTime(birthProfile.birthTime || '');
       setBirthCity((birthProfile.birthCity as AstroCity | null) || null);
@@ -75,6 +77,7 @@ export default function ProfilePage() {
         method: 'PATCH',
         body: JSON.stringify({
           fullName: name.trim(),
+          analysisFullName: analysisFullName.trim() || null,
           birthDate: birthDate.trim() || null,
           birthTime: birthTime.trim() || null,
           birthCity: birthCity || null,
@@ -216,7 +219,20 @@ export default function ProfilePage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider flex items-center gap-1">
+                <User size={11} /> Analizde Kullanılacak Ad Soyad
+              </label>
+              <input
+                type="text"
+                value={analysisFullName}
+                onChange={(e) => setAnalysisFullName(e.target.value)}
+                className="w-full px-3 py-2.5 bg-mystic-dark/80 border border-mystic-surface-light rounded-xl text-mystic-text focus:border-mystic-primary outline-none text-xs"
+                placeholder="Kimlikteki tam ad soyad (boşsa profil adı kullanılır)"
+              />
+            </div>
+
+            <div className="space-y-3">
               <div>
                 <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider flex items-center gap-1">
                   <Calendar size={11} /> Doğum Tarihi

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export async function PATCH(request: Request) {
   const payload = await getAuthPayload(request);
   if (!payload) return errorJson('Yetkisiz', 401);
-  const { fullName, race, avatarUrl, birthDate, birthTime, birthCity, currentCity } = await request
+  const { fullName, race, avatarUrl, analysisFullName, birthDate, birthTime, birthCity, currentCity } = await request
     .json()
     .catch(() => ({}));
 
@@ -41,6 +41,7 @@ export async function PATCH(request: Request) {
   if (
     race !== undefined ||
     avatarUrl !== undefined ||
+    analysisFullName !== undefined ||
     birthDate !== undefined ||
     birthTime !== undefined ||
     birthCity !== undefined ||
@@ -49,6 +50,7 @@ export async function PATCH(request: Request) {
     const patch: Record<string, unknown> = {};
     if (race !== undefined) patch.race = race;
     if (avatarUrl !== undefined) patch.avatarUrl = avatarUrl;
+    if (analysisFullName !== undefined) patch.analysisFullName = analysisFullName ? String(analysisFullName).trim() : null;
     if (birthDate !== undefined) patch.birthDate = birthDate ? String(birthDate).trim() : null;
     if (birthTime !== undefined) patch.birthTime = birthTime ? String(birthTime).trim() : null;
     if (birthCity !== undefined) patch.birthCity = birthCity || null;
@@ -61,7 +63,8 @@ export async function PATCH(request: Request) {
   return json({
     user: publicUser(account),
     birthProfile: {
-      fullName: account.fullName,
+      fullName: account.analysisFullName || account.fullName,
+      analysisFullName: account.analysisFullName,
       birthDate: account.birthDate,
       birthTime: account.birthTime,
       birthCity: account.birthCity,

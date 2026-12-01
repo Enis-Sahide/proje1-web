@@ -1,4 +1,5 @@
--- Profil Ayarları — İsteğe Bağlı Analiz Doğum Bilgileri (Ad Soyad users.full_name'den gelir)
+-- Profil Ayarları — İsteğe Bağlı Analiz Doğum Bilgileri
+ALTER TABLE "profiles" ADD COLUMN IF NOT EXISTS "analysis_full_name" text;
 ALTER TABLE "profiles" ADD COLUMN IF NOT EXISTS "birth_date" text;
 ALTER TABLE "profiles" ADD COLUMN IF NOT EXISTS "birth_time" text;
 ALTER TABLE "profiles" ADD COLUMN IF NOT EXISTS "birth_city" jsonb;
