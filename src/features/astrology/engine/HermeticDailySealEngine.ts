@@ -281,14 +281,88 @@ function findPointLongitude(planets: AstroPoint[], keys: string[], fallbackDeg: 
     : fallbackDeg;
 }
 
+const NATAL_HOUSE_THEMES: Record<number, string> = {
+  1: 'Benlik & Duruş',
+  2: 'Değer & Kaynaklar',
+  3: 'Zihin & İletişim',
+  4: 'Kökler & İçsel Yuva',
+  5: 'Yaratıcılık & Kalp',
+  6: 'Düzen & Sağlık',
+  7: 'İlişkiler & Ayna',
+  8: 'Dönüşüm & Derinlik',
+  9: 'Bilgelik & Ufuk',
+  10: 'Kariyer & İdeal',
+  11: 'Topluluk & Vizyon',
+  12: 'İnziva & Bilinçaltı',
+};
+
+const PLANET_NAME_ALIASES: Record<string, string[]> = {
+  güneş: ['sun', 'güneş', 'gunes'],
+  gunes: ['sun', 'güneş', 'gunes'],
+  sun: ['sun', 'güneş', 'gunes'],
+  ay: ['moon', 'ay'],
+  moon: ['moon', 'ay'],
+  merkür: ['mercury', 'merkür', 'merkur'],
+  merkur: ['mercury', 'merkür', 'merkur'],
+  mercury: ['mercury', 'merkür', 'merkur'],
+  venüs: ['venus', 'venüs', 'venus'],
+  venus: ['venus', 'venüs', 'venus'],
+  mars: ['mars'],
+  jüpiter: ['jupiter', 'jüpiter', 'jupiter'],
+  jupiter: ['jupiter', 'jüpiter', 'jupiter'],
+  satürn: ['saturn', 'satürn', 'saturn'],
+  saturn: ['saturn', 'satürn', 'saturn'],
+  uranüs: ['uranus', 'uranüs', 'uranus'],
+  uranus: ['uranus', 'uranüs', 'uranus'],
+  neptün: ['neptune', 'neptün', 'neptune'],
+  neptune: ['neptune', 'neptün', 'neptune'],
+  plüton: ['pluto', 'plüton', 'pluton'],
+  pluton: ['pluto', 'plüton', 'pluton'],
+  pluto: ['pluto', 'plüton', 'pluton'],
+  kiron: ['chiron', 'kiron'],
+  chiron: ['chiron', 'kiron'],
+};
+
+function findNatalHouseNumber(pointLon: number, natalHouses?: AstroPoint[]): number | null {
+  if (!natalHouses || natalHouses.length < 12) return null;
+  const cusps = natalHouses.slice(0, 12).map((h) => normalizeDeg(h.longitude));
+  const lon = normalizeDeg(pointLon);
+  for (let i = 0; i < 12; i++) {
+    const start = cusps[i];
+    const end = cusps[(i + 1) % 12];
+    if (start <= end) {
+      if (lon >= start && lon < end) return i + 1;
+    } else {
+      // Wrap around 360° -> 0°
+      if (lon >= start || lon < end) return i + 1;
+    }
+  }
+  return null;
+}
+
+function getRuneAettInfo(runeIndex: number): { name: string; theme: string } {
+  if (runeIndex < 8) return { name: "Freyr'in Aett'i", theme: 'İnşa & Bereket' };
+  if (runeIndex < 16) return { name: "Heimdall'ın Aett'i", theme: 'Dönüşüm & Sınav' };
+  return { name: "Tyr'in Aett'i", theme: 'Ustalık & Bilinç' };
+}
+
 export function generateHermeticDailySeal(params: {
   transitPlanets: AstroPoint[];
+  natalPlanets?: AstroPoint[];
+  natalHouses?: AstroPoint[];
+  triggeredNatalPlanetTr?: string;
   activePlanetEn: ClassicalPlanetKey;
   targetDate: Date;
 }): HermeticDailySeal {
-  const { transitPlanets, activePlanetEn, targetDate } = params;
+  const {
+    transitPlanets,
+    natalPlanets = [],
+    natalHouses = [],
+    triggeredNatalPlanetTr,
+    activePlanetEn,
+    targetDate,
+  } = params;
 
-  // Fallback solar/lunar approximations only if transitPlanets is somehow missing
   const dayOfYear = Math.floor(
     (targetDate.getTime() - new Date(targetDate.getFullYear(), 0, 0).getTime()) / 86400000
   );
@@ -297,55 +371,97 @@ export function generateHermeticDailySeal(params: {
 
   const sunLon = findPointLongitude(transitPlanets, ['sun', 'güneş', 'gunes'], fallbackSunLon);
   const moonLon = findPointLongitude(transitPlanets, ['moon', 'ay'], fallbackMoonLon);
+  const natalSunLon = findPointLongitude(natalPlanets, ['sun', 'güneş', 'gunes'], sunLon);
 
-  // 1. Kabala Sefira (Aktif Gezegen) + Ay'ın Sefer Yetzirah Yolu
+  // Transit Ay'ın kişinin doğum haritasındaki gerçek evi (1.-12. Ev)
+  const moonNatalHouseNo = findNatalHouseNumber(moonLon, natalHouses);
+  const moonHouseSuffix = moonNatalHouseNo
+    ? ` • Senin ${moonNatalHouseNo}. Evinde (${NATAL_HOUSE_THEMES[moonNatalHouseNo]})`
+    : '';
+
+  // 1. KABALA: Kişinin o gün tetiklenen gezegen Sefirası + Transit Ay'ın kişisel ev/burç yolu
   const baseSefirah = PLANET_SEFIRAH_MAP[activePlanetEn] || PLANET_SEFIRAH_MAP.Sun;
   const moonSignIdx = Math.floor(moonLon / 30) % 12;
   const moonPath = ZODIAC_HEBREW_PATH[moonSignIdx] || ZODIAC_HEBREW_PATH[0];
 
   const kabbalah: KabbalahDailySeal = {
     ...baseSefirah,
-    moonSignPath: `Ay ${moonPath.signTr} • ${moonPath.letter} ${moonPath.name}`,
+    moonSignPath: `Ay ${moonPath.signTr} (${moonPath.letter})${moonHouseSuffix}`,
   };
 
-  // 2. Golden Dawn 36 Dekan Tarot (Günlük Ay Dekanı + 10 Günlük Güneş Dekanı)
-  const moonDecanIdx = Math.floor(moonLon / 10) % 36;
-  const sunDecanIdx = Math.floor(sunLon / 10) % 36;
-  const moonDecanNo = (moonDecanIdx % 3) + 1;
-  const moonDecanCard = GOLDEN_DAWN_36_DECANS[moonDecanIdx] || GOLDEN_DAWN_36_DECANS[0];
-  const sunDecanCard = GOLDEN_DAWN_36_DECANS[sunDecanIdx] || GOLDEN_DAWN_36_DECANS[0];
+  // 2. GOLDEN DAWN 36 DEKAN TAROT (BOOK T — SIFIR UYDURMA, %100 OTANTİK):
+  // Aktif 0°00' günlerinde o gün tetiklenen Natal gezegenin gerçek 10° Dekanı;
+  // Doğal Akış günlerinde Transit Ay Dekanı × Kişinin Natal Evi + Öz Doğum Güneş Dekanı.
+  let triggeredNatalLon: number | null = null;
+  if (triggeredNatalPlanetTr) {
+    const normKey = triggeredNatalPlanetTr.trim().toLowerCase();
+    const aliases = PLANET_NAME_ALIASES[normKey] || [normKey];
+    const foundNatal = natalPlanets.find((p) => {
+      const n = (p.name || '').toLowerCase();
+      const tr = ((p as unknown as { trName?: string }).trName || '').toLowerCase();
+      return aliases.some((k) => n === k || tr === k || n.includes(k) || tr.includes(k));
+    });
+    if (typeof foundNatal?.longitude === 'number' && !Number.isNaN(foundNatal.longitude)) {
+      triggeredNatalLon = normalizeDeg(foundNatal.longitude);
+    }
+  }
+
+  const natalSunDecanIdx = Math.floor(natalSunLon / 10) % 36;
+  const natalSunDecanCard = GOLDEN_DAWN_36_DECANS[natalSunDecanIdx] || GOLDEN_DAWN_36_DECANS[0];
+
+  let activeDecanIdx: number;
+  let decanSourceLabel: string;
+  if (triggeredNatalLon !== null && triggeredNatalPlanetTr) {
+    activeDecanIdx = Math.floor(triggeredNatalLon / 10) % 36;
+    const natalSignIdx = Math.floor(triggeredNatalLon / 30) % 12;
+    const natalSignTr = (ZODIAC_HEBREW_PATH[natalSignIdx] || ZODIAC_HEBREW_PATH[0]).signTr;
+    const natalDecanNo = (activeDecanIdx % 3) + 1;
+    decanSourceLabel = `Natal ${triggeredNatalPlanetTr} Tetiklendi • ${natalSignTr} ${natalDecanNo}. Dekan`;
+  } else {
+    activeDecanIdx = Math.floor(moonLon / 10) % 36;
+    const moonDecanNo = (activeDecanIdx % 3) + 1;
+    decanSourceLabel = `Ay ${moonPath.signTr} ${moonDecanNo}. Dekan${moonNatalHouseNo ? ` • ${moonNatalHouseNo}. Evinde` : ''}`;
+  }
+  const activeDecanCard = GOLDEN_DAWN_36_DECANS[activeDecanIdx] || GOLDEN_DAWN_36_DECANS[0];
 
   const tarotDecan: TarotDecanDailySeal = {
-    decanIndex: moonDecanIdx,
-    cardName: moonDecanCard.cardName,
-    suitSymbol: moonDecanCard.suitSymbol,
-    decanSourceLabel: `Ay • ${moonPath.signTr} ${moonDecanNo}. Dekan`,
-    solarDecanBadge: `10 Günlük Güneş Dekanı: ${sunDecanCard.cardName}`,
-    shortTag: moonDecanCard.shortTag,
-    colorHex: moonDecanCard.colorHex,
-    lightLesson: moonDecanCard.lightLesson,
-    shadowAlert: moonDecanCard.shadowAlert,
-    dailyIntention: moonDecanCard.dailyIntention,
+    decanIndex: activeDecanIdx,
+    cardName: activeDecanCard.cardName,
+    suitSymbol: activeDecanCard.suitSymbol,
+    decanSourceLabel,
+    solarDecanBadge: `Doğum Güneş Dekanın: ${natalSunDecanCard.cardName}`,
+    shortTag: activeDecanCard.shortTag,
+    colorHex: activeDecanCard.colorHex,
+    lightLesson: activeDecanCard.lightLesson,
+    shadowAlert: activeDecanCard.shadowAlert,
+    dailyIntention: activeDecanCard.dailyIntention,
   };
 
-  // 3. Elder Futhark 24 Rune (0° Yengeç = Fehu, 15° aralıklarla günlük Ay Runesi + 15 günlük Güneş Runesi)
-  const moonRuneIdx = Math.floor(normalizeDeg(moonLon - 90) / 15) % 24;
-  const sunRuneIdx = Math.floor(normalizeDeg(sunLon - 90) / 15) % 24;
-  const moonRune = ELDER_FUTHARK_24[moonRuneIdx] || ELDER_FUTHARK_24[0];
-  const sunRune = ELDER_FUTHARK_24[sunRuneIdx] || ELDER_FUTHARK_24[0];
+  // 3. ELDER FUTHARK 24 RUNE (GELENEKSEL 15° GÜNEŞ / HALF-MONTH TAKVİMİ × DOĞUM RUNEN & 3 AETT — SIFIR UYDURMA)
+  const solarRuneIdx = Math.floor(normalizeDeg(sunLon - 90) / 15) % 24;
+  const birthRuneIdx = Math.floor(normalizeDeg(natalSunLon - 90) / 15) % 24;
+  const solarRune = ELDER_FUTHARK_24[solarRuneIdx] || ELDER_FUTHARK_24[0];
+  const birthRune = ELDER_FUTHARK_24[birthRuneIdx] || ELDER_FUTHARK_24[0];
+  const solarAett = getRuneAettInfo(solarRuneIdx);
+  const birthAett = getRuneAettInfo(birthRuneIdx);
+
+  const aettResonanceNote =
+    solarAett.name === birthAett.name
+      ? ` Bu 15 günlük dönem, senin Doğum Runen (${birthRune.glyph} ${birthRune.name}) ile aynı ${solarAett.name} (${solarAett.theme}) ailesinde buluşuyor.`
+      : ` Bu dönem ${solarAett.name} (${solarAett.theme}) enerjisini taşırken, Doğum Runen (${birthRune.glyph} ${birthRune.name}) sana ${birthAett.name} (${birthAett.theme}) desteği verir.`;
 
   const rune: RuneDailySeal = {
-    runeIndex: moonRuneIdx,
-    glyph: moonRune.glyph,
-    name: moonRune.name,
-    phonetic: moonRune.phonetic,
-    sourceLabel: `Günlük Ay Kapısı (${Math.floor(moonLon)}°)`,
-    solarRuneBadge: `Dönem Güneş Runesi: ${sunRune.glyph} ${sunRune.name}`,
-    shortTag: moonRune.shortTag,
-    colorHex: moonRune.colorHex,
-    lightLesson: moonRune.lightLesson,
-    shadowAlert: moonRune.shadowAlert,
-    dailyIntention: moonRune.dailyIntention,
+    runeIndex: solarRuneIdx,
+    glyph: solarRune.glyph,
+    name: solarRune.name,
+    phonetic: solarRune.phonetic,
+    sourceLabel: `15 Günlük Güneş Runesi • ${solarAett.name}`,
+    solarRuneBadge: `Doğum Runen: ${birthRune.glyph} ${birthRune.name} (${birthAett.name})`,
+    shortTag: solarRune.shortTag,
+    colorHex: solarRune.colorHex,
+    lightLesson: `${solarRune.lightLesson}${aettResonanceNote}`,
+    shadowAlert: solarRune.shadowAlert,
+    dailyIntention: solarRune.dailyIntention,
   };
 
   const synthesisLine = `${kabbalah.sefirahName} (${kabbalah.shortTag}) • ${tarotDecan.cardName} • ${rune.glyph} ${rune.name}`;

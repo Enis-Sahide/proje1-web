@@ -783,13 +783,13 @@ export default function SevenLayersDailyGuidePage() {
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs text-gray-300 leading-relaxed">
             <div className="p-2.5 rounded-xl bg-black/45 border border-purple-500/25">
-              <strong className="text-purple-300">• Kabala Sefirot &amp; Sefer Yetzirah:</strong> Günün aktif gezegen kanalından Hayat Ağacı Sefirası (<em>Binah–Yesod</em>) ve 7 Çift İbrani Harfi; Ay&apos;ın bulunduğu zodyak burcundan ise 12 Basit Harf yolu eşleştirilir.
+              <strong className="text-purple-300">• Kabala Sefirot &amp; Sefer Yetzirah:</strong> Haritanızda o gün tetiklenen gezegen kanalından Hayat Ağacı Sefirası (<em>Binah–Yesod</em>) ve 7 Çift İbrani Harfi; Ay&apos;ın geçtiği burç ve kişisel Natal Evinizden 12 Basit Harf yolu eşleştirilir.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-amber-500/25">
-              <strong className="text-amber-300">• Golden Dawn 36 Dekan Tarot:</strong> Ay&apos;ın günlük 10°&apos;lik ekliptik dekanı (ve Güneş&apos;in 10 günlük dönem dekanı) <em>Book T</em> dekan çarkına göre ilgili Küçük Arkana arketipinin ışık/gölge dersini verir.
+              <strong className="text-amber-300">• Golden Dawn 36 Dekan Tarot:</strong> Aktif 0°00&apos; günlerinde tetiklenen <em>Natal Gezegeninizin</em> gerçek 10° Book T dekanı; Doğal Akış günlerinde Transit Ay dekanının kişisel Natal Evinizdeki yankısı ve Doğum Güneş Dekanınız gösterilir.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-cyan-500/25">
-              <strong className="text-cyan-300">• 24 Elder Futhark Rune:</strong> 0° Yengeç (<em>ᚠ Fehu</em>) başlangıçlı kadim 15° yarım-ay ekliptik çarkından günlük Ay Runesi ve dönem Güneş Runesi hesaplanır.
+              <strong className="text-cyan-300">• 24 Elder Futhark Rune &amp; 3 Aett:</strong> Geleneksel 15° Güneş Runik Takvimi (0° Yengeç = <em>ᚠ Fehu</em>) üzerinden içinde bulunduğunuz 15 günlük Mevsim Runesi ile <em>Doğum Güneş Runeniz</em> ve 3 Aett ailesi (Freyr, Heimdall, Tyr) etkileşimi sunulur.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-sky-500/25">
               <strong className="text-sky-300">• ✦ 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu hesabınıza kalıcı olarak kaydedersiniz; yıl bazlı geçmişiniz, en güçlü Sefira ve Âlem örüntü analizinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
@@ -1686,7 +1686,7 @@ export default function SevenLayersDailyGuidePage() {
                   </h2>
                 </div>
                 <span className="text-[10px] font-bold text-gray-400">
-                  Sıfır rastgelelik • Günlük gökyüzü derecesinden hesaplanır
+                  Sıfır rastgelelik • Doğum haritan × kadim takvim senkronu
                 </span>
               </div>
 

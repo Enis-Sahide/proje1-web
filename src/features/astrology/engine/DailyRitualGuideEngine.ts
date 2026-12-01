@@ -1157,6 +1157,10 @@ export function generate7LayersDailyGuide(params: {
 
   const hermeticSeal = generateHermeticDailySeal({
     transitPlanets,
+    natalPlanets,
+    natalHouses,
+    triggeredNatalPlanetTr:
+      aspectMode === 'SUSHUMNA_REST' ? undefined : primaryChkItem?.natalPlanet,
     activePlanetEn,
     targetDate,
   });
