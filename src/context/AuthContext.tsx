@@ -65,10 +65,10 @@ const AuthContext = createContext<AuthContextType>({
   unlockedTiers: [],
   passedExams: [],
   examAttempts: {},
-  unlockTier: async () => {},
+  unlockTier: async () => { },
   hasAccess: () => false,
-  logout: async () => {},
-  refresh: async () => {},
+  logout: async () => { },
+  refresh: async () => { },
 });
 
 interface MeResponse {

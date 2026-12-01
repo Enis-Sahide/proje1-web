@@ -906,7 +906,62 @@ const globalForSeed = globalThis as unknown as {
   __communityEngineLock?: Promise<void> | null;
   __lastReplyScanAt?: number;
   __lastOngoingCheckAt?: number;
+  __lastBotCleanupAt?: number;
 };
+
+const BOT_MESSAGE_RETENTION_DAYS = 30;
+
+/**
+ * 30 günü geçmiş ve gerçek üye etkileşimi (yanıtı) olmayan AI Rehber mesajlarını
+ * ve teslim edilmiş eski kuyruk kayıtlarını temizler. Gerçek üye mesajlarına dokunmaz.
+ */
+async function cleanupOldBotMessages(): Promise<void> {
+  // 1) 30 günü geçen, gerçek üye mesajına yanıt olmayan ve gerçek üye yanıtı almamış AI Rehber mesajlarını sil
+  await db.execute(sql`
+    DELETE FROM chat_messages m
+    USING users u
+    WHERE m.user_id = u.id
+      AND u.email LIKE '%@7layers.internal'
+      AND m.created_at < NOW() - (${BOT_MESSAGE_RETENTION_DAYS} * INTERVAL '1 day')
+      AND NOT EXISTS (
+        SELECT 1 FROM chat_messages p
+        INNER JOIN users pu ON pu.id = p.user_id
+        WHERE p.id = m.reply_to_id
+          AND pu.email NOT LIKE '%@7layers.internal'
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM chat_messages r
+        INNER JOIN users ru ON ru.id = r.user_id
+        WHERE r.reply_to_id = m.id
+          AND ru.email NOT LIKE '%@7layers.internal'
+      )
+  `);
+
+  // 2) Üst bot mesajı silinmiş yetim bot yanıtlarını temizle (gerçek üye yanıtı yoksa)
+  await db.execute(sql`
+    DELETE FROM chat_messages m
+    USING users u
+    WHERE m.user_id = u.id
+      AND u.email LIKE '%@7layers.internal'
+      AND m.reply_to_id IS NOT NULL
+      AND NOT EXISTS (
+        SELECT 1 FROM chat_messages p WHERE p.id = m.reply_to_id
+      )
+      AND NOT EXISTS (
+        SELECT 1 FROM chat_messages r
+        INNER JOIN users ru ON ru.id = r.user_id
+        WHERE r.reply_to_id = m.id
+          AND ru.email NOT LIKE '%@7layers.internal'
+      )
+  `);
+
+  // 3) 30 günü geçen teslim edilmiş zamanlanmış yanıt kayıtlarını temizle
+  await db.execute(sql`
+    DELETE FROM chat_scheduled_replies
+    WHERE delivered = TRUE
+      AND deliver_at < NOW() - (${BOT_MESSAGE_RETENTION_DAYS} * INTERVAL '1 day')
+  `);
+}
 
 export async function ensureCommunitySeededAndActive(): Promise<void> {
   if (!globalForSeed.__communitySeedPromise) {
@@ -938,8 +993,19 @@ export async function ensureCommunitySeededAndActive(): Promise<void> {
         console.warn('[communitySeed] Scheduled reply delivery warning:', err);
       }
 
-      // 2) Odalarda eski mesajları silmeden belirli aralıklarla yeni sohbet akışı başlat
+      // 2) 30 günü geçen otomatik AI Rehber mesajlarını periyodik olarak temizle (30 dk'da bir)
       const currentNow = Date.now();
+      const lastCleanup = globalForSeed.__lastBotCleanupAt || 0;
+      if (currentNow - lastCleanup > 30 * 60 * 1000) {
+        globalForSeed.__lastBotCleanupAt = currentNow;
+        try {
+          await cleanupOldBotMessages();
+        } catch (err) {
+          console.warn('[communitySeed] Bot cleanup warning:', err);
+        }
+      }
+
+      // 3) Odalarda güncel gökyüzü ve kadim sohbet akışını tekrarsız biçimde sürdür
       const lastOngoing = globalForSeed.__lastOngoingCheckAt || 0;
       if (currentNow - lastOngoing > 45 * 1000) {
         globalForSeed.__lastOngoingCheckAt = currentNow;
@@ -1909,8 +1975,8 @@ async function advanceOngoingCommunityChat(): Promise<void> {
     const ageMinutes = (now - new Date(latest.createdAt).getTime()) / (60 * 1000);
 
     // Eğer bugünün canlı Dolunay / Gökyüzü mesajı bu odada henüz hiç paylaşılmadıysa hemen paylaşılabilsin;
-    // paylaşıldıysa normal periyodik eşik (35..70 dk) beklensin.
-    const thresholdMinutes = unpostedLiveChain ? 0 : 35 + idx * 5;
+    // paylaşıldıysa statik rehber paylaşımları için daha doğal bir aralık (3..5 saat) beklensin.
+    const thresholdMinutes = unpostedLiveChain ? 0 : 180 + idx * 15;
     if (ageMinutes < thresholdMinutes) continue;
 
     // Bu odada halihazırda bekleyen bir zamanlanmış yanıt varsa (ve canlı Dolunay duyurusu değilse) onun çıkmasını bekle
@@ -1937,6 +2003,16 @@ async function advanceOngoingCommunityChat(): Promise<void> {
 
     if (!chosenChain) continue;
 
+    // Aynı içerik son 72 saat içinde paylaşıldıysa tekrar etme
+    const recentSame = await db.execute<{ id: string }>(sql`
+      SELECT id FROM chat_messages
+      WHERE room_id = ${roomId}
+        AND content = ${chosenChain.openerText}
+        AND created_at > NOW() - INTERVAL '72 hours'
+      LIMIT 1
+    `);
+    if (recentSame.rows && recentSame.rows.length > 0) continue;
+
     const openerDef = COMMUNITY_PERSONAS.find((p) => p.key === chosenChain.openerKey);
     const responderDef = COMMUNITY_PERSONAS.find((p) => p.key === chosenChain.responderKey);
     if (!openerDef || !responderDef) continue;
@@ -1948,7 +2024,42 @@ async function advanceOngoingCommunityChat(): Promise<void> {
     const openerDisplayName = formatSafeDisplayName(openerDef.fullName, openerDef.email, openerDef.nickname);
     const responderDisplayName = formatSafeDisplayName(responderDef.fullName, responderDef.email, responderDef.nickname);
 
-    // 1. Açılış mesajını atomik olarak ekle (son 18 saat içinde aynı içerik yoksa)
+    // Başa sarma durumunda aynı kalıbın eski kopyası ve ona bağlı bot yanıtları silinsin (gerçek üye yanıtı yoksa)
+    if (!unpostedLiveChain) {
+      await db.execute(sql`
+        DELETE FROM chat_messages child
+        USING users cu, chat_messages parent, users pu
+        WHERE child.user_id = cu.id
+          AND cu.email LIKE '%@7layers.internal'
+          AND child.reply_to_id = parent.id
+          AND parent.user_id = pu.id
+          AND pu.email LIKE '%@7layers.internal'
+          AND parent.room_id = ${roomId}
+          AND parent.content = ${chosenChain.openerText}
+          AND NOT EXISTS (
+            SELECT 1 FROM chat_messages rr
+            INNER JOIN users ru ON ru.id = rr.user_id
+            WHERE (rr.reply_to_id = parent.id OR rr.reply_to_id = child.id)
+              AND ru.email NOT LIKE '%@7layers.internal'
+          )
+      `);
+      await db.execute(sql`
+        DELETE FROM chat_messages parent
+        USING users pu
+        WHERE parent.user_id = pu.id
+          AND pu.email LIKE '%@7layers.internal'
+          AND parent.room_id = ${roomId}
+          AND parent.content = ${chosenChain.openerText}
+          AND NOT EXISTS (
+            SELECT 1 FROM chat_messages rr
+            INNER JOIN users ru ON ru.id = rr.user_id
+            WHERE rr.reply_to_id = parent.id
+              AND ru.email NOT LIKE '%@7layers.internal'
+          )
+      `);
+    }
+
+    // 1. Açılış mesajını atomik olarak ekle (son 72 saat içinde aynı içerik yoksa)
     const openerRes = await db.execute<{ id: string }>(sql`
       INSERT INTO chat_messages (room_id, user_id, content)
       SELECT ${roomId}, ${openerUser.id}::uuid, ${chosenChain.openerText}
@@ -1956,7 +2067,7 @@ async function advanceOngoingCommunityChat(): Promise<void> {
         SELECT 1 FROM chat_messages
         WHERE room_id = ${roomId}
           AND content = ${chosenChain.openerText}
-          AND created_at > NOW() - INTERVAL '18 hours'
+          AND created_at > NOW() - INTERVAL '72 hours'
       )
       RETURNING id
     `);

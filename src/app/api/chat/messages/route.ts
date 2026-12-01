@@ -49,6 +49,7 @@ export async function GET(request: Request) {
 
     // Reverse so oldest is at top, newest is at bottom of chat view
     const messages = rows.reverse().map((r) => {
+      const isBot = !!r.email && r.email.endsWith('@7layers.internal');
       const role = r.role || 'free';
       const senderName = formatSafeDisplayName(r.fullName, r.email, r.nickname);
       return {
@@ -56,8 +57,9 @@ export async function GET(request: Request) {
         roomId: r.roomId,
         userId: r.userId,
         senderName,
-        senderRole: role,
-        senderRoleTitle: ROLE_TITLES[role] || 'Arayışta',
+        senderRole: isBot ? 'bot' : role,
+        senderRoleTitle: isBot ? 'AI Rehber' : (ROLE_TITLES[role] || 'Arayışta'),
+        isBot,
         content: r.content,
         replyToId: r.replyToId,
         replyPreviewName: r.replyPreviewName,
@@ -228,6 +230,7 @@ export async function POST(request: Request) {
         senderName,
         senderRole: account.role,
         senderRoleTitle: ROLE_TITLES[account.role] || 'Arayışta',
+        isBot: false,
         content: inserted.content,
         replyToId: inserted.replyToId,
         replyPreviewName: inserted.replyPreviewName,

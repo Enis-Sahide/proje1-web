@@ -38,6 +38,7 @@ interface ChatMessage {
   senderName: string;
   senderRole: string;
   senderRoleTitle: string;
+  isBot?: boolean;
   content: string;
   replyToId: string | null;
   replyPreviewName: string | null;
@@ -61,6 +62,7 @@ const ROLE_BADGE_CLASSES: Record<string, string> = {
   apprentice: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
   journeyman: 'bg-sky-500/15 border-sky-500/40 text-sky-300',
   master: 'bg-purple-500/20 border-purple-400/50 text-purple-200',
+  bot: 'bg-teal-500/15 border-teal-400/45 text-teal-200',
   admin: 'bg-gradient-to-r from-amber-500/25 to-yellow-500/25 border-amber-400/60 text-amber-200 shadow-[0_0_10px_rgba(212,175,55,0.25)]',
 };
 
@@ -454,6 +456,15 @@ export default function EsotericCouncilChatPage() {
             </div>
           )}
 
+          {/* Transparency Info Strip */}
+          <div className="px-4 sm:px-5 py-2 border-b border-white/10 bg-teal-950/25 flex items-start sm:items-center gap-2 text-[11px] text-teal-100/80 leading-snug">
+            <Sparkles size={13} className="text-teal-300 shrink-0 mt-0.5 sm:mt-0" />
+            <span>
+              Bu mecliste gerçek üyelerin yanı sıra günlük gökyüzü ve kadim bilgi akışını sürdüren{' '}
+              <strong className="text-teal-200">AI Rehber</strong> hesapları bulunur. Akışı güncel ve tekrarsız tutmak için 30 günü geçen otomatik rehber paylaşımları düzenli temizlenir; üye mesajları kalıcıdır.
+            </span>
+          </div>
+
           {/* Messages Scroll Area */}
           <div
             ref={chatContainerRef}
@@ -498,6 +509,8 @@ export default function EsotericCouncilChatPage() {
                             className={`text-xs font-extrabold ${
                               msg.senderRole === 'admin'
                                 ? 'text-amber-300'
+                                : msg.isBot || msg.senderRole === 'bot'
+                                ? 'text-teal-300'
                                 : msg.isOwn
                                 ? 'text-amber-200'
                                 : 'text-sky-300'
@@ -510,6 +523,9 @@ export default function EsotericCouncilChatPage() {
                           >
                             {msg.senderRole === 'admin' && (
                               <Shield size={9} className="inline mr-1 -mt-0.5" />
+                            )}
+                            {(msg.isBot || msg.senderRole === 'bot') && (
+                              <Sparkles size={9} className="inline mr-1 -mt-0.5" />
                             )}
                             {msg.senderRoleTitle}
                           </span>
