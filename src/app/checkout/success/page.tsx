@@ -150,9 +150,22 @@ function CheckoutSuccessContent() {
   }
 
   const isCareer = orderData?.analysisType === 'career' || orderData?.analysisType === 'kariyer';
-  const reportPath = isCareer ? '/analysis/career' : (orderData?.analysisType === 'kabbalah' ? '/analysis/kabbalah' : '/analysis');
+  const isDailyGuide = typeof orderData?.analysisType === 'string' && orderData.analysisType.startsWith('daily-guide');
+  const reportPath = isDailyGuide
+    ? '/analysis/daily-guide?auto=1'
+    : isCareer
+    ? '/analysis/career'
+    : orderData?.analysisType === 'kabbalah'
+    ? '/analysis/kabbalah'
+    : '/analysis';
 
-  const reportName = isCareer
+  const reportName = isDailyGuide
+    ? orderData.analysisType === 'daily-guide-12m'
+      ? 'Günlük Meditasyon Rehberi (Yıllık 365 Gün)'
+      : orderData.analysisType === 'daily-guide-3m'
+      ? 'Günlük Meditasyon Rehberi (3 Aylık Mevsimlik)'
+      : 'Günlük Meditasyon Rehberi (1 Aylık Lansman)'
+    : isCareer
     ? 'Kariyer & Mesleki Yatkınlık Raporu'
     : orderData?.analysisType === 'kabbalah' 
     ? 'Kabalistik 4 Alem Harita Analizi Raporu' 
@@ -170,36 +183,56 @@ function CheckoutSuccessContent() {
         <CheckCircle2 size={32} className="text-green-500" />
       </div>
       
-      <h1 className="text-2xl font-bold text-white mb-2">Tebrikler! Raporunuz Hazır</h1>
+      <h1 className="text-2xl font-bold text-white mb-2">
+        {isDailyGuide ? 'Tebrikler! Erişiminiz Aktif Edildi' : 'Tebrikler! Raporunuz Hazır'}
+      </h1>
       <p className="text-mystic-text-muted text-sm mb-5 leading-relaxed">
-        Ödemeniz başarıyla tamamlandı. Raporunuzu hemen indirebilirsiniz. Bu analiz modülü hesabınıza süresiz tanımlanmıştır; dilediğiniz zaman sınırsız analiz yapıp indirebilirsiniz.
+        {isDailyGuide
+          ? 'Ödemeniz başarıyla tamamlandı. Günlük Meditasyon Rehberi ve 4 Âlem Harita Takvimi hesabınıza anında tanımlandı; hem Web hem Mobil uygulamadan hemen kullanabilirsiniz.'
+          : 'Ödemeniz başarıyla tamamlandı. Raporunuzu hemen indirebilirsiniz. Bu analiz modülü hesabınıza süresiz tanımlanmıştır; dilediğiniz zaman sınırsız analiz yapıp indirebilirsiniz.'}
       </p>
 
       {/* Info Box */}
       <div className="w-full bg-white/5 border border-white/5 rounded-2xl p-4 text-left space-y-2.5 mb-6">
         <div className="flex justify-between items-center text-xs">
-          <span className="text-mystic-text-muted">Rapor Türü:</span>
+          <span className="text-mystic-text-muted">{isDailyGuide ? 'Paket Türü:' : 'Rapor Türü:'}</span>
           <span className="text-white font-semibold">{reportName}</span>
         </div>
         <div className="flex justify-between items-center text-xs">
           <span className="text-mystic-text-muted">Erişim Durumu:</span>
           <span className="text-green-400 font-semibold flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span> Süresiz & Sınırsız Açık
+            <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>{' '}
+            {isDailyGuide
+              ? orderData.analysisType === 'daily-guide-12m'
+                ? '365 Gün Tam Erişim Aktif'
+                : orderData.analysisType === 'daily-guide-3m'
+                ? '90 Gün Tam Erişim Aktif'
+                : '30 Gün Tam Erişim Aktif'
+              : 'Süresiz & Sınırsız Açık'}
           </span>
         </div>
       </div>
 
-      <button 
-        onClick={handleDownload}
-        disabled={downloading}
-        className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all disabled:opacity-50 flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3"
-      >
-        {downloading ? (
-          <><Loader2 className="animate-spin mr-2" size={20} /> PDF Oluşturuluyor...</>
-        ) : (
-          <><Download className="mr-2" size={20} /> Raporu Hemen İndir (PDF)</>
-        )}
-      </button>
+      {isDailyGuide ? (
+        <button 
+          onClick={() => router.push('/analysis/daily-guide?auto=1')}
+          className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3 cursor-pointer"
+        >
+          🧘 Günlük Meditasyon Rehberini Hemen Aç →
+        </button>
+      ) : (
+        <button 
+          onClick={handleDownload}
+          disabled={downloading}
+          className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all disabled:opacity-50 flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3"
+        >
+          {downloading ? (
+            <><Loader2 className="animate-spin mr-2" size={20} /> PDF Oluşturuluyor...</>
+          ) : (
+            <><Download className="mr-2" size={20} /> Raporu Hemen İndir (PDF)</>
+          )}
+        </button>
+      )}
 
       <button
         onClick={() => router.push(reportPath)}

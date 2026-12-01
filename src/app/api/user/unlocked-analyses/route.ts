@@ -56,17 +56,25 @@ export async function GET(req: NextRequest) {
           'astrology',
           'incarnation', 'karmic',
           'cosmic-matrix', 'cosmic_matrix',
+          'daily-guide', 'daily-guide-1m', 'daily-guide-3m', 'daily-guide-12m',
           'numerology', 'chakra', 'druid-tree'
-        ]
+        ],
+        dailyGuideExpiresAt: null,
+        dailyGuidePlanLabel: payload.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)',
       });
     }
 
     let unlockedTypes: string[] = [];
+    let dailyGuideExpiresAt: string | null = null;
+    let dailyGuidePlanLabel: string | null = null;
 
     if (userEmail) {
       try {
         const orders = await db
-          .select({ analysisType: guestOrders.analysisType })
+          .select({
+            analysisType: guestOrders.analysisType,
+            createdAt: guestOrders.createdAt,
+          })
           .from(guestOrders)
           .where(
             and(
@@ -76,23 +84,60 @@ export async function GET(req: NextRequest) {
           );
 
         const typesSet = new Set<string>();
+        const nowMs = Date.now();
+        let latestDailyGuideExpMs = 0;
+
         orders.forEach(o => {
           if (o.analysisType) {
-            typesSet.add(o.analysisType.toLowerCase());
+            const norm = o.analysisType.toLowerCase();
+
+            // Süreli Günlük Meditasyon Rehberi paketleri (30 / 90 / 365 gün)
+            if (
+              norm === 'daily-guide-1m' ||
+              norm === 'daily-guide-3m' ||
+              norm === 'daily-guide-12m' ||
+              norm === 'daily-guide'
+            ) {
+              const durationDays =
+                norm === 'daily-guide-12m'
+                  ? 366
+                  : norm === 'daily-guide-3m'
+                  ? 92
+                  : 31;
+              const createdMs = o.createdAt ? new Date(o.createdAt).getTime() : 0;
+              const expMs = createdMs + durationDays * 24 * 60 * 60 * 1000;
+              if (expMs > nowMs) {
+                typesSet.add('daily-guide');
+                typesSet.add(norm);
+                if (expMs > latestDailyGuideExpMs) {
+                  latestDailyGuideExpMs = expMs;
+                  dailyGuideExpiresAt = new Date(expMs).toISOString();
+                  dailyGuidePlanLabel =
+                    norm === 'daily-guide-12m'
+                      ? 'Yıllık 365 Günlük Kozmik Takvim Paketi'
+                      : norm === 'daily-guide-3m'
+                      ? '3 Aylık Mevsimlik Paket'
+                      : '1 Aylık Lansman Erişimi';
+                }
+              }
+              return;
+            }
+
+            typesSet.add(norm);
             // Normalizasyon eşleşmeleri
-            if (o.analysisType === 'career' || o.analysisType === 'kariyer') {
+            if (norm === 'career' || norm === 'kariyer') {
               typesSet.add('career');
               typesSet.add('kariyer');
             }
-            if (o.analysisType === 'human-design' || o.analysisType === 'human_design') {
+            if (norm === 'human-design' || norm === 'human_design') {
               typesSet.add('human-design');
               typesSet.add('human_design');
             }
-            if (o.analysisType === 'cosmic-matrix' || o.analysisType === 'cosmic_matrix') {
+            if (norm === 'cosmic-matrix' || norm === 'cosmic_matrix') {
               typesSet.add('cosmic-matrix');
               typesSet.add('cosmic_matrix');
             }
-            if (o.analysisType === 'incarnation' || o.analysisType === 'karmic') {
+            if (norm === 'incarnation' || norm === 'karmic') {
               typesSet.add('incarnation');
               typesSet.add('karmic');
             }
@@ -108,7 +153,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({
       success: true,
       isAllUnlocked: false,
-      unlockedTypes
+      unlockedTypes,
+      dailyGuideExpiresAt,
+      dailyGuidePlanLabel,
     });
   } catch (error: any) {
     console.error('unlocked-analyses route error:', error);

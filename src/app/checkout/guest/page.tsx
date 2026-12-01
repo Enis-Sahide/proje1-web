@@ -19,7 +19,7 @@ function GuestCheckoutForm() {
   const searchParams = useSearchParams();
   const { user } = useAuth();
   
-  // Default type: kabbalah (999 TL), human-design (555 TL), incarnation (888 TL), cosmic-matrix (1111 TL), career (444 TL), or astrology (444 TL)
+  // Default type: kabbalah (999 TL), human-design (555 TL), incarnation (888 TL), cosmic-matrix (1111 TL), career (444 TL), astrology (444 TL), or daily-guide-* (369 / 1050 / 2999 TL)
   const rawType = searchParams.get('type') || 'kabbalah';
   const analysisType = (rawType === 'astrology') 
     ? 'astrology' 
@@ -31,7 +31,15 @@ function GuestCheckoutForm() {
     ? 'cosmic-matrix'
     : (rawType === 'career' || rawType === 'kariyer')
     ? 'career'
+    : (rawType === 'daily-guide-1m' || rawType === 'daily-guide')
+    ? 'daily-guide-1m'
+    : (rawType === 'daily-guide-3m')
+    ? 'daily-guide-3m'
+    : (rawType === 'daily-guide-12m')
+    ? 'daily-guide-12m'
     : 'kabbalah';
+
+  const isDailyGuidePlan = analysisType.startsWith('daily-guide');
 
   const title = analysisType === 'kabbalah'
     ? 'Kabalistik 4 Alem Harita Analizi Raporu' 
@@ -43,6 +51,12 @@ function GuestCheckoutForm() {
     ? '7Layers Kozmik Matris Sentez Raporu'
     : analysisType === 'career'
     ? 'Kariyer & Mesleki Yatkınlık Raporu'
+    : analysisType === 'daily-guide-1m'
+    ? 'Günlük Meditasyon Rehberi — 1 Aylık Lansman Erişimi'
+    : analysisType === 'daily-guide-3m'
+    ? 'Günlük Meditasyon Rehberi — 3 Aylık Mevsimlik Paket'
+    : analysisType === 'daily-guide-12m'
+    ? 'Günlük Meditasyon Rehberi — Yıllık 365 Günlük Kozmik Takvim'
     : 'Doğum Haritası Analizi Raporu';
 
   // Step state: 'info' -> 'payment' (Treps'e yönlendirme anı)
@@ -241,7 +255,9 @@ function GuestCheckoutForm() {
             <div className="p-2 bg-[#D4AF37]/10 rounded-lg text-[#D4AF37]">
               <Sparkles size={18} />
             </div>
-            <span className="text-[#D4AF37] font-semibold text-xs tracking-wider uppercase">DİJİTAL ANALİZ RAPORU</span>
+            <span className="text-[#D4AF37] font-semibold text-xs tracking-wider uppercase">
+              {isDailyGuidePlan ? 'KURUCU ÜYE LANSMAN PAKETİ' : 'DİJİTAL ANALİZ RAPORU'}
+            </span>
           </div>
 
           <h1 className="text-2xl md:text-3xl font-bold text-white mb-4 tracking-tight leading-tight">
@@ -249,13 +265,23 @@ function GuestCheckoutForm() {
           </h1>
           
           <p className="text-mystic-text-muted text-xs md:text-sm leading-relaxed mb-6">
-            Doğum parametrelerinizle anında hesaplanan profesyonel ve derinlikli PDF raporunuza hemen erişin; ödeme sonrası doğrudan ekranınızdan anında indirebilir ve sınırsız kullanabilirsiniz.
+            {isDailyGuidePlan
+              ? 'Ödemeniz onaylandığı an Günlük Meditasyon Rehberi (4 Âlem 0°00\' taraması, Aylık/Yıllık aktif harita takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri) hesabınıza otomatik olarak tanımlanır.'
+              : 'Doğum parametrelerinizle anında hesaplanan profesyonel ve derinlikli PDF raporunuza hemen erişin; ödeme sonrası doğrudan ekranınızdan anında indirebilir ve sınırsız kullanabilirsiniz.'}
           </p>
 
           <div className="space-y-3 pt-6 border-t border-white/10 text-xs">
             <div className="flex justify-between items-center">
               <span className="text-mystic-text-muted">Hizmet Türü</span>
-              <span className="text-white font-medium">Algoritmik PDF Raporu</span>
+              <span className="text-white font-medium">
+                {analysisType === 'daily-guide-12m'
+                  ? '365 Gün Tam Erişim (4 Ay Hediye)'
+                  : analysisType === 'daily-guide-3m'
+                  ? '90 Gün Mevsimlik Tam Erişim'
+                  : analysisType === 'daily-guide-1m'
+                  ? '30 Gün Tam Erişim (Lansman)'
+                  : 'Algoritmik PDF Raporu'}
+              </span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-mystic-text-muted">Teslimat</span>

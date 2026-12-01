@@ -2,6 +2,7 @@ import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { reportProducts } from '@/db/schema';
 import { json, errorJson, preflight } from '@/lib/http/cors';
+import { ensureDailyGuideProductsSeeded } from '@/lib/payment/settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,6 +18,7 @@ export async function OPTIONS() {
  */
 export async function GET() {
   try {
+    await ensureDailyGuideProductsSeeded();
     const rows = await db
       .select({
         id: reportProducts.id,

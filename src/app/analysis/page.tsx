@@ -25,8 +25,10 @@ export default function AnalysisPage() {
   const isMasterOrAdmin = role === 'master' || role === 'admin';
   const { isUnlocked: isCosmicUnlocked } = useAnalysisAccess('cosmic-matrix');
   const { isUnlocked: isIncarnationUnlocked } = useAnalysisAccess('incarnation');
+  const { isUnlocked: isDailyGuideUnlocked } = useAnalysisAccess('daily-guide');
   const [lockedTarget, setLockedTarget] = useState<{ id: string; title: string } | null>(null);
   const [showDailyGuideLockModal, setShowDailyGuideLockModal] = useState(false);
+  const [selectedDailyGuidePlan, setSelectedDailyGuidePlan] = useState<'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m'>('daily-guide-12m');
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState('/checkout/guest');
 
@@ -148,7 +150,7 @@ export default function AnalysisPage() {
   ];
 
   const handleToolClick = (tool: ToolItem) => {
-    if (tool.id === 'daily-guide' && !isAdmin) {
+    if (tool.id === 'daily-guide' && !isMasterOrAdmin && !isDailyGuideUnlocked) {
       setShowDailyGuideLockModal(true);
       return;
     }
@@ -199,7 +201,7 @@ export default function AnalysisPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
           {tools.map((tool) => {
             const isItemLocked =
-              (tool.id === 'daily-guide' && !isAdmin) ||
+              (tool.id === 'daily-guide' && !isMasterOrAdmin && !isDailyGuideUnlocked) ||
               (tool.id === 'cosmic-matrix' && !isMasterOrAdmin && !isCosmicUnlocked) ||
               (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked);
             return (
@@ -276,29 +278,124 @@ export default function AnalysisPage() {
         </div>
       )}
 
-      {/* Günlük Meditasyon Rehberi Kilit, Metodoloji Mührü & Talep Penceresi */}
+      {/* Günlük Meditasyon Rehberi Lansman Paketleri, Metodoloji Mührü & Erişim Penceresi */}
       {showDailyGuideLockModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm overflow-y-auto"
           onClick={() => setShowDailyGuideLockModal(false)}
         >
           <div
-            className="bg-[#0F111A] border border-[#D4AF37]/45 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-[0_0_50px_rgba(212,175,55,0.22)] relative animate-in fade-in zoom-in duration-200 my-auto max-h-[90vh] overflow-y-auto"
+            className="bg-[#0F111A] border border-[#D4AF37]/45 rounded-3xl max-w-2xl w-full p-6 sm:p-7 shadow-[0_0_50px_rgba(212,175,55,0.22)] relative animate-in fade-in zoom-in duration-200 my-auto max-h-[92vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="text-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#D4AF37] mx-auto mb-3 flex items-center justify-center">
-                <Lock size={26} />
-              </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] text-[10px] font-extrabold uppercase tracking-wider mb-2">
-                <Sparkles size={11} /> Sıfır Rastgelelik • Tam Astronomik &amp; Teürjik Hesaplama
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-[#FDE68A] text-[10px] font-black uppercase tracking-wider mb-2">
+                <Sparkles size={11} /> 🔥 KURUCU ÜYE LANSMAN FIRSATI • İLK 100 KİŞİYE ÖZEL %30 İNDİRİM
               </span>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-2">
-                Günlük Meditasyon Rehberi
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-1.5">
+                Günlük Meditasyon Rehberi &amp; 365 Günlük 4 Âlem Takvimi
               </h3>
-              <p className="text-mystic-text-muted text-xs sm:text-sm mb-5 leading-relaxed max-w-xl mx-auto">
-                Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz <strong className="text-[#FDE68A]">İletişim</strong> bölümünden <strong className="text-white">&ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo;</strong> talebinde bulunabilirsiniz.
+              <p className="text-mystic-text-muted text-xs sm:text-sm mb-4 leading-relaxed max-w-xl mx-auto">
+                Kişiye özel 4 Âlem (`0°00'`) takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri reçetenize erişmek için lansman paketinizi seçin:
               </p>
+            </div>
+
+            {/* 3'LÜ LANSMAN FİYATLANDIRMA KARTLARI (SEÇENEK A) */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-left">
+              {[
+                {
+                  id: 'daily-guide-1m' as const,
+                  title: '1 Aylık Lansman',
+                  duration: '30 Gün Tam Erişim',
+                  oldPrice: '528 TL',
+                  price: '369 TL',
+                  perMonth: 'Kurucu Üye Özel (%30 İndirim)',
+                  badge: 'BAŞLANGIÇ',
+                  featured: false,
+                },
+                {
+                  id: 'daily-guide-3m' as const,
+                  title: '3 Aylık Mevsimlik',
+                  duration: '90 Gün Tam Erişim',
+                  oldPrice: '1.584 TL',
+                  price: '1.050 TL',
+                  perMonth: 'Aylık 350 TL • 1 Mevsim Döngüsü',
+                  badge: 'POPÜLER',
+                  featured: false,
+                },
+                {
+                  id: 'daily-guide-12m' as const,
+                  title: 'Yıllık 365 Günlük',
+                  duration: '365 Gün + Yıllık Takvim',
+                  oldPrice: '3.960 TL',
+                  price: '2.999 TL',
+                  perMonth: 'Aylık 249 TL • 4 Ay Hediye',
+                  badge: '⭐ EN AVANTAJLI',
+                  featured: true,
+                },
+              ].map((plan) => {
+                const isSel = selectedDailyGuidePlan === plan.id;
+                return (
+                  <button
+                    key={plan.id}
+                    type="button"
+                    onClick={() => setSelectedDailyGuidePlan(plan.id)}
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between relative ${
+                      isSel
+                        ? 'bg-[#D4AF37]/20 border-[#D4AF37] shadow-[0_0_22px_rgba(212,175,55,0.28)] scale-[1.01]'
+                        : plan.featured
+                        ? 'bg-amber-500/10 border-amber-400/40 hover:border-[#D4AF37]'
+                        : 'bg-white/5 border-white/10 hover:border-white/25'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1 mb-1.5">
+                        <span
+                          className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
+                            plan.featured
+                              ? 'bg-[#D4AF37] text-black'
+                              : 'bg-white/10 text-gray-300'
+                          }`}
+                        >
+                          {plan.badge}
+                        </span>
+                        {isSel && (
+                          <span className="text-[10px] font-black text-[#FDE68A]">✓ SEÇİLİ</span>
+                        )}
+                      </div>
+                      <div className="text-xs sm:text-sm font-extrabold text-white">{plan.title}</div>
+                      <div className="text-[10px] text-gray-400 mb-2">{plan.duration}</div>
+                    </div>
+                    <div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[11px] text-gray-400 line-through">{plan.oldPrice}</span>
+                        <span className="text-lg font-black text-[#FDE68A]">{plan.price}</span>
+                      </div>
+                      <div className="text-[10px] text-emerald-300 font-semibold mt-0.5">
+                        {plan.perMonth}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* USTA ÜYELİK KÖPRÜSÜ (UPSELL) */}
+            <div className="p-3 rounded-xl bg-purple-950/35 border border-purple-500/35 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left">
+              <div className="text-xs text-purple-100 leading-snug">
+                <strong className="text-purple-300">👑 Usta Seviyesi (999 TL / Ay) Üyelerine Ücretsiz Dahil:</strong>{' '}
+                Tüm kadim dersler + 4 boyutlu harita + Günlük Meditasyon Rehberi tek üyelikte açık.
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDailyGuideLockModal(false);
+                  router.push('/membership');
+                }}
+                className="shrink-0 px-3 py-1.5 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/50 text-purple-200 text-[11px] font-extrabold cursor-pointer transition-colors"
+              >
+                Usta Üyeliği İncele →
+              </button>
             </div>
 
             {/* HERKESE AÇIK KADİM BİLGELİK & METODOLOJİ MÜHRÜ TANITIMI */}
@@ -381,12 +478,22 @@ export default function AnalysisPage() {
               </button>
               <button
                 onClick={() => {
+                  const query = new URLSearchParams({
+                    type: selectedDailyGuidePlan,
+                    email: user?.email || '',
+                  }).toString();
+                  const targetUrl = `/checkout/guest?${query}`;
                   setShowDailyGuideLockModal(false);
-                  router.push('/iletisim?topic=daily-guide');
+                  if (!user) {
+                    setPendingCheckoutUrl(targetUrl);
+                    setShowAuthModal(true);
+                    return;
+                  }
+                  router.push(targetUrl);
                 }}
                 className="w-full sm:flex-1 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-extrabold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/20 text-xs sm:text-sm"
               >
-                İletişim&apos;den Talep Et
+                ✨ Seçili Paketi Aktifleştir ({selectedDailyGuidePlan === 'daily-guide-12m' ? '2.999 TL' : selectedDailyGuidePlan === 'daily-guide-3m' ? '1.050 TL' : '369 TL'})
               </button>
             </div>
           </div>

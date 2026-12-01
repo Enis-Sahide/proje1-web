@@ -88,6 +88,7 @@ const INITIAL_TIERS: Tier[] = [
     price: '999 TL / Ay',
     description: 'Sırları çözün ve üstatlığa yükselin. Kadim Uygulamalar ve özel nefes çalışmaları.',
     benefits: [
+      'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
       '4 boyutlu harita okuması',
       'Kadim uygulamalar',
       'Her dersin çıraklık, kalfa ve ustalık seviyesi',
@@ -126,9 +127,9 @@ export default function MembershipPage() {
   const [tiers, setTiers] = useState<Tier[]>(() => {
     if (typeof window !== 'undefined') {
       const version = localStorage.getItem('membership_tiers_version');
-      if (version !== 'v3') {
+      if (version !== 'v4') {
         localStorage.removeItem('membership_tiers');
-        localStorage.setItem('membership_tiers_version', 'v3');
+        localStorage.setItem('membership_tiers_version', 'v4');
         return INITIAL_TIERS;
       }
       const saved = localStorage.getItem('membership_tiers');

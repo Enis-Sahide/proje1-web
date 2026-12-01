@@ -175,7 +175,13 @@ VALUES
   ('incarnation', 'Karmik & Enkarnasyon Analizi Raporu',
    'Geçmiş yaşam, karmik borçlar, Drakonik ruh haritası ve gelecek enkarnasyon potansiyelini içeren kapsamlı PDF rapor.', '888', '20', 4),
   ('cosmic-matrix', '7Layers Kozmik Matris Sentez Raporu',
-   'Astroloji, Human Design, Kabala ve Kelt/Druid kök ağacı sentezi; 4 element, 4 alem, 13 gezegen teşhisi ve bitkisel aromaterapi frekanslarını içeren kapsamlı PDF rapor.', '1111', '20', 5)
+   'Astroloji, Human Design, Kabala ve Kelt/Druid kök ağacı sentezi; 4 element, 4 alem, 13 gezegen teşhisi ve bitkisel aromaterapi frekanslarını içeren kapsamlı PDF rapor.', '1111', '20', 5),
+  ('daily-guide-1m', 'Günlük Meditasyon Rehberi — 1 Aylık Lansman Erişimi (30 Gün)',
+   '30 gün boyunca 4 Âlem günlük 0°00'' reçetesi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri (Liste 528 TL → Lansman 369 TL).', '369', '20', 6),
+  ('daily-guide-3m', 'Günlük Meditasyon Rehberi — 3 Aylık Mevsimlik Paket (90 Gün)',
+   '90 gün boyunca tüm 4 Âlem günlük meditasyon reçeteleri, aylık/yıllık aktif harita takvimi ve Frekans Aynası senkronizasyonu (Liste 1.584 TL → Lansman 1.050 TL).', '1050', '20', 7),
+  ('daily-guide-12m', 'Günlük Meditasyon Rehberi — Yıllık 365 Günlük Kozmik Takvim Paketi',
+   '365 gün boyunca tam erişim! Yılın hangi günü hangi haritanızın çalıştığını tarayan 4 Âlem yıllık takvimi ve 8 sütunlu canlı seans rehberi (Liste 3.960 TL → Lansman 2.999 TL).', '2999', '20', 8)
 ON CONFLICT ("id") DO NOTHING;
 
 -- Ayar satırlarını boş olarak hazırla; anahtarlar admin panelinden girilir.

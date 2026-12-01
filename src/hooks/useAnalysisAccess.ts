@@ -6,12 +6,16 @@ interface UnlockedResponse {
   success: boolean;
   isAllUnlocked: boolean;
   unlockedTypes: string[];
+  dailyGuideExpiresAt?: string | null;
+  dailyGuidePlanLabel?: string | null;
 }
 
 export function useAnalysisAccess(analysisType: string) {
   const { user, role, isLoading: authLoading } = useAuth();
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [dailyGuideExpiresAt, setDailyGuideExpiresAt] = useState<string | null>(null);
+  const [dailyGuidePlanLabel, setDailyGuidePlanLabel] = useState<string | null>(null);
 
   const isMasterOrAdmin = role === 'admin' || role === 'master';
 
@@ -19,6 +23,7 @@ export function useAnalysisAccess(analysisType: string) {
     // Admin veya Master için tüm analizler doğrudan açık
     if (isMasterOrAdmin) {
       setIsUnlocked(true);
+      setDailyGuidePlanLabel(role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');
       setLoading(false);
       return;
     }
@@ -35,6 +40,8 @@ export function useAnalysisAccess(analysisType: string) {
       apiFetch<UnlockedResponse>('/api/user/unlocked-analyses')
         .then((res) => {
           if (!isMounted) return;
+          if (res?.dailyGuideExpiresAt) setDailyGuideExpiresAt(res.dailyGuideExpiresAt);
+          if (res?.dailyGuidePlanLabel) setDailyGuidePlanLabel(res.dailyGuidePlanLabel);
           if (res?.isAllUnlocked) {
             setIsUnlocked(true);
           } else {
@@ -58,5 +65,5 @@ export function useAnalysisAccess(analysisType: string) {
     }
   }, [user, role, isMasterOrAdmin, authLoading, analysisType]);
 
-  return { isUnlocked, loading };
+  return { isUnlocked, loading, dailyGuideExpiresAt, dailyGuidePlanLabel };
 }

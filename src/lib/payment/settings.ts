@@ -62,7 +62,63 @@ export function normalizeProductType(raw: string | null | undefined): string {
   if (v === 'human_design') return 'human-design';
   if (v === 'cosmic_matrix') return 'cosmic-matrix';
   if (v === 'kariyer') return 'career';
+  if (v === 'daily_guide_1m' || v === 'daily-guide') return 'daily-guide-1m';
+  if (v === 'daily_guide_3m') return 'daily-guide-3m';
+  if (v === 'daily_guide_12m') return 'daily-guide-12m';
   return v;
+}
+
+const DAILY_GUIDE_DEFAULT_PRODUCTS = [
+  {
+    id: 'daily-guide-1m',
+    name: 'Günlük Meditasyon Rehberi — 1 Aylık Lansman Erişimi (30 Gün)',
+    description:
+      "30 gün boyunca 4 Âlem (Beden, Ruh, Zihin, Kudret) günlük 0°00' reçetesi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri (Liste 528 TL → Lansman 369 TL).",
+    price: '369',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 6,
+  },
+  {
+    id: 'daily-guide-3m',
+    name: 'Günlük Meditasyon Rehberi — 3 Aylık Mevsimlik Paket (90 Gün)',
+    description:
+      '90 gün (1 mevsim döngüsü) boyunca tüm 4 Âlem günlük meditasyon reçeteleri, aylık/yıllık aktif harita takvimi ve Frekans Aynası senkronizasyonu (Liste 1.584 TL → Lansman 1.050 TL).',
+    price: '1050',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 7,
+  },
+  {
+    id: 'daily-guide-12m',
+    name: 'Günlük Meditasyon Rehberi — Yıllık 365 Günlük Kozmik Takvim Paketi',
+    description:
+      '365 gün boyunca tam erişim! Yılın hangi günü hangi haritanızın çalıştığını tarayan 4 Âlem yıllık takvimi ve 8 sütunlu canlı seans rehberi (Liste 3.960 TL → Lansman 2.999 TL).',
+    price: '2999',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 8,
+  },
+];
+
+let dailyGuideProductsEnsured = false;
+
+export async function ensureDailyGuideProductsSeeded(): Promise<void> {
+  if (dailyGuideProductsEnsured) return;
+  try {
+    for (const p of DAILY_GUIDE_DEFAULT_PRODUCTS) {
+      await db
+        .insert(reportProducts)
+        .values(p)
+        .onConflictDoNothing({ target: reportProducts.id });
+    }
+    dailyGuideProductsEnsured = true;
+  } catch (err) {
+    console.warn('[payment/settings] ensureDailyGuideProductsSeeded warning:', err);
+  }
 }
 
 /**
@@ -71,6 +127,9 @@ export function normalizeProductType(raw: string | null | undefined): string {
  */
 export async function getReportProduct(type: string): Promise<ReportProductRow | null> {
   const id = normalizeProductType(type);
+  if (id.startsWith('daily-guide')) {
+    await ensureDailyGuideProductsSeeded();
+  }
   const [row] = await db.select().from(reportProducts).where(eq(reportProducts.id, id));
   return row ?? null;
 }

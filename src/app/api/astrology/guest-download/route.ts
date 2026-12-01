@@ -145,6 +145,11 @@ export async function GET(request: Request) {
       resultData = {
         careerResult
       };
+    } else if (order.analysisType.startsWith('daily-guide')) {
+      resultData = {
+        dailyGuideActivated: true,
+        planId: order.analysisType,
+      };
     } else {
       // Standard Esoteric Astrology Chart
       const assiahChart = await generateAstrologyChart(dateObj, cityData, false);
