@@ -76,7 +76,7 @@ import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 
 export default function KabbalahAnalysisPage() {
   const router = useRouter();
-  const { role, user } = useAuth();
+  const { role, user, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('kabbalah');
   const isApprenticeOrAbove = isPurchasedOrAdmin;
   const [showLockModal, setShowLockModal] = useState(false);
@@ -93,6 +93,15 @@ export default function KabbalahAnalysisPage() {
   const [dateStr, setDateStr] = useState('');
   const [timeStr, setTimeStr] = useState('12:00');
   const [cityKey, setCityKey] = useState<AstroCity | null>(null);
+  const profilePrefillRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!cityKey && birthProfile.birthCity) setCityKey(birthProfile.birthCity as AstroCity);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [chartData, setChartData] = useState<any>(null);

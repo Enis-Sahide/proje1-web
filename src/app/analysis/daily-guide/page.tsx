@@ -59,7 +59,7 @@ const TR_MONTH_NAMES = [
 
 export default function SevenLayersDailyGuidePage() {
   const router = useRouter();
-  const { user, role, isLoading: authLoading } = useAuth();
+  const { user, role, birthProfile, isLoading: authLoading } = useAuth();
   const {
     isUnlocked: hasDailyGuideAccess,
     loading: accessLoading,
@@ -78,6 +78,26 @@ export default function SevenLayersDailyGuidePage() {
   const [natalTimeStr, setNatalTimeStr] = useState('12:00');
   const [cityKey, setCityKey] = useState<AstroCity | null>(null);
   const [transitCityKey, setTransitCityKey] = useState<AstroCity | null>(null);
+  const profilePrefillRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    let hasLocal = false;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p?.cityKey && p?.natalDateStr) hasLocal = true;
+      }
+    } catch { }
+    if (!hasLocal) {
+      if (birthProfile.birthDate) setNatalDateStr(birthProfile.birthDate);
+      if (birthProfile.birthTime) setNatalTimeStr(birthProfile.birthTime);
+      if (birthProfile.birthCity) setCityKey(birthProfile.birthCity as AstroCity);
+      if (birthProfile.currentCity) setTransitCityKey(birthProfile.currentCity as AstroCity);
+    }
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
   const [transitDateStr, setTransitDateStr] = useState(defaultTDate);
   const [transitTimeStr, setTransitTimeStr] = useState(defaultTTime);
   const [appliedDateStr, setAppliedDateStr] = useState(defaultTDate);

@@ -52,7 +52,7 @@ import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 
 export default function IncarnationAnalysisPage() {
   const router = useRouter();
-  const { role, user } = useAuth();
+  const { role, user, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('incarnation');
   const isMasterOrAdmin = role === 'master' || role === 'admin' || isPurchasedOrAdmin;
 
@@ -60,6 +60,15 @@ export default function IncarnationAnalysisPage() {
   const [dateStr, setDateStr] = useState('');
   const [timeStr, setTimeStr] = useState('12:00');
   const [cityKey, setCityKey] = useState<AstroCity | null>(null);
+  const profilePrefillRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!cityKey && birthProfile.birthCity) setCityKey(birthProfile.birthCity as AstroCity);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
 
   // Status & Data
   const [isLoading, setIsLoading] = useState(false);

@@ -14,6 +14,13 @@ export async function GET(request: Request) {
     user: publicUser(account),
     role: account.role,
     level: account.level,
+    birthProfile: {
+      fullName: account.fullName,
+      birthDate: account.birthDate,
+      birthTime: account.birthTime,
+      birthCity: account.birthCity,
+      currentCity: account.currentCity,
+    },
     unlockedTiers: account.unlockedTiers,
     passedExams: account.passedExams,
     examAttempts: account.examAttempts,

@@ -81,7 +81,7 @@ import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 
 export default function TransitsPage() {
   const router = useRouter();
-  const { role, user } = useAuth();
+  const { role, user, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('transits');
   const isApprenticeOrAbove = role === 'admin' || role === 'master' || isPurchasedOrAdmin;
 
@@ -419,6 +419,16 @@ export default function TransitsPage() {
   const [transitCityKey, setTransitCityKey] = useState<AstroCity | null>(null);
   const [transitDateStr, setTransitDateStr] = useState(defaultTDate);
   const [transitTimeStr, setTransitTimeStr] = useState(defaultTTime);
+  const profilePrefillRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (birthProfile.birthDate) setNatalDateStr(birthProfile.birthDate);
+    if (birthProfile.birthTime) setNatalTimeStr(birthProfile.birthTime);
+    if (birthProfile.birthCity) setCityKey(birthProfile.birthCity as AstroCity);
+    if (birthProfile.currentCity) setTransitCityKey(birthProfile.currentCity as AstroCity);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
 
   const [personalTab, setPersonalTab] = useState<'BIWHEEL' | 'TIMELINE'>('BIWHEEL');
   const [personalViewMode, setPersonalViewMode] = useState<'OVERVIEW' | 'SYNTHESIS' | 'TABLES'>('OVERVIEW');
@@ -1845,6 +1855,7 @@ export default function TransitsPage() {
                         <label className="block text-sm font-medium text-mystic-text-muted mb-2">Şehir *</label>
                         <LocationAutocomplete
                           onSelect={(c) => setCityKey(c)}
+                          defaultDisplay={cityKey ? `${cityKey.name}${cityKey.country ? `, ${cityKey.country}` : ''}` : ''}
                           className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-[#D4AF37] transition-colors"
                         />
                       </div>
@@ -1869,6 +1880,7 @@ export default function TransitsPage() {
                         <LocationAutocomplete
                           required={false}
                           placeholder="Boşsa doğum şehri alınır..."
+                          defaultDisplay={transitCityKey ? `${transitCityKey.name}${transitCityKey.country ? `, ${transitCityKey.country}` : ''}` : ''}
                           onSelect={(c) => setTransitCityKey(c)}
                           className="w-full bg-black/50 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:border-[#0EA5E9] transition-colors"
                         />

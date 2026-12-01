@@ -4,7 +4,10 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { apiFetch } from '@/lib/apiClient';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, User, Mail, Check, Loader2, Award, Lock, LogOut, Receipt, ChevronRight } from 'lucide-react';
+import { ArrowLeft, User, Mail, Check, Loader2, Award, Lock, LogOut, Receipt, ChevronRight, Sparkles, Calendar, MapPin } from 'lucide-react';
+import SafeTimePicker from '@/components/ui/SafeTimePicker';
+import LocationAutocomplete from '@/components/LocationAutocomplete';
+import { AstroCity } from '@/features/astrology/engine/AstrologyConstants';
 
 const ROLE_LABELS: Record<string, { label: string; style: string }> = {
   free: { label: 'Ücretsiz Üyelik', style: 'border-white/10 text-mystic-text-muted bg-white/5' },
@@ -15,10 +18,15 @@ const ROLE_LABELS: Record<string, { label: string; style: string }> = {
 };
 
 export default function ProfilePage() {
-  const { user, role, refresh, logout } = useAuth();
+  const { user, role, birthProfile, refresh, logout } = useAuth();
   const router = useRouter();
-  
+  const todayIso = new Date().toISOString().split('T')[0];
+
   const [name, setName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('');
+  const [birthCity, setBirthCity] = useState<AstroCity | null>(null);
+  const [currentCity, setCurrentCity] = useState<AstroCity | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,9 +41,15 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (user) {
-      setName(user.user_metadata?.full_name || '');
+      setName(user.user_metadata?.full_name || user.fullName || '');
     }
-  }, [user]);
+    if (birthProfile) {
+      setBirthDate(birthProfile.birthDate || '');
+      setBirthTime(birthProfile.birthTime || '');
+      setBirthCity((birthProfile.birthCity as AstroCity | null) || null);
+      setCurrentCity((birthProfile.currentCity as AstroCity | null) || null);
+    }
+  }, [user, birthProfile]);
 
   if (!user) {
     return null; // RouteGuard will handle redirect to login
@@ -43,14 +57,29 @@ export default function ProfilePage() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     setSuccess(false);
 
+    if (birthDate.trim()) {
+      const yr = Number(birthDate.split('-')[0]);
+      const maxYear = new Date().getFullYear();
+      if (!Number.isFinite(yr) || yr < 1900 || yr > maxYear) {
+        setError(`Lütfen 4 haneli geçerli bir doğum yılı girin (1900 – ${maxYear}).`);
+        return;
+      }
+    }
+
+    setLoading(true);
     try {
       await apiFetch('/api/auth/profile', {
         method: 'PATCH',
-        body: JSON.stringify({ fullName: name }),
+        body: JSON.stringify({
+          fullName: name.trim(),
+          birthDate: birthDate.trim() || null,
+          birthTime: birthTime.trim() || null,
+          birthCity: birthCity || null,
+          currentCity: currentCity || null,
+        }),
       });
       await refresh();
       setSuccess(true);
@@ -106,7 +135,7 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen pt-32 pb-24 px-4 bg-transparent flex flex-col items-center justify-center">
-      <div className="max-w-md w-full bg-mystic-surface/60 backdrop-blur-md border border-mystic-primary/20 rounded-3xl p-8 shadow-[0_0_30px_rgba(212,175,55,0.05)] relative overflow-hidden">
+      <div className="max-w-lg w-full bg-mystic-surface/60 backdrop-blur-md border border-mystic-primary/20 rounded-3xl p-6 sm:p-8 shadow-[0_0_30px_rgba(212,175,55,0.05)] relative overflow-visible">
         {/* Glow effect */}
         <div className="absolute -top-20 -left-20 w-40 h-40 bg-mystic-primary/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-20 -right-20 w-40 h-40 bg-mystic-accent/10 rounded-full blur-3xl pointer-events-none" />
@@ -174,6 +203,98 @@ export default function ProfilePage() {
               />
             </div>
             <p className="text-[10px] text-mystic-text-muted/65 mt-1.5 ml-1">E-posta adresiniz güvenlik sebebiyle değiştirilemez.</p>
+          </div>
+
+          {/* Analizler İçin Doğum Bilgileri (İsteğe Bağlı) */}
+          <div className="bg-black/35 border border-[#D4AF37]/25 rounded-2xl p-4 space-y-4">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                <Sparkles size={13} /> Analizler İçin Doğum Bilgilerim (İsteğe Bağlı)
+              </span>
+              <p className="text-[11px] text-mystic-text-muted/80 mt-1 leading-relaxed">
+                Bir kez kaydettiğinizde Günlük Rehber, Astroloji, Human Design, Kabala ve Numeroloji ekranlarında otomatik doldurulur.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider flex items-center gap-1">
+                  <Calendar size={11} /> Doğum Tarihi
+                </label>
+                <input
+                  type="date"
+                  min="1900-01-01"
+                  max={todayIso}
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-mystic-dark/80 border border-mystic-surface-light rounded-xl text-mystic-text focus:border-mystic-primary outline-none text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider">
+                  Doğum Saati
+                </label>
+                <SafeTimePicker
+                  value={birthTime || '12:00'}
+                  onChange={(t) => setBirthTime(t)}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-[10px] font-semibold text-mystic-text-muted uppercase tracking-wider flex items-center gap-1">
+                  <MapPin size={11} /> Doğum Yeri / Şehri
+                </label>
+                {birthCity && (
+                  <button
+                    type="button"
+                    onClick={() => setBirthCity(null)}
+                    className="text-[10px] text-red-300 hover:text-red-200 cursor-pointer"
+                  >
+                    Temizle
+                  </button>
+                )}
+              </div>
+              <LocationAutocomplete
+                required={false}
+                onSelect={(city: AstroCity) => setBirthCity(city)}
+                defaultDisplay={
+                  birthCity
+                    ? `${birthCity.name}${birthCity.country ? `, ${birthCity.country}` : ''}`
+                    : ''
+                }
+                placeholder="Doğduğunuz şehri arayın (örn. Antalya)..."
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-[10px] font-semibold text-mystic-text-muted uppercase tracking-wider flex items-center gap-1">
+                  <MapPin size={11} /> Bulunduğunuz Şehir (Opsiyonel • Gezegen Saatleri)
+                </label>
+                {currentCity && (
+                  <button
+                    type="button"
+                    onClick={() => setCurrentCity(null)}
+                    className="text-[10px] text-red-300 hover:text-red-200 cursor-pointer"
+                  >
+                    Temizle
+                  </button>
+                )}
+              </div>
+              <LocationAutocomplete
+                required={false}
+                onSelect={(city: AstroCity) => setCurrentCity(city)}
+                defaultDisplay={
+                  currentCity
+                    ? `${currentCity.name}${currentCity.country ? `, ${currentCity.country}` : ''}`
+                    : ''
+                }
+                placeholder="Şu an yaşadığınız şehir (boşsa doğum şehri kullanılır)..."
+              />
+            </div>
           </div>
 
           {/* VIP Level Info */}

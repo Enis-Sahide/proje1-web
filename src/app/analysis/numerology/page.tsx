@@ -39,7 +39,7 @@ const reduceNumber = (num: number): number => {
 
 export default function NumerologyPage() {
   const router = useRouter();
-  const { role, user } = useAuth();
+  const { role, user, birthProfile } = useAuth();
   const isLoggedIn = !!user;
   const isApprenticeOrAbove = isLoggedIn;
   const [isAdmin, setIsAdmin] = useState(false);
@@ -58,6 +58,14 @@ export default function NumerologyPage() {
   // Inputs
   const [name, setName] = useState('');
   const [birthDate, setBirthDate] = useState('');
+  const profilePrefillRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!name && birthProfile.fullName) setName(birthProfile.fullName);
+    if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
   const [brandName, setBrandName] = useState('');
   const [brandSlogan, setBrandSlogan] = useState('');
 

@@ -118,7 +118,7 @@ import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 
 export default function CosmicMatrixPage() {
   const router = useRouter();
-  const { user, role } = useAuth();
+  const { user, role, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('cosmic-matrix');
   const isMasterOrAdmin = role === 'master' || role === 'admin' || isPurchasedOrAdmin;
 
@@ -132,6 +132,16 @@ export default function CosmicMatrixPage() {
     lon: 28.9784,
     tz: 'Europe/Istanbul'
   });
+  const profilePrefillRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!name && birthProfile.fullName) setName(birthProfile.fullName);
+    if (birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (birthProfile.birthCity) setCity(birthProfile.birthCity as AstroCity);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
 
   const [isCalculating, setIsCalculating] = useState(false);
   const [isPdfLoading, setIsPdfLoading] = useState(false);

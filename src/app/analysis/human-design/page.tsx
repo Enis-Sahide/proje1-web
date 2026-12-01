@@ -519,7 +519,7 @@ import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 
 export default function HumanDesignPage() {
   const router = useRouter();
-  const { role, user } = useAuth();
+  const { role, user, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('human-design');
   const isApprenticeOrAbove = isPurchasedOrAdmin;
   const isMasterOrAdmin = role === 'master' || role === 'admin' || isPurchasedOrAdmin;
@@ -534,6 +534,16 @@ export default function HumanDesignPage() {
   const [error, setError] = useState<string | null>(null);
   
   const [city, setCity] = useState<AstroCity | null>(null);
+  const profilePrefillRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!name && birthProfile.fullName) setName(birthProfile.fullName);
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!city && birthProfile.birthCity) setCity(birthProfile.birthCity as AstroCity);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
   const [activeGateId, setActiveGateId] = useState<number | null>(null);
   const [activeActivation, setActiveActivation] = useState<ActiveActivationInfo | null>(null);
   const [activeDetail, setActiveDetail] = useState<{ title: string; subtitle?: string; badge?: string; description: string } | null>(null);

@@ -34,6 +34,10 @@ export const profiles = pgTable('profiles', {
   role: text('role').notNull().default('free'), // free | apprentice | journeyman | master | admin
   race: text('race'), // onboarding (race-reveal)
   avatarUrl: text('avatar_url'),
+  birthDate: text('birth_date'), // YYYY-MM-DD (isteğe bağlı, analizlerde otomatik doldurma için)
+  birthTime: text('birth_time'), // HH:MM
+  birthCity: jsonb('birth_city'), // AstroCity JSON
+  currentCity: jsonb('current_city'), // AstroCity JSON (gezegen saatleri & günlük rehber)
 });
 
 // İlerleme: açılan tier'lar + sınav denemeleri (eski user_metadata karşılığı).

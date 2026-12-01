@@ -22,7 +22,7 @@ import { apiFetch } from '@/lib/apiClient';
 
 export default function CareerAnalysisPage() {
   const router = useRouter();
-  const { user, role } = useAuth();
+  const { user, role, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('career');
   const isMasterOrAdmin = role === 'admin' || role === 'master' || isPurchasedOrAdmin;
 
@@ -63,17 +63,18 @@ export default function CareerAnalysisPage() {
 
   // Load from user profile if exists
   useEffect(() => {
-    if (user) {
-      const anyUser = user as any;
-      if (anyUser.fullName && !fullName) setFullName(anyUser.fullName);
-      if (anyUser.birthDate && !birthDate) setBirthDate(anyUser.birthDate);
-      if (anyUser.birthTime && birthTime === '12:00') setBirthTime(anyUser.birthTime);
-      if (anyUser.birthPlace && !birthCity) {
-        const found = ASTRO_CITIES.find(c => c.name.toLowerCase() === anyUser.birthPlace?.toLowerCase());
-        if (found) setBirthCity(found);
+    if (birthProfile) {
+      if (birthProfile.fullName && !fullName) setFullName(birthProfile.fullName);
+      if (birthProfile.birthDate && !birthDate) setBirthDate(birthProfile.birthDate);
+      if (birthProfile.birthTime && birthTime === '12:00') setBirthTime(birthProfile.birthTime);
+      if (birthProfile.birthCity && !birthCity) {
+        setBirthCity(birthProfile.birthCity as AstroCity);
+        setCityQuery(
+          `${birthProfile.birthCity.name}${birthProfile.birthCity.country ? `, ${birthProfile.birthCity.country}` : ''}`
+        );
       }
     }
-  }, [user]);
+  }, [birthProfile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

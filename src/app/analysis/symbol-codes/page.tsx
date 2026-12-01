@@ -20,11 +20,20 @@ import {
 } from '@/features/numerology/engine/SymbolCodeEngine';
 
 export default function SymbolCodesAnalysisPage() {
-  const { user } = useAuth();
+  const { user, birthProfile } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
+  const profilePrefillRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    if (!birthTime && birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
   const [result, setResult] = useState<SymbolCodeAnalysisResult | null>(null);
 
   const [selectedBodyId, setSelectedBodyId] = useState<string>('body-karmic-soul');

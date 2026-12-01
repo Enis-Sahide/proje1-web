@@ -4,6 +4,26 @@ import { users, profiles, userProgress } from '@/db/schema';
 import { deriveRole, ROLE_LEVELS, ADMIN_EMAIL } from './roles';
 import { computeRole, roleLevel } from '@/lib/levels';
 
+export interface BirthCityProfile {
+  name: string;
+  country?: string;
+  admin1?: string;
+  lat: number;
+  lon: number;
+  tz?: string;
+  latitude?: number;
+  longitude?: number;
+  timezone?: string;
+}
+
+export interface BirthProfileData {
+  fullName: string | null;
+  birthDate: string | null;
+  birthTime: string | null;
+  birthCity: BirthCityProfile | null;
+  currentCity: BirthCityProfile | null;
+}
+
 export interface Account {
   id: string;
   email: string;
@@ -12,6 +32,10 @@ export interface Account {
   level: number;
   race: string | null;
   avatarUrl: string | null;
+  birthDate: string | null;
+  birthTime: string | null;
+  birthCity: BirthCityProfile | null;
+  currentCity: BirthCityProfile | null;
   unlockedTiers: string[];
   passedExams: string[];
   examAttempts: Record<string, any>;
@@ -49,6 +73,10 @@ export async function getAccount(userId: string): Promise<Account | null> {
     level: roleLevel(role),
     race: p?.race ?? null,
     avatarUrl: p?.avatarUrl ?? null,
+    birthDate: p?.birthDate ?? null,
+    birthTime: p?.birthTime ?? null,
+    birthCity: (p?.birthCity as BirthCityProfile | null) ?? null,
+    currentCity: (p?.currentCity as BirthCityProfile | null) ?? null,
     unlockedTiers: pr?.unlockedTiers ?? [],
     passedExams,
     examAttempts: (pr?.examAttempts as Record<string, any>) ?? {},

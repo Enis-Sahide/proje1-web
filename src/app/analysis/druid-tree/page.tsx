@@ -29,6 +29,7 @@ import {
   DruidTreeAnalysis,
   formatTurkishPossessive
 } from '@/features/astrology/engine/DruidTreeEngine';
+import { useAuth } from '@/context/AuthContext';
 
 const MONTH_NAMES = [
   'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -36,9 +37,24 @@ const MONTH_NAMES = [
 ];
 
 export default function DruidTreePage() {
+  const { birthProfile } = useAuth();
   const [userName, setUserName] = useState('');
   const [selectedDay, setSelectedDay] = useState(1);
   const [selectedMonth, setSelectedMonth] = useState(1);
+  const profilePrefillRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!userName && birthProfile.fullName) setUserName(birthProfile.fullName);
+    if (birthProfile.birthDate) {
+      const parts = birthProfile.birthDate.split('-').map(Number);
+      if (parts.length === 3 && parts[1] >= 1 && parts[1] <= 12 && parts[2] >= 1 && parts[2] <= 31) {
+        setSelectedMonth(parts[1]);
+        setSelectedDay(parts[2]);
+      }
+    }
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
   const [analyzedData, setAnalyzedData] = useState<DruidTreeAnalysis | null>(null);
   const [analyzedName, setAnalyzedName] = useState('');
   const [copied, setCopied] = useState(false);

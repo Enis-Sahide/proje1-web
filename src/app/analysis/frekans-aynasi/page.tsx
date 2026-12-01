@@ -7,6 +7,7 @@ import { ASTRO_CITIES, AstroCity } from '@/features/astrology/engine/AstrologyCo
 import LocationAutocomplete from '@/components/LocationAutocomplete';
 import SafeTimePicker from '@/components/ui/SafeTimePicker';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
+import { useAuth } from '@/context/AuthContext';
 
 const DAILY_GUIDE_STORAGE_KEY = '7layers_daily_guide_context_v1';
 const CALIBRATED_CONSCIOUSNESS_KEY = '7layers_calibrated_consciousness_v1';
@@ -38,10 +39,20 @@ export interface CalibratedConsciousnessRecord {
 
 export default function FrekansAynasiPage() {
   const router = useRouter();
+  const { birthProfile } = useAuth();
 
   const [dateStr, setDateStr] = useState('');
   const [timeStr, setTimeStr] = useState('12:00');
   const [cityKey, setCityKey] = useState<AstroCity | null>(null);
+  const profilePrefillRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (birthProfile.birthTime && timeStr === '12:00') setTimeStr(birthProfile.birthTime);
+    if (!cityKey && birthProfile.birthCity) setCityKey(birthProfile.birthCity as AstroCity);
+    profilePrefillRef.current = true;
+  }, [birthProfile]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [activeConsciousness, setActiveConsciousness] = useState<any>(null);

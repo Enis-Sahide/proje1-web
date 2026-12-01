@@ -11,6 +11,10 @@ function publicUser(a: Account) {
     role: a.role,
     race: a.race,
     avatarUrl: a.avatarUrl,
+    birthDate: a.birthDate,
+    birthTime: a.birthTime,
+    birthCity: a.birthCity,
+    currentCity: a.currentCity,
   };
 }
 

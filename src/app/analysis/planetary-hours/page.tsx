@@ -4,11 +4,24 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Clock, MapPin, Search, Loader2, Calendar, Sun, Moon } from 'lucide-react';
 import { getPlanetaryHours, getPlanetInfo, PLANET_DAY_GUIDELINES } from '@/utils/PlanetaryHours';
+import { useAuth } from '@/context/AuthContext';
 
 export default function PlanetaryHoursPage() {
   const router = useRouter();
+  const { birthProfile } = useAuth();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [location, setLocation] = useState({ lat: 41.0082, lon: 28.9784, name: 'İSTANBUL' });
+  const profileLocAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profileLocAppliedRef.current) return;
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('last_planet_hours_location') : null;
+    const profCity = birthProfile.currentCity || birthProfile.birthCity;
+    if (!saved && profCity && typeof profCity.lat === 'number' && typeof profCity.lon === 'number') {
+      setLocation({ lat: profCity.lat, lon: profCity.lon, name: profCity.name.toUpperCase() });
+    }
+    profileLocAppliedRef.current = true;
+  }, [birthProfile]);
   const [hoursData, setHoursData] = useState<any>(null);
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   
