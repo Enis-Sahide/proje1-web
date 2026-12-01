@@ -1,4 +1,5 @@
-import { pgTable, text, integer, numeric, serial, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, numeric, serial, jsonb, timestamp, uuid, uniqueIndex } from 'drizzle-orm/pg-core';
+import { users } from './auth';
 
 // Daha önce sayfalara gömülü (inline) olan içerikler.
 
@@ -81,3 +82,25 @@ export const guestOrders = pgTable('guest_orders', {
   downloadToken: text('download_token'), // Tek kullanımlık indirme belirteci
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
+
+// DAILY_RESONANCE_LOGS (Günlük Meditasyon Rehberi 3 Saniyelik Rezonans Aynası - Kalıcı Yıllık Günlük)
+export const dailyResonanceLogs = pgTable(
+  'daily_resonance_logs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    dateStr: text('date_str').notNull(), // YYYY-MM-DD
+    rating: text('rating').notNull(), // 'EXACT' | 'PARTIAL' | 'DIFFERENT'
+    note: text('note').notNull().default(''),
+    worldLabel: text('world_label').notNull().default(''),
+    sefirahName: text('sefirah_name').notNull().default(''),
+    tarotCard: text('tarot_card').notNull().default(''),
+    runeName: text('rune_name').notNull().default(''),
+    sealSummary: text('seal_summary').notNull().default(''),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('daily_resonance_logs_user_date_uidx').on(table.userId, table.dateStr)]
+);

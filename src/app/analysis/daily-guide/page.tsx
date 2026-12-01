@@ -97,7 +97,7 @@ export default function SevenLayersDailyGuidePage() {
   const [showHoraDetails, setShowHoraDetails] = useState(false);
   const [showMethodology, setShowMethodology] = useState(false);
 
-  // 3 Saniyelik Günlük Rezonans Aynası (localStorage)
+  // 3 Saniyelik Günlük Rezonans Aynası (PostgreSQL Kalıcı Bulut Kaydı + Yerel Önbellek)
   type ResonanceRating = 'EXACT' | 'PARTIAL' | 'DIFFERENT';
   interface ResonanceEntry {
     dateStr: string;
@@ -105,12 +105,17 @@ export default function SevenLayersDailyGuidePage() {
     note: string;
     sealSummary: string;
     worldLabel: string;
+    sefirahName?: string;
+    tarotCard?: string;
+    runeName?: string;
     updatedAt: string;
   }
   const RESONANCE_KEY = '7layers_daily_resonance_v1';
   const [resonanceLog, setResonanceLog] = useState<Record<string, ResonanceEntry>>({});
   const [resonanceNoteDraft, setResonanceNoteDraft] = useState('');
   const [showResonanceHistory, setShowResonanceHistory] = useState(false);
+  const [resonanceYearFilter, setResonanceYearFilter] = useState<string>('ALL');
+  const [resonanceSyncState, setResonanceSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
 
   useEffect(() => {
     try {
@@ -125,16 +130,46 @@ export default function SevenLayersDailyGuidePage() {
   }, []);
 
   useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/user/daily-resonance', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && data?.success && Array.isArray(data.entries)) {
+          setResonanceLog((prev) => {
+            const merged: Record<string, ResonanceEntry> = { ...prev };
+            for (const item of data.entries) {
+              merged[item.dateStr] = item;
+            }
+            try {
+              localStorage.setItem(RESONANCE_KEY, JSON.stringify(merged));
+            } catch { }
+            return merged;
+          });
+        }
+      } catch { }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  useEffect(() => {
     setResonanceNoteDraft(resonanceLog[appliedDateStr]?.note || '');
   }, [appliedDateStr, resonanceLog]);
 
-  const saveResonanceEntry = (rating: ResonanceRating, customNote?: string) => {
+  const saveResonanceEntry = async (rating: ResonanceRating, customNote?: string) => {
     const entry: ResonanceEntry = {
       dateStr: appliedDateStr,
       rating,
       note: customNote !== undefined ? customNote : resonanceNoteDraft,
       sealSummary: dailyGuide?.hermeticSeal?.synthesisLine || '',
       worldLabel: dailyGuide?.fivePillarSummary?.activeWorldsSummary || '',
+      sefirahName: dailyGuide?.hermeticSeal?.kabbalah?.sefirahName || '',
+      tarotCard: dailyGuide?.hermeticSeal?.tarotDecan?.cardName || '',
+      runeName: dailyGuide?.hermeticSeal?.rune?.name || '',
       updatedAt: new Date().toISOString(),
     };
     setResonanceLog((prev) => {
@@ -144,24 +179,96 @@ export default function SevenLayersDailyGuidePage() {
       } catch { }
       return next;
     });
+
+    if (!user) {
+      setResonanceSyncState('local');
+      return;
+    }
+
+    setResonanceSyncState('saving');
+    try {
+      const res = await fetch('/api/user/daily-resonance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(entry),
+      });
+      if (res.ok) {
+        setResonanceSyncState('saved');
+      } else {
+        setResonanceSyncState('local');
+      }
+    } catch {
+      setResonanceSyncState('local');
+    }
   };
 
   const resonanceStats = useMemo(() => {
-    const entries = Object.values(resonanceLog).sort((a, b) =>
+    const allEntries = Object.values(resonanceLog).sort((a, b) =>
       b.dateStr.localeCompare(a.dateStr)
     );
+    const availableYears = Array.from(
+      new Set(allEntries.map((e) => e.dateStr.slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))
+    ).sort((a, b) => b.localeCompare(a));
+
+    const entries =
+      resonanceYearFilter === 'ALL'
+        ? allEntries
+        : allEntries.filter((e) => e.dateStr.startsWith(`${resonanceYearFilter}-`));
+
     const total = entries.length;
-    if (total === 0) return { total: 0, rate: 0, entries };
-    const scoreSum = entries.reduce(
-      (acc, e) => acc + (e.rating === 'EXACT' ? 1 : e.rating === 'PARTIAL' ? 0.5 : 0),
-      0
-    );
+    if (total === 0) {
+      return {
+        total: 0,
+        allTotal: allEntries.length,
+        rate: 0,
+        availableYears,
+        topSefirah: null as { name: string; rate: number; count: number } | null,
+        topWorld: null as { name: string; rate: number; count: number } | null,
+        entries,
+      };
+    }
+
+    let scoreSum = 0;
+    const sefirahMap = new Map<string, { score: number; count: number }>();
+    const worldMap = new Map<string, { score: number; count: number }>();
+
+    for (const e of entries) {
+      const s = e.rating === 'EXACT' ? 1 : e.rating === 'PARTIAL' ? 0.5 : 0;
+      scoreSum += s;
+      const sef = e.sefirahName || (e.sealSummary ? e.sealSummary.split(' (')[0].trim() : '');
+      if (sef) {
+        const prev = sefirahMap.get(sef) || { score: 0, count: 0 };
+        sefirahMap.set(sef, { score: prev.score + s, count: prev.count + 1 });
+      }
+      if (e.worldLabel) {
+        const w = e.worldLabel.split('(')[0].trim();
+        const prev = worldMap.get(w) || { score: 0, count: 0 };
+        worldMap.set(w, { score: prev.score + s, count: prev.count + 1 });
+      }
+    }
+
+    const pickTop = (m: Map<string, { score: number; count: number }>) => {
+      let best: { name: string; rate: number; count: number } | null = null;
+      for (const [name, v] of m.entries()) {
+        const rate = Math.round((v.score / v.count) * 100);
+        if (!best || v.score > (best.rate / 100) * best.count) {
+          best = { name, rate, count: v.count };
+        }
+      }
+      return best;
+    };
+
     return {
       total,
+      allTotal: allEntries.length,
       rate: Math.round((scoreSum / total) * 100),
-      entries: entries.slice(0, 30),
+      availableYears,
+      topSefirah: pickTop(sefirahMap),
+      topWorld: pickTop(worldMap),
+      entries,
     };
-  }, [resonanceLog]);
+  }, [resonanceLog, resonanceYearFilter]);
 
   // Aylık / Yıllık Aktif Harita Takvimi (1. Beden • 2. Ruh • 3. Zihin • 4. Kudret • Doğal Akış)
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
@@ -685,7 +792,7 @@ export default function SevenLayersDailyGuidePage() {
               <strong className="text-cyan-300">• 24 Elder Futhark Rune:</strong> 0° Yengeç (<em>ᚠ Fehu</em>) başlangıçlı kadim 15° yarım-ay ekliptik çarkından günlük Ay Runesi ve dönem Güneş Runesi hesaplanır.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-sky-500/25">
-              <strong className="text-sky-300">• ✦ 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydedersiniz; 30 günlük geçmişinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
+              <strong className="text-sky-300">• ✦ 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu hesabınıza kalıcı olarak kaydedersiniz; yıl bazlı geçmişiniz, en güçlü Sefira ve Âlem örüntü analizinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
             </div>
           </div>
         </div>
@@ -2112,13 +2219,13 @@ export default function SevenLayersDailyGuidePage() {
                     Bugünün enerjisi sende nasıl yankı buldu?
                   </h2>
                 </div>
-                {resonanceStats.total > 0 && (
+                {resonanceStats.allTotal > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowResonanceHistory((v) => !v)}
                     className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-300 flex items-center gap-1 cursor-pointer"
                   >
-                    <span>Son {resonanceStats.total} gün • %{resonanceStats.rate} uyum</span>
+                    <span>{resonanceStats.allTotal} gün • %{resonanceStats.rate} uyum</span>
                     {showResonanceHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   </button>
                 )}
@@ -2166,39 +2273,122 @@ export default function SevenLayersDailyGuidePage() {
               </div>
 
               {resonanceLog[appliedDateStr] && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                  <input
-                    type="text"
-                    value={resonanceNoteDraft}
-                    onChange={(e) => setResonanceNoteDraft(e.target.value)}
-                    onBlur={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
-                    placeholder="İsteğe bağlı 1 cümlelik not (otomatik cihazına kaydedilir)..."
-                    className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
-                    className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 cursor-pointer shrink-0"
-                  >
-                    ✓ Kaydet
-                  </button>
+                <div className="space-y-1.5">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input
+                      type="text"
+                      value={resonanceNoteDraft}
+                      onChange={(e) => setResonanceNoteDraft(e.target.value)}
+                      onBlur={() => void saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                      placeholder="İsteğe bağlı 1 cümlelik not (hesabına kalıcı olarak kaydedilir)..."
+                      className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-400"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                      className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 cursor-pointer shrink-0"
+                    >
+                      {resonanceSyncState === 'saving' ? 'Kaydediliyor...' : '✓ Kaydet'}
+                    </button>
+                  </div>
+                  <div className="text-[10px] text-gray-400 flex items-center justify-between px-1">
+                    <span>
+                      {resonanceSyncState === 'saved'
+                        ? '☁️ Veritabanına (hesabına) kaydedildi — Web & Mobil senkron, yıllarca saklanır.'
+                        : resonanceSyncState === 'local'
+                          ? '💾 Cihaza kaydedildi (hesabınla giriş yaptığında buluta senkronize olur).'
+                          : '☁️ Giriş yaptığın hesabında kalıcı olarak saklanır; geçmiş yıllarla karşılaştırabilirsin.'}
+                    </span>
+                  </div>
                 </div>
               )}
 
-              {showResonanceHistory && resonanceStats.entries.length > 0 && (
-                <div className="space-y-1.5 pt-2 border-t border-white/10 max-h-52 overflow-y-auto">
-                  {resonanceStats.entries.map((entry) => (
-                    <div key={entry.dateStr} className="bg-black/45 border border-white/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <span className="font-black text-white tabular-nums">{entry.dateStr}</span>
-                        <span className="text-[11px] text-gray-400">{entry.sealSummary}</span>
-                      </div>
-                      <span className="text-[11px] font-bold text-emerald-300">
-                        {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
-                      </span>
-                      {entry.note && <p className="w-full text-[11px] text-gray-300 italic">“{entry.note}”</p>}
+              {showResonanceHistory && resonanceStats.allTotal > 0 && (
+                <div className="space-y-3 pt-3 border-t border-white/10">
+                  {/* Yıl Filtresi & Kişisel Örüntü Analizi */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setResonanceYearFilter('ALL')}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ${resonanceYearFilter === 'ALL'
+                          ? 'bg-sky-400 text-black border-sky-400'
+                          : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                          }`}
+                      >
+                        Tüm Yıllar ({resonanceStats.allTotal})
+                      </button>
+                      {resonanceStats.availableYears.map((yr) => (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => setResonanceYearFilter(yr)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-extrabold border cursor-pointer ${resonanceYearFilter === yr
+                            ? 'bg-sky-400 text-black border-sky-400'
+                            : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
+                            }`}
+                        >
+                          {yr}
+                        </button>
+                      ))}
                     </div>
-                  ))}
+                  </div>
+
+                  {/* Kişisel Örüntü Kartları */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div className="bg-black/45 border border-emerald-500/25 rounded-xl p-2.5">
+                      <span className="text-[10px] font-bold text-emerald-300 block">GENEL UYUM ({resonanceYearFilter === 'ALL' ? 'TÜMÜ' : resonanceYearFilter})</span>
+                      <span className="text-sm font-black text-white">%{resonanceStats.rate} ({resonanceStats.total} gün)</span>
+                    </div>
+                    {resonanceStats.topSefirah && (
+                      <div className="bg-black/45 border border-purple-500/25 rounded-xl p-2.5">
+                        <span className="text-[10px] font-bold text-purple-300 block">EN GÜÇLÜ SEFİRA</span>
+                        <span className="text-sm font-black text-white">
+                          {resonanceStats.topSefirah.name} (%{resonanceStats.topSefirah.rate} • {resonanceStats.topSefirah.count} gün)
+                        </span>
+                      </div>
+                    )}
+                    {resonanceStats.topWorld && (
+                      <div className="bg-black/45 border border-amber-500/25 rounded-xl p-2.5">
+                        <span className="text-[10px] font-bold text-amber-300 block">EN BELİRGİN ÂLEM</span>
+                        <span className="text-sm font-black text-white truncate block">
+                          {resonanceStats.topWorld.name} (%{resonanceStats.topWorld.rate})
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Geçmiş Kayıtlar (Tıklayınca O Günü Açar) */}
+                  <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                    {resonanceStats.entries.map((entry) => (
+                      <button
+                        type="button"
+                        key={entry.dateStr}
+                        onClick={() => {
+                          if (!cityKey) return;
+                          setTransitDateStr(entry.dateStr);
+                          void calculateGuideData({
+                            nDate: natalDateStr,
+                            nTime: natalTimeStr,
+                            nCity: cityKey,
+                            tCity: transitCityKey,
+                            tDate: entry.dateStr,
+                            tTime: transitTimeStr,
+                          });
+                        }}
+                        className="w-full text-left bg-black/45 hover:bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs transition-colors cursor-pointer"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-black text-white tabular-nums">{entry.dateStr}</span>
+                          <span className="text-[11px] text-gray-400">{entry.sealSummary}</span>
+                        </div>
+                        <span className="text-[11px] font-bold text-emerald-300">
+                          {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
+                        </span>
+                        {entry.note && <p className="w-full text-[11px] text-gray-300 italic">“{entry.note}”</p>}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
