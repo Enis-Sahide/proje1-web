@@ -679,7 +679,7 @@ export default function SevenLayersDailyGuidePage() {
     );
   };
 
-  const renderMethodologySeal = (collapsible = false) => {
+  const renderMethodologySeal = (collapsible = true) => {
     const isExpanded = !collapsible || showMethodology;
     return (
     <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-900/15 border border-[#D4AF37]/30 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
