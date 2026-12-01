@@ -6,6 +6,11 @@ import {
   generatePersonalTransitOverview,
   PersonalTransitOverview,
 } from './TransitSynthesisEngine';
+import {
+  generateHermeticDailySeal,
+  HermeticDailySeal,
+} from './HermeticDailySealEngine';
+export type { HermeticDailySeal } from './HermeticDailySealEngine';
 
 export interface GuidePlanetaryHourSlot {
   index: number;
@@ -122,6 +127,7 @@ export interface SevenLayersDailyGuideReport {
   mudraMantraList: MudraMantraItem[];
   directionTattvaGuide: DirectionTattvaSection;
   crystalAromaGuide: CrystalAromaSection;
+  hermeticSeal: HermeticDailySeal;
 }
 
 const CHALDEAN_ORDER: Array<'Saturn' | 'Jupiter' | 'Mars' | 'Sun' | 'Venus' | 'Mercury' | 'Moon'> = [
@@ -1149,6 +1155,12 @@ export function generate7LayersDailyGuide(params: {
     ],
   };
 
+  const hermeticSeal = generateHermeticDailySeal({
+    transitPlanets,
+    activePlanetEn,
+    targetDate,
+  });
+
   return {
     dateStr,
     ActivePlanetTr: PLANET_EN_META[activePlanetEn].tr,
@@ -1162,5 +1174,6 @@ export function generate7LayersDailyGuide(params: {
     mudraMantraList,
     directionTattvaGuide,
     crystalAromaGuide,
+    hermeticSeal,
   };
 }

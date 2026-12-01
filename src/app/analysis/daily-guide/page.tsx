@@ -88,6 +88,81 @@ export default function SevenLayersDailyGuidePage() {
   const [transitData, setTransitData] = useState<TransitChartData | null>(null);
   const [showFullHoraTable, setShowFullHoraTable] = useState(false);
 
+  // Dokun-Aç (Tap-to-Expand) Ferah UX Durumları
+  const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
+  const [openPracticeTab, setOpenPracticeTab] = useState<'mudra' | 'direction' | 'crystal' | 'color' | null>(null);
+  const [showModeInfo, setShowModeInfo] = useState(false);
+  const [showChakraDetails, setShowChakraDetails] = useState(false);
+  const [showBreathSteps, setShowBreathSteps] = useState(false);
+  const [showHoraDetails, setShowHoraDetails] = useState(false);
+  const [showMethodology, setShowMethodology] = useState(false);
+
+  // 3 Saniyelik Günlük Rezonans Aynası (localStorage)
+  type ResonanceRating = 'EXACT' | 'PARTIAL' | 'DIFFERENT';
+  interface ResonanceEntry {
+    dateStr: string;
+    rating: ResonanceRating;
+    note: string;
+    sealSummary: string;
+    worldLabel: string;
+    updatedAt: string;
+  }
+  const RESONANCE_KEY = '7layers_daily_resonance_v1';
+  const [resonanceLog, setResonanceLog] = useState<Record<string, ResonanceEntry>>({});
+  const [resonanceNoteDraft, setResonanceNoteDraft] = useState('');
+  const [showResonanceHistory, setShowResonanceHistory] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(RESONANCE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          setResonanceLog(parsed);
+        }
+      }
+    } catch { }
+  }, []);
+
+  useEffect(() => {
+    setResonanceNoteDraft(resonanceLog[appliedDateStr]?.note || '');
+  }, [appliedDateStr, resonanceLog]);
+
+  const saveResonanceEntry = (rating: ResonanceRating, customNote?: string) => {
+    const entry: ResonanceEntry = {
+      dateStr: appliedDateStr,
+      rating,
+      note: customNote !== undefined ? customNote : resonanceNoteDraft,
+      sealSummary: dailyGuide?.hermeticSeal?.synthesisLine || '',
+      worldLabel: dailyGuide?.fivePillarSummary?.activeWorldsSummary || '',
+      updatedAt: new Date().toISOString(),
+    };
+    setResonanceLog((prev) => {
+      const next = { ...prev, [appliedDateStr]: entry };
+      try {
+        localStorage.setItem(RESONANCE_KEY, JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+  };
+
+  const resonanceStats = useMemo(() => {
+    const entries = Object.values(resonanceLog).sort((a, b) =>
+      b.dateStr.localeCompare(a.dateStr)
+    );
+    const total = entries.length;
+    if (total === 0) return { total: 0, rate: 0, entries };
+    const scoreSum = entries.reduce(
+      (acc, e) => acc + (e.rating === 'EXACT' ? 1 : e.rating === 'PARTIAL' ? 0.5 : 0),
+      0
+    );
+    return {
+      total,
+      rate: Math.round((scoreSum / total) * 100),
+      entries: entries.slice(0, 30),
+    };
+  }, [resonanceLog]);
+
   // Aylık / Yıllık Aktif Harita Takvimi (1. Beden • 2. Ruh • 3. Zihin • 4. Kudret • Doğal Akış)
   const [showSchedulePanel, setShowSchedulePanel] = useState(false);
   const [scheduleMode, setScheduleMode] = useState<'month' | 'year'>('month');
@@ -497,24 +572,39 @@ export default function SevenLayersDailyGuidePage() {
     );
   };
 
-  const renderMethodologySeal = () => (
-    <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-900/15 border border-[#D4AF37]/35 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
-      <div className="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+  const renderMethodologySeal = (collapsible = false) => {
+    const isExpanded = !collapsible || showMethodology;
+    return (
+    <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-900/15 border border-[#D4AF37]/30 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4">
+      <button
+        type="button"
+        onClick={() => collapsible && setShowMethodology((v) => !v)}
+        className={`w-full text-left flex items-center justify-between gap-3 ${collapsible ? 'cursor-pointer' : 'cursor-default'} ${isExpanded ? 'border-b border-white/10 pb-4' : ''}`}
+      >
         <div>
           <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-            <Sparkles size={14} /> KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
+            <Sparkles size={14} /> KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ
           </span>
-          <h2 className="text-lg sm:text-xl font-extrabold text-white mt-1">
-            Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+          <h2 className="text-sm sm:text-lg font-extrabold text-white mt-0.5">
+            Bu Sistem Nasıl Hesaplanır? (5 Kadim Disiplin &amp; Hermetik Mühür)
           </h2>
         </div>
-        <span className="text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] w-fit">
-          Sıfır Rastgelelik • Tam Astronomik &amp; Teürjik Hesaplama
-        </span>
-      </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="hidden sm:inline-block text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A]">
+            Sıfır Rastgelelik • Tam Astronomik Hesap
+          </span>
+          {collapsible && (
+            <span className="w-8 h-8 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center text-[#FDE68A]">
+              {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </span>
+          )}
+        </div>
+      </button>
 
+      {isExpanded && (
+      <>
       <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Bu modül; gökyüzündeki gerçek astronomik veriyi (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) alıp kişiye özel <strong className="text-white">uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine</strong> dönüştüren 5 kadim disiplinin kesişimidir:
+        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, genel burç yorumları veya rastgele kart çekimleri üretmez. Gökyüzündeki gerçek astronomik konumları (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) alarak <strong className="text-white">Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle</strong> senkronize eder:
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
@@ -577,8 +667,11 @@ export default function SevenLayersDailyGuidePage() {
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
-  );
+    );
+  };
 
   if (authLoading || accessLoading) {
     return (
@@ -1110,18 +1203,10 @@ export default function SevenLayersDailyGuidePage() {
                 </div>
               </div>
 
-              {/* KABALİSTİK KAP (KELİ) & KİŞİSEL FREKANS SEVİYESİ ADAPTASYON SEÇİCİSİ */}
-              <div className="bg-black/60 border border-white/10 rounded-2xl p-4 space-y-3">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-                  <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37] block">
-                      🎚️ ŞU ANKİ FREKANS & BİLİNÇ SEVİYENİZE GÖRE REÇETE ADAPTASYONU (ŞEVİRAT HA-KELİM GÜVENLİĞİ)
-                    </span>
-                    <p className="text-xs text-gray-300 mt-0.5">
-                      Stresli/duygu üreten haldeyken yüksek harita yüklemesi yapmak sinir sistemini yorar; yüksek gözlemci bilincindeyken ise sığ dengeleme etkisiz kalır. Şu anki durumunuzu seçin veya <strong>Frekans Aynası</strong>&apos;nda %100&apos;e yakın çapraz doğrulamayla test edin:
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+              {/* KOMPAKT FREKANS & BİLİNÇ MODU ŞERİDİ (DETAY DOKUNUNCA AÇILIR) */}
+              <div className="bg-black/55 border border-white/10 rounded-2xl p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => setConsciousnessMode('AUTO')}
@@ -1130,7 +1215,7 @@ export default function SevenLayersDailyGuidePage() {
                         : 'bg-white/5 text-gray-300 border-white/10 hover:bg-white/10'
                         }`}
                     >
-                      ⚖️ Haritanın Doğal Modu
+                      ⚖️ Doğal Akış
                     </button>
                     <button
                       type="button"
@@ -1140,7 +1225,7 @@ export default function SevenLayersDailyGuidePage() {
                         : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35 hover:bg-emerald-500/25'
                         }`}
                     >
-                      🛡️ 1. Beden & Duygu Dengeleme (Stres/Yorgunluk Kalkanı)
+                      🛡️ Beden &amp; Dengeleme
                     </button>
                     <button
                       type="button"
@@ -1150,50 +1235,41 @@ export default function SevenLayersDailyGuidePage() {
                         : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/35 hover:bg-indigo-500/25'
                         }`}
                     >
-                      ⚡ 2. Üst Bilinç & Sıçrama (3. Zihin / 4. Kudret)
+                      ⚡ Üst Bilinç
+                    </button>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => router.push('/analysis/frekans-aynasi')}
+                      className="px-3 py-1.5 rounded-xl text-xs font-black bg-[#0EA5E9]/20 hover:bg-[#0EA5E9]/30 border border-[#0EA5E9]/45 text-sky-200 transition-all cursor-pointer"
+                    >
+                      🪞 {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowModeInfo((v) => !v)}
+                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Not</span>
+                      {showModeInfo ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
                     </button>
                   </div>
                 </div>
 
-                {/* FREKANS AYNASI KALİBRASYON ROZETİ & TEST YÖNLENDİRME BUTONU */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-xl bg-[#0EA5E9]/10 border border-[#0EA5E9]/35">
-                  <div className="text-xs text-sky-100 leading-relaxed">
-                    {calibratedConsciousness ? (
-                      <>
-                        <strong className="text-emerald-300">✓ Frekans Aynası Kalibrasyonunuz Aktif: </strong>
-                        <span>
-                          {calibratedConsciousness.verifiedWorldLabel} (Nefes Tutma: {calibratedConsciousness.kumbhakaSeconds} sn) •{' '}
-                          <span className="text-[#FDE68A] font-bold">{calibratedConsciousness.recommendedModeLabel}</span>
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <strong className="text-[#38BDF8]">🪞 Hangi Bilinç Seviyesinde Olduğunuzdan Emin Değil misiniz? </strong>
-                        <span>
-                          5 eksenli kör kalibrasyon ve canlı Vagus / Kumbhaka nefes tutma testi ile aktif bilinç katmanınızı %100&apos;e yakın doğrulukla ölçün.
-                        </span>
-                      </>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => router.push('/analysis/frekans-aynasi')}
-                    className="px-3.5 py-2 rounded-xl text-xs font-black bg-[#0EA5E9] hover:bg-[#38BDF8] text-black transition-all shrink-0 cursor-pointer"
+                {showModeInfo && (
+                  <div
+                    className={`rounded-xl p-3 text-xs leading-relaxed border ${consciousnessMode === 'GROUNDING_SHIELD'
+                      ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                      : consciousnessMode === 'QUANTUM_ASCENSION'
+                        ? 'bg-indigo-500/10 border-indigo-500/35 text-indigo-200'
+                        : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#FDE68A]'
+                      }`}
                   >
-                    🪞 {calibratedConsciousness ? 'Frekans Aynası Testini Yenile →' : 'Frekans Aynası Analizinde Test Et →'}
-                  </button>
-                </div>
-
-                <div
-                  className={`rounded-xl p-3 text-xs leading-relaxed border ${consciousnessMode === 'GROUNDING_SHIELD'
-                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
-                    : consciousnessMode === 'QUANTUM_ASCENSION'
-                      ? 'bg-indigo-500/10 border-indigo-500/35 text-indigo-200'
-                      : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#FDE68A]'
-                    }`}
-                >
-                  {dailyGuide.fivePillarSummary.frequencySafetyAlert}
-                </div>
+                    {dailyGuide.fivePillarSummary.frequencySafetyAlert}
+                  </div>
+                )}
               </div>
 
               {/* AYLIK / YILLIK AKTİF HARİTA TAKVİMİ PANELİ */}
@@ -1432,642 +1508,664 @@ export default function SevenLayersDailyGuidePage() {
                 </div>
               )}
 
-              {/* 8'li Hızlı Reçete Şeridi (4x2 Grid) */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                <div className="bg-black/60 border border-[#D4AF37]/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#D4AF37] block">
-                    1. Aktif Çakra Devresi
+              {/* TEK TIK BÜTÜNSEL SEANS KOKPİTİ (TEKRARSIZ ÖZET) */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-black/55 border border-[#D4AF37]/30 rounded-2xl p-3.5">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#FDE68A] font-extrabold">
+                    🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    {dailyGuide.fivePillarSummary.activeChakrasSummary}
+                  <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-200 font-bold">
+                    🌬️ {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} Nefes
                   </span>
-                </div>
-
-                <div className="bg-black/60 border border-cyan-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300 block">
-                    2. Nefes Tekniği
-                  </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    {dailyGuide.fivePillarSummary.breathTypeSummary}
-                  </span>
-                </div>
-
-                <div className="bg-black/60 border border-emerald-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 block">
-                    3. Topraklanma Süresi
-                  </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    {dailyGuide.fivePillarSummary.groundingSummary}
-                  </span>
-                </div>
-
-                <div className="bg-black/60 border border-amber-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 block">
-                    4. Gezegen Saati (Hora)
-                  </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    {dailyGuide.directionTattvaGuide.rulingPlanetSymbol}{' '}
-                    {dailyGuide.fivePillarSummary.planetaryHourSummary}
-                  </span>
-                </div>
-
-                <div className="bg-black/60 border border-rose-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-300 block">
-                    5. Günün Renk Rezonansı
-                  </span>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span
-                      className="w-3.5 h-3.5 rounded-full border border-white/40 shrink-0"
-                      style={{ backgroundColor: dailyGuide.fivePillarSummary.colorHex }}
-                    />
-                    <span className="text-xs sm:text-sm font-black text-white">
-                      {dailyGuide.fivePillarSummary.colorSummary}
+                  {dailyGuide.planetaryHourGuide.nextGoldenHour && (
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-200 font-bold">
+                      ★ Altın Saat: {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted}
                     </span>
-                  </div>
-                </div>
-
-                <div className="bg-black/60 border border-teal-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-300 block">
-                    6. Meditasyon Yönü & Geometri
-                  </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    🧭 {dailyGuide.fivePillarSummary.directionGeometrySummary}
+                  )}
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-200 font-bold">
+                    🧭 {dailyGuide.directionTattvaGuide.compassDirectionTr.split(' (')[0]}
                   </span>
                 </div>
-
-                <div className="bg-black/60 border border-purple-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-purple-300 block">
-                    7. Mudra & Bija Mantra
+                <button
+                  type="button"
+                  onClick={toggleHolisticSession}
+                  className={`px-4 py-2 rounded-xl font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 border ${isBreathingActive && playingChakraHz !== null
+                    ? 'bg-red-500/20 border-red-500 text-red-300'
+                    : 'bg-[#D4AF37] hover:bg-[#e5c358] border-[#D4AF37] text-black shadow-lg'
+                    }`}
+                >
+                  {isBreathingActive && playingChakraHz !== null ? <Square size={13} /> : <Play size={13} />}
+                  <span>
+                    {isBreathingActive && playingChakraHz !== null
+                      ? 'Seansı Durdur'
+                      : 'Tek Tık Seansı Başlat'}
                   </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    🤲 {dailyGuide.fivePillarSummary.mudraMantraSummary}
-                  </span>
-                </div>
-
-                <div className="bg-black/60 border border-indigo-500/35 rounded-2xl p-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300 block">
-                    8. Doğal Taş & Tütsü
-                  </span>
-                  <span className="text-xs sm:text-sm font-black text-white mt-1 block">
-                    💎 {dailyGuide.fivePillarSummary.crystalAromaSummary}
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {dailyGuide.crystalAromaGuide.dailyRitualChecklist.map((step, idx) => (
-                  <div
-                    key={`step-${idx}`}
-                    className="bg-black/45 border border-white/10 rounded-2xl p-3.5 flex items-start gap-3"
-                  >
-                    <CheckCircle2 size={18} className="text-[#D4AF37] shrink-0 mt-0.5" />
-                    <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">{step}</p>
-                  </div>
-                ))}
+                </button>
               </div>
             </div>
 
-            {/* KATMAN 1: GÜNLÜK DERECELİ ÇAKRA & CANLI FREKANS ÇALAR */}
-            <div
-              className={`rounded-3xl p-5 sm:p-7 border shadow-xl space-y-4 ${dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
-                ? 'bg-emerald-500/5 border-emerald-500/30'
-                : 'bg-[#0B0F19]/90 border-[#D4AF37]/40'
-                }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+            {/* 1. BÖLÜM: 🗝️ GÜNÜN HERMETİK MÜHRÜ (KABALA • TAROT DEKAN • ELDER FUTHARK RUNE — DOKUN-AÇ) */}
+            <div className="bg-[#0B0F19]/90 border border-[#D4AF37]/35 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] block">
-                    1. KATMAN • DİNA-GOCHAR GÜNLÜK DERECELİ ÇAKRA & FREKANS ODAĞI
+                  <span className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37] block">
+                    🗝️ GÜNÜN HERMETİK MÜHRÜ • DOKUNARAK AÇIN
                   </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                    {dailyGuide.chakraPrescription.headline}
+                  <h2 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
+                    Kabala Sefirası, Dekan Tarotu &amp; Kadim Rune
                   </h2>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`text-[10px] font-extrabold px-3 py-1 rounded-full border ${dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-[#D4AF37]/15 text-[#FDE68A] border-[#D4AF37]/30'
-                      }`}
-                  >
-                    {dailyGuide.chakraPrescription.badge}
-                  </span>
-                  {playingChakraHz && (
-                    <span className="text-[10px] font-black px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 animate-pulse flex items-center gap-1">
-                      <Volume2 size={12} /> {playingChakraHz} HZ AKTİF
+                <span className="text-[10px] font-bold text-gray-400">
+                  Sıfır rastgelelik • Günlük gökyüzü derecesinden hesaplanır
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {/* Kart 1: Kabala */}
+                <button
+                  type="button"
+                  onClick={() => setOpenHermeticTab((v) => (v === 'kabbalah' ? null : 'kabbalah'))}
+                  className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${openHermeticTab === 'kabbalah'
+                    ? 'bg-purple-500/15 border-purple-400 shadow-[0_0_18px_rgba(168,85,247,0.2)]'
+                    : 'bg-black/50 border-white/10 hover:border-purple-400/50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
+                      KABALA • {dailyGuide.hermeticSeal.kabbalah.sefirahNo}. SEFİRA
                     </span>
+                    <span className="text-xl font-black" style={{ color: dailyGuide.hermeticSeal.kabbalah.colorHex }}>
+                      {dailyGuide.hermeticSeal.kabbalah.hebrewLetter}
+                    </span>
+                  </div>
+                  <div className="text-base font-black text-white mt-1">
+                    {dailyGuide.hermeticSeal.kabbalah.sefirahName}
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="text-xs font-semibold text-gray-300">
+                      {dailyGuide.hermeticSeal.kabbalah.shortTag}
+                    </span>
+                    <span className="text-[10px] text-purple-300 font-bold flex items-center gap-0.5">
+                      {openHermeticTab === 'kabbalah' ? 'Kapat' : 'Detay'}
+                      {openHermeticTab === 'kabbalah' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </span>
+                  </div>
+                </button>
+
+                {/* Kart 2: Golden Dawn Tarot Dekan */}
+                <button
+                  type="button"
+                  onClick={() => setOpenHermeticTab((v) => (v === 'tarot' ? null : 'tarot'))}
+                  className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${openHermeticTab === 'tarot'
+                    ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_18px_rgba(245,158,11,0.2)]'
+                    : 'bg-black/50 border-white/10 hover:border-amber-400/50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+                      TAROT DEKAN • GOLDEN DAWN
+                    </span>
+                    <span className="text-lg">{dailyGuide.hermeticSeal.tarotDecan.suitSymbol}</span>
+                  </div>
+                  <div className="text-base font-black text-white mt-1">
+                    {dailyGuide.hermeticSeal.tarotDecan.cardName}
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="text-xs font-semibold text-gray-300">
+                      {dailyGuide.hermeticSeal.tarotDecan.shortTag}
+                    </span>
+                    <span className="text-[10px] text-amber-300 font-bold flex items-center gap-0.5">
+                      {openHermeticTab === 'tarot' ? 'Kapat' : 'Detay'}
+                      {openHermeticTab === 'tarot' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </span>
+                  </div>
+                </button>
+
+                {/* Kart 3: Elder Futhark Rune */}
+                <button
+                  type="button"
+                  onClick={() => setOpenHermeticTab((v) => (v === 'rune' ? null : 'rune'))}
+                  className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${openHermeticTab === 'rune'
+                    ? 'bg-cyan-500/15 border-cyan-400 shadow-[0_0_18px_rgba(6,182,212,0.2)]'
+                    : 'bg-black/50 border-white/10 hover:border-cyan-400/50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
+                      ELDER FUTHARK • RUNE
+                    </span>
+                    <span className="text-xl font-black" style={{ color: dailyGuide.hermeticSeal.rune.colorHex }}>
+                      {dailyGuide.hermeticSeal.rune.glyph}
+                    </span>
+                  </div>
+                  <div className="text-base font-black text-white mt-1">
+                    {dailyGuide.hermeticSeal.rune.name}
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5">
+                    <span className="text-xs font-semibold text-gray-300">
+                      {dailyGuide.hermeticSeal.rune.shortTag}
+                    </span>
+                    <span className="text-[10px] text-cyan-300 font-bold flex items-center gap-0.5">
+                      {openHermeticTab === 'rune' ? 'Kapat' : 'Detay'}
+                      {openHermeticTab === 'rune' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </span>
+                  </div>
+                </button>
+              </div>
+
+              {/* Seçili Hermetik Mühür Detayı (Sadece 3 Kısa Madde) */}
+              {openHermeticTab && (
+                <div className="bg-black/60 border border-white/15 rounded-2xl p-4 space-y-2.5 text-xs">
+                  {openHermeticTab === 'kabbalah' && (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <span className="font-black text-purple-200">
+                          {dailyGuide.hermeticSeal.kabbalah.hebrewLetter} {dailyGuide.hermeticSeal.kabbalah.sefirahName} — {dailyGuide.hermeticSeal.kabbalah.sefirahTitleTr} ({dailyGuide.hermeticSeal.kabbalah.hebrewName})
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 text-purple-200 font-bold">
+                          {dailyGuide.hermeticSeal.kabbalah.moonSignPath}
+                        </span>
+                      </div>
+                      <p className="text-emerald-200"><strong className="text-emerald-400">✦ Işık Dersi:</strong> {dailyGuide.hermeticSeal.kabbalah.lightLesson}</p>
+                      <p className="text-rose-200"><strong className="text-rose-400">⚠ Gölge Uyarısı:</strong> {dailyGuide.hermeticSeal.kabbalah.shadowAlert}</p>
+                      <p className="text-[#FDE68A] italic"><strong className="not-italic text-[#D4AF37]">🕯️ Günün Niyeti:</strong> {dailyGuide.hermeticSeal.kabbalah.dailyIntention}</p>
+                    </>
+                  )}
+                  {openHermeticTab === 'tarot' && (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <span className="font-black text-amber-200">
+                          {dailyGuide.hermeticSeal.tarotDecan.suitSymbol} {dailyGuide.hermeticSeal.tarotDecan.cardName} • {dailyGuide.hermeticSeal.tarotDecan.decanSourceLabel}
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 font-bold">
+                          {dailyGuide.hermeticSeal.tarotDecan.solarDecanBadge}
+                        </span>
+                      </div>
+                      <p className="text-emerald-200"><strong className="text-emerald-400">✦ Işık Dersi:</strong> {dailyGuide.hermeticSeal.tarotDecan.lightLesson}</p>
+                      <p className="text-rose-200"><strong className="text-rose-400">⚠ Gölge Uyarısı:</strong> {dailyGuide.hermeticSeal.tarotDecan.shadowAlert}</p>
+                      <p className="text-[#FDE68A] italic"><strong className="not-italic text-[#D4AF37]">🕯️ Günün Niyeti:</strong> {dailyGuide.hermeticSeal.tarotDecan.dailyIntention}</p>
+                    </>
+                  )}
+                  {openHermeticTab === 'rune' && (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <span className="font-black text-cyan-200">
+                          {dailyGuide.hermeticSeal.rune.glyph} {dailyGuide.hermeticSeal.rune.name} • {dailyGuide.hermeticSeal.rune.sourceLabel}
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 font-bold">
+                          {dailyGuide.hermeticSeal.rune.solarRuneBadge}
+                        </span>
+                      </div>
+                      <p className="text-emerald-200"><strong className="text-emerald-400">✦ Işık Dersi:</strong> {dailyGuide.hermeticSeal.rune.lightLesson}</p>
+                      <p className="text-rose-200"><strong className="text-rose-400">⚠ Gölge Uyarısı:</strong> {dailyGuide.hermeticSeal.rune.shadowAlert}</p>
+                      <p className="text-[#FDE68A] italic"><strong className="not-italic text-[#D4AF37]">🕯️ Günün Niyeti:</strong> {dailyGuide.hermeticSeal.rune.dailyIntention}</p>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* 2. BÖLÜM: 🎧 CANLI SEANS — ÇAKRA FREKANSI & NEFES SAYACI (ETKİLEŞİMLİ, SIFIR YAZI DUVARI) */}
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+              {/* Sol 3 Kolon: Aktif Çakra & Canlı Hz Çalar */}
+              <div className="lg:col-span-3 bg-[#0B0F19]/90 border border-[#D4AF37]/30 rounded-3xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] font-black uppercase tracking-wider text-[#D4AF37] block">
+                        🎵 ÇAKRA FREKANS ODAĞI
+                      </span>
+                      <h2 className="text-base font-extrabold text-white mt-0.5">
+                        {dailyGuide.fivePillarSummary.activeChakrasSummary}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowChakraDetails((v) => !v)}
+                      className="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-gray-300 flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <span>{showChakraDetails ? 'Özete Dön' : 'Detay'}</span>
+                      {showChakraDetails ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+                    </button>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {dailyGuide.chakraPrescription.recommendedChakras.map((item, idx) => {
+                      const isPlayingThis = playingChakraHz === item.hz;
+                      return (
+                        <div
+                          key={`dg-chk-${item.chakraId}-${idx}`}
+                          className="bg-black/50 rounded-2xl p-3.5 border border-white/10 space-y-2"
+                          style={{ borderColor: isPlayingThis ? item.color : undefined }}
+                        >
+                          <div className="flex items-center justify-between gap-3">
+                            <div className="min-w-0">
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider block truncate" style={{ color: item.color }}>
+                                {item.planetSource}
+                              </span>
+                              <h3 className="text-sm font-extrabold text-white truncate">
+                                {item.shortName} • {item.hz} Hz
+                              </h3>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => toggleWebChakraHz(item.hz)}
+                              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer border flex items-center gap-1.5 ${isPlayingThis
+                                ? 'bg-red-500/20 border-red-500 text-red-300'
+                                : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37] text-[#FDE68A]'
+                                }`}
+                            >
+                              {isPlayingThis ? <Square size={12} /> : <Play size={12} />}
+                              <span>{isPlayingThis ? 'Durdur' : `${item.hz} Hz`}</span>
+                            </button>
+                          </div>
+                          {showChakraDetails && (
+                            <p className="text-xs text-gray-300 leading-relaxed border-t border-white/10 pt-2">
+                              {item.reason}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {showChakraDetails && (
+                    <p className="text-xs text-gray-400 leading-relaxed bg-black/40 border border-white/5 rounded-xl p-3">
+                      {dailyGuide.chakraPrescription.explanation}
+                    </p>
+                  )}
+                </div>
+
+                {/* Kompakt Nefes Tarifi Dokun-Aç */}
+                <div className="border-t border-white/10 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowBreathSteps((v) => !v)}
+                    className="w-full flex items-center justify-between text-xs font-bold text-cyan-300 hover:text-cyan-200 cursor-pointer"
+                  >
+                    <span>🌬️ {dailyGuide.breathGuide.pranayamaName} — Uygulama Adımları</span>
+                    {showBreathSteps ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                  </button>
+                  {showBreathSteps && (
+                    <div className="mt-3 space-y-2 bg-black/45 border border-cyan-500/20 rounded-xl p-3 text-xs text-gray-300">
+                      <p className="text-cyan-200/90 leading-relaxed">{dailyGuide.breathGuide.whyThisBreath}</p>
+                      {dailyGuide.breathGuide.stepByStep.map((st, idx) => (
+                        <div key={`bst-${idx}`} className="flex items-start gap-2">
+                          <span className="text-cyan-400 font-black">{idx + 1}.</span>
+                          <span>{st}</span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
               </div>
 
-              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                {dailyGuide.chakraPrescription.explanation}
-              </p>
+              {/* Sağ 2 Kolon: Canlı Nefes Sayacı */}
+              <div className="lg:col-span-2 bg-gradient-to-b from-cyan-500/15 to-[#0B0F19]/95 border border-cyan-500/35 rounded-3xl p-5 flex flex-col items-center justify-center text-center space-y-4">
+                <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
+                  CANLI PRANAYAMA SAYACI
+                </span>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                {dailyGuide.chakraPrescription.recommendedChakras.map((item, idx) => {
-                  const isPlayingThis = playingChakraHz === item.hz;
-                  return (
-                    <div
-                      key={`dg-chk-${item.chakraId}-${idx}`}
-                      className="bg-black/50 rounded-2xl p-4 sm:p-5 border border-white/10 flex flex-col justify-between gap-3"
-                      style={{ borderColor: isPlayingThis ? item.color : undefined }}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <span
-                            className="text-[10px] font-extrabold uppercase tracking-wider block"
-                            style={{ color: item.color }}
-                          >
-                            {dailyGuide.chakraPrescription.recommendedChakras.length > 1
-                              ? `${idx + 1}. ÇAKRA ODAĞI • `
-                              : ''}
-                            {item.planetSource}
-                          </span>
-                          <h3 className="text-sm sm:text-base font-extrabold text-white mt-1">
-                            {item.fullName} ({item.hz} Hz)
-                          </h3>
-                        </div>
+                <div
+                  className={`w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-700 ${!isBreathingActive
+                    ? 'border-cyan-500/40 bg-cyan-500/10 scale-100'
+                    : breathPhase === 'INHALE'
+                      ? 'border-emerald-400 bg-emerald-500/20 scale-110 shadow-[0_0_30px_rgba(16,185,129,0.3)]'
+                      : breathPhase === 'HOLD'
+                        ? 'border-amber-400 bg-amber-500/20 scale-110 shadow-[0_0_30px_rgba(245,158,11,0.3)]'
+                        : 'border-cyan-400 bg-cyan-500/15 scale-95'
+                    }`}
+                >
+                  {isBreathingActive ? (
+                    <>
+                      <span className="text-xs font-extrabold uppercase tracking-wider text-white/80">
+                        {breathPhase === 'INHALE' ? 'NEFES AL' : breathPhase === 'HOLD' ? 'TUT' : 'YAVAŞÇA VER'}
+                      </span>
+                      <span className="text-3xl font-black text-white tabular-nums my-0.5">
+                        {breathSecondsLeft} sn
+                      </span>
+                      <span className="text-[10px] font-bold text-cyan-200">
+                        Tur {breathRound} / {dailyGuide.breathGuide.recommendedRounds}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Wind size={26} className="text-cyan-300 mb-1" />
+                      <span className="text-sm font-black text-white">
+                        {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} sn
+                      </span>
+                      <span className="text-[10px] text-gray-400">
+                        {dailyGuide.breathGuide.recommendedRounds} Tur
+                      </span>
+                    </>
+                  )}
+                </div>
 
-                        <button
-                          type="button"
-                          onClick={() => toggleWebChakraHz(item.hz)}
-                          className={`px-4 py-2 rounded-xl text-xs font-extrabold transition-all shrink-0 cursor-pointer border flex items-center gap-1.5 ${isPlayingThis
-                            ? 'bg-red-500/20 border-red-500 text-red-300'
-                            : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37] text-[#FDE68A]'
-                            }`}
-                        >
-                          {isPlayingThis ? <Square size={13} /> : <Play size={13} />}
-                          <span>{isPlayingThis ? 'Durdur' : `${item.hz} Hz Aç`}</span>
-                        </button>
-                      </div>
-
-                      <p className="text-xs text-gray-300 leading-relaxed">{item.reason}</p>
-                    </div>
-                  );
-                })}
+                <div className="w-full space-y-2">
+                  <button
+                    type="button"
+                    onClick={toggleBreathTimer}
+                    className={`w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${isBreathingActive
+                      ? 'bg-red-500/20 border border-red-500 text-red-300'
+                      : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
+                      }`}
+                  >
+                    {isBreathingActive ? <Square size={14} /> : <Play size={14} />}
+                    <span>{isBreathingActive ? 'Nefesi Durdur' : 'Nefes Sayacını Başlat'}</span>
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* KATMAN 2: O GÜN MEDİTASYON İÇİN EN ETKİLİ GEZEGEN SAATİ (KELDANİ HORA) */}
-            <div className="bg-[#0B0F19]/90 border border-amber-500/30 rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            {/* 3. BÖLÜM: ⏳ KELDANİ GEZEGEN SAATLERİ (KOMPAKT ÖZET + DOKUN-AÇ 24 SAAT) */}
+            <div className="bg-[#0B0F19]/90 border border-amber-500/30 rounded-3xl p-5 shadow-xl space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-amber-400 block">
-                    2. KATMAN • KELDANİ GEZEGEN SAATİ (HORA) ZAMANLAYICISI
+                  <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 block">
+                    ⏳ KELDANİ GEZEGEN SAATLERİ (HORA)
                   </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                    Bugün Meditasyon İçin En Etkili Gezegen Saatleri (
-                    {dailyGuide.planetaryHourGuide.targetPlanetsTr.join(' & ')} Vakitleri)
+                  <h2 className="text-sm sm:text-base font-extrabold text-white mt-0.5">
+                    {dailyGuide.planetaryHourGuide.dayRulerSymbol} Günün Hâkimi: {dailyGuide.planetaryHourGuide.dayRulerTr} • ☀️ {dailyGuide.planetaryHourGuide.sunriseFormatted} / 🌙 {dailyGuide.planetaryHourGuide.sunsetFormatted}
                   </h2>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold flex items-center gap-1.5">
-                    <Sun size={13} /> Doğuş: {dailyGuide.planetaryHourGuide.sunriseFormatted}
-                  </span>
-                  <span className="px-3 py-1 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 font-bold flex items-center gap-1.5">
-                    <Moon size={13} /> Batış: {dailyGuide.planetaryHourGuide.sunsetFormatted}
-                  </span>
-                  <span className="px-3 py-1 rounded-xl bg-white/10 border border-white/15 text-white font-bold">
-                    Günün Hâkimi: {dailyGuide.planetaryHourGuide.dayRulerSymbol}{' '}
-                    {dailyGuide.planetaryHourGuide.dayRulerTr}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowHoraDetails((v) => !v)}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-bold text-amber-200 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Clock size={13} />
+                  <span>{showHoraDetails ? 'Saatleri Gizle' : `Tüm Vakitler (${dailyGuide.planetaryHourGuide.goldenHours.length} Altın)`}</span>
+                  {showHoraDetails ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </button>
               </div>
 
-              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                {dailyGuide.planetaryHourGuide.guidanceText}
-              </p>
-
-              {/* Şu An Aktif Saat & Sıradaki Altın Saat Özeti */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {dailyGuide.planetaryHourGuide.currentHour && (
-                  <div className="bg-emerald-500/10 border border-emerald-500/35 rounded-2xl p-4 flex items-center justify-between">
+                  <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400 block">
-                        ⏱️ SEÇİLİ ZAMANDA AKTİF OLAN GEZEGEN SAATİ
-                      </span>
-                      <span className="text-base font-extrabold text-white mt-0.5 block">
-                        {dailyGuide.planetaryHourGuide.currentHour.symbol}{' '}
-                        {dailyGuide.planetaryHourGuide.currentHour.planetTr} Saati
-                      </span>
-                      <span className="text-xs text-gray-300">
-                        {dailyGuide.planetaryHourGuide.currentHour.isDay ? 'Gündüz' : 'Gece'}{' '}
-                        {dailyGuide.planetaryHourGuide.currentHour.index}. Saat
+                      <span className="text-[10px] font-black text-emerald-400 block">⏱️ ŞU ANKİ SAAT</span>
+                      <span className="text-sm font-extrabold text-white">
+                        {dailyGuide.planetaryHourGuide.currentHour.symbol} {dailyGuide.planetaryHourGuide.currentHour.planetTr}
                       </span>
                     </div>
-                    <div className="text-right">
-                      <span className="text-sm font-black text-emerald-300 tabular-nums block">
-                        {dailyGuide.planetaryHourGuide.currentHour.startFormatted} -{' '}
-                        {dailyGuide.planetaryHourGuide.currentHour.endFormatted}
-                      </span>
-                      {dailyGuide.planetaryHourGuide.currentHour.isGoldenForToday && (
-                        <span className="text-[10px] font-bold text-[#FDE68A]">
-                          ★ Çakranızla Tam Uyumlu!
-                        </span>
-                      )}
-                    </div>
+                    <span className="text-xs font-black text-emerald-300 tabular-nums">
+                      {dailyGuide.planetaryHourGuide.currentHour.startFormatted} – {dailyGuide.planetaryHourGuide.currentHour.endFormatted}
+                    </span>
                   </div>
                 )}
 
                 {dailyGuide.planetaryHourGuide.nextGoldenHour && (
-                  <div className="bg-[#D4AF37]/15 border border-[#D4AF37]/45 rounded-2xl p-4 flex items-center justify-between">
+                  <div className="bg-[#D4AF37]/15 border border-[#D4AF37]/40 rounded-2xl p-3.5 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-[#FDE68A] block">
-                        ★ ÖNERİLEN ALTIN MEDİTASYON SAATİ
-                      </span>
-                      <span className="text-base font-extrabold text-white mt-0.5 block">
-                        {dailyGuide.planetaryHourGuide.nextGoldenHour.symbol}{' '}
-                        {dailyGuide.planetaryHourGuide.nextGoldenHour.planetTr} Saati
-                      </span>
-                      <span className="text-xs text-amber-200/80">
-                        {dailyGuide.planetaryHourGuide.nextGoldenHour.goldenReason}
+                      <span className="text-[10px] font-black text-[#FDE68A] block">★ ALTIN MEDİTASYON SAATİ</span>
+                      <span className="text-sm font-extrabold text-white">
+                        {dailyGuide.planetaryHourGuide.nextGoldenHour.symbol} {dailyGuide.planetaryHourGuide.nextGoldenHour.planetTr}
                       </span>
                     </div>
-                    <div className="text-right">
-                      <span className="text-sm font-black text-[#FDE68A] tabular-nums block">
-                        {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted} -{' '}
-                        {dailyGuide.planetaryHourGuide.nextGoldenHour.endFormatted}
-                      </span>
-                      <span className="text-[10px] text-gray-300">
-                        {dailyGuide.planetaryHourGuide.nextGoldenHour.isDay
-                          ? '☀️ Gündüz Vakti'
-                          : '🌙 Gece Vakti'}
-                      </span>
-                    </div>
+                    <span className="text-xs font-black text-[#FDE68A] tabular-nums">
+                      {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted} – {dailyGuide.planetaryHourGuide.nextGoldenHour.endFormatted}
+                    </span>
                   </div>
                 )}
               </div>
 
-              {/* O Günün Tüm Altın Meditasyon Vakitleri Listesi */}
-              <div className="space-y-2.5">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-white/80 block">
-                  Bugünün Tüm Altın Meditasyon Vakitleri (
-                  {dailyGuide.planetaryHourGuide.goldenHours.length} Vakit):
-                </span>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {dailyGuide.planetaryHourGuide.goldenHours.map(renderHoraBadge)}
+              {showHoraDetails && (
+                <div className="space-y-4 pt-2 border-t border-white/10">
+                  <p className="text-xs text-gray-300 leading-relaxed">
+                    {dailyGuide.planetaryHourGuide.guidanceText}
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {dailyGuide.planetaryHourGuide.goldenHours.map(renderHoraBadge)}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowFullHoraTable((v) => !v)}
+                    className="w-full py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <span>{showFullHoraTable ? '24 Saatlik Tabloyu Gizle' : '24 Saatlik Tam Tabloyu Gör (12 Gündüz + 12 Gece)'}</span>
+                    {showFullHoraTable ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                  </button>
+                  {showFullHoraTable && (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-extrabold uppercase text-amber-300">☀️ Gündüz Saatleri</h4>
+                        {dailyGuide.planetaryHourGuide.allDayHours.map(renderHoraBadge)}
+                      </div>
+                      <div className="space-y-2">
+                        <h4 className="text-xs font-extrabold uppercase text-indigo-300">🌙 Gece Saatleri</h4>
+                        {dailyGuide.planetaryHourGuide.allNightHours.map(renderHoraBadge)}
+                      </div>
+                    </div>
+                  )}
                 </div>
+              )}
+            </div>
+
+            {/* 4. BÖLÜM: ✨ SEMBOLİK PRATİK KARTLARI (4'LÜ DOKUN-AÇ — MUDRA • YÖN • TAŞ • RENK) */}
+            <div className="bg-[#0B0F19]/90 border border-white/15 rounded-3xl p-5 shadow-xl space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-black uppercase tracking-wider text-purple-300">
+                  ✨ SEMBOLİK PRATİK MÜHÜRLERİ • TARİF İÇİN KARTA DOKUNUN
+                </span>
               </div>
 
-              {/* 24 Saatlik Tam Tabloyu Aç / Kapat */}
-              <div className="pt-2">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <button
                   type="button"
-                  onClick={() => setShowFullHoraTable((v) => !v)}
-                  className="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  onClick={() => setOpenPracticeTab((v) => (v === 'mudra' ? null : 'mudra'))}
+                  className={`text-left rounded-2xl p-3.5 border transition-all cursor-pointer ${openPracticeTab === 'mudra'
+                    ? 'bg-purple-500/15 border-purple-400'
+                    : 'bg-black/50 border-white/10 hover:border-purple-400/50'
+                    }`}
                 >
-                  <Clock size={14} className="text-[#D4AF37]" />
-                  <span>
-                    {showFullHoraTable
-                      ? '24 Saatlik Tam Gezegen Saatleri Tablosunu Gizle'
-                      : '24 Saatlik Tam Gezegen Saatleri (12 Gündüz + 12 Gece) Tablosunu Gör'}
+                  <span className="text-[10px] font-black uppercase text-purple-300 block">🤲 MUDRA &amp; MANTRA</span>
+                  <span className="text-xs sm:text-sm font-black text-white mt-1 block truncate">
+                    {dailyGuide.fivePillarSummary.mudraMantraSummary}
                   </span>
-                  {showFullHoraTable ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                 </button>
 
-                {showFullHoraTable && (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4 pt-2">
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
-                        ☀️ Gündüz Gezegen Saatleri (1 - 12)
-                      </h4>
-                      {dailyGuide.planetaryHourGuide.allDayHours.map(renderHoraBadge)}
-                    </div>
-                    <div className="space-y-2">
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-300 mb-2">
-                        🌙 Gece Gezegen Saatleri (1 - 12)
-                      </h4>
-                      {dailyGuide.planetaryHourGuide.allNightHours.map(renderHoraBadge)}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* KATMAN 3: SWARA YOGA BURUN KANALI & PRANAYAMA NEFES SAYACI */}
-            <div className="bg-[#0B0F19]/90 border border-cyan-500/30 rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <span className="text-[11px] font-black uppercase tracking-wider text-cyan-400 block">
-                    3. KATMAN • SWARA YOGA BURUN KANALI & PRANAYAMA NEFES REÇETESİ
+                <button
+                  type="button"
+                  onClick={() => setOpenPracticeTab((v) => (v === 'direction' ? null : 'direction'))}
+                  className={`text-left rounded-2xl p-3.5 border transition-all cursor-pointer ${openPracticeTab === 'direction'
+                    ? 'bg-emerald-500/15 border-emerald-400'
+                    : 'bg-black/50 border-white/10 hover:border-emerald-400/50'
+                    }`}
+                >
+                  <span className="text-[10px] font-black uppercase text-emerald-300 block">🧭 YÖN &amp; TATTVA</span>
+                  <span className="text-xs sm:text-sm font-black text-white mt-1 block truncate">
+                    {dailyGuide.fivePillarSummary.directionGeometrySummary}
                   </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                    {dailyGuide.breathGuide.pranayamaName}
-                  </h2>
-                  <span className="text-xs text-cyan-300/80 font-medium">
-                    {dailyGuide.breathGuide.sanskritSubtitle} • {dailyGuide.breathGuide.swaraChannelName}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setOpenPracticeTab((v) => (v === 'crystal' ? null : 'crystal'))}
+                  className={`text-left rounded-2xl p-3.5 border transition-all cursor-pointer ${openPracticeTab === 'crystal'
+                    ? 'bg-rose-500/15 border-rose-400'
+                    : 'bg-black/50 border-white/10 hover:border-rose-400/50'
+                    }`}
+                >
+                  <span className="text-[10px] font-black uppercase text-rose-300 block">💎 TAŞ &amp; TÜTSÜ</span>
+                  <span className="text-xs sm:text-sm font-black text-white mt-1 block truncate">
+                    {dailyGuide.fivePillarSummary.crystalAromaSummary}
                   </span>
-                </div>
-                <span className="text-xs font-extrabold px-3.5 py-1.5 rounded-full bg-cyan-500/15 border border-cyan-500/35 text-cyan-200">
-                  {dailyGuide.breathGuide.activeNostrilBadge}
-                </span>
-              </div>
+                </button>
 
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
-                {/* Sol 2 Kolon: Açıklama ve Adım Adım Tarif */}
-                <div className="lg:col-span-2 space-y-4">
-                  <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">
-                    {dailyGuide.breathGuide.whyThisBreath}
-                  </p>
-
-                  <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-2.5">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-cyan-300 block">
-                      Uygulama Adımları ({dailyGuide.breathGuide.recommendedRounds} Tam Tur):
+                <button
+                  type="button"
+                  onClick={() => setOpenPracticeTab((v) => (v === 'color' ? null : 'color'))}
+                  className={`text-left rounded-2xl p-3.5 border transition-all cursor-pointer ${openPracticeTab === 'color'
+                    ? 'bg-amber-500/15 border-amber-400'
+                    : 'bg-black/50 border-white/10 hover:border-amber-400/50'
+                    }`}
+                >
+                  <span className="text-[10px] font-black uppercase text-amber-300 block">🎨 RENK &amp; TOPRAKLANMA</span>
+                  <div className="flex items-center gap-1.5 mt-1">
+                    <span className="w-3 h-3 rounded-full border border-white/40 shrink-0" style={{ backgroundColor: dailyGuide.fivePillarSummary.colorHex }} />
+                    <span className="text-xs sm:text-sm font-black text-white truncate">
+                      {dailyGuide.fivePillarSummary.groundingSummary}
                     </span>
-                    {dailyGuide.breathGuide.stepByStep.map((st, idx) => (
-                      <div key={`bst-${idx}`} className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-300">
-                        <span className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                          {idx + 1}
+                  </div>
+                </button>
+              </div>
+
+              {openPracticeTab === 'mudra' && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  {dailyGuide.mudraMantraList.map((mm, idx) => (
+                    <div key={`mm-${mm.chakraId}-${idx}`} className="bg-black/55 border border-purple-500/25 rounded-2xl p-4 space-y-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-black text-white flex items-center gap-1.5">
+                          <Hand size={14} className="text-purple-400" /> {mm.mudraName}
                         </span>
-                        <span className="leading-relaxed">{st}</span>
+                        <span className="font-black text-[#FDE68A] bg-[#D4AF37]/15 px-2.5 py-0.5 rounded-lg">
+                          🕉️ {mm.bijaMantra} ({mm.mantraRepetitions})
+                        </span>
                       </div>
+                      <p className="text-gray-200 leading-relaxed"><strong className="text-purple-300">Parmak Duruşu:</strong> {mm.handPosture}</p>
+                      <p className="text-gray-300 leading-relaxed"><strong className="text-[#FDE68A]">Seslendirme:</strong> {mm.mantraPronunciation} — {mm.meditationFocus}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {openPracticeTab === 'direction' && (
+                <div className="bg-black/55 border border-emerald-500/25 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-4 text-xs">
+                  <div
+                    className="w-14 h-14 rounded-2xl flex flex-col items-center justify-center border shrink-0"
+                    style={{
+                      borderColor: `${dailyGuide.directionTattvaGuide.tattvaColorHex}60`,
+                      backgroundColor: `${dailyGuide.directionTattvaGuide.tattvaColorHex}18`,
+                      color: dailyGuide.directionTattvaGuide.tattvaColorHex,
+                    }}
+                  >
+                    <span className="text-xl font-black leading-none">{dailyGuide.directionTattvaGuide.tattvaSymbol}</span>
+                    <span className="text-[10px] font-extrabold mt-0.5">{dailyGuide.directionTattvaGuide.compassCode} ({dailyGuide.directionTattvaGuide.compassAngleDeg}°)</span>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="font-black text-white">
+                      {dailyGuide.directionTattvaGuide.compassDirectionTr} • {dailyGuide.directionTattvaGuide.tattvaName} ({dailyGuide.directionTattvaGuide.tattvaElementTr})
+                    </div>
+                    <p className="text-gray-300 leading-relaxed">{dailyGuide.directionTattvaGuide.visualizationGuide}</p>
+                  </div>
+                </div>
+              )}
+
+              {openPracticeTab === 'crystal' && (
+                <div className="bg-black/55 border border-rose-500/25 rounded-2xl p-4 space-y-2.5 text-xs">
+                  <div className="flex flex-wrap gap-1.5">
+                    {dailyGuide.crystalAromaGuide.primaryCrystals.map((cr, i) => (
+                      <span key={`cr-${i}`} className="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-200 font-bold">💎 {cr}</span>
+                    ))}
+                    {dailyGuide.crystalAromaGuide.incenseAndOils.map((inc, i) => (
+                      <span key={`inc-${i}`} className="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-200 font-bold">🌿 {inc}</span>
                     ))}
                   </div>
+                  <p className="text-gray-300"><strong className="text-rose-300">Kullanım:</strong> {dailyGuide.crystalAromaGuide.crystalPlacement}</p>
+                  <p className="text-gray-300"><strong className="text-cyan-300">İksir:</strong> {dailyGuide.crystalAromaGuide.herbalTeaOrElixir}</p>
                 </div>
+              )}
 
-                {/* Sağ Kolon: Canlı İnteraktif Nefes Sayacı */}
-                <div className="bg-gradient-to-b from-cyan-500/15 to-black/60 border border-cyan-500/35 rounded-3xl p-5 flex flex-col items-center justify-center text-center space-y-4">
-                  <span className="text-[11px] font-black uppercase tracking-wider text-cyan-300">
-                    CANLI PRANAYAMA NEFES REHBERİ
+              {openPracticeTab === 'color' && (
+                <div className="bg-black/55 border border-amber-500/25 rounded-2xl p-4 space-y-2 text-xs">
+                  <div className="flex items-center gap-2 font-black text-white">
+                    <span className="w-4 h-4 rounded-full border border-white/40" style={{ backgroundColor: dailyGuide.crystalAromaGuide.colorHex }} />
+                    <span>{dailyGuide.crystalAromaGuide.colorToneName}</span>
+                    <span className="text-emerald-300 font-bold">• {dailyGuide.crystalAromaGuide.groundingDurationLabel}</span>
+                  </div>
+                  <p className="text-gray-300 leading-relaxed">{dailyGuide.crystalAromaGuide.colorReason}</p>
+                </div>
+              )}
+            </div>
+
+            {/* 5. BÖLÜM: 🪞 3 SANİYELİK GÜNLÜK REZONANS AYNASI (KENDİNİ KANITLAYAN KİŞİSEL KAYIT) */}
+            <div className="bg-gradient-to-br from-sky-950/35 via-[#0B0F19]/95 to-emerald-950/20 border border-sky-500/30 rounded-3xl p-5 shadow-xl space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-sky-300 block">
+                    🪞 3 SANİYELİK GÜNLÜK REZONANS AYNASI
                   </span>
-
-                  <div
-                    className={`w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-700 ${!isBreathingActive
-                      ? 'border-cyan-500/40 bg-cyan-500/10 scale-100'
-                      : breathPhase === 'INHALE'
-                        ? 'border-emerald-400 bg-emerald-500/20 scale-110 shadow-[0_0_30px_rgba(16,185,129,0.3)]'
-                        : breathPhase === 'HOLD'
-                          ? 'border-amber-400 bg-amber-500/20 scale-110 shadow-[0_0_30px_rgba(245,158,11,0.3)]'
-                          : 'border-cyan-400 bg-cyan-500/15 scale-95'
-                      }`}
+                  <h2 className="text-sm sm:text-base font-extrabold text-white mt-0.5">
+                    Bugünün teması ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName}) sende nasıl yankı buldu?
+                  </h2>
+                </div>
+                {resonanceStats.total > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowResonanceHistory((v) => !v)}
+                    className="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[11px] font-extrabold text-emerald-300 flex items-center gap-1 cursor-pointer"
                   >
-                    {isBreathingActive ? (
-                      <>
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-white/80">
-                          {breathPhase === 'INHALE'
-                            ? 'NEFES AL'
-                            : breathPhase === 'HOLD'
-                              ? 'MERKEZDE TUT'
-                              : 'YAVAŞÇA VER'}
-                        </span>
-                        <span className="text-3xl font-black text-white tabular-nums my-0.5">
-                          {breathSecondsLeft} sn
-                        </span>
-                        <span className="text-[10px] font-bold text-cyan-200">
-                          Tur {breathRound} / {dailyGuide.breathGuide.recommendedRounds}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <Wind size={28} className="text-cyan-300 mb-1" />
-                        <span className="text-xs font-extrabold text-white">
-                          {dailyGuide.breathGuide.inhaleSec} - {dailyGuide.breathGuide.holdSec} -{' '}
-                          {dailyGuide.breathGuide.exhaleSec} sn
-                        </span>
-                        <span className="text-[10px] text-gray-400">
-                          {dailyGuide.breathGuide.recommendedRounds} Tur Ritim
-                        </span>
-                      </>
-                    )}
-                  </div>
+                    <span>Son {resonanceStats.total} gün • %{resonanceStats.rate} uyum</span>
+                    {showResonanceHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                  </button>
+                )}
+              </div>
 
-                  <div className="w-full space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {(
+                  [
+                    { id: 'EXACT', label: '🎯 Birebir Yaşadım', activeCls: 'bg-emerald-400 text-black border-emerald-400' },
+                    { id: 'PARTIAL', label: '🌗 Kısmen Hissettim', activeCls: 'bg-amber-400 text-black border-amber-400' },
+                    { id: 'DIFFERENT', label: '🌫️ Farklıydı', activeCls: 'bg-slate-300 text-black border-slate-300' },
+                  ] as const
+                ).map((opt) => {
+                  const selected = resonanceLog[appliedDateStr]?.rating === opt.id;
+                  return (
                     <button
+                      key={opt.id}
                       type="button"
-                      onClick={toggleBreathTimer}
-                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${isBreathingActive
-                        ? 'bg-red-500/20 border border-red-500 text-red-300'
-                        : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
+                      onClick={() => saveResonanceEntry(opt.id)}
+                      className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all cursor-pointer ${selected
+                        ? opt.activeCls
+                        : 'bg-white/5 text-gray-200 border-white/10 hover:bg-white/10'
                         }`}
                     >
-                      {isBreathingActive ? <Square size={14} /> : <Play size={14} />}
-                      <span>
-                        {isBreathingActive ? 'Nefes Sayacını Durdur' : 'Sadece Nefes Sayacını Başlat'}
-                      </span>
+                      {opt.label}
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={toggleHolisticSession}
-                      className={`w-full py-2.5 rounded-xl font-extrabold text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 border ${isBreathingActive && playingChakraHz !== null
-                        ? 'bg-red-500/20 border-red-500 text-red-300'
-                        : 'bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 border-[#D4AF37]/60 text-[#FDE68A]'
-                        }`}
-                    >
-                      <Volume2 size={14} />
-                      <span>
-                        {isBreathingActive && playingChakraHz !== null
-                          ? 'Bütünsel Seansı (Ses + Nefes) Durdur'
-                          : `🧘 Bütünsel Seans (${dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
-                          } Hz + Nefes) Başlat`}
-                      </span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* KATMAN 4: PARMAK MÜHRÜ (HASTA MUDRA) & TOHUM SES (BİJA MANTRA) */}
-            <div className="bg-[#0B0F19]/90 border border-purple-500/30 rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
-              <div className="border-b border-white/10 pb-4">
-                <span className="text-[11px] font-black uppercase tracking-wider text-purple-400 block">
-                  4. KATMAN • HASTA MUDRA (PARMAK MÜHRÜ) & BİJA MANTRA (TOHUM SES)
-                </span>
-                <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5">
-                  Sinir Sistemi & Meridyen Kilidi: Parmak Duruşu ve Ses Titreşimi
-                </h2>
+                  );
+                })}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {dailyGuide.mudraMantraList.map((mm, idx) => (
-                  <div
-                    key={`mm-${mm.chakraId}-${idx}`}
-                    className="bg-black/50 border border-white/10 rounded-2xl p-5 space-y-3.5"
-                    style={{ borderColor: `${mm.color}40` }}
+              {resonanceLog[appliedDateStr] && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <input
+                    type="text"
+                    value={resonanceNoteDraft}
+                    onChange={(e) => setResonanceNoteDraft(e.target.value)}
+                    onBlur={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                    placeholder="İsteğe bağlı 1 cümlelik not (otomatik cihazına kaydedilir)..."
+                    className="flex-1 bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-sky-400"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                    className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-bold text-sky-200 cursor-pointer shrink-0"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-lg border"
-                        style={{
-                          color: mm.color,
-                          borderColor: `${mm.color}45`,
-                          backgroundColor: `${mm.color}15`,
-                        }}
-                      >
-                        {mm.chakraShortName} ({mm.hz} Hz)
-                      </span>
-                      <span className="text-xs font-black text-[#FDE68A] bg-[#D4AF37]/15 border border-[#D4AF37]/35 px-3 py-1 rounded-xl">
-                        🕉️ Mantra: {mm.bijaMantra} ({mm.mantraRepetitions})
-                      </span>
-                    </div>
+                    ✓ Kaydet
+                  </button>
+                </div>
+              )}
 
-                    <div>
-                      <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                        <Hand size={17} className="text-purple-400 shrink-0" />
-                        <span>{mm.mudraName}</span>
-                      </h3>
-                      <span className="text-xs text-purple-300/80 font-medium block mt-0.5">
-                        {mm.mudraSubtitle}
+              {showResonanceHistory && resonanceStats.entries.length > 0 && (
+                <div className="space-y-1.5 pt-2 border-t border-white/10 max-h-52 overflow-y-auto">
+                  {resonanceStats.entries.map((entry) => (
+                    <div key={entry.dateStr} className="bg-black/45 border border-white/10 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-2">
+                        <span className="font-black text-white tabular-nums">{entry.dateStr}</span>
+                        <span className="text-[11px] text-gray-400">{entry.sealSummary}</span>
+                      </div>
+                      <span className="text-[11px] font-bold text-emerald-300">
+                        {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
                       </span>
+                      {entry.note && <p className="w-full text-[11px] text-gray-300 italic">“{entry.note}”</p>}
                     </div>
-
-                    <div className="bg-white/[0.03] border border-white/5 rounded-xl p-3 space-y-1.5">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
-                        ✋ Parmak Duruşu Tarifi:
-                      </span>
-                      <p className="text-xs text-gray-200 leading-relaxed">{mm.handPosture}</p>
-                    </div>
-
-                    <div className="bg-white/[0.03] border border-white/5 rounded-xl p-3 space-y-1.5">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
-                        🔊 Seslendirme & İmgeleme:
-                      </span>
-                      <p className="text-xs text-[#FDE68A] font-semibold">
-                        {mm.mantraPronunciation}
-                      </p>
-                      <p className="text-xs text-gray-300 leading-relaxed">{mm.meditationFocus}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* KATMAN 5 & KATMAN 6 YAN YANA: OTURUŞ YÖNÜ / TATTVA + DOĞAL TAŞ / TÜTSÜ / RENK */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* KATMAN 5: DIG-SHUDDHI OTURUŞ YÖNÜ & TATTVA GEOMETRİSİ */}
-              <div className="bg-[#0B0F19]/90 border border-emerald-500/30 rounded-3xl p-5 sm:p-7 shadow-xl space-y-4 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="border-b border-white/10 pb-3.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400 block">
-                      5. KATMAN • DİG-SHUDDHİ PUSULA YÖNÜ & TATTVA GEOMETRİSİ
-                    </span>
-                    <h2 className="text-lg font-extrabold text-white mt-0.5">
-                      Yönünüz: {dailyGuide.directionTattvaGuide.compassDirectionTr}
-                    </h2>
-                  </div>
-
-                  <div className="flex items-center gap-4 bg-black/50 border border-white/10 rounded-2xl p-4">
-                    <div
-                      className="w-16 h-16 rounded-2xl flex flex-col items-center justify-center border shrink-0"
-                      style={{
-                        borderColor: `${dailyGuide.directionTattvaGuide.tattvaColorHex}60`,
-                        backgroundColor: `${dailyGuide.directionTattvaGuide.tattvaColorHex}18`,
-                        color: dailyGuide.directionTattvaGuide.tattvaColorHex,
-                      }}
-                    >
-                      <span className="text-2xl font-black leading-none">
-                        {dailyGuide.directionTattvaGuide.tattvaSymbol}
-                      </span>
-                      <span className="text-[10px] font-extrabold mt-1">
-                        {dailyGuide.directionTattvaGuide.compassCode} (
-                        {dailyGuide.directionTattvaGuide.compassAngleDeg}°)
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-xs font-bold text-emerald-300 block">
-                        {dailyGuide.directionTattvaGuide.sanskritDirectionName}
-                      </span>
-                      <h3 className="text-sm font-extrabold text-white">
-                        {dailyGuide.directionTattvaGuide.tattvaName} —{' '}
-                        {dailyGuide.directionTattvaGuide.tattvaGeometryName}
-                      </h3>
-                      <span className="text-xs text-gray-400 block">
-                        Element Kanalı: {dailyGuide.directionTattvaGuide.tattvaElementTr}
-                      </span>
-                    </div>
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-gray-200 leading-relaxed bg-white/[0.03] border border-white/5 rounded-2xl p-4">
-                    <strong className="text-emerald-300">İmgeleme Rehberi: </strong>
-                    {dailyGuide.directionTattvaGuide.visualizationGuide}
-                  </p>
-                </div>
-              </div>
-
-              {/* KATMAN 6: DOĞAL TAŞ / KRİSTAL, TÜTSÜ & RENK REZONANSI */}
-              <div className="bg-[#0B0F19]/90 border border-rose-500/30 rounded-3xl p-5 sm:p-7 shadow-xl space-y-4 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="border-b border-white/10 pb-3.5">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-rose-400 block">
-                      6. KATMAN • RATNA & GANDHA (DOĞAL TAŞ, TÜTSÜ & RENK REZONANSI)
-                    </span>
-                    <h2 className="text-lg font-extrabold text-white mt-0.5">
-                      Günün Kristal, Aromaterapi & Bitki İksiri Reçetesi
-                    </h2>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="bg-black/50 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
-                        <Gem size={12} /> Önerilen Doğal Taşlar
-                      </span>
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {dailyGuide.crystalAromaGuide.primaryCrystals.map((cr, i) => (
-                          <span
-                            key={`cr-${i}`}
-                            className="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-200"
-                          >
-                            💎 {cr}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="bg-black/50 border border-white/10 rounded-2xl p-3.5 space-y-1.5">
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
-                        <Sparkles size={12} /> Tütsü & Uçucu Yağlar
-                      </span>
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {dailyGuide.crystalAromaGuide.incenseAndOils.map((inc, i) => (
-                          <span
-                            key={`inc-${i}`}
-                            className="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-200"
-                          >
-                            🌿 {inc}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="bg-black/45 border border-white/10 rounded-2xl p-3.5 space-y-2 text-xs">
-                    <div>
-                      <strong className="text-emerald-300">Önerilen Topraklanma Süresi: </strong>
-                      <span className="text-white font-semibold">
-                        {dailyGuide.crystalAromaGuide.groundingDurationLabel}
-                      </span>
-                    </div>
-                    <div>
-                      <strong className="text-amber-300">Günün Frekans Rengi: </strong>
-                      <span className="text-white font-semibold">
-                        {dailyGuide.crystalAromaGuide.colorToneName}
-                      </span>
-                      <p className="text-gray-400 text-[11px] mt-0.5">
-                        {dailyGuide.crystalAromaGuide.colorReason}
-                      </p>
-                    </div>
-                    <div>
-                      <strong className="text-rose-300">Kristal Kullanımı: </strong>
-                      <span className="text-gray-300">
-                        {dailyGuide.crystalAromaGuide.crystalPlacement}
-                      </span>
-                    </div>
-                    <div>
-                      <strong className="text-cyan-300">Önerilen Bitki Çayı & İksir: </strong>
-                      <span className="text-gray-300">
-                        {dailyGuide.crystalAromaGuide.herbalTeaOrElixir}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* EN ALT BÖLÜM: BU ANALİZİN KADİM EZOTERİK DEĞERİ & MATEMATİKSEL TEMELİ */}
-            {renderMethodologySeal()}
+            {/* 6. BÖLÜM: KADİM BİLGELİK & METODOLOJİ MÜHRÜ (VARSAYILAN KAPALI AKORDEON) */}
+            {renderMethodologySeal(true)}
           </div>
         )}
       </div>
