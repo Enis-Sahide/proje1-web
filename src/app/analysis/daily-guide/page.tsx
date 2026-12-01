@@ -203,6 +203,28 @@ export default function SevenLayersDailyGuidePage() {
     }
   };
 
+  const deleteResonanceEntry = async (targetDateStr: string) => {
+    setResonanceLog((prev) => {
+      const next = { ...prev };
+      delete next[targetDateStr];
+      try {
+        localStorage.setItem(RESONANCE_KEY, JSON.stringify(next));
+      } catch { }
+      return next;
+    });
+    if (targetDateStr === appliedDateStr) {
+      setResonanceNoteDraft('');
+      setResonanceSyncState('idle');
+    }
+    if (!user) return;
+    try {
+      await fetch(`/api/user/daily-resonance?dateStr=${encodeURIComponent(targetDateStr)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+    } catch { }
+  };
+
   const resonanceStats = useMemo(() => {
     const allEntries = Object.values(resonanceLog).sort((a, b) =>
       b.dateStr.localeCompare(a.dateStr)
@@ -364,6 +386,12 @@ export default function SevenLayersDailyGuidePage() {
     tDate: string;
     tTime: string;
   }) => {
+    const nYear = Number((params.nDate || '').split('-')[0]);
+    const maxAllowedYear = new Date().getFullYear();
+    if (!Number.isFinite(nYear) || nYear < 1900 || nYear > maxAllowedYear) {
+      setError(`Lütfen 4 haneli geçerli bir doğum yılı girin (1900 – ${maxAllowedYear}). Örn: 1984-08-20`);
+      return;
+    }
     setIsAnalyzing(true);
     setError(null);
     try {
@@ -1056,6 +1084,8 @@ export default function SevenLayersDailyGuidePage() {
                     <input
                       type="date"
                       required
+                      min="1900-01-01"
+                      max={defaultTDate}
                       value={natalDateStr}
                       onChange={(e) => setNatalDateStr(e.target.value)}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#D4AF37]"
@@ -2290,6 +2320,13 @@ export default function SevenLayersDailyGuidePage() {
                     >
                       {resonanceSyncState === 'saving' ? 'Kaydediliyor...' : '✓ Kaydet'}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => void deleteResonanceEntry(appliedDateStr)}
+                      className="px-3 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/35 text-xs font-bold text-red-300 cursor-pointer shrink-0"
+                    >
+                      Sil
+                    </button>
                   </div>
                   <div className="text-[10px] text-gray-400 flex items-center justify-between px-1">
                     <span>
@@ -2361,8 +2398,7 @@ export default function SevenLayersDailyGuidePage() {
                   {/* Geçmiş Kayıtlar (Tıklayınca O Günü Açar) */}
                   <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">
                     {resonanceStats.entries.map((entry) => (
-                      <button
-                        type="button"
+                      <div
                         key={entry.dateStr}
                         onClick={() => {
                           if (!cityKey) return;
@@ -2382,11 +2418,23 @@ export default function SevenLayersDailyGuidePage() {
                           <span className="font-black text-white tabular-nums">{entry.dateStr}</span>
                           <span className="text-[11px] text-gray-400">{entry.sealSummary}</span>
                         </div>
-                        <span className="text-[11px] font-bold text-emerald-300">
-                          {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[11px] font-bold text-emerald-300">
+                            {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void deleteResonanceEntry(entry.dateStr);
+                            }}
+                            className="px-2 py-0.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 border border-red-500/30 text-[10px] font-bold text-red-300 cursor-pointer"
+                          >
+                            Sil
+                          </button>
+                        </div>
                         {entry.note && <p className="w-full text-[11px] text-gray-300 italic">“{entry.note}”</p>}
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </div>

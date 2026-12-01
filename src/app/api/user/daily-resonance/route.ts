@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { dailyResonanceLogs } from '@/db/schema';
 import { getAuthPayload } from '@/lib/auth/session';
@@ -258,5 +258,35 @@ export async function POST(req: NextRequest) {
   } catch (err: any) {
     console.error('[POST /api/user/daily-resonance] error:', err);
     return errorJson(err?.message || 'Rezonans kaydı yapılamadı.', 500, { success: false });
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const userId = await resolveUserId(req);
+    if (!userId) {
+      return errorJson('Silme işlemi için oturum açmalısınız.', 401, { success: false });
+    }
+
+    const dateStr = String(req.nextUrl.searchParams.get('dateStr') || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      return errorJson('Geçersiz tarih formatı (YYYY-AA-GG).', 400, { success: false });
+    }
+
+    await ensureResonanceTable();
+
+    await db
+      .delete(dailyResonanceLogs)
+      .where(
+        and(
+          eq(dailyResonanceLogs.userId, userId),
+          eq(dailyResonanceLogs.dateStr, dateStr)
+        )
+      );
+
+    return json({ success: true, deletedDateStr: dateStr });
+  } catch (err: any) {
+    console.error('[DELETE /api/user/daily-resonance] error:', err);
+    return errorJson(err?.message || 'Rezonans kaydı silinemedi.', 500, { success: false });
   }
 }
