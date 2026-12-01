@@ -586,7 +586,7 @@ export default function SevenLayersDailyGuidePage() {
             <Sparkles size={14} /> KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ
           </span>
           <h2 className="text-sm sm:text-lg font-extrabold text-white mt-0.5">
-            Bu Sistem Nasıl Hesaplanır? (5 Kadim Disiplin &amp; Hermetik Mühür)
+            Bu Sistem Nasıl Hesaplanır? (6 Kadim Disiplin &amp; Hermetik Mühür)
           </h2>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -663,6 +663,29 @@ export default function SevenLayersDailyGuidePage() {
                 ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth) Yapılmaması Gerekenler:
               </strong>
               Somatik bedenin tamamen gevşek, çift burun kanalının (<em>Sushumna</em>) dengeli, kondisyon ayarlı Vagus/BOLT nefes eşiğinin <strong className="text-white">40+ saniye</strong> ve ruhsal kibirden arınmış olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, <strong className="text-white">&ldquo;bana zarar gelmesin&rdquo; korkusuna</strong> veya <strong className="text-white">&ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına</strong> odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise o yüksek enerjiyi gerçek hayatınıza ve bedeninize indirmek için 15 dk topraklanma asla atlanmamalıdır.
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-gradient-to-br from-[#D4AF37]/10 via-black/55 to-sky-950/30 border border-[#D4AF37]/35 rounded-2xl p-4 space-y-2 md:col-span-2">
+          <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
+            6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune) &amp; 🪞 3 Saniyelik Rezonans Aynası
+          </h3>
+          <p className="text-xs text-gray-200 leading-relaxed">
+            Bu bölümde rastgele kart veya fal çekilmez; tüm semboller o günkü gerçek astronomik derecelerden <strong className="text-white">%100 deterministik kadim eşleştirmelerle</strong> hesaplanır:
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs text-gray-300 leading-relaxed">
+            <div className="p-2.5 rounded-xl bg-black/45 border border-purple-500/25">
+              <strong className="text-purple-300">• Kabala Sefirot &amp; Sefer Yetzirah:</strong> Günün aktif gezegen kanalından Hayat Ağacı Sefirası (<em>Binah–Yesod</em>) ve 7 Çift İbrani Harfi; Ay&apos;ın bulunduğu zodyak burcundan ise 12 Basit Harf yolu eşleştirilir.
+            </div>
+            <div className="p-2.5 rounded-xl bg-black/45 border border-amber-500/25">
+              <strong className="text-amber-300">• Golden Dawn 36 Dekan Tarot:</strong> Ay&apos;ın günlük 10°&apos;lik ekliptik dekanı (ve Güneş&apos;in 10 günlük dönem dekanı) <em>Book T</em> dekan çarkına göre ilgili Küçük Arkana arketipinin ışık/gölge dersini verir.
+            </div>
+            <div className="p-2.5 rounded-xl bg-black/45 border border-cyan-500/25">
+              <strong className="text-cyan-300">• 24 Elder Futhark Rune:</strong> 0° Yengeç (<em>ᚠ Fehu</em>) başlangıçlı kadim 15° yarım-ay ekliptik çarkından günlük Ay Runesi ve dönem Güneş Runesi hesaplanır.
+            </div>
+            <div className="p-2.5 rounded-xl bg-black/45 border border-sky-500/25">
+              <strong className="text-sky-300">• 🪞 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydedersiniz; 30 günlük geçmişinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
             </div>
           </div>
         </div>
