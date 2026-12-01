@@ -669,7 +669,7 @@ export default function SevenLayersDailyGuidePage() {
 
         <div className="bg-gradient-to-br from-[#D4AF37]/10 via-black/55 to-sky-950/30 border border-[#D4AF37]/35 rounded-2xl p-4 space-y-2 md:col-span-2">
           <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
-            6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune) &amp; 🪞 3 Saniyelik Rezonans Aynası
+            6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune) &amp; ✦ 3 Saniyelik Rezonans Aynası
           </h3>
           <p className="text-xs text-gray-200 leading-relaxed">
             Bu bölümde rastgele kart veya fal çekilmez; tüm semboller o günkü gerçek astronomik derecelerden <strong className="text-white">%100 deterministik kadim eşleştirmelerle</strong> hesaplanır:
@@ -685,7 +685,7 @@ export default function SevenLayersDailyGuidePage() {
               <strong className="text-cyan-300">• 24 Elder Futhark Rune:</strong> 0° Yengeç (<em>ᚠ Fehu</em>) başlangıçlı kadim 15° yarım-ay ekliptik çarkından günlük Ay Runesi ve dönem Güneş Runesi hesaplanır.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-sky-500/25">
-              <strong className="text-sky-300">• 🪞 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydedersiniz; 30 günlük geçmişinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
+              <strong className="text-sky-300">• ✦ 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydedersiniz; 30 günlük geçmişinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
             </div>
           </div>
         </div>
@@ -1268,7 +1268,7 @@ export default function SevenLayersDailyGuidePage() {
                       onClick={() => router.push('/analysis/frekans-aynasi')}
                       className="px-3 py-1.5 rounded-xl text-xs font-black bg-[#0EA5E9]/20 hover:bg-[#0EA5E9]/30 border border-[#0EA5E9]/45 text-sky-200 transition-all cursor-pointer"
                     >
-                      🪞 {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
+                      ✦ {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
                     </button>
                     <button
                       type="button"
@@ -2101,15 +2101,15 @@ export default function SevenLayersDailyGuidePage() {
               )}
             </div>
 
-            {/* 5. BÖLÜM: 🪞 3 SANİYELİK GÜNLÜK REZONANS AYNASI (KENDİNİ KANITLAYAN KİŞİSEL KAYIT) */}
+            {/* 5. BÖLÜM: 3 SANİYELİK GÜNLÜK REZONANS AYNASI (KENDİNİ KANITLAYAN KİŞİSEL KAYIT) */}
             <div className="bg-gradient-to-br from-sky-950/35 via-[#0B0F19]/95 to-emerald-950/20 border border-sky-500/30 rounded-3xl p-5 shadow-xl space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-sky-300 block">
-                    🪞 3 SANİYELİK GÜNLÜK REZONANS AYNASI
+                  <span className="text-[10px] font-black uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+                    <Sparkles size={12} /> 3 SANİYELİK GÜNLÜK REZONANS AYNASI
                   </span>
                   <h2 className="text-sm sm:text-base font-extrabold text-white mt-0.5">
-                    Bugünün teması ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName}) sende nasıl yankı buldu?
+                    Bugünün enerjisi sende nasıl yankı buldu?
                   </h2>
                 </div>
                 {resonanceStats.total > 0 && (
@@ -2122,6 +2122,22 @@ export default function SevenLayersDailyGuidePage() {
                     {showResonanceHistory ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                   </button>
                 )}
+              </div>
+
+              <div className="bg-black/45 border border-white/10 rounded-2xl p-3 space-y-1 text-xs">
+                <div className="flex flex-wrap items-center gap-1.5 font-extrabold text-[#FDE68A]">
+                  <span>{dailyGuide.hermeticSeal.kabbalah.shortTag}</span>
+                  <span className="text-gray-500">•</span>
+                  <span>{dailyGuide.hermeticSeal.tarotDecan.shortTag}</span>
+                  <span className="text-gray-500">•</span>
+                  <span>{dailyGuide.hermeticSeal.rune.shortTag}</span>
+                  <span className="text-[10px] font-semibold text-gray-400">
+                    ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName} • {dailyGuide.hermeticSeal.rune.name})
+                  </span>
+                </div>
+                <p className="text-gray-300 leading-relaxed">
+                  ✦ <strong className="text-emerald-300">Bugünün özeti:</strong> {dailyGuide.hermeticSeal.tarotDecan.lightLesson} {dailyGuide.hermeticSeal.kabbalah.lightLesson}
+                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
