@@ -1688,39 +1688,96 @@ export default function SevenLayersDailyGuidePage() {
                 </div>
               )}
 
-              {/* TEK TIK BÜTÜNSEL SEANS KOKPİTİ (TEKRARSIZ ÖZET) */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-black/55 border border-[#D4AF37]/30 rounded-2xl p-3.5">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#FDE68A] font-extrabold">
-                    🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-200 font-bold">
-                    🌬️ {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} Nefes
-                  </span>
-                  {dailyGuide.planetaryHourGuide.nextGoldenHour && (
-                    <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-200 font-bold">
-                      ★ Altın Saat: {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted}
+              {/* TEK TIK BÜTÜNSEL SEANS KOKPİTİ (TEKRARSIZ ÖZET + CANLI NEFES GÖSTERGESİ) */}
+              <div className="bg-black/55 border border-[#D4AF37]/30 rounded-2xl p-3.5 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#FDE68A] font-extrabold">
+                      🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
                     </span>
-                  )}
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-200 font-bold">
-                    🧭 {dailyGuide.directionTattvaGuide.compassDirectionTr.split(' (')[0]}
-                  </span>
+                    <button
+                      type="button"
+                      onClick={toggleBreathTimer}
+                      className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer border ${isBreathingActive
+                        ? 'bg-cyan-500/25 border-cyan-400 text-cyan-100'
+                        : 'bg-cyan-500/15 border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25'
+                        }`}
+                      title="Yalnızca nefes sayacını aç/kapat"
+                    >
+                      🌬️ {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} Nefes
+                    </button>
+                    {dailyGuide.planetaryHourGuide.nextGoldenHour && (
+                      <span className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-200 font-bold">
+                        ★ Altın Saat: {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted}
+                      </span>
+                    )}
+                    <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-200 font-bold">
+                      🧭 {dailyGuide.directionTattvaGuide.compassDirectionTr.split(' (')[0]}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleHolisticSession}
+                    className={`px-4 py-2 rounded-xl font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 border ${isBreathingActive && playingChakraHz !== null
+                      ? 'bg-red-500/20 border-red-500 text-red-300'
+                      : 'bg-[#D4AF37] hover:bg-[#e5c358] border-[#D4AF37] text-black shadow-lg'
+                      }`}
+                  >
+                    {isBreathingActive && playingChakraHz !== null ? <Square size={13} /> : <Play size={13} />}
+                    <span>
+                      {isBreathingActive && playingChakraHz !== null
+                        ? 'Seansı Durdur'
+                        : 'Tek Tık Seansı Başlat'}
+                    </span>
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={toggleHolisticSession}
-                  className={`px-4 py-2 rounded-xl font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 shrink-0 border ${isBreathingActive && playingChakraHz !== null
-                    ? 'bg-red-500/20 border-red-500 text-red-300'
-                    : 'bg-[#D4AF37] hover:bg-[#e5c358] border-[#D4AF37] text-black shadow-lg'
-                    }`}
-                >
-                  {isBreathingActive && playingChakraHz !== null ? <Square size={13} /> : <Play size={13} />}
-                  <span>
-                    {isBreathingActive && playingChakraHz !== null
-                      ? 'Seansı Durdur'
-                      : 'Tek Tık Seansı Başlat'}
-                  </span>
-                </button>
+
+                {/* Canlı Pranayama Göstergesi — Seans veya Nefes Başladığında Anında Göz Hizasında Açılır */}
+                {isBreathingActive && (
+                  <div className="pt-3 border-t border-cyan-500/25 flex flex-col sm:flex-row items-center justify-center gap-5 animate-in fade-in duration-300">
+                    <div
+                      className={`w-32 h-32 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-700 shrink-0 ${breathPhase === 'INHALE'
+                        ? 'border-emerald-400 bg-emerald-500/20 scale-105 shadow-[0_0_28px_rgba(16,185,129,0.35)]'
+                        : breathPhase === 'HOLD'
+                          ? 'border-amber-400 bg-amber-500/20 scale-105 shadow-[0_0_28px_rgba(245,158,11,0.35)]'
+                          : 'border-cyan-400 bg-cyan-500/15 scale-95 shadow-[0_0_22px_rgba(34,211,238,0.25)]'
+                        }`}
+                    >
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-white/85">
+                        {breathPhase === 'INHALE' ? 'NEFES AL' : breathPhase === 'HOLD' ? 'TUT' : 'YAVAŞÇA VER'}
+                      </span>
+                      <span className="text-3xl font-black text-white tabular-nums my-0.5">
+                        {breathSecondsLeft} sn
+                      </span>
+                      <span className="text-[10px] font-bold text-cyan-200">
+                        Tur {breathRound} / {dailyGuide.breathGuide.recommendedRounds}
+                      </span>
+                    </div>
+
+                    <div className="text-center sm:text-left space-y-1.5">
+                      <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300 block">
+                        🌬️ CANLI PRANAYAMA SAYACI AKTİF
+                      </span>
+                      <p className="text-xs font-bold text-white">
+                        {dailyGuide.breathGuide.pranayamaName}
+                      </p>
+                      <p className="text-[11px] text-gray-300">
+                        Ritim: <strong className="text-cyan-200">{dailyGuide.breathGuide.inhaleSec} sn Al • {dailyGuide.breathGuide.holdSec} sn Tut • {dailyGuide.breathGuide.exhaleSec} sn Ver</strong>
+                        {playingChakraHz !== null && (
+                          <span className="ml-2 text-[#FDE68A] font-bold">• 🎵 {playingChakraHz} Hz Çalıyor</span>
+                        )}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={toggleBreathTimer}
+                        className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/40 text-red-200 text-[11px] font-bold cursor-pointer"
+                      >
+                        <Square size={11} />
+                        <span>Nefes Sayacını Durdur</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1885,10 +1942,8 @@ export default function SevenLayersDailyGuidePage() {
               )}
             </div>
 
-            {/* 2. BÖLÜM: 🎧 CANLI SEANS — ÇAKRA FREKANSI & NEFES SAYACI (ETKİLEŞİMLİ, SIFIR YAZI DUVARI) */}
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
-              {/* Sol 3 Kolon: Aktif Çakra & Canlı Hz Çalar */}
-              <div className="lg:col-span-3 bg-[#0B0F19]/90 border border-[#D4AF37]/30 rounded-3xl p-5 shadow-xl flex flex-col justify-between space-y-4">
+            {/* 2. BÖLÜM: 🎧 ÇAKRA FREKANSI & PRANAYAMA UYGULAMA ADIMLARI */}
+            <div className="bg-[#0B0F19]/90 border border-[#D4AF37]/30 rounded-3xl p-5 shadow-xl flex flex-col justify-between space-y-4">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div>
@@ -1978,63 +2033,6 @@ export default function SevenLayersDailyGuidePage() {
                     </div>
                   )}
                 </div>
-              </div>
-
-              {/* Sağ 2 Kolon: Canlı Nefes Sayacı */}
-              <div className="lg:col-span-2 bg-gradient-to-b from-cyan-500/15 to-[#0B0F19]/95 border border-cyan-500/35 rounded-3xl p-5 flex flex-col items-center justify-center text-center space-y-4">
-                <span className="text-[10px] font-black uppercase tracking-wider text-cyan-300">
-                  CANLI PRANAYAMA SAYACI
-                </span>
-
-                <div
-                  className={`w-36 h-36 rounded-full border-4 flex flex-col items-center justify-center transition-all duration-700 ${!isBreathingActive
-                    ? 'border-cyan-500/40 bg-cyan-500/10 scale-100'
-                    : breathPhase === 'INHALE'
-                      ? 'border-emerald-400 bg-emerald-500/20 scale-110 shadow-[0_0_30px_rgba(16,185,129,0.3)]'
-                      : breathPhase === 'HOLD'
-                        ? 'border-amber-400 bg-amber-500/20 scale-110 shadow-[0_0_30px_rgba(245,158,11,0.3)]'
-                        : 'border-cyan-400 bg-cyan-500/15 scale-95'
-                    }`}
-                >
-                  {isBreathingActive ? (
-                    <>
-                      <span className="text-xs font-extrabold uppercase tracking-wider text-white/80">
-                        {breathPhase === 'INHALE' ? 'NEFES AL' : breathPhase === 'HOLD' ? 'TUT' : 'YAVAŞÇA VER'}
-                      </span>
-                      <span className="text-3xl font-black text-white tabular-nums my-0.5">
-                        {breathSecondsLeft} sn
-                      </span>
-                      <span className="text-[10px] font-bold text-cyan-200">
-                        Tur {breathRound} / {dailyGuide.breathGuide.recommendedRounds}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <Wind size={26} className="text-cyan-300 mb-1" />
-                      <span className="text-sm font-black text-white">
-                        {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} sn
-                      </span>
-                      <span className="text-[10px] text-gray-400">
-                        {dailyGuide.breathGuide.recommendedRounds} Tur
-                      </span>
-                    </>
-                  )}
-                </div>
-
-                <div className="w-full space-y-2">
-                  <button
-                    type="button"
-                    onClick={toggleBreathTimer}
-                    className={`w-full py-2.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center gap-2 ${isBreathingActive
-                      ? 'bg-red-500/20 border border-red-500 text-red-300'
-                      : 'bg-cyan-400 hover:bg-cyan-300 text-black shadow-lg'
-                      }`}
-                  >
-                    {isBreathingActive ? <Square size={14} /> : <Play size={14} />}
-                    <span>{isBreathingActive ? 'Nefesi Durdur' : 'Nefes Sayacını Başlat'}</span>
-                  </button>
-                </div>
-              </div>
             </div>
 
             {/* 3. BÖLÜM: ⏳ KELDANİ GEZEGEN SAATLERİ (KOMPAKT ÖZET + DOKUN-AÇ 24 SAAT) */}
