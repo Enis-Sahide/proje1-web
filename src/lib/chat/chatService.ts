@@ -198,6 +198,7 @@ export const DEFAULT_SYSTEM_ANNOUNCEMENTS: SeedAnnouncement[] = [
       '• Astronomik Keldani Doğum Saati: Doğum saati nöbetçi gezegeni artık sabit 06:00 varsayımı yerine, doğum tarihiniz ve şehrinizin gerçek gün doğumu ve gün batımı saatlerine göre 12 gündüz / 12 gece mevsimsel saatiyle hesaplanıyor.',
       '• Klasik Pisagor Standardizasyonu: Karmik Borç (13/4, 14/5, 16/7, 19/1) ve Kişilik Üstat Sayıları (11, 22, 33) klasik Batı numerolojisinin standart kurallarına göre hizalandı; her kodun altında hesaplama formülü ve kaynak türü (Kadim Kaynak / 20. yy Klasik / Modern Sentez) açıkça gösteriliyor.',
       '• Simülatör & Matris İyileştirmeleri: Doğum Matrisi Sınır Alanı (Lo Shu / Pisagor Karesi) terminolojisi netleştirildi, Yaşam Yolu / Kişisel Yıl hesaplama adımları ve Ek İsim Simülatörü skorlaması daha tutarlı hale getirildi.',
+      '• Platform Notu: Bu güncelleme şu an 7Layers Web (7layers.tr) üzerinde aktiftir; Mobil uygulamada ise sıradaki mağaza sürümüyle birlikte devreye alınacaktır.',
     ].join('\n\n'),
     icon: '✨',
     isActive: true,

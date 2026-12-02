@@ -97,7 +97,7 @@ export default function Navigation() {
 
     const fetchNotifications = async () => {
       try {
-        const res = await fetch('/api/chat/notifications', { cache: 'no-store' });
+        const res = await fetch('/api/chat/notifications?v=2', { cache: 'no-store' });
         const data = await res.json();
         if (!active || !data.success) return;
 

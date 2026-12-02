@@ -15,13 +15,18 @@ export async function GET(request: Request) {
   try {
     await ensureChatReady(false);
 
+    const { searchParams } = new URL(request.url);
+    const includeAnnouncements = searchParams.get('v') === '2';
+
     const userId = await resolveChatUserId(request);
-    const activeAnnouncements = await db
-      .select()
-      .from(systemAnnouncements)
-      .where(eq(systemAnnouncements.isActive, true))
-      .orderBy(desc(systemAnnouncements.createdAt))
-      .limit(10);
+    const activeAnnouncements = includeAnnouncements
+      ? await db
+          .select()
+          .from(systemAnnouncements)
+          .where(eq(systemAnnouncements.isActive, true))
+          .orderBy(desc(systemAnnouncements.createdAt))
+          .limit(10)
+      : [];
 
     if (!userId) {
       return json({
@@ -47,10 +52,12 @@ export async function GET(request: Request) {
         .where(eq(chatNotifications.recipientUserId, userId))
         .orderBy(desc(chatNotifications.createdAt))
         .limit(20),
-      db
-        .select({ announcementId: systemAnnouncementReads.announcementId })
-        .from(systemAnnouncementReads)
-        .where(eq(systemAnnouncementReads.userId, userId)),
+      includeAnnouncements
+        ? db
+            .select({ announcementId: systemAnnouncementReads.announcementId })
+            .from(systemAnnouncementReads)
+            .where(eq(systemAnnouncementReads.userId, userId))
+        : Promise.resolve([]),
     ]);
 
     const readAnnouncementIds = new Set(readRows.map((r) => r.announcementId));

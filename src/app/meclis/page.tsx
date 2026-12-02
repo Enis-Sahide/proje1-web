@@ -110,7 +110,7 @@ export default function EsotericCouncilChatPage() {
 
   useEffect(() => {
     let active = true;
-    fetch('/api/chat/notifications', { credentials: 'include', cache: 'no-store' })
+    fetch('/api/chat/notifications?v=2', { credentials: 'include', cache: 'no-store' })
       .then((r) => r.json())
       .then((data) => {
         if (!active || !data?.success || !Array.isArray(data.announcements)) return;
