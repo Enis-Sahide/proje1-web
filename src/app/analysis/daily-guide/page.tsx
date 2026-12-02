@@ -111,7 +111,6 @@ export default function SevenLayersDailyGuidePage() {
   // Dokun-Aç (Tap-to-Expand) Ferah UX Durumları
   const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
   const [openPracticeTab, setOpenPracticeTab] = useState<'mudra' | 'direction' | 'crystal' | 'color' | null>(null);
-  const [showModeInfo, setShowModeInfo] = useState(false);
   const [showChakraDetails, setShowChakraDetails] = useState(false);
   const [showBreathSteps, setShowBreathSteps] = useState(false);
   const [showHoraDetails, setShowHoraDetails] = useState(false);
@@ -1446,29 +1445,19 @@ export default function SevenLayersDailyGuidePage() {
                     >
                       ✦ {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowModeInfo((v) => !v)}
-                      className="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Not</span>
-                      {showModeInfo ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-                    </button>
                   </div>
                 </div>
 
-                {showModeInfo && (
-                  <div
-                    className={`rounded-xl p-3 text-xs leading-relaxed border ${consciousnessMode === 'GROUNDING_SHIELD'
-                      ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
-                      : consciousnessMode === 'QUANTUM_ASCENSION'
-                        ? 'bg-indigo-500/10 border-indigo-500/35 text-indigo-200'
-                        : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#FDE68A]'
-                      }`}
-                  >
-                    {dailyGuide.fivePillarSummary.frequencySafetyAlert}
-                  </div>
-                )}
+                <div
+                  className={`rounded-xl p-3 text-xs leading-relaxed border ${consciousnessMode === 'GROUNDING_SHIELD'
+                    ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-200'
+                    : consciousnessMode === 'QUANTUM_ASCENSION'
+                      ? 'bg-indigo-500/10 border-indigo-500/35 text-indigo-200'
+                      : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#FDE68A]'
+                    }`}
+                >
+                  {dailyGuide.fivePillarSummary.frequencySafetyAlert}
+                </div>
               </div>
 
               {/* AYLIK / YILLIK AKTİF HARİTA TAKVİMİ PANELİ */}
