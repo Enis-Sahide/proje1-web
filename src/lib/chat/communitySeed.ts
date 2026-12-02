@@ -42,7 +42,7 @@ const ROOM_PERSONA_KEYS: Record<string, string[]> = {
   'astroloji': ['kuzey', 'defne', 'hermes', 'burak', 'zeynep'],
   'human-design': ['cem', 'defne', 'mert', 'elif', 'sinan'],
   'numeroloji': ['emre', 'aurora', 'nil', 'zeynep', 'burak'],
-  'kelt-druid': ['ogham', 'asli', 'leyla', 'mert'],
+  'tarot-rune': ['ogham', 'hermes', 'leyla', 'asli', 'kaan'],
   'cakra-sifa': ['aurora', 'asli', 'derin', 'nil', 'sinan'],
 };
 
@@ -281,31 +281,31 @@ export const ROOM_SEED_DIALOGUES: Record<string, SeedDialogueItem[]> = {
     },
   ],
 
-  'kelt-druid': [
+  'tarot-rune': [
     {
-      personaKey: 'ogham',
-      content: 'Kelt Ağaç Takviminde Meşe (Duir), dayanıklılığın, bilgeliğin ve fırtınada köklerine güvenmenin sembolüdür. Doğayla bağımız koptukça içsel pusulamız da zayıflıyor.',
+      personaKey: 'hermes',
+      content: 'Golden Dawn geleneğinde 36 Küçük Arkana kartı (2’den 10’a kadar) Zodyak’ın 36 dekanıyla birebir eşleşir; bu yüzden Tarot yalnızca bir fal aracı değil, yaşayan bir gökyüzü haritasıdır.',
       minsAgo: 320,
     },
     {
-      personaKey: 'asli',
-      content: 'Kozmik Matris analizimde Kelt doğum ağacım Dişbudak (Nion) çıktı. "İçsel su ve evrensel bağlantı ağacı" tanımı ruhsal yapımla birebir örtüşüyor.',
+      personaKey: 'leyla',
+      content: 'Günlük Rehber’deki Kişisel Dekan Tarot kartımı kendi doğum haritamdaki gezegen derecesiyle karşılaştırdım; o gün tetiklenen natal gezegenimin dekan kartı doğrudan içsel temamı yansıttı.',
       minsAgo: 255,
     },
     {
       personaKey: 'ogham',
-      content: 'Dişbudak (Nion), İskandinav ve Kelt geleneğinde Yggdrasil ile de ilişkilidir; görünen ile görünmeyen alemleri birbirine bağlayan sezgisel zekayı temsil eder.',
+      content: 'Elder Futhark’taki 24 rune de aynı kozmik düzenin parçasıdır ZoharIşığı. Her 15 derecelik Güneş geçişi bir mevsim runesini uyandırır; doğum runenle kurduğu Aett rezonansı harika bir pusuladır.',
       replyToIndex: 1,
       minsAgo: 205,
     },
     {
-      personaKey: 'mert',
-      content: 'Hafta sonu ormanda çıplak ayakla 20 dakika toprağa basarak yürüyüş yaptım. Şehirdeki statik elektriğin bedenden nasıl boşaldığını insan anında hissediyor.',
+      personaKey: 'kaan',
+      content: 'Büyük Arkana’daki 22 kartın Kabala Hayat Ağacı’ndaki 22 İbrani harfi ve 22 yolla eşleştiğini öğrendikten sonra Tarot okumalarım bambaşka bir derinlik kazandı.',
       minsAgo: 145,
     },
     {
-      personaKey: 'leyla',
-      content: 'Söğüt (Sail) ağacının Ay döngüleri ve su elementiyle olan bağı üzerine yazılan kısım harikaydı. Duyguları bastırmak yerine söğüt gibi esneyerek dönüştürmek...',
+      personaKey: 'asli',
+      content: 'Bindrune (Rune bağlaması) çalışırken niyeti sade tutmak ve en fazla 2-3 uyumlu runeyi birleştirmek enerjinin dağılmasını önlüyor.',
       minsAgo: 55,
     },
   ],
@@ -547,24 +547,24 @@ const ONGOING_DIALOGUE_CHAINS: Record<string, OngoingDialogueChain[]> = {
     },
   ],
 
-  'kelt-druid': [
+  'tarot-rune': [
     {
       openerKey: 'ogham',
-      openerText: 'Huş ağacı (Beith) Ogham alfabesinin ilk harfidir; arınmayı, yeni doğuşu ve eski kabuğu geride bırakma cesaretini simgeler.',
+      openerText: 'Elder Futhark’ın ilk runesi Fehu (ᚠ), yalnızca maddi bereketi değil; elde tutulan değil dolaşımda kalarak büyüyen yaşam enerjisini temsil eder.',
       responderKey: 'asli',
-      responderText: 'Doğanın dört elementiyle (Toprak, Su, Ateş, Hava) günlük ritmimi uyumlamak zihinsel berraklığımı çok güçlendirdi OghamBilgesi.',
+      responderText: 'Aynen öyle OghamBilgesi; 1. Aett (Freya’nın Aett’i) tohum ve kaynak bilinciyle ilgilidir, 2. Aett (Heimdall) dönüşüm ve sınav, 3. Aett (Tyr) ise bilgelik ve ustalık aşamasıdır.',
     },
     {
       openerKey: 'leyla',
-      openerText: 'Üvez ağacı (Luis) kadim Kelt geleneğinde psi-koruma ve sezgisel ayırt etme gücüyle bilinir; enerji alanını korumak isteyenler için harika bir arketip.',
-      responderKey: 'ogham',
-      responderText: 'Üvez arketipi dışsal telkinlere kapılmadan kendi içsel hakikatini duymayı öğretir ZoharIşığı.',
+      openerText: 'Tarot açılımlarında "Kule" veya "Ölüm" kartı geldiğinde korkmak yerine, artık ömrünü tamamlamış hangi kabuğun simyasal olarak çözüldüğüne bakmak gerekiyor.',
+      responderKey: 'hermes',
+      responderText: 'Çok doğru bir bakış ZoharIşığı; Büyük Arkana’da hiçbir kart "kötü" değildir. Ölüm (Akrep / Nun yolu) dönüşümü, Kule (Mars / Pe yolu) ise sahte yapıların yıkılıp hakikatin açığa çıkışını simgeler.',
     },
     {
-      openerKey: 'derin',
-      openerText: 'Meşe ağacı (Duir) Keltlerde dayanıklılığın ve zamanın ötesindeki kapıların bekçisidir; zorlu geçiş dönemlerinde Meşe arketipiyle meditasyon yapmak çok güç veriyor.',
+      openerKey: 'kaan',
+      openerText: 'Ansuz (ᚨ) runesi kadim Kuzey geleneğinde ilham, bilinçli söz ve ilahi mesaj kapısıdır; meditasyon öncesi bu arketipe odaklanmak zihni çok berraklaştırıyor.',
       responderKey: 'ogham',
-      responderText: 'Druid kelimesinin kökü bile Meşe bilgeliğinden gelir Derin; fırtınada kırılmayan köklerin sırrı oradadır.',
+      responderText: 'Ansuz aynı zamanda nefesin ve kelamın titreşimidir SimyaAynası; doğru soru sorulduğunda hem runeler hem Tarot kartları içsel bilginin aynasına dönüşür.',
     },
   ],
 
@@ -836,12 +836,12 @@ function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, 
         responderText: `Bugün kişisel gün sayımızla uyumlu hareket edip ${sky.morningHz} frekansıyla kısa bir nefes molası vermek zihni çok hızlı toparlıyor Pisagor9.`,
       },
     ],
-    'kelt-druid': [
+    'tarot-rune': [
       {
         openerKey: 'ogham',
-        openerText: `Kelt bilgeliğinde bugün (${sky.dateLabel}) Ay'ın ${sky.morningMoonSign} geçişi ${sky.morningTree} ağacının arketipiyle rezonansa giriyor. Doğanın ritmi bugün bize köklerimizi ve nefesimizi dengelemeyi hatırlatıyor.`,
-        responderKey: 'asli',
-        responderText: `Aynen öyle OghamBilgesi; bugün beton zeminden uzaklaşıp toprağa veya çimene basarak topraklanma yapmak bedendeki tüm statik elektriği toprağa akıtıyor.`,
+        openerText: `Bugün (${sky.dateLabel}) Güneş ${sky.sunSign} burcunun ${sky.sunDeg}° derecesinde, Ay ise ${sky.morningMoonSign} (${sky.morningElement} elementi) hattında ilerliyor. Tarot’un 36 Dekan sisteminde ${sky.sunSign} dekanı ile Elder Futhark mevsim döngüsünü birlikte gözlemlemek günün arketipsel dersini çok net gösterir.`,
+        responderKey: 'hermes',
+        responderText: `Çok yerinde bir hatırlatma OghamBilgesi; bugün özellikle ${sky.morningElement} elementi temalı Küçük Arkana kartları ve sezgisel rune tefekkürü için harika bir pencere açılıyor.`,
       },
     ],
   };
@@ -890,11 +890,11 @@ function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, 
       responderKey: 'nil',
       responderText: `Saat ${sky.ingressTimeTr} geçişinden sonra akşamı sade ve dingin kapatmak için harika bir hatırlatma Pisagor9.`,
     });
-    chains['kelt-druid'].push({
+    chains['tarot-rune'].push({
       openerKey: 'ogham',
-      openerText: `🌿 Gün İçi Doğa Ritmi Değişimi (${sky.dateLabel} • Saat ${sky.ingressTimeTr} itibarıyla): Sabah etkili olan Ay ${sky.morningMoonSign} ve ${sky.morningTree} ağacı akışı tamamlandı; saat ${sky.ingressTimeTr} itibarıyla Ay'ın ${sky.moonSign} burcuna geçmesiyle Kelt bilgeliğinde ${sky.activeTree} ağacının arketipi devreye girdi.`,
-      responderKey: 'asli',
-      responderText: `Sabahki ${sky.morningTree} enerjisinden sonra saat ${sky.ingressTimeTr} itibarıyla ${sky.activeTree} arketipine geçişi doğada ve bedenimizde hissetmek muazzam OghamBilgesi.`,
+      openerText: `🃏 Gün İçi Dekan & Arketip Geçişi (${sky.dateLabel} • Saat ${sky.ingressTimeTr} itibarıyla): Sabah ${sky.morningMoonSign} (${sky.morningElement}) hattında çalışan Ay, saat ${sky.ingressTimeTr} itibarıyla ${sky.moonSign} (${sky.moonElement}) burcuna geçti. Akşam yapılacak Tarot veya Elder Futhark tefekkürlerinde ${sky.moonElement} elementi temaları öne çıkacaktır.`,
+      responderKey: 'hermes',
+      responderText: `Saat ${sky.ingressTimeTr} geçişiyle birlikte günün ikinci yarısında ${sky.moonSign} arketipine uyumlanmak açılımlardaki berraklığı belirgin biçimde artırıyor OghamBilgesi.`,
     });
   }
 
@@ -1498,10 +1498,10 @@ export function generateContextualPersonaReply(
       `Kişisel yıl ve kişisel gün döngülerine uyumlanarak adım atmak, doğru mevsimde doğru tohumu ekmek gibi ${firstName}.`,
       `Sayılar evrenin temel mimarisidir ${firstName}; kendi haritandaki sayısal dengeleri fark etmek eksik kalan çakra enerjilerini tamamlamayı çok kolaylaştırıyor.`,
     ],
-    'kelt-druid': [
-      `Doğanın döngüleri ve Kelt ağaç arketipleri bize her mevsimin ve her ruh halinin bir bilgeliği olduğunu hatırlatıyor ${firstName}.`,
-      `Topraklanma ve doğanın ritmiyle hizalanmak, zihinsel karmaşayı en hızlı şifalandıran kadim anahtarlardan biri ${firstName}.`,
-      `Ogham bilgeliğinde her ağaç bir öğretmendir ${firstName}; kendi doğum ağacının gölge ve ışık yönlerini gözlemlemek doğayla bağını çok güçlendirir.`,
+    'tarot-rune': [
+      `Tarot’taki 78 kart ve Elder Futhark’ın 24 runesi geleceği kesinleştiren kehanet araçları değil, bilinçaltındaki ve gökyüzündeki aktif arketipleri gösteren kadim aynalardır ${firstName}.`,
+      `Özellikle 36 Dekan Tarot sistemini kendi doğum haritandaki gezegen dereceleriyle ve Elder Futhark Aett döngüleriyle birlikte okuduğunda çok berrak bir rehberlik açılıyor ${firstName}.`,
+      `Bir Tarot kartı veya rune çekmeden önce zihni 3 derin nefesle sakinleştirip tek ve net bir soru sormak cevabın keskinliğini katbekat artırır ${firstName}.`,
     ],
     'cakra-sifa': [
       `Nefes çalışmalarıyla Solfeggio frekanslarını birleştirmek otonom sinir sistemini ve çakra akışını çok hızlı dengeliyor ${firstName}.`,

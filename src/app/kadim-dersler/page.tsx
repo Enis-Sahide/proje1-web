@@ -20,7 +20,9 @@ import {
   Smartphone,
   Award,
   Book,
-  ExternalLink
+  ExternalLink,
+  Flame,
+  MoonStar
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useContent } from '@/lib/useContent';
@@ -123,6 +125,20 @@ export default function KadimDerslerPage() {
       desc: '78 kartın taşıdığı arketipsel enerjiler, açılım şablonları ve kadersel yol göstericiler.',
       icon: <Layers size={28} className="text-pink-400" />, 
       route: '/kadim-dersler/tarot'
+    },
+    {
+      id: 'hermetizm',
+      title: 'Hermetizm & İçsel Simya',
+      desc: 'Corpus Hermeticum, Zümrüt Tablet, 7 Evrensel Yasa (Kybalion) ve Magnum Opus dönüşüm aşamaları.',
+      icon: <Flame size={28} className="text-amber-400" />,
+      route: '/kadim-dersler/hermetizm'
+    },
+    {
+      id: 'tasavvuf',
+      title: 'Tasavvuf İrfanı & 7 Mertebe',
+      desc: 'Nefsin 7 Mertebesi (Etvar-ı Seb’a), İbn Arabî’de Vahdet-i Vücud, İlm-i Huruf ve Letâif-i Seb’a.',
+      icon: <MoonStar size={28} className="text-emerald-400" />,
+      route: '/kadim-dersler/tasavvuf'
     },
   ];
 

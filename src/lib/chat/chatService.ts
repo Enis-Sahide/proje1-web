@@ -100,12 +100,12 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     sortOrder: 6,
   },
   {
-    id: 'kelt-druid',
-    title: 'Kelt Druid & Doğa Bilgeliği',
-    subtitle: 'Kutsal Ağaç Takvimi & Doğa Döngüleri',
-    description: 'Ogham alfabesi, 21 kutsal Kelt ağacı, mevsim geçişleri ve kadim doğa ritüelleri.',
-    icon: '🌿',
-    colorHex: '#34D399',
+    id: 'tarot-rune',
+    title: 'Tarot, Runeler & Kehanet',
+    subtitle: 'Büyük Arkana, 36 Dekan & 24 Elder Futhark',
+    description: 'Tarot arketipleri, Golden Dawn 36 dekan sistemi, 24 Elder Futhark runesi ve kadim sembolik açılımlar.',
+    icon: '🃏',
+    colorHex: '#C084FC',
     sortOrder: 7,
   },
   {
