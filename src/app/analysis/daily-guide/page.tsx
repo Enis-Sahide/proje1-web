@@ -1724,7 +1724,7 @@ export default function SevenLayersDailyGuidePage() {
                             }`}
                           title={`${chk.shortName} (${chk.hz} Hz) frekansını seç`}
                         >
-                          🎵 {chk.hz} Hz • {chk.shortName.replace(/^\d+\.\s*/, '').split(' ')[0]}
+                          🎵 {chk.hz} Hz
                         </button>
                       );
                     })}
