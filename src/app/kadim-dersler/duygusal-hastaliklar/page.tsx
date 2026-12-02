@@ -23,23 +23,29 @@ export default function DuygusalHastaliklarPage() {
 
   const { user } = useAuth();
   const isLoggedIn = !!user;
-  const { data: diseases } = useContent<EmotionalDisease[]>('/api/content/emotional-diseases');
-  const allDiseases = diseases ?? [];
+  const { data: diseases, loading, error } = useContent<EmotionalDisease[]>('/api/content/emotional-diseases');
+  const allDiseases = Array.isArray(diseases) ? diseases : [];
+
+  const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+  const matchesQuery = (d: EmotionalDisease) => {
+    if (!q) return true;
+    return (
+      (d.name || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (d.cause || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (d.organSystem || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (d.detailedExplanation || '').toLocaleLowerCase('tr-TR').includes(q) ||
+      (d.symptomMessage || '').toLocaleLowerCase('tr-TR').includes(q)
+    );
+  };
 
   let filteredDiseases: EmotionalDisease[] = [];
 
   if (isLoggedIn) {
-    filteredDiseases = allDiseases.filter(d =>
-      d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      d.cause.toLowerCase().includes(searchQuery.toLowerCase())
-    );
+    filteredDiseases = allDiseases.filter(matchesQuery);
   } else {
     // Non-members only see results if they search with >= 2 characters
-    if (searchQuery.length >= 2) {
-      filteredDiseases = allDiseases.filter(d =>
-        d.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        d.cause.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+    if (q.length >= 2) {
+      filteredDiseases = allDiseases.filter(matchesQuery);
     }
   }
 
@@ -107,7 +113,15 @@ export default function DuygusalHastaliklarPage() {
 
         {/* List & Lock Messages */}
         <div className="space-y-4">
-          {!isLoggedIn && searchQuery.length < 2 ? (
+          {loading ? (
+            <div className="text-center py-12 bg-mystic-surface/30 rounded-2xl border border-mystic-surface-light">
+              <p className="text-mystic-text-muted">Psikosomatik kütüphane yükleniyor...</p>
+            </div>
+          ) : error ? (
+            <div className="text-center py-12 bg-red-500/10 rounded-2xl border border-red-500/30">
+              <p className="text-red-300 text-sm">Kütüphane yüklenemedi: {error}</p>
+            </div>
+          ) : !isLoggedIn && q.length < 2 ? (
             <div className="text-center py-16 bg-mystic-surface/30 rounded-2xl border border-mystic-surface-light backdrop-blur-md flex flex-col items-center">
               <Search className="text-mystic-text-muted mb-4 opacity-50" size={48} />
               <h3 className="text-xl font-semibold text-mystic-text mb-2">Hastalığınızı Sorgulayın</h3>

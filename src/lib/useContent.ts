@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { apiFetch } from '@/lib/apiClient';
 
 // İçerik nadiren değişir → basit modül-içi cache (stale-while-revalidate değil,
 // sayfa ömrü boyunca tek fetch). Dinamik güncelleme için sayfa yenilenmesi yeterli.
@@ -22,18 +23,16 @@ export function useContent<T = any>(path: string | null) {
     if (cache.has(path)) {
       setData(cache.get(path) as T);
       setLoading(false);
+      setError(null);
       return;
     }
     setLoading(true);
-    fetch(path)
-      .then((r) => {
-        if (!r.ok) throw new Error(`İçerik yüklenemedi (${r.status})`);
-        return r.json();
-      })
+    setError(null);
+    apiFetch<T>(path)
       .then((d) => {
         if (!active) return;
         cache.set(path, d);
-        setData(d as T);
+        setData(d);
         setLoading(false);
       })
       .catch((e) => {

@@ -1,15 +1,12 @@
 import { asc } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { emotionalDiseases } from '@/db/schema';
-import { json, errorJson, preflight } from '@/lib/http/cors';
-import { getAuthPayload } from '@/lib/auth/session';
+import { json, preflight } from '@/lib/http/cors';
 
 export const dynamic = 'force-dynamic';
 
-// Dersler > Duygusal Hastalıklar → giriş zorunlu.
-export async function GET(request: Request) {
-  const payload = await getAuthPayload(request);
-  if (!payload) return errorJson('Yetkisiz', 401);
+// Ücretsiz kütüphane (misafirler 2+ harfle arayabilir, üyeler tüm listeyi görebilir).
+export async function GET() {
   const rows = await db.select().from(emotionalDiseases).orderBy(asc(emotionalDiseases.id));
   return json(rows.map((r) => ({ 
     name: r.name, 
