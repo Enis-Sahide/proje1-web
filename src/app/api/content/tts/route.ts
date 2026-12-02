@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const CACHE_DIR = path.join(process.cwd(), '.tts-cache');
-const MAX_TEXT_CHARS = 14000;
+const MAX_TEXT_CHARS = 24000;
 const CHUNK_LIMIT = 1500;
 
 const VOICE_MAP: Record<string, string> = {
