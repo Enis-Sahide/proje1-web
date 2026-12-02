@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, X, Calculator, HelpCircle, Sun, Moon } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
+import LessonAudioPlayer from '@/components/LessonAudioPlayer';
 
 export default function NumerolojiPage() {
   const router = useRouter();
@@ -186,7 +187,19 @@ export default function NumerolojiPage() {
                       </button>
 
                       {isExpanded && (
-                        <div className="px-6 pb-6 pt-2 border-t border-white/5 space-y-4 animate-in fade-in duration-300">
+                        <div className="px-6 pb-6 pt-3 border-t border-white/5 space-y-4 animate-in fade-in duration-300">
+                          <LessonAudioPlayer
+                            compact
+                            label="Sayıyı Sesli Dinle"
+                            text={[
+                              `${item.number} sayısı: ${item.title}.`,
+                              item.constructivePotentials ? `Işık yönü: ${item.constructivePotentials}` : '',
+                              item.negativePotentials ? `Gölge yönü: ${item.negativePotentials}` : '',
+                              item.lifePathDetails ? `Kader ve yaşam yolunda ${item.number}: ${item.lifePathDetails}` : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                          />
                           <div className="bg-black/25 p-4 rounded-xl border border-white/5">
                             <div className="flex items-center gap-2 mb-2">
                               <Sun size={16} className="text-yellow-400" />

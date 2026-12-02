@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, HelpCircle } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
+import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
 
 interface TierIntro {
   title: string;
@@ -155,7 +156,12 @@ const LessonAccordion = ({
       </button>
 
       {isExpanded && (
-        <div className="px-5 sm:px-6 pb-6 pt-2 border-t border-white/10">
+        <div className="px-5 sm:px-6 pb-6 pt-3 border-t border-white/10">
+          <LessonAudioPlayer
+            text={buildLessonSpeechText(lesson)}
+            label="Bu Dersi Sesli Dinle"
+            className="mb-4"
+          />
           {lesson.content && <div className="mb-4">{formatRichText(lesson.content)}</div>}
 
           {Array.isArray(lesson.items) && lesson.items.length > 0 && (

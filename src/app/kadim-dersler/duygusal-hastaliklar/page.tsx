@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Search, ChevronDown, ChevronUp, BookOpen, Lock } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
+import LessonAudioPlayer from '@/components/LessonAudioPlayer';
 
 interface EmotionalDisease {
   name: string;
@@ -145,7 +146,20 @@ export default function DuygusalHastaliklarPage() {
                     </button>
                     
                     {isExpanded && (
-                      <div className="px-6 pb-6 pt-2 animate-in fade-in slide-in-from-top-2 duration-300 space-y-4 border-t border-mystic-surface-light/30">
+                      <div className="px-6 pb-6 pt-3 animate-in fade-in slide-in-from-top-2 duration-300 space-y-4 border-t border-mystic-surface-light/30">
+                        <LessonAudioPlayer
+                          compact
+                          label="Sesli Dinle"
+                          text={[
+                            disease.name,
+                            disease.cause ? `Temel duygusal neden: ${disease.cause}` : '',
+                            disease.detailedExplanation ? `Psikosomatik analiz: ${disease.detailedExplanation}` : '',
+                            disease.symptomMessage ? `Bedenin şifa mesajı: ${disease.symptomMessage}` : '',
+                            disease.affirmation ? `Yeni düşünce modeli ve olumlama: ${disease.affirmation}` : '',
+                          ]
+                            .filter(Boolean)
+                            .join('. ')}
+                        />
                         {/* Organ / Chakra Badge */}
                         {disease.organSystem && (
                           <div className="pt-2">

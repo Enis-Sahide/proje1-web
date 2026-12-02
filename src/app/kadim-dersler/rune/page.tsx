@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, X, Gem, HelpCircle } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
+import LessonAudioPlayer from '@/components/LessonAudioPlayer';
 
 export default function RunePage() {
   const router = useRouter();
@@ -116,6 +117,20 @@ export default function RunePage() {
                       </span>
                     </div>
 
+                    <LessonAudioPlayer
+                      compact
+                      label="Runeyi Sesli Dinle"
+                      className="mb-4"
+                      text={[
+                        `${rune.name} runesi.`,
+                        rune.meaning || '',
+                        rune.usage ? `Ritüel ve tılsım kullanımı: ${rune.usage}` : '',
+                        rune.ritual ? `Runenin mesajı: ${rune.ritual}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    />
+
                     <p className="text-mystic-text text-sm md:text-base leading-relaxed mb-6">
                       {rune.meaning}
                     </p>
@@ -183,6 +198,19 @@ export default function RunePage() {
                         />
                       </div>
                     )}
+
+                    <LessonAudioPlayer
+                      compact
+                      label="Bağlamayı Sesli Dinle"
+                      className="mb-4"
+                      text={[
+                        binding.title || '',
+                        binding.description || '',
+                        binding.usageInstructions ? `Ritüel uygulaması: ${binding.usageInstructions}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    />
 
                     <p className="text-mystic-text text-sm md:text-base leading-relaxed mb-6">
                       {binding.description}
