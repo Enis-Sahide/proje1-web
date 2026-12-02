@@ -637,16 +637,35 @@ export default function SevenLayersDailyGuidePage() {
     setIsBreathingActive(true);
   };
 
+  const [selectedSessionHz, setSelectedSessionHz] = useState<number | null>(null);
+
+  const uniqueRecommendedChakras = dailyGuide
+    ? dailyGuide.chakraPrescription.recommendedChakras
+        .filter((c, idx, arr) => arr.findIndex((x) => x.hz === c.hz) === idx)
+        .sort((a, b) => a.hz - b.hz)
+    : [];
+
+  const activeSessionHz =
+    selectedSessionHz && uniqueRecommendedChakras.some((c) => c.hz === selectedSessionHz)
+      ? selectedSessionHz
+      : uniqueRecommendedChakras[0]?.hz || 528;
+
+  const handleSelectSessionHz = (hz: number) => {
+    setSelectedSessionHz(hz);
+    if (playingChakraHz !== null && playingChakraHz !== hz) {
+      toggleWebChakraHz(hz);
+    }
+  };
+
   const toggleHolisticSession = () => {
     if (!dailyGuide) return;
-    const primaryHz = dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528;
     if (isBreathingActive && playingChakraHz !== null) {
       setIsBreathingActive(false);
       stopWebChakraAudio();
       return;
     }
-    if (playingChakraHz !== primaryHz) {
-      toggleWebChakraHz(primaryHz);
+    if (playingChakraHz !== activeSessionHz) {
+      toggleWebChakraHz(activeSessionHz);
     }
     setBreathPhase('INHALE');
     setBreathSecondsLeft(dailyGuide.breathGuide.inhaleSec);
@@ -1692,9 +1711,23 @@ export default function SevenLayersDailyGuidePage() {
               <div className="bg-black/55 border border-[#D4AF37]/30 rounded-2xl p-3.5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#FDE68A] font-extrabold">
-                      🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
-                    </span>
+                    {uniqueRecommendedChakras.map((chk) => {
+                      const isSel = activeSessionHz === chk.hz;
+                      return (
+                        <button
+                          key={`cockpit-hz-${chk.hz}`}
+                          type="button"
+                          onClick={() => handleSelectSessionHz(chk.hz)}
+                          className={`px-2.5 py-1 rounded-lg font-extrabold transition-all cursor-pointer border ${isSel
+                            ? 'bg-[#D4AF37]/25 border-[#D4AF37] text-[#FDE68A] shadow-[0_0_10px_rgba(212,175,55,0.2)]'
+                            : 'bg-white/5 border-white/10 text-gray-300 hover:border-[#D4AF37]/50 hover:text-white'
+                            }`}
+                          title={`${chk.shortName} (${chk.hz} Hz) frekansını seç`}
+                        >
+                          🎵 {chk.hz} Hz • {chk.shortName.replace(/^\d+\.\s*/, '').split(' ')[0]}
+                        </button>
+                      );
+                    })}
                     <button
                       type="button"
                       onClick={toggleBreathTimer}
