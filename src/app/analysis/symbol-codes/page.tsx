@@ -16,8 +16,16 @@ import { useAuth } from '@/context/AuthContext';
 import {
   analyzePersonalSymbolCodes,
   SymbolCodeAnalysisResult,
-  PersonalSymbolCodeItem
+  PersonalSymbolCodeItem,
+  SourceTraditionType
 } from '@/features/numerology/engine/SymbolCodeEngine';
+
+const SOURCE_BADGE_STYLES: Record<SourceTraditionType, { color: string; bg: string; border: string }> = {
+  'Kadim Kaynak': { color: '#34D399', bg: 'rgba(52,211,153,0.12)', border: 'rgba(52,211,153,0.4)' },
+  'Erken 20. yy Klasik': { color: '#D4AF37', bg: 'rgba(212,175,55,0.12)', border: 'rgba(212,175,55,0.4)' },
+  '20. yy Batı Numerolojisi': { color: '#38BDF8', bg: 'rgba(56,189,248,0.12)', border: 'rgba(56,189,248,0.4)' },
+  'Modern Sentez': { color: '#C084FC', bg: 'rgba(192,132,252,0.12)', border: 'rgba(192,132,252,0.4)' }
+};
 
 export default function SymbolCodesAnalysisPage() {
   const { user, birthProfile } = useAuth();
@@ -39,6 +47,17 @@ export default function SymbolCodesAnalysisPage() {
   const [selectedBodyId, setSelectedBodyId] = useState<string>('body-karmic-soul');
   const [showAllExpanded, setShowAllExpanded] = useState<boolean>(false);
 
+  const resolvedBirthLocation = React.useMemo(() => {
+    const city = birthProfile?.birthCity;
+    if (!city) return undefined;
+    const lat = typeof city.lat === 'number' ? city.lat : city.latitude;
+    const lon = typeof city.lon === 'number' ? city.lon : city.longitude;
+    if (typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon)) {
+      return { lat, lon, name: city.name };
+    }
+    return undefined;
+  }, [birthProfile]);
+
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -51,11 +70,11 @@ export default function SymbolCodesAnalysisPage() {
         setFullName(initialName);
         setBirthDate(qBirth);
         if (qTime) setBirthTime(qTime);
-        const computed = analyzePersonalSymbolCodes(initialName, qBirth, qTime || undefined);
+        const computed = analyzePersonalSymbolCodes(initialName, qBirth, qTime || undefined, resolvedBirthLocation);
         setResult(computed);
       }
     }
-  }, [user]);
+  }, [user, resolvedBirthLocation]);
 
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +83,7 @@ export default function SymbolCodesAnalysisPage() {
       localStorage.setItem('7layers_last_numerology_birthdate', birthDate);
       localStorage.setItem('7layers_last_numerology_birthtime', birthTime);
     }
-    const computed = analyzePersonalSymbolCodes(fullName || 'Misafir', birthDate, birthTime || undefined);
+    const computed = analyzePersonalSymbolCodes(fullName || 'Misafir', birthDate, birthTime || undefined, resolvedBirthLocation);
     setResult(computed);
     if (birthTime && birthTime.includes(':')) {
       setSelectedBodyId('birth-time-portal');
@@ -103,6 +122,21 @@ export default function SymbolCodesAnalysisPage() {
             >
               {codeItem.layerBadge}
             </span>
+            {codeItem.sourceOrigin && (() => {
+              const badgeStyle = SOURCE_BADGE_STYLES[codeItem.sourceOrigin.tradition] || SOURCE_BADGE_STYLES['Modern Sentez'];
+              return (
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
+                  style={{
+                    color: badgeStyle.color,
+                    borderColor: badgeStyle.border,
+                    backgroundColor: badgeStyle.bg
+                  }}
+                >
+                  {codeItem.sourceOrigin.tradition}
+                </span>
+              );
+            })()}
             <span className="text-xs text-gray-400 font-medium">{codeItem.subLabel}</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-extrabold text-white pt-1">
@@ -132,6 +166,20 @@ export default function SymbolCodesAnalysisPage() {
           Bu Kod Sizin İçin Ne Anlama Geliyor?
         </div>
         <p className="text-xs sm:text-sm text-gray-200 leading-relaxed">{codeItem.summary}</p>
+      </div>
+
+      {/* Hesaplama Formülü & Kaynak Şeffaflığı */}
+      <div className="p-3.5 rounded-xl bg-black/45 border border-white/10 space-y-1.5 text-xs">
+        <div className="text-gray-300 leading-relaxed">
+          <span className="font-bold text-gray-100">Hesaplama: </span>
+          {codeItem.calculationFormula}
+        </div>
+        {codeItem.sourceOrigin && (
+          <div className="text-gray-400 leading-relaxed">
+            <span className="font-bold text-gray-200">Kaynak ({codeItem.sourceOrigin.tradition}): </span>
+            {codeItem.sourceOrigin.citation}
+          </div>
+        )}
       </div>
 
       {/* Derin Açıklama Maddeleri */}
@@ -299,7 +347,7 @@ export default function SymbolCodesAnalysisPage() {
                   Beden Haritası 5 Çekirdek Giriş Kodunuz
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Doğum tarihinizden hesaplanan ve günlük hayatta Üst Benliğinizden mesaj aldığınız çekirdek Beden Haritası şifreleriniz (Ruh Kodu: <strong className="text-white">{result.summaryMetrics.embeddedRuhKodu}</strong>, Alan Koruma Kodu: <strong className="text-yellow-400">{result.summaryMetrics.birthMatrixFieldCode}</strong>, Karmik Kod: <strong className="text-rose-400">{result.summaryMetrics.primaryKarmicCode}</strong>, Doğum & Yaşam Yolu: <strong className="text-sky-400">{result.summaryMetrics.lifePathCode}</strong>, Beden Yöneticisi: <strong className="text-purple-300">{result.summaryMetrics.lifePathPlanetName}</strong>):
+                  Doğum tarihinizden hesaplanan ve günlük hayatta takip edebileceğiniz çekirdek Beden Haritası kodlarınız (Ruh Özü: <strong className="text-white">{result.summaryMetrics.embeddedRuhKodu}</strong>, Matris Alan Kodu: <strong className="text-yellow-400">{result.summaryMetrics.birthMatrixFieldCode}</strong>, Karmik Kod: <strong className="text-rose-400">{result.summaryMetrics.primaryKarmicCode}</strong>, Doğum & Yaşam Yolu: <strong className="text-sky-400">{result.summaryMetrics.lifePathCode}</strong>, Beden Yöneticisi: <strong className="text-purple-300">{result.summaryMetrics.lifePathPlanetName}</strong>):
                 </p>
               </div>
 
@@ -428,6 +476,28 @@ export default function SymbolCodesAnalysisPage() {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+
+            {/* KAYNAK & METODOLOJİ ŞEFFAFLIĞI */}
+            <div className="bg-[#0B0D14]/90 border border-white/10 rounded-3xl p-5 sm:p-6 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-gray-200">
+                <BookOpen size={14} className="text-[#D4AF37]" />
+                Kaynak & Metodoloji Şeffaflığı
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-gray-300 leading-relaxed">
+                <div className="p-3 rounded-xl bg-white/[0.02] border border-emerald-500/20">
+                  <strong className="text-emerald-400">Kadim Kaynak (Keldani Hora):</strong> Doğum saati nöbetçi gezegeni, Helenistik ve Keldani Gezegen Saatleri (<em>Batlamyus, Vettius Valens, El-Biruni</em>) sistemine göre gerçek astronomik gün doğumu ve gün batımıyla 12 gündüz / 12 gece mevsimsel saati üzerinden hesaplanır.
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.02] border border-[#D4AF37]/20">
+                  <strong className="text-[#D4AF37]">Erken 20. yy Klasik (Cheiro):</strong> 1–9 Gezegen yöneticileri ve Kalde 1–8 bileşik arketipleri <em>Cheiro’s Book of Numbers (1926)</em> ile Hermetik Kabala Sefira eşleştirmelerine dayanır.
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.02] border border-sky-500/20">
+                  <strong className="text-sky-400">20. yy Batı Pisagor Numerolojisi:</strong> Yaşam Yolu, Doğum Günü, Ruh Güdüsü, Dışsal Aura, Karmik Borç (13/14/16/19), Köprü ve Olgunluk hesapları <em>L. Dow Balliett (1908), Juno Jordan (1965) ve Matthew O. Goodwin (1981)</em> sistematiğini takip eder.
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.02] border border-purple-500/20">
+                  <strong className="text-purple-300">Modern Sentez:</strong> Doğum Matrisi Eksik Alanı (<em>Lo Shu 3×3 & David A. Phillips, 1992</em>) üzerinden sınır/alan koruma yorumu ve saat eşzamanlılığı sembolleri çağdaş bir farkındalık sentezidir; antik el yazmalarında bu isimlerle geçmez.
+                </div>
               </div>
             </div>
           </>

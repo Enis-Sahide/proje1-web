@@ -10,7 +10,26 @@
  *    Olgunluk (Simyasal Hasat) Kodu, Bilinçaltı Kriz Refleksi & Kalde Bileşik Arketipi.
  */
 
+import { Body, Observer, SearchRiseSet } from 'astronomy-engine';
+
 export type MapLayerType = 'soul' | 'body' | 'alchemy';
+
+export type SourceTraditionType =
+  | 'Kadim Kaynak'
+  | 'Erken 20. yy Klasik'
+  | '20. yy Batı Numerolojisi'
+  | 'Modern Sentez';
+
+export interface CodeSourceOrigin {
+  tradition: SourceTraditionType;
+  citation: string;
+}
+
+export interface BirthLocationCoords {
+  lat: number;
+  lon: number;
+  name?: string;
+}
 
 export interface DeepCodeSection {
   heading: string;
@@ -29,6 +48,7 @@ export interface PersonalSymbolCodeItem {
   archetypeTitle: string;
   summary: string;
   calculationFormula: string;
+  sourceOrigin: CodeSourceOrigin;
   isCoreSynchronicityCode?: boolean;
   higherSelfTrigger: {
     clockCodes: string[];
@@ -166,6 +186,17 @@ function getClockCodesForNumber(codeVal: number, singleVal: number): { list: str
   };
 }
 
+function getValidClockCodesForDigit(singleVal: number): string[] {
+  const safe = Math.min(9, Math.max(1, Math.floor(singleVal) || 1));
+  if (safe === 1) return ['01:01', '11:11', '111'];
+  if (safe === 2) return ['02:02', '22:22', '222'];
+  return [`0${safe}:0${safe}`, `${safe}${safe}${safe}`];
+}
+
+function formatClockHHMM(d: Date): string {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 // Keldani (Chaldean) Gezegen Saatleri Dizilimi (Yavaştan Hızlıya: Satürn -> Jüpiter -> Mars -> Güneş -> Venüs -> Merkür -> Ay)
 const CHALDEAN_ORDER = ['Satürn', 'Jüpiter', 'Mars', 'Güneş', 'Venüs', 'Merkür', 'Ay'] as const;
 // Haftanın gün yöneticileri (0=Pazar: Güneş, 1=Pazartesi: Ay, 2=Salı: Mars, 3=Çarşamba: Merkür, 4=Perşembe: Jüpiter, 5=Cuma: Venüs, 6=Cumartesi: Satürn)
@@ -179,25 +210,92 @@ const DAY_RULER_PLANET: Record<number, typeof CHALDEAN_ORDER[number]> = {
   6: 'Satürn'
 };
 
-function calculateChaldeanBirthHourInfo(year: number, month: number, day: number, hour: number, minute: number) {
-  // Keldani sisteminde yeni gün doğumu (~06:00) ile başlar; 00:00-05:59 arası bir önceki günün gece saatleridir.
-  const birthDateObj = new Date(year, month - 1, day, hour, minute);
-  if (hour < 6) {
-    birthDateObj.setDate(birthDateObj.getDate() - 1);
+function calculateChaldeanBirthHourInfo(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+  birthLocation?: BirthLocationCoords
+) {
+  // Gerçek astronomik gün doğumu & gün batımı ile mevsimsel 12 gündüz / 12 gece Keldani Gezegen Saati hesabı
+  const safeLat = birthLocation && Number.isFinite(birthLocation.lat) ? birthLocation.lat : 41.0082;
+  const safeLon = birthLocation && Number.isFinite(birthLocation.lon) ? birthLocation.lon : 28.9784;
+  const locationLabel =
+    birthLocation?.name?.trim() ||
+    (birthLocation ? `${safeLat.toFixed(2)}°K, ${safeLon.toFixed(2)}°D` : 'İstanbul referansı (41.01°K, 28.98°D)');
+
+  const observer = new Observer(safeLat, safeLon, 0);
+  const birthMoment = new Date(year, month - 1, day, hour, minute, 0);
+
+  const findSunriseForDay = (y: number, m: number, d: number): Date => {
+    const noon = new Date(y, m - 1, d, 12, 0, 0);
+    let res = SearchRiseSet(Body.Sun, observer, +1, noon, -1);
+    if (!res) {
+      res = SearchRiseSet(Body.Sun, observer, +1, new Date(noon.getTime() + 12 * 3600 * 1000), -1);
+    }
+    return res?.date || new Date(y, m - 1, d, 6, 30, 0);
+  };
+
+  const findSunsetAfter = (sunriseDate: Date): Date => {
+    const res = SearchRiseSet(Body.Sun, observer, -1, new Date(sunriseDate.getTime() + 1000), 1);
+    return res?.date || new Date(sunriseDate.getTime() + 12 * 3600 * 1000);
+  };
+
+  const findNextSunriseAfter = (sunsetDate: Date): Date => {
+    const res = SearchRiseSet(Body.Sun, observer, +1, new Date(sunsetDate.getTime() + 1000), 1);
+    return res?.date || new Date(sunsetDate.getTime() + 12 * 3600 * 1000);
+  };
+
+  let activeSunrise = findSunriseForDay(year, month, day);
+  let activeSunset = findSunsetAfter(activeSunrise);
+  let nextSunrise = findNextSunriseAfter(activeSunset);
+
+  // Keldani sisteminde yeni gün gün doğumuyla başlar; gün doğumundan önceki saatler bir önceki günün gece saatleridir.
+  if (birthMoment.getTime() < activeSunrise.getTime()) {
+    const prevDate = new Date(year, month - 1, day - 1);
+    activeSunrise = findSunriseForDay(prevDate.getFullYear(), prevDate.getMonth() + 1, prevDate.getDate());
+    activeSunset = findSunsetAfter(activeSunrise);
+    nextSunrise = findSunriseForDay(year, month, day);
   }
-  const dayOfWeek = birthDateObj.getDay();
+
+  const dayOfWeek = activeSunrise.getDay();
   const dayRuler = DAY_RULER_PLANET[dayOfWeek] || 'Güneş';
   const startIdx = CHALDEAN_ORDER.indexOf(dayRuler);
-  const hoursSinceSunrise = (hour - 6 + 24) % 24;
-  const hourPlanet = CHALDEAN_ORDER[(startIdx + hoursSinceSunrise) % 7];
-  const isDayBirth = hour >= 6 && hour < 18;
-  const hourNumberInHalf = (hoursSinceSunrise % 12) + 1;
+
+  const isDayBirth =
+    birthMoment.getTime() >= activeSunrise.getTime() &&
+    birthMoment.getTime() < activeSunset.getTime();
+
+  let chaldeanHourOffset = 0;
+  let hourNumberInHalf = 1;
+
+  if (isDayBirth) {
+    const dayHourMs = Math.max(1, (activeSunset.getTime() - activeSunrise.getTime()) / 12);
+    const idx = Math.min(11, Math.max(0, Math.floor((birthMoment.getTime() - activeSunrise.getTime()) / dayHourMs)));
+    chaldeanHourOffset = idx;
+    hourNumberInHalf = idx + 1;
+  } else {
+    const nightHourMs = Math.max(1, (nextSunrise.getTime() - activeSunset.getTime()) / 12);
+    const idx = Math.min(11, Math.max(0, Math.floor((birthMoment.getTime() - activeSunset.getTime()) / nightHourMs)));
+    chaldeanHourOffset = 12 + idx;
+    hourNumberInHalf = idx + 1;
+  }
+
+  const hourPlanet = CHALDEAN_ORDER[(startIdx + chaldeanHourOffset) % 7];
+  const sunriseFormatted = formatClockHHMM(activeSunrise);
+  const sunsetFormatted = formatClockHHMM(activeSunset);
 
   return {
     dayRuler,
     hourPlanet,
     isDayBirth,
-    sectLabel: isDayBirth ? `Gündüz Doğumu (${hourNumberInHalf}. Gündüz Saati — Diürnal / Güneş Sektörü)` : `Gece Doğumu (${hourNumberInHalf}. Gece Saati — Noktürnal / Ay Sektörü)`
+    sunriseFormatted,
+    sunsetFormatted,
+    locationLabel,
+    sectLabel: isDayBirth
+      ? `Gündüz Doğumu (${hourNumberInHalf}. Gündüz Saati — Diürnal / Güneş Sektörü)`
+      : `Gece Doğumu (${hourNumberInHalf}. Gece Saati — Noktürnal / Ay Sektörü)`
   };
 }
 
@@ -528,7 +626,7 @@ const AURA_PROTECTION_LIBRARY: Record<
     gateTitle: 'Duygusal Sünger & Empatik Sınır Kalkanı',
     totem: 'Makara (Kutsal Su Ejderi - Svadhisthana Vahanası) & Aytaşı',
     geometry: '6 Yapraklı Turuncu Lotus & Gümüş Hilal Su Yantrası (Apas Yantra)',
-    leakageSymptom: 'Doğum matrisinizde 2 (Alan Kapatan / Duygusal Sınır) kapısı açık olduğunda auranız ortamdaki diğer insanların duygularını, üzüntüsünü ve negatifliğini sünger gibi çeker.',
+    leakageSymptom: 'Doğum matrisinizde 2 (Duygusal Sınır & Empati Dengesi) basamağı eksik olduğunda auranız ortamdaki diğer insanların duygularını, üzüntüsünü ve negatifliğini sünger gibi çekmeye yatkın olur.',
     dailyVulnerability: 'Birisiyle konuştuktan sonra sebepsiz yere enerjinizin çekildiğini, suçluluk duyduğunuzu veya "hayır" diyemediğiniz için alma-verme dengenizin bozulduğunu hissedersiniz.',
     shieldingRitual: 'Aura Mühürleme Pratiği: Göbek deliğinizin 3 parmak altında turuncu-altın bir ışık küresi imgeleyin. İnsanlarla konuşurken "Senin duygun sana, benim ışığım bana aittir" niyetini tekrarlayın ve suyla (duş/tuzlu su) auranızı sık sık nötrleyin.',
     instantMessage: '02:02 veya 222 gördüğünde: "Şu an hissettiğin ağırlık sana ait değil! Başkasının duygusunu kendi aurandan bırak."'
@@ -1309,7 +1407,12 @@ const BRIDGE_CODE_LIBRARY: Record<
 // ============================================================================
 // ANA HESAPLAMA MOTORU: analyzePersonalSymbolCodes
 // ============================================================================
-export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput: string, birthTimeInput?: string): SymbolCodeAnalysisResult {
+export function analyzePersonalSymbolCodes(
+  fullNameInput: string,
+  birthDateInput: string,
+  birthTimeInput?: string,
+  birthLocation?: BirthLocationCoords
+): SymbolCodeAnalysisResult {
   const cleanName = (fullNameInput || 'Misafir Ruh').trim();
   const upperName = cleanName.toLocaleUpperCase('tr-TR');
   const letters = upperName.split('').filter((ch) => LETTER_VALUES[ch] !== undefined);
@@ -1453,20 +1556,6 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
   addKarmicIfFound(checkKarmicFromSum(threeCycleLifePathSum), `Yaşam Yolu G+A+Y Toplamı (${threeCycleLifePathSum})`, true);
   addKarmicIfFound(checkKarmicFromSum(pureThreeCycleLifePathSum), `Yaşam Yolu 3 Sütun Toplamı (${pureThreeCycleLifePathSum})`, true);
 
-  // C) Doğum Tarihi Matrisi Çift Kilit Eksenleri (1-9 → 19/1, 1-6 → 16/7, 1-4 → 14/5, 1-3 → 13/4)
-  if (birthDigitCounts[0] >= 2 && birthDigitCounts[8] >= 2) {
-    addKarmicIfFound('19/1', `Doğum Tarihi Matrisi 1–9 Baskın Güç Kilidi (${birthDigitCounts[0]} adet 1 ve ${birthDigitCounts[8]} adet 9)`, true);
-  }
-  if (birthDigitCounts[0] >= 2 && birthDigitCounts[5] >= 2) {
-    addKarmicIfFound('16/7', `Doğum Tarihi Matrisi 1–6 Baskın Hakikat Kilidi (${birthDigitCounts[0]} adet 1 ve ${birthDigitCounts[5]} adet 6)`, true);
-  }
-  if (birthDigitCounts[0] >= 2 && birthDigitCounts[3] >= 2) {
-    addKarmicIfFound('14/5', `Doğum Tarihi Matrisi 1–4 Baskın Denge Kilidi (${birthDigitCounts[0]} adet 1 ve ${birthDigitCounts[3]} adet 4)`, true);
-  }
-  if (birthDigitCounts[0] >= 2 && birthDigitCounts[2] >= 2) {
-    addKarmicIfFound('13/4', `Doğum Tarihi Matrisi 1–3 Baskın İnşa Kilidi (${birthDigitCounts[0]} adet 1 ve ${birthDigitCounts[2]} adet 3)`, true);
-  }
-
   // D) Ruh Güdüsü (Sesli Harf Ham Toplamı veya Kelime İndirgeme Toplamı)
   addKarmicIfFound(checkKarmicFromSum(rawSoulUrgeSum), `Ruh Güdüsü Sesli Harf Toplamı (${rawSoulUrgeSum})`, false);
   if (nameWords.length > 1) {
@@ -1505,7 +1594,7 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       rawTimeDigitsSum = sumDigits(h) + sumDigits(m);
       portalCode = reduceToSingle(rawTimeDigitsSum, true);
       portalSingle = reduceToSingle(rawTimeDigitsSum, false);
-      chaldeanHourInfo = calculateChaldeanBirthHourInfo(year, month, day, h, m);
+      chaldeanHourInfo = calculateChaldeanBirthHourInfo(year, month, day, h, m, birthLocation);
 
       addKarmicIfFound(checkKarmicFromSum(rawTimeDigitsSum), `İlk Nefes Doğum Saati (${cleanBirthTime} → ${rawTimeDigitsSum})`, false);
       addKarmicIfFound(checkKarmicFromSum(h + m), `Doğum Saati S+D Toplamı (${h + m})`, false);
@@ -1570,6 +1659,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
         detectedKarmicDebts.length > 0
           ? `Haritanızda ${detectedKarmicDebts.map((d) => `${d.source} üzerinden ${d.code}`).join(', ')} karmik dönüşüm mührü tespit edildi.`
           : 'Doğum tarihiniz ve isminizin ara toplamlarında 13, 14, 16 veya 19 karmik borç dizilimi bulunmamaktadır.',
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Juno Jordan (1965), Faith Javane & Dusty Bunker (1979), Matthew O. Goodwin (1981) — Klasik 13/4, 14/5, 16/7, 19/1 Karmik Borç Sistemi'
+      },
       higherSelfTrigger: {
         clockCodes: karmicEntry.clockCodes,
         totemSymbol: karmicEntry.totemSymbol,
@@ -1592,6 +1685,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: soulEntry.title,
       summary: soulEntry.summary,
       calculationFormula: `İsminizdeki sesli harflerin (A, E, I, İ, O, Ö, U, Ü) Pisagor toplamı ${rawSoulUrgeSum} → ${soulUrgeCode} frekansını verir. Sesli harfler hiçbir engele çarpmadan doğrudan göğüs ve gırtlaktan akan "Ruh Nefesi"dir.`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'L. Dow Balliett (1908), Juno Jordan (1965), Matthew O. Goodwin (1981) — Pisagor Sesli Harf (Soul Urge / Heart’s Desire) Hesabı'
+      },
       higherSelfTrigger: {
         clockCodes: getClockCodesForNumber(soulUrgeCode, soulUrgeSingle).list,
         totemSymbol: soulEntry.totem,
@@ -1628,10 +1725,14 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       summary: chakraLessonEntry.lessonMeaning,
       calculationFormula:
         missingChakras.length > 0
-          ? `İsminizdeki harfler 9 çakraya yerleştirildiğinde [${missingChakras.join(', ')}. Çakra] harfleri (${chakraLessonEntry.missingLetters}) bulunmamaktadır. İlk eksik basamak olan ${auraProtectionCode}. Çakra, bu hayatta bilinçli olarak geliştireceğiniz yetenek merkezidir.`
-          : `İsminizde 9 çakranın tamamında harf mevcuttur (Tam Matris); en az yoğunluklu merkez olan ${auraProtectionCode}. Çakra gelişim alanınızdır.`,
+          ? `İsminizdeki harfler 1–9 Pisagor tablosuna yerleştirildiğinde [${missingChakras.join(', ')}] basamaklarına ait harfler (${chakraLessonEntry.missingLetters}) bulunmamaktadır. İlk eksik basamak olan ${auraProtectionCode}, bu hayatta bilinçli olarak geliştireceğiniz Karmik Ders / yetenek merkezidir.`
+          : `İsminizde 1–9 arası tüm basamaklarda harf mevcuttur (Tam Matris); en az yoğunluklu merkez olan ${auraProtectionCode} gelişim alanınızdır.`,
+      sourceOrigin: {
+        tradition: 'Modern Sentez',
+        citation: 'Pisagor Karmik Ders / Eksik Sayı Tablosu (Inclusion Table — Goodwin, 1981) + Çağdaş 9 Çakra Eşleştirmesi Sentezi'
+      },
       higherSelfTrigger: {
-        clockCodes: [`0${auraProtectionCode}:0${auraProtectionCode}`, `${auraProtectionCode}${auraProtectionCode}${auraProtectionCode}`],
+        clockCodes: getValidClockCodesForDigit(auraProtectionCode),
         totemSymbol: chakraLessonEntry.totem,
         geometricSymbol: chakraLessonEntry.geometry,
         instantMessage: chakraLessonEntry.instantMessage
@@ -1677,7 +1778,11 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       calculationFormula:
         birthDateKarmicDebts.length > 0
           ? `Doğum tarihinizde ${birthDateKarmicDebts.map((d) => `${d.source} → ${d.code}`).join(', ')} kilidi tespit edilmiştir.`
-          : 'Doğum tarihinizin gün, yaşam yolu ve matris eksenlerinde 13/4, 14/5, 16/7 veya 19/1 karmik kilidi bulunmamaktadır.',
+          : 'Doğum tarihinizin gün ve yaşam yolu ara toplamlarında 13/4, 14/5, 16/7 veya 19/1 karmik borcu bulunmamaktadır.',
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Doğum Günü & Yaşam Yolu Karmik Borç Taraması (Goodwin, 1981; Javane & Bunker, 1979) — 7Layers Beden Öz Sentezi'
+      },
       higherSelfTrigger: {
         clockCodes: birthKarmicEntry.clockCodes,
         totemSymbol: birthKarmicEntry.totemSymbol,
@@ -1701,6 +1806,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: `${birthDaySingle} Frekansı — ${planetEntry.planet} Beden Mührü`,
       summary: `Ruhunuz dünyaya ayın ${day}. gününde inerek fiziksel bedenine ve sinir sistemine "${birthDaySingle}" kodunun doğal yeteneğini mühürlemiştir.`,
       calculationFormula: `Doğduğunuz gün (${day}) sadeleştirildiğinde Beden Haritanızın kök frekansı olan ${birthDaySingle} sayısını verir.`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Klasik Pisagor Doğum Günü İndirgemesi (Balliett, 1908; Goodwin, 1981) & Gezegen Eşleştirmesi (Cheiro, 1926)'
+      },
       higherSelfTrigger: {
         clockCodes: planetEntry.clockCodes,
         totemSymbol: planetEntry.totem,
@@ -1736,6 +1845,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: `${rawLifePathSum}/${lifePathCode} — ${ (SOUL_URGE_LIBRARY[lifePathCode] || SOUL_URGE_LIBRARY[lifePathSingle] || SOUL_URGE_LIBRARY[1]).title }`,
       summary: `Doğum tarihinizin tüm basamaklarının toplamından (${rawLifePathSum} → ${lifePathCode}) doğan bu kod, fiziksel dünyada yürüyeceğiniz ana enkarnasyon otobanını ve hayat derslerinizi gösterir.`,
       calculationFormula: `Doğum tarihinizdeki rakamların toplamı (${day}.${month}.${year}) = ${rawLifePathSum} → ${lifePathCode} (3 Sütun Toplamı: ${pureThreeCycleLifePathSum}/${reduceToSingle(pureThreeCycleLifePathSum, true)}).`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Klasik Pisagor Yaşam Yolu Formülü (L. Dow Balliett, 1908; Matthew O. Goodwin, 1981)'
+      },
       higherSelfTrigger: {
         clockCodes: getClockCodesForNumber(lifePathCode, lifePathSingle).list,
         totemSymbol: lifePathPlanetEntry.totem,
@@ -1771,6 +1884,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: `${lifePathPlanetEntry.planet} — ${lifePathPlanetEntry.kabbalahSphere}`,
       summary: `Doğum tarihinizin Yaşam Yolu toplamından (${rawLifePathSum}/${lifePathCode} → ${lifePathSingle}) belirlenen ana Beden (1. Harita) Gezegen Yöneticiniz ${lifePathPlanetEntry.planet}'dir.${birthDaySingle !== lifePathSingle ? ` Doğum gününüzden (${day} → ${birthDaySingle}) gelen ikincil yetenek gezegeniniz ise ${planetEntry.planet}'dir.` : ''}`,
       calculationFormula: `Yaşam Yolu Kök Frekansı (${lifePathSingle}) → Ana Beden Yöneticisi: ${lifePathPlanetEntry.planet} (Doğum Günü Kök Frekansı ${birthDaySingle} → ${planetEntry.planet}).`,
+      sourceOrigin: {
+        tradition: 'Erken 20. yy Klasik',
+        citation: 'Cheiro (Book of Numbers, 1926) 1–9 Gezegen Eşleştirmesi & Hermetik Kabala Sefira Geleneği'
+      },
       higherSelfTrigger: {
         clockCodes: lifePathPlanetEntry.clockCodes,
         totemSymbol: lifePathPlanetEntry.totem,
@@ -1793,33 +1910,37 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       ]
     },
 
-    // 6B. BEDEN ALAN (DOĞUM MATRİSİ SINIR & KORUMA) KODU (1. Bölüm - Doğum Tarihinden Gelen Kod)
+    // 6B. DOĞUM MATRİSİ EKSİK ALANI (SINIR & ALAN KORUMA KODU)
     {
       id: 'body-field-code',
       isCoreSynchronicityCode: true,
-      title: 'Alan Koruma ("Alan Kapatan" Sınır) Kodu',
-      shortTitle: 'ALAN KORUMA KODU',
+      title: 'Doğum Matrisi Eksik Alanı (Sınır & Alan Koruma)',
+      shortTitle: 'MATRİS ALAN KODU',
       codeValue: `${birthMatrixFieldCode}`,
-      subLabel: `Doğum Matrisi Açık Alanı (Alan Kapatan: ${birthMatrixFieldCode})`,
+      subLabel: `Lo Shu / Pisagor Karesi İlk Eksik Basamağı: ${birthMatrixFieldCode}`,
       layer: 'body',
-      layerBadge: '1. Bölüm • Beden Haritası (Alan Kapatan) Kodu',
+      layerBadge: '1. Bölüm • Lo Shu / Pisagor Doğum Matrisi Sentezi',
       color: '#FACC15',
-      archetypeTitle: `Beden Alan Kodu ${birthMatrixFieldCode} — ${(AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).gateTitle}`,
-      summary: `Doğum tarihinizdeki (${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}) rakamlar 1–9 Pisagor Beden Matrisine yerleştirildiğinde ilk açık kalan sınır kapısı "${birthMatrixFieldCode}" frekansıdır ("Alan Kapatan" koruma şifreniz).`,
+      archetypeTitle: `Doğum Matrisi Eksik Alanı ${birthMatrixFieldCode} — ${(AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).gateTitle}`,
+      summary: `Doğum tarihinizdeki (${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}) rakamlar 1–9 Lo Shu / Pisagor Doğum Matrisine yerleştirildiğinde ilk eksik kalan basamak "${birthMatrixFieldCode}" frekansıdır. Modern numeroloji sentezinde bu basamak sınır çizme ve enerji koruma alanınız olarak okunur.`,
       calculationFormula:
         missingBirthDigits.length > 0
-          ? `Doğum tarihinizde bulunan rakamlar: [${Array.from(new Set(birthDigitsStr.split(''))).sort().join(', ')}]. 1'den 9'a kadar Pisagor karesinde bulunmayan (açık kalan) rakamlar: [${missingBirthDigits.join(', ')}]. İlk açık basamak olan ${birthMatrixFieldCode}, Beden Haritanızın Alan (Sınır ve Koruma) Kodudur.`
-          : `Doğum tarihinizde 1-9 arası tüm rakamlar bulunduğu için Gün+Ay (${day}+${month}) sınır toplamınız olan ${birthMatrixFieldCode} Beden Alan Kodunuzdur.`,
+          ? `Doğum tarihinizde bulunan rakamlar: [${Array.from(new Set(birthDigitsStr.split(''))).sort().join(', ')}]. 1'den 9'a kadar Lo Shu / Pisagor karesinde bulunmayan (eksik) rakamlar: [${missingBirthDigits.join(', ')}]. İlk eksik basamak olan ${birthMatrixFieldCode}, sınır ve alan koruma çalışma alanınızdır.`
+          : `Doğum tarihinizde 1–9 arası tüm rakamlar bulunduğu için Gün+Ay (${day}+${month}) indirgemesi olan ${birthMatrixFieldCode} sınır çalışma alanınızdır.`,
+      sourceOrigin: {
+        tradition: 'Modern Sentez',
+        citation: 'Lo Shu 3×3 Büyülü Kare & David A. Phillips (1992) Pisagor Doğum Matrisi Eksik Rakam Okuması — Modern Sınır/Alan Yorumu'
+      },
       higherSelfTrigger: {
-        clockCodes: [`0${birthMatrixFieldCode}:0${birthMatrixFieldCode}`, `${birthMatrixFieldCode}${birthMatrixFieldCode}:${birthMatrixFieldCode}${birthMatrixFieldCode}`, `${birthMatrixFieldCode}${birthMatrixFieldCode}${birthMatrixFieldCode}`],
+        clockCodes: getValidClockCodesForDigit(birthMatrixFieldCode),
         totemSymbol: (AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).totem,
         geometricSymbol: (AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).geometry,
         instantMessage: (AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).instantMessage
       },
       sections: [
         {
-          heading: '1. Beden Alan Kodu ("Alan Kapatan") Nedir?',
-          content: `Doğum tarihinizden gelen Beden Alan Kodu (${birthMatrixFieldCode}), fiziksel ve eterik bedeninizin dış dünyaya karşı en hassas sınır kapısını gösterir. ${(AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).leakageSymptom}`
+          heading: '1. Doğum Matrisi Eksik Alanı (Sınır & Alan Koruma) Nedir?',
+          content: `Lo Shu ve 20. yüzyıl Pisagor Doğum Matrisi (David A. Phillips) geleneğinde doğum tarihinde hiç bulunmayan rakamlar, kişinin bilinçli pratikle güçlendirmesi gereken gelişim alanlarını gösterir. İlk eksik basamağınız olan ${birthMatrixFieldCode} frekansı modern sınır analizinde dış dünyaya karşı en hassas alanınız olarak yorumlanır. ${(AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).leakageSymptom}`
         },
         {
           heading: '2. Günlük Hayatta Enerji Sızıntısı Belirtileri',
@@ -1845,6 +1966,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: bridgeEntry.title,
       summary: bridgeEntry.summary,
       calculationFormula: `| Yaşam Yolu Kodu (${lifePathSingle}) - İsim Kader Kodu (${reduceToSingle(destinyCode, false)}) | = ${bridgeCode}. Bu fark, Ruh Haritanız ile Beden Haritanızı birbirine kilitleyen anahtardır.`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Matthew O. Goodwin (1981) & Hans Decoz — Köprü Sayısı (Bridge Number: |Yaşam Yolu − Kader|)'
+      },
       higherSelfTrigger: {
         clockCodes: [`0${bridgeCode || 9}:0${bridgeCode || 9}`, `${bridgeCode || 9}${bridgeCode || 9}${bridgeCode || 9}`],
         totemSymbol: bridgeCode === 0 ? 'Ouroboros (Tam Birlik Halkası) & Ankh Anahtarı' : `${(SOUL_URGE_LIBRARY[bridgeCode] || SOUL_URGE_LIBRARY[1]).totem} (Köprü Muhafızı)`,
@@ -1876,6 +2001,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: `Hasat Arketipi: ${maturityEntry.title}`,
       summary: `Ruh Haritanız (İsim: ${destinyCode}) ile Beden Haritanızın (Yaşam Yolu: ${lifePathCode}) toplamından doğan ${maturityCode} kodu; özellikle 35–40 yaş sonrasında açığa çıkan nihai üstatlık ve miras frekansınızdır.`,
       calculationFormula: `Yaşam Yolu (${lifePathSingle}) + İsim Kader (${reduceToSingle(destinyCode, false)}) = ${maturityRaw} → ${maturityCode}.`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Matthew O. Goodwin (1981) — Olgunluk Sayısı (Maturity Number: Yaşam Yolu + İsim Kader)'
+      },
       higherSelfTrigger: {
         clockCodes: getClockCodesForNumber(maturityCode, maturitySingle).list,
         totemSymbol: maturityEntry.totem,
@@ -1906,12 +2035,16 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       color: '#EAB308',
       archetypeTitle: `Baskın Çakra Mıknatısı: ${dominantEntry.title}`,
       summary: `İsminizde en çok tekrar eden çakra frekansı ${dominantChakra} (${maxCount} harf) olduğu için, ruhunuzun geçmişten getirdiği en güçlü doğal mıknatıs ve yetenek merkezi burasıdır.`,
-      calculationFormula: `İsminizdeki tüm harfler 9 çakraya dağıtıldığında en yüksek yoğunluk ${maxCount} harf ile ${dominantChakra}. Çakrada toplanmaktadır.`,
+      calculationFormula: `İsminizdeki tüm harfler 1–9 Pisagor tablosuna dağıtıldığında en yüksek yoğunluk ${maxCount} harf ile ${dominantChakra} basamağında toplanmaktadır.`,
+      sourceOrigin: {
+        tradition: 'Modern Sentez',
+        citation: 'Pisagor Gizli Tutku Sayısı (Hidden Passion — Goodwin, 1981) + Çağdaş 9 Çakra Eşleştirmesi Sentezi'
+      },
       higherSelfTrigger: {
-        clockCodes: [`0${dominantChakra}:0${dominantChakra}`, `${dominantChakra}${dominantChakra}${dominantChakra}`],
+        clockCodes: getValidClockCodesForDigit(dominantChakra),
         totemSymbol: dominantEntry.totem,
         geometricSymbol: dominantEntry.geometry,
-        instantMessage: `${dominantChakra}${dominantChakra}${dominantChakra} gördüğünde: "En güçlü doğal silahın olan ${dominantChakra}. Çakra yeteneğini devreye sokma zamanı!"`
+        instantMessage: `${dominantChakra}${dominantChakra}${dominantChakra} gördüğünde: "En güçlü doğal yeteneğin olan ${dominantChakra}. merkez enerjisini devreye sokma zamanı!"`
       },
       sections: [
         {
@@ -1920,7 +2053,7 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
         },
         {
           heading: '2. Aşırı Yüklenme (Hiper-Çakra) Uyarısı',
-          content: `Bu merkez çok güçlü olduğu için hayat फेलsefesinde her şeyi bu çakranın gözlüğünden görme eğiliminiz vardır. Denge için dikkat etmeniz gereken gölge: ${dominantEntry.shadowTrap}`
+          content: `Bu merkez çok güçlü olduğu için hayat felsefesinde her şeyi bu çakranın gözlüğünden görme eğiliminiz vardır. Denge için dikkat etmeniz gereken gölge: ${dominantEntry.shadowTrap}`
         }
       ]
     },
@@ -1938,6 +2071,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: `Dış Vitrin: ${personaEntry.title}`,
       summary: `Hiç konuşmadan bir odaya girdiğinizde insanların auranızdan okuduğu ilk frekans ve dış dünyaya giydiğiniz koruyucu kıyafet "${personalityCode}" kodudur.`,
       calculationFormula: `İsminizdeki sessiz (ünsüz) harflerin toplamı ${rawPersonalitySum} → ${personalityCode} kodunu verir. Sessiz harfler dil, diş ve dudak sınırlarına çarparak oluştuğu için ruhun dış sınırını temsil eder.`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'L. Dow Balliett (1908), Matthew O. Goodwin (1981) — Sessiz Harf Dış Kişilik (Personality Number) Hesabı'
+      },
       higherSelfTrigger: {
         clockCodes: [`0${personalityCode}:0${personalityCode}`],
         totemSymbol: personaEntry.totem,
@@ -1975,7 +2112,11 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       color: '#6366F1',
       archetypeTitle: `${subconsciousSelfCode}/9 Bilinçaltı Dayanıklılık & İlk 3 Saniye Refleksi`,
       summary: `Ani bir şok, kriz veya beklenmedik bir olay karşısında bilinçaltınızın ilk 3 saniyede nasıl tepki verdiğini gösteren Pisagor kodudur (${subconsciousSelfCode}).`,
-      calculationFormula: `9 (Tam Çakra Matrisi) - ${missingChakras.length} (İsimdeki Eksik Çakra Sayısı) = ${subconsciousSelfCode}.`,
+      calculationFormula: `9 (Tam Matris) - ${missingChakras.length} (İsimdeki Eksik Sayı Adedi) = ${subconsciousSelfCode}.`,
+      sourceOrigin: {
+        tradition: '20. yy Batı Numerolojisi',
+        citation: 'Matthew O. Goodwin (1981) — Bilinçaltı Benlik (Subconscious Self = 9 − Eksik Sayı Adedi)'
+      },
       higherSelfTrigger: {
         clockCodes: [`0${subconsciousSelfCode}:0${subconsciousSelfCode}`, `09:0${subconsciousSelfCode}`],
         totemSymbol: (AURA_PROTECTION_LIBRARY[subconsciousSelfCode] || AURA_PROTECTION_LIBRARY[9]).totem,
@@ -2006,6 +2147,10 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       archetypeTitle: chaldeanEntry.title,
       summary: chaldeanEntry.meaning,
       calculationFormula: `Orijinal Babil/Kalde 1–8 ses titreşim tablosuna göre isminizin bileşik toplamı ${rawChaldeanSum} (${chaldeanCompoundNum}/${reduceToSingle(chaldeanCompoundNum, false)}) olarak hesaplanmıştır.`,
+      sourceOrigin: {
+        tradition: 'Erken 20. yy Klasik',
+        citation: 'Cheiro (William John Warner), Cheiro’s Book of Numbers (1926) — 1–8 Kalde Ses Tablosu & 10–52 Bileşik Arketipler'
+      },
       higherSelfTrigger: {
         clockCodes: [`${chaldeanCompoundNum}`, `0${reduceToSingle(chaldeanCompoundNum, false)}:0${reduceToSingle(chaldeanCompoundNum, false)}`, `${reduceToSingle(chaldeanCompoundNum, false)}${reduceToSingle(chaldeanCompoundNum, false)}${reduceToSingle(chaldeanCompoundNum, false)}`],
         totemSymbol: `${chaldeanEntry.symbolName} (Kalde Tablet Sembolü)`,
@@ -2041,7 +2186,11 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       color: '#14B8A6',
       archetypeTitle: `Saat ${cleanBirthTime} Portalı (${rawTimeDigitsSum}/${portalCode}) — ${chaldeanHourInfo.hourPlanet} Nöbeti`,
       summary: `Dünyaya ilk nefesinizi verdiğiniz ${cleanBirthTime} anı, Beden Haritanıza "${rawTimeDigitsSum}/${portalCode}" kapı şifresini ve Keldani gökyüzü nöbetçisi olarak "${chaldeanHourInfo.hourPlanet}" gezegenini mühürlemiştir.`,
-      calculationFormula: `Doğum Saati (${cleanBirthTime}) rakamları toplamı = ${rawTimeDigitsSum} → ${portalCode}. Keldani (Babil) Gezegen Saatleri tablosuna göre ${chaldeanHourInfo.dayRuler} gününün ${chaldeanHourInfo.sectLabel} içinde "${chaldeanHourInfo.hourPlanet}" saatinde doğdunuz.`,
+      calculationFormula: `Doğum Saati (${cleanBirthTime}) rakamları toplamı = ${rawTimeDigitsSum} → ${portalCode}. Gerçek astronomik gün doğumu (${chaldeanHourInfo.sunriseFormatted}) ve gün batımı (${chaldeanHourInfo.sunsetFormatted}) referansıyla (${chaldeanHourInfo.locationLabel}) hesaplanan Keldani Gezegen Saatleri tablosuna göre ${chaldeanHourInfo.dayRuler} gününün ${chaldeanHourInfo.sectLabel} içinde "${chaldeanHourInfo.hourPlanet}" saatinde doğdunuz.`,
+      sourceOrigin: {
+        tradition: 'Kadim Kaynak',
+        citation: 'Helenistik & Keldani Gezegen Saatleri (Hora Sistemi — Batlamyus, Vettius Valens, El-Biruni; astronomik gün doğumu/batımı) + Modern Doğum Saati İndirgemesi'
+      },
       higherSelfTrigger: {
         clockCodes: [cleanBirthTime, ...getClockCodesForNumber(portalCode, portalSingle).list],
         totemSymbol: `${chaldeanHourInfo.hourPlanet} Saat Muhafızı & ${portalSoulEntry.totem}`,
@@ -2069,6 +2218,7 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
 
   // ÜST BENLİK EŞZAMANLILIK SİNYALLERİ (Sadece 3 Gerçek Çekirdek Matrix Frekansı)
   const activeRuhDigit = birthEmbeddedRuhDigit;
+  const activeRuhEntry = SOUL_URGE_LIBRARY[activeRuhDigit] || SOUL_URGE_LIBRARY[1];
   const isNestedKarmic = primaryKarmicKey !== 'YOK';
   const karmicShadowText = {
     '19/1': 'bencillik, inatçılık, korku veya eylemsizlik',
@@ -2079,12 +2229,11 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
   const ruhClockStr =
     activeRuhDigit === 1
       ? '1 / 11:11 / 10:10'
-      : `${activeRuhDigit} / 0${activeRuhDigit}:0${activeRuhDigit} / ${activeRuhDigit}${activeRuhDigit}${activeRuhDigit}`;
-  const alanClockStr =
-    birthMatrixFieldCode === 2
-      ? '2 / 22:22 / 222'
-      : `${birthMatrixFieldCode} / 0${birthMatrixFieldCode}:0${birthMatrixFieldCode} / ${birthMatrixFieldCode}${birthMatrixFieldCode}${birthMatrixFieldCode}`;
-  const dogumClockStr = `${birthDaySingle} / ${birthDaySingle}:0${birthDaySingle} / ${birthDaySingle}${birthDaySingle}${birthDaySingle}`;
+      : `${activeRuhDigit} / ${getValidClockCodesForDigit(activeRuhDigit).join(' / ')}`;
+  const alanClockList = getValidClockCodesForDigit(birthMatrixFieldCode);
+  const alanPrimaryClock = birthMatrixFieldCode === 2 ? '22:22' : alanClockList[0];
+  const alanClockStr = `${birthMatrixFieldCode} / ${alanClockList.join(' / ')}`;
+  const dogumClockStr = `${birthDaySingle} / ${getValidClockCodesForDigit(birthDaySingle).join(' / ')}`;
 
   const synchronicitySignals: SynchronicitySignal[] = [
     // 1. SİNYAL: RUH KODU & GÖMÜLÜ KARMİK BORÇ KODU (ÇİFT YÖNLÜ UYANIŞ FREKANSI)
@@ -2093,41 +2242,41 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
       title: `${activeRuhDigit === 1 ? '11:11' : `0${activeRuhDigit}:0${activeRuhDigit}`} Çift Yönlü Uyanış Frekansı`,
       sourceCodeName: isNestedKarmic
         ? `Ruh Kodu: ${activeRuhDigit} • Gömülü Karmik Kod: ${primaryKarmicKey}`
-        : `Ruh / Benlik Kodu: ${activeRuhDigit}`,
+        : `Beden Öz Kodu: ${activeRuhDigit}`,
       layer: 'body',
       color: '#EAB308',
       symbolArchetype: karmicEntry.totemSymbol,
-      whenYouSeeIt: `Haritanızda Ruh Kodu: ${activeRuhDigit}${
-        isNestedKarmic ? ` ve bu kodun içine gömülü olan Karmik Borç Kodu: ${primaryKarmicKey}` : ''
+      whenYouSeeIt: `Haritanızda Beden Öz / Ruh Kodu: ${activeRuhDigit} (${activeRuhEntry.title})${
+        isNestedKarmic ? ` ve bu kodla ilişkili Karmik Borç Kodu: ${primaryKarmicKey}` : ''
       } bulunmaktadır. ${
         isNestedKarmic
-          ? `Ruh kodunuzun içinde karmik kilit çıkması (${primaryKarmicKey}), geçmiş yaşamlardan bu yana aynı sınavın tekrarlandığını ve eski davranış kalıplarına düşmemeniz gerektiğini gösterir. `
+          ? `Doğum veya isim toplamlarınızda karmik borç çıkması (${primaryKarmicKey}), bu alanda bilinçli farkındalık geliştirmeniz ve eski davranış kalıplarına düşmemeniz gerektiğini gösterir. `
           : ''
-      }Günlük hayatta ${activeRuhDigit} sayı dizilerini görmeniz iki anlam taşır: (1) Rehberlik olarak; zihinsel kaygıları bırakıp lider, bağımsız ve öncü ruhunuzu aktif ederek "akışta kalmanız" hatırlatılır. (2) Karmik uyarı olarak; geçmiş yaşam ezberlerinize (${karmicShadowText}) düşerek bu yaşamda yeni bir karma yaratmamanız gerektiği konusunda sert bir sistem alarmı verilir.`,
+      }Günlük hayatta ${activeRuhDigit} sayı dizilerini görmeniz iki anlam taşır: (1) Rehberlik olarak; "${activeRuhEntry.title}" özünüzü aktif ederek merkezde ve akışta kalmanız hatırlatılır. (2) Farkındalık uyarısı olarak; eski alışkanlık tepkilerinize (${karmicShadowText}) kapılmadan bilinçli seçim yapmanız konusunda bir hatırlatma niteliği taşır.`,
       actionStep: karmicEntry.sections[3]?.content || 'Kendi merkezinizde kalın; eski alışkanlık tepkisi yerine bilinçli iradeyle hareket edin.'
     },
 
-    // 2. SİNYAL: ALAN KORUMA KODU ("ALAN KAPATAN" SINIR FREKANSI)
+    // 2. SİNYAL: DOĞUM MATRİSİ EKSİK ALANI (SINIR & ALAN KORUMA FREKANSI)
     {
       code: alanClockStr,
-      title: `${birthMatrixFieldCode === 2 ? '22:22' : `0${birthMatrixFieldCode}:0${birthMatrixFieldCode}`} Koruma ve Sınır Frekansı (Alan Kapatan)`,
-      sourceCodeName: `Alan Kodu: ${birthMatrixFieldCode} (Alan Kapatan)`,
+      title: `${alanPrimaryClock} Koruma ve Sınır Frekansı (Doğum Matrisi Eksik Alanı)`,
+      sourceCodeName: `Matris Alan Kodu: ${birthMatrixFieldCode} (Lo Shu / Pisagor Sentezi)`,
       layer: 'body',
       color: '#38BDF8',
       symbolArchetype: (AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).totem,
-      whenYouSeeIt: `Alandaki koruma kodunuz ${birthMatrixFieldCode}'dir. Bu sayı sizin için "Alan Kapatan" (enerji alanını koruyan ve kapatan sınır) anlamına gelir. Günlük hayatta ${birthMatrixFieldCode} sayı dizilerini görmeniz; dışarıdan gelen negatif enerjilere karşı kendi alanınızı kapatmanız, sınırlarınızı net bir şekilde çizmeniz ve gereksiz enerji sızıntılarını engellemeniz gerektiği mesajını taşır.`,
+      whenYouSeeIt: `Lo Shu / Pisagor doğum matrisinizdeki ilk eksik basamak olan ${birthMatrixFieldCode} sayısı, modern sentezde sınır ve enerji koruma alanınızı temsil eder. Günlük hayatta ${birthMatrixFieldCode} sayı dizilerini görmeniz; dışarıdan gelen negatif etkilere karşı kişisel sınırlarınızı net çizmeniz ve gereksiz enerji sızıntılarını kapatmanız gerektiği hatırlatmasıdır.`,
       actionStep: (AURA_PROTECTION_LIBRARY[birthMatrixFieldCode] || AURA_PROTECTION_LIBRARY[2]).shieldingRitual
     },
 
     // 3. SİNYAL: DOĞUM KODU & GEZEGEN YÖNETİCİSİ FREKANSI
     {
       code: dogumClockStr,
-      title: `${birthDaySingle}:0${birthDaySingle} Sorumluluk ve ${lifePathPlanetEntry.planet.split(' ')[0]} Frekansı`,
+      title: `0${birthDaySingle}:0${birthDaySingle} Sorumluluk ve ${lifePathPlanetEntry.planet.split(' ')[0]} Frekansı`,
       sourceCodeName: `Doğum Kodu: ${birthDaySingle} • Gezegen Yöneticisi: ${lifePathPlanetEntry.planet.split(' ')[0]}`,
       layer: 'body',
       color: '#EF4444',
       symbolArchetype: lifePathPlanetEntry.totem,
-      whenYouSeeIt: `Doğum kodu yeteneğiniz ${birthDaySingle}'dir ve beden yöneticiniz ${lifePathPlanetEntry.planet.split(' ')[0]}'dür. Günlük hayatta ${birthDaySingle} görmek; Yüksek Benliğin size dünyevi sorumlulukları ertelememeyi, korkuların üstüne disiplinle gitmeyi ve ${lifePathPlanetEntry.planet.split(' ')[0]} dengesini korumanız gerektiğini hatırlatan uyarısıdır.`,
+      whenYouSeeIt: `Doğum günü yeteneğiniz ${birthDaySingle}'dir ve yaşam yolu yöneticiniz ${lifePathPlanetEntry.planet.split(' ')[0]}'dür. Günlük hayatta ${birthDaySingle} görmek; dünyevi sorumlulukları ertelememeyi, korkuların üstüne disiplinle gitmeyi ve ${lifePathPlanetEntry.planet.split(' ')[0]} dengesini korumanız gerektiğini hatırlatan bir semboldür.`,
       actionStep: lifePathPlanetEntry.synchronicityGuide
     }
   ];
@@ -2183,12 +2332,12 @@ export function analyzePersonalSymbolCodes(fullNameInput: string, birthDateInput
         : 'Dünyevi onay kaygısını bırakıp içsel sesini dinlediğinde dönüşür.'
     },
     {
-      category: '2. Alan & Çakra Kodu',
-      bodyMapCode: `${birthMatrixFieldCode} (Alan Kapatan)`,
-      bodyMapMeaning: 'Dış Negatifliğe Karşı Sınır & Koruma Kalkanı',
+      category: '2. Matris Alan & Çakra Kodu',
+      bodyMapCode: `${birthMatrixFieldCode} (Matris Eksik Alanı)`,
+      bodyMapMeaning: 'Lo Shu / Pisagor Karesi Sınır & Koruma Alanı',
       upperMapCode: `${auraProtectionCode} (${auraProtectionCode}. Çakra)`,
       upperMapMeaning: `${chakraLessonEntry.lessonTitle}`,
-      unlockCondition: `"${birthMatrixFieldCode}" koduyla hayır demeyi ve enerji alanını kapatmayı öğrendiğinde savunmadan "${auraProtectionCode}. Çakra" yaratımına geçilir.`
+      unlockCondition: `"${birthMatrixFieldCode}" koduyla hayır demeyi ve kişisel sınırlarınızı korumayı öğrendiğinizde savunmadan "${auraProtectionCode}. Çakra" yaratımına geçilir.`
     },
     {
       category: '3. Karmik Kilit ➡️ Köprü & Sembol',
