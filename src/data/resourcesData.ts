@@ -124,6 +124,14 @@ export const RESOURCES = [
     description: 'Rune sembollerinin derin ezoterik, tarihi ve kozmolojik arka planını, runik takvimleri ve ileri düzey okumaları içeren rehber kitap.',
     sort: 15
   },
+  {
+    title: 'Söylevler (Discourses) - Meher Baba',
+    type: 'book',
+    fileUrl: '',
+    level: 2,
+    description: 'Ego, Sanskara (zihinsel izlenimler), meditasyon, aşk ve gündelik yaşamda ruhsal tekâmül üzerine temel öğretiler.',
+    sort: 16
+  },
 
   // Seviye 3: Master (Ustalık)
   {
@@ -132,7 +140,7 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Antik Mısır ve Yunan inisiyasyonlarının temeli olan 7 Evrensel Hermetik Yasanın (Zihinsellik, Titreşim, Kutupluluk, Ritim vb.) anahtarı.',
-    sort: 16
+    sort: 17
   },
   {
     title: 'Altın Şafak (The Golden Dawn) - Israel Regardie',
@@ -140,7 +148,7 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Majikal törenler, inisiyasyon ritüelleri, İbrani alfabesinin sırları ve ileri düzey hermetik çalışmaların derlemesi.',
-    sort: 17
+    sort: 18
   },
   {
     title: 'Zohar (Görkem Kitabı) - Şimon Bar Yohay',
@@ -148,7 +156,7 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Tevrat\'ın gizemli ve ezoterik yorumlarını içeren, Kabala öğretisinin en kutsal, en derin ve anlaşılması en zor ana metni.',
-    sort: 18
+    sort: 19
   },
   {
     title: 'İnsan Tasarımı: Özünüzdeki İnsanı Keşfedin - Chetan Parkyn',
@@ -156,7 +164,7 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Vücut grafiğindeki 9 enerji merkezinin, kapıların ve kanalların pratik analizini sunan kapsamlı Türkçe Human Design rehberi.',
-    sort: 19
+    sort: 20
   },
   {
     title: 'İnsan Tasarımını Anlamak (Understanding Human Design) - Karen Curry',
@@ -164,7 +172,7 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Human Design sisteminin genetik şifreleri, tipleri ve otoriteleri nasıl etkilediğini anlamak için yazılmış temel ders kaynağı.',
-    sort: 20
+    sort: 21
   },
   {
     title: 'The Definitive Book of Human Design - Ra Uru Hu & Lynda Bunnell',
@@ -172,7 +180,7 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Sistemin kurucusu Ra Uru Hu tarafından yazılmış, Human Design öğretisinin en yetkin, eksiksiz ve yetkilendirilmiş resmi başvuru kaynağı.',
-    sort: 21
+    sort: 22
   },
   {
     title: 'Sefer Yetzirah (Oluşum Kitabı) - Antik Ezoterik Metin',
@@ -180,6 +188,30 @@ export const RESOURCES = [
     fileUrl: '',
     level: 3,
     description: 'Kabala kozmolojisinin temeli olan, 32 gizemli yolu (10 sefira ve 22 harf) açıklayan en eski ezoterik ve matematiksel metin.',
-    sort: 22
+    sort: 23
+  },
+  {
+    title: 'Tanrı Konuşur (God Speaks) - Meher Baba',
+    type: 'book',
+    fileUrl: '',
+    level: 3,
+    description: 'Yaratılışın amacı, bilincin evrimi, reenkarnasyon, 3 âlem (Kaba–İnce–Zihinsel), 7 Bilinç Katmanı ve Fenâ–Bekâ üzerine başyapıt.',
+    sort: 24
+  },
+  {
+    title: 'Hiçlik ve Her Şey (The Nothing and the Everything) - Meher Baba',
+    type: 'book',
+    fileUrl: '',
+    level: 3,
+    description: 'Sınırsız bilinç, ilahi düzen, gölge–ışık ve ileri seviye metafizik tefekkürler üzerine kapsamlı derleme.',
+    sort: 25
+  },
+  {
+    title: 'Bilgi Kitabı - Vedia Bülent Çorak',
+    type: 'book',
+    fileUrl: '',
+    level: 3,
+    description: 'Kozmik tekâmül, boyut katmanları, evrensel bilinç ve frekans geçişleri üzerine derlenmiş modern ezoterik kaynak.',
+    sort: 26
   }
 ];
