@@ -2,7 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { chatRooms, sessions } from '@/db/schema';
+import { chatRooms, sessions, systemAnnouncements } from '@/db/schema';
 import { getAuthPayload, readRefreshCookie } from '@/lib/auth/session';
 
 export async function resolveChatUserId(request: Request): Promise<string | null> {
@@ -178,6 +178,32 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
   },
 ];
 
+export interface SeedAnnouncement {
+  id: string;
+  title: string;
+  summary: string;
+  body: string;
+  icon: string;
+  isActive: boolean;
+}
+
+export const DEFAULT_SYSTEM_ANNOUNCEMENTS: SeedAnnouncement[] = [
+  {
+    id: 'engine-precision-2026-12',
+    title: 'Analiz Motoru Hassasiyet & Kaynak Şeffaflığı Güncellemesi',
+    summary:
+      'Üst Benlik Sembol Analizi ve Numeroloji motorlarımız gerçek astronomik verilere ve klasik kaynak standartlarına göre güncellendi.',
+    body: [
+      '7Layers hesaplama motorlarını klasik literatüre ve gerçek astronomik verilere tam uyumlu hale getirmek için güncelledik. Önceki sorgularınızla küçük farklılıklar görürseniz sebebi bu hassasiyet iyileştirmeleridir:',
+      '• Astronomik Keldani Doğum Saati: Doğum saati nöbetçi gezegeni artık sabit 06:00 varsayımı yerine, doğum tarihiniz ve şehrinizin gerçek gün doğumu ve gün batımı saatlerine göre 12 gündüz / 12 gece mevsimsel saatiyle hesaplanıyor.',
+      '• Klasik Pisagor Standardizasyonu: Karmik Borç (13/4, 14/5, 16/7, 19/1) ve Kişilik Üstat Sayıları (11, 22, 33) klasik Batı numerolojisinin standart kurallarına göre hizalandı; her kodun altında hesaplama formülü ve kaynak türü (Kadim Kaynak / 20. yy Klasik / Modern Sentez) açıkça gösteriliyor.',
+      '• Simülatör & Matris İyileştirmeleri: Doğum Matrisi Sınır Alanı (Lo Shu / Pisagor Karesi) terminolojisi netleştirildi, Yaşam Yolu / Kişisel Yıl hesaplama adımları ve Ek İsim Simülatörü skorlaması daha tutarlı hale getirildi.',
+    ].join('\n\n'),
+    icon: '✨',
+    isActive: true,
+  },
+];
+
 let isInitialized = false;
 
 export async function ensureChatReady(runCommunityEngine = true) {
@@ -266,6 +292,33 @@ export async function ensureChatReady(runCommunityEngine = true) {
       ON chat_notifications (recipient_user_id, is_read, created_at DESC);
     `);
 
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS system_announcements (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        summary TEXT NOT NULL,
+        body TEXT NOT NULL,
+        icon TEXT NOT NULL DEFAULT '✨',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+    `);
+
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS system_announcement_reads (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        announcement_id TEXT NOT NULL REFERENCES system_announcements(id) ON DELETE CASCADE,
+        user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        read_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (announcement_id, user_id)
+      );
+    `);
+
+    await db.execute(sql`
+      CREATE INDEX IF NOT EXISTS idx_system_announcement_reads_user
+      ON system_announcement_reads (user_id, announcement_id);
+    `);
+
     for (const room of DEFAULT_CHAT_ROOMS) {
       await db
         .insert(chatRooms)
@@ -280,6 +333,22 @@ export async function ensureChatReady(runCommunityEngine = true) {
             colorHex: room.colorHex,
             sortOrder: room.sortOrder,
             minLevel: room.minLevel,
+          },
+        });
+    }
+
+    for (const ann of DEFAULT_SYSTEM_ANNOUNCEMENTS) {
+      await db
+        .insert(systemAnnouncements)
+        .values(ann)
+        .onConflictDoUpdate({
+          target: systemAnnouncements.id,
+          set: {
+            title: ann.title,
+            summary: ann.summary,
+            body: ann.body,
+            icon: ann.icon,
+            isActive: ann.isActive,
           },
         });
     }

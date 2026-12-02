@@ -98,6 +98,46 @@ export default function EsotericCouncilChatPage() {
   const [nicknameInput, setNicknameInput] = useState<string>('');
   const [isSavingNickname, setIsSavingNickname] = useState<boolean>(false);
 
+  // Sistem Duyurusu (Okunmamış duyuru şeridi & modal)
+  const [unreadAnnouncement, setUnreadAnnouncement] = useState<{
+    id: string;
+    title: string;
+    summary: string;
+    body: string;
+    icon: string;
+  } | null>(null);
+  const [showAnnouncementModal, setShowAnnouncementModal] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/chat/notifications', { credentials: 'include', cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!active || !data?.success || !Array.isArray(data.announcements)) return;
+        const firstUnread = data.announcements.find((a: any) => !a.isRead);
+        if (firstUnread) setUnreadAnnouncement(firstUnread);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isLoggedIn]);
+
+  const markMeclisAnnouncementRead = async () => {
+    if (!unreadAnnouncement) return;
+    const annId = unreadAnnouncement.id;
+    setUnreadAnnouncement(null);
+    setShowAnnouncementModal(false);
+    if (isLoggedIn) {
+      fetch('/api/chat/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ action: 'mark_read', announcementId: annId }),
+      }).catch(() => {});
+    }
+  };
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const prevMsgCountRef = useRef<number>(0);
@@ -361,6 +401,101 @@ export default function EsotericCouncilChatPage() {
           </div>
         )}
       </div>
+
+      {/* Sistem Duyurusu Şeridi (Okunmamışsa görünür) */}
+      {unreadAnnouncement && (
+        <div className="mb-4 p-3.5 rounded-2xl bg-gradient-to-r from-[#D4AF37]/15 via-[#141728]/90 to-black/80 border border-[#D4AF37]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="text-lg shrink-0 mt-0.5">{unreadAnnouncement.icon || '✨'}</span>
+            <div className="min-w-0">
+              <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#D4AF37]">
+                7Layers Sistem Duyurusu
+              </div>
+              <div className="text-xs sm:text-sm font-bold text-white">
+                {unreadAnnouncement.title}
+              </div>
+              <p className="text-xs text-gray-300 mt-0.5 line-clamp-2">
+                {unreadAnnouncement.summary}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+            <button
+              type="button"
+              onClick={() => setShowAnnouncementModal(true)}
+              className="px-3.5 py-1.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black text-xs font-extrabold transition cursor-pointer"
+            >
+              Detayı Oku
+            </button>
+            <button
+              type="button"
+              onClick={markMeclisAnnouncementRead}
+              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              title="Okundu olarak kapat"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {showAnnouncementModal && unreadAnnouncement && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={markMeclisAnnouncementRead}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl bg-[#0D101B] border border-[#D4AF37]/40 shadow-2xl overflow-hidden"
+          >
+            <div className="px-6 py-4 border-b border-white/10 flex items-start justify-between gap-3 bg-gradient-to-r from-[#D4AF37]/15 via-transparent to-transparent">
+              <div>
+                <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#D4AF37]">
+                  ✨ 7Layers Sistem Duyurusu
+                </div>
+                <h3 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
+                  {unreadAnnouncement.title}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={markMeclisAnnouncementRead}
+                className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="px-6 py-5 max-h-[60vh] overflow-y-auto text-xs sm:text-sm text-gray-200 leading-relaxed whitespace-pre-line">
+              {unreadAnnouncement.body}
+            </div>
+            <div className="px-6 py-4 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href="/analysis/symbol-codes"
+                  onClick={markMeclisAnnouncementRead}
+                  className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold transition"
+                >
+                  Sembol Analizine Git
+                </Link>
+                <Link
+                  href="/analysis/numerology"
+                  onClick={markMeclisAnnouncementRead}
+                  className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-gray-200 text-xs font-bold transition"
+                >
+                  Numerolojiye Git
+                </Link>
+              </div>
+              <button
+                type="button"
+                onClick={markMeclisAnnouncementRead}
+                className="px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black text-xs font-extrabold transition cursor-pointer"
+              >
+                Anladım
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Feedback Banner */}
       {feedbackSuccess && (

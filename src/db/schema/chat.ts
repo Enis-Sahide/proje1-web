@@ -61,3 +61,26 @@ export const chatNotifications = pgTable('chat_notifications', {
   isRead: boolean('is_read').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// 7Layers Sistem Duyuruları (Web + Mobil Bildirim Zili & Meclis)
+export const systemAnnouncements = pgTable('system_announcements', {
+  id: text('id').primaryKey(), // slug: 'engine-precision-2026-12'
+  title: text('title').notNull(),
+  summary: text('summary').notNull(),
+  body: text('body').notNull(),
+  icon: text('icon').notNull().default('✨'),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Kullanıcı bazlı sistem duyurusu okundu kaydı (Web ↔ Mobil senkronize)
+export const systemAnnouncementReads = pgTable('system_announcement_reads', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  announcementId: text('announcement_id')
+    .notNull()
+    .references(() => systemAnnouncements.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  readAt: timestamp('read_at', { withTimezone: true }).notNull().defaultNow(),
+});

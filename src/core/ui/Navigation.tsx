@@ -11,6 +11,10 @@ import { openPwaInstallModal } from '@/components/InstallPwaPrompt';
 
 interface ChatNotificationItem {
   id: string;
+  type?: 'announcement' | 'chat_reply';
+  announcementId?: string;
+  title?: string;
+  body?: string;
   roomId: string;
   roomTitle: string;
   roomIcon: string;
@@ -52,7 +56,9 @@ export default function Navigation() {
   const [notifications, setNotifications] = useState<ChatNotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [liveToast, setLiveToast] = useState<ChatNotificationItem | null>(null);
+  const [activeAnnouncement, setActiveAnnouncement] = useState<ChatNotificationItem | null>(null);
   const seenNotifIdsRef = useRef<Set<string>>(new Set());
+  const unreadReplyCount = notifications.filter((n) => !n.isRead && n.type !== 'announcement').length;
   const initialFetchDoneRef = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
@@ -128,6 +134,7 @@ export default function Navigation() {
   const handleNotificationClick = async (notif: ChatNotificationItem) => {
     setNotifOpen(false);
     setLiveToast(null);
+    const isAnnouncement = notif.type === 'announcement';
     if (!notif.isRead) {
       setNotifications((prev) => prev.map((n) => (n.id === notif.id ? { ...n, isRead: true } : n)));
       setUnreadCount((prev) => Math.max(0, prev - 1));
@@ -135,11 +142,19 @@ export default function Navigation() {
         await fetch('/api/chat/notifications', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'mark_read', notificationId: notif.id }),
+          body: JSON.stringify(
+            isAnnouncement
+              ? { action: 'mark_read', announcementId: notif.announcementId || notif.messageId }
+              : { action: 'mark_read', notificationId: notif.id }
+          ),
         });
       } catch {
         // ignore
       }
+    }
+    if (isAnnouncement) {
+      setActiveAnnouncement({ ...notif, isRead: true });
+      return;
     }
     router.push(`/meclis?room=${encodeURIComponent(notif.roomId)}`);
   };
@@ -309,9 +324,9 @@ export default function Navigation() {
                   }`}
                 >
                   <span>{link.name}</span>
-                  {link.href === '/meclis' && unreadCount > 0 && (
+                  {link.href === '/meclis' && unreadReplyCount > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-black text-[9px] font-extrabold leading-tight">
-                      {unreadCount}
+                      {unreadReplyCount}
                     </span>
                   )}
                 </Link>
@@ -326,7 +341,7 @@ export default function Navigation() {
                   <button
                     onClick={() => setNotifOpen((prev) => !prev)}
                     className="relative w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-mystic-primary transition-colors"
-                    title="Meclis Yanıt Bildirimleri"
+                    title="Bildirimler & Duyurular"
                   >
                     <Bell size={14} />
                     {unreadCount > 0 && (
@@ -382,7 +397,7 @@ export default function Navigation() {
                 <div className="flex items-center gap-2">
                   <Bell size={14} className="text-amber-400" />
                   <span className="text-xs font-bold uppercase tracking-wider text-white">
-                    Meclis Yanıtları
+                    Bildirimler & Duyurular
                   </span>
                   {unreadCount > 0 && (
                     <span className="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[10px] font-bold">
@@ -404,36 +419,39 @@ export default function Navigation() {
               <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
                 {notifications.length === 0 ? (
                   <div className="py-8 px-4 text-center text-xs text-white/40">
-                    Henüz mesajlarınıza gelen bir yanıt bildirimi bulunmuyor.
+                    Henüz yeni bir duyuru veya yanıt bildirimi bulunmuyor.
                   </div>
                 ) : (
-                  notifications.map((n) => (
-                    <button
-                      key={n.id}
-                      onClick={() => handleNotificationClick(n)}
-                      className={`w-full text-left px-4 py-3 transition-colors hover:bg-white/5 flex items-start gap-3 ${
-                        !n.isRead ? 'bg-amber-500/[0.07]' : ''
-                      }`}
-                    >
-                      <span className="text-lg shrink-0 mt-0.5">{n.roomIcon || '🏛️'}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold text-amber-300 truncate">
-                            @{n.senderName} yanıtladı
+                  notifications.map((n) => {
+                    const isAnn = n.type === 'announcement';
+                    return (
+                      <button
+                        key={n.id}
+                        onClick={() => handleNotificationClick(n)}
+                        className={`w-full text-left px-4 py-3 transition-colors hover:bg-white/5 flex items-start gap-3 ${
+                          !n.isRead ? 'bg-amber-500/[0.08]' : ''
+                        }`}
+                      >
+                        <span className="text-lg shrink-0 mt-0.5">{n.roomIcon || (isAnn ? '✨' : '🏛️')}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className={`text-[11px] font-bold truncate ${isAnn ? 'text-[#D4AF37]' : 'text-amber-300'}`}>
+                              {isAnn ? (n.title || '7Layers Duyuru') : `@${n.senderName} yanıtladı`}
+                            </span>
+                            {!n.isRead && (
+                              <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                            )}
+                          </div>
+                          <p className="text-xs text-white/85 line-clamp-2 mt-0.5">
+                            {isAnn ? n.messagePreview : <>&ldquo;{n.messagePreview}&rdquo;</>}
+                          </p>
+                          <span className="text-[10px] text-white/45 mt-1 block">
+                            {isAnn ? '7Layers Sistem Duyurusu • Detayı Oku →' : n.roomTitle}
                           </span>
-                          {!n.isRead && (
-                            <span className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
-                          )}
                         </div>
-                        <p className="text-xs text-white/85 line-clamp-2 mt-0.5">
-                          &ldquo;{n.messagePreview}&rdquo;
-                        </p>
-                        <span className="text-[10px] text-white/40 mt-1 block">
-                          {n.roomTitle}
-                        </span>
-                      </div>
-                    </button>
-                  ))
+                      </button>
+                    );
+                  })
                 )}
               </div>
             </motion.div>
@@ -476,6 +494,81 @@ export default function Navigation() {
             >
               <X size={14} />
             </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* System Announcement Detail Modal */}
+      <AnimatePresence>
+        {activeAnnouncement && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+            onClick={() => setActiveAnnouncement(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg rounded-3xl bg-[#0D101B] border border-[#D4AF37]/40 shadow-[0_20px_60px_rgba(0,0,0,0.85)] overflow-hidden"
+            >
+              <div className="px-6 py-4 border-b border-white/10 flex items-start justify-between gap-3 bg-gradient-to-r from-[#D4AF37]/15 via-transparent to-transparent">
+                <div className="space-y-1">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-[#D4AF37]">
+                    <Sparkles size={12} />
+                    7Layers Sistem Duyurusu
+                  </span>
+                  <h3 className="text-base sm:text-lg font-extrabold text-white leading-snug">
+                    {activeAnnouncement.title || activeAnnouncement.roomTitle}
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setActiveAnnouncement(null)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              <div className="px-6 py-5 max-h-[60vh] overflow-y-auto space-y-3 text-xs sm:text-sm text-gray-200 leading-relaxed whitespace-pre-line">
+                {activeAnnouncement.body || activeAnnouncement.messagePreview}
+              </div>
+
+              <div className="px-6 py-4 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveAnnouncement(null);
+                      router.push('/analysis/symbol-codes');
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold transition cursor-pointer"
+                  >
+                    Sembol Analizine Git
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveAnnouncement(null);
+                      router.push('/analysis/numerology');
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-gray-200 text-xs font-bold transition cursor-pointer"
+                  >
+                    Numerolojiye Git
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveAnnouncement(null)}
+                  className="px-4 py-2 rounded-xl bg-[#D4AF37] hover:bg-[#E5C158] text-black text-xs font-extrabold transition cursor-pointer"
+                >
+                  Anladım
+                </button>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -633,9 +726,9 @@ export default function Navigation() {
                       }`}
                     >
                       <span>{link.name}</span>
-                      {link.href === '/meclis' && unreadCount > 0 && (
+                      {link.href === '/meclis' && unreadReplyCount > 0 && (
                         <span className="px-2 py-0.5 rounded-full bg-amber-500 text-black text-xs font-extrabold">
-                          {unreadCount} Yanıt
+                          {unreadReplyCount} Yanıt
                         </span>
                       )}
                     </Link>
