@@ -7,6 +7,8 @@ import { schedulePersonaReplyIfApplicable } from '@/lib/chat/communitySeed';
 import {
   ensureChatReady,
   formatSafeDisplayName,
+  getChatRoleLevel,
+  MIN_LEVEL_LABELS,
   resolveChatUserId,
   ROLE_TITLES,
   sendExpoPushNotification,
@@ -23,6 +25,31 @@ export async function GET(request: Request) {
     const roomId = searchParams.get('roomId') || 'genel-meydan';
 
     const currentUserId = await resolveChatUserId(request);
+
+    // Seviye korumalı loca odası kontrolü
+    const [roomMeta] = await db.select().from(chatRooms).where(eq(chatRooms.id, roomId));
+    const minLevel = Number(roomMeta?.minLevel) || 0;
+    if (minLevel > 0) {
+      let userLevel = 0;
+      if (currentUserId) {
+        const acc = await getAccount(currentUserId);
+        userLevel = getChatRoleLevel(acc?.role);
+      }
+      if (userLevel < minLevel) {
+        const reqLabel = MIN_LEVEL_LABELS[minLevel] || `${minLevel}. Derece`;
+        return json(
+          {
+            success: false,
+            locked: true,
+            minLevel,
+            requiredLevelLabel: reqLabel,
+            error: `Bu özel loca yalnızca ${reqLabel} ve üzeri yolculara açıktır.`,
+            messages: [],
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     const rows = await db
       .select({
@@ -99,10 +126,15 @@ export async function POST(request: Request) {
     const rawContent = typeof body.content === 'string' ? body.content : '';
     const replyToId = typeof body.replyToId === 'string' && body.replyToId.length > 10 ? body.replyToId : null;
 
-    // Check room exists
+    // Check room exists & level access
     const [room] = await db.select().from(chatRooms).where(eq(chatRooms.id, roomId));
     if (!room) {
       return errorJson('Geçersiz sohbet odası.', 404);
+    }
+    const minLevel = Number(room.minLevel) || 0;
+    if (minLevel > 0 && getChatRoleLevel(account.role) < minLevel) {
+      const reqLabel = MIN_LEVEL_LABELS[minLevel] || `${minLevel}. Derece`;
+      return errorJson(`Bu özel locaya mesaj yazabilmek için en az ${reqLabel} derecesine ulaşmalısınız.`, 403);
     }
 
     // Check if user is muted

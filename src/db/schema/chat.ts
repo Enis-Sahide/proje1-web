@@ -10,6 +10,7 @@ export const chatRooms = pgTable('chat_rooms', {
   icon: text('icon').notNull(), // emoji / sembol
   colorHex: text('color_hex').notNull().default('#D4AF37'),
   sortOrder: integer('sort_order').notNull().default(0),
+  minLevel: integer('min_level').notNull().default(0),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

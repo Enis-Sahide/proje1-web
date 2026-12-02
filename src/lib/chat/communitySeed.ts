@@ -44,6 +44,9 @@ const ROOM_PERSONA_KEYS: Record<string, string[]> = {
   'numeroloji': ['emre', 'aurora', 'nil', 'zeynep', 'burak'],
   'tarot-rune': ['ogham', 'hermes', 'leyla', 'asli', 'kaan'],
   'cakra-sifa': ['aurora', 'asli', 'derin', 'nil', 'sinan'],
+  'loca-ciraklik': ['elif', 'asli', 'mert', 'kaan', 'aurora'],
+  'loca-kalfalik': ['derin', 'kuzey', 'leyla', 'defne', 'cem'],
+  'loca-ustalik': ['hermes', 'sefirot', 'ogham', 'emre'],
 };
 
 interface SeedDialogueItem {
@@ -344,6 +347,78 @@ export const ROOM_SEED_DIALOGUES: Record<string, SeedDialogueItem[]> = {
       minsAgo: 16,
     },
   ],
+
+  'loca-ciraklik': [
+    {
+      personaKey: 'aurora',
+      content: '1. Derece Okuma Meclisi’ne hoş geldiniz. Bu hafta Seviye 1 kitaplarımızdan Barbara Ann Brennan’ın "Işığın Elleri" (Hands of Light) ve C.W. Leadbeater’ın "Çakralar" eserindeki eterik beden katmanlarını tefekkür ediyoruz. Aura katmanlarındaki değişimi günlük hayatta nasıl gözlemliyorsunuz?',
+      minsAgo: 310,
+    },
+    {
+      personaKey: 'elif',
+      content: 'Barbara Brennan’ın enerji alanındaki savunma blokajlarını anlattığı bölümü okurken Louise L. Hay’in "Düşünce Gücüyle Tedavi" kitabındaki duygusal kök inançlarla nasıl birebir örtüştüğünü fark ettim; zihinsel kalıp çözülmeden aura katmanı da yumuşamıyor.',
+      replyToIndex: 0,
+      minsAgo: 245,
+    },
+    {
+      personaKey: 'mert',
+      content: 'Ben de "Sarı İmparator’un İçsel Tıp Klasiği" (Huangdi Neijing) ve 1. Derece Akupunktur meridyenleri dersini birlikte okudum. Gece 01:00–03:00 Karaciğer meridyeni saatinde uyanma sebebimin bastırılmış öfke ve stres olduğunu görünce uyku düzenimi hemen değiştirdim.',
+      minsAgo: 175,
+    },
+    {
+      personaKey: 'asli',
+      content: 'Çıraklık derecesinde Hermetizm’deki 7 Evrensel Yasa ve Tasavvuf’taki Nefsin 7 Mertebesi derslerini temel çakra bilgisiyle birleştirince bütün tablo netleşiyor; önce köklenmek ve bedeni (Tuz) dengelemek gerçekten her şeyin temeli.',
+      minsAgo: 64,
+    },
+  ],
+
+  'loca-kalfalik': [
+    {
+      personaKey: 'derin',
+      content: '2. Derece Kalfalık Locası’na selamlar. Seviye 2 kaynaklarımızdan Dion Fortune’un "Mistik Kabala" eserinde Tiferet (Kalp) küresinin nasıl hem denge hem fedakârlık merkezi olduğu çok çarpıcı anlatılmış. Okuyanlar hangi Sefira bölümünde en çok duraksadı?',
+      minsAgo: 300,
+    },
+    {
+      personaKey: 'leyla',
+      content: 'Dion Fortune’un Gevurah (Sınır/Disiplin) ve Hesed (Merhamet/Genişleme) sütunları arasındaki dengeyi anlattığı bölüm bana 2. Derece Tasavvuf dersindeki Celâl–Cemâl dengesini ve İbn Arabî’nin Âlem-i Misâl kavramını hatırlattı.',
+      replyToIndex: 0,
+      minsAgo: 230,
+    },
+    {
+      personaKey: 'kuzey',
+      content: 'Alice A. Bailey’nin "Esoteric Astrology" kitabındaki ezoterik gezegen yöneticilerini kendi haritamda inceledim; dışsal (kişilik) yönetici ile ruhsal yöneticinin farkı Kalfalık seviyesinde harita okumayı tamamen değiştiriyor.',
+      minsAgo: 150,
+    },
+    {
+      personaKey: 'cem',
+      content: 'Meher Baba’nın "Söylevler" (Discourses) kitabındaki Sanskara (zihinsel izlenim) bölümü de Kalfalık derecesindeki Magnum Opus (Nigredo–Albedo) ve Human Design koşullanma çözümlemeleriyle muazzam bir köprü kuruyor.',
+      minsAgo: 52,
+    },
+  ],
+
+  'loca-ustalik': [
+    {
+      personaKey: 'hermes',
+      content: '3. Derece Üstatlık Locası’nda yüksek tefekküre hoş geldiniz. Bu oturumda "Kybalion", "Zohar", "Sefer Yetzirah" ve Meher Baba’nın "Tanrı Konuşur" (God Speaks) eserindeki 7 Bilinç Katmanı sentezini konuşuyoruz. Zirve kaynaklar size hangi ortak yasayı fısıldadı?',
+      minsAgo: 295,
+    },
+    {
+      personaKey: 'sefirot',
+      content: 'Sefer Yetzirah’taki 32 bilgelik yolu ile Meher Baba’nın "Tanrı Konuşur" kitabındaki Kaba–İnce–Zihinsel âlemler ve Fenâ–Bekâ ayrımı yan yana konduğunda, Doğu ve Batı ezoterizminin aynı dikey merdiveni anlattığı açıkça görülüyor.',
+      replyToIndex: 0,
+      minsAgo: 220,
+    },
+    {
+      personaKey: 'ogham',
+      content: 'Israel Regardie’nin "Altın Şafak" (The Golden Dawn) derlemesindeki Orta Sütun pratiği ile 3. Derece Tasavvuf’taki Letâif-i Seb’a merkezlerini karşılaştırdım; ikisi de dikey eksende kalp merkezini sabitlemeden üst merkezlere sıçramamayı tembihliyor.',
+      minsAgo: 140,
+    },
+    {
+      personaKey: 'emre',
+      content: 'Vedia Bülent Çorak’ın "Bilgi Kitabı"ndaki boyutsal frekans geçişleri ve Ra Uru Hu’nun "The Definitive Book of Human Design" eserindeki mekanik bilinç farkındalığı, Üstatlık seviyesinde bilgiyi gündelik İhsan ve sükûnete indirme sorumluluğunu hatırlatıyor.',
+      minsAgo: 46,
+    },
+  ],
 };
 
 // Eski mesajları silmeden odalarda zaman içinde akmaya devam eden karşılıklı diyalog çiftleri
@@ -586,6 +661,69 @@ const ONGOING_DIALOGUE_CHAINS: Record<string, OngoingDialogueChain[]> = {
       openerText: 'Schumann Rezonansında beyaz patlamaların olduğu günlerde baş ağrısı ve kulak çınlaması yaşayan var mı? Bol su içip 432 Hz dinlemek bana çok iyi geldi.',
       responderKey: 'aurora',
       responderText: 'Yerkürenin elektromanyetik alanı yükseldiğinde beyin dalgalarımız da o frekansa uyumlanmaya çalışıyor Zeynep; tuzlu ılık duş ve çıplak ayakla topraklanma semptomları hemen hafifletir.',
+    },
+  ],
+
+  'loca-ciraklik': [
+    {
+      openerKey: 'elif',
+      openerText: 'C.W. Leadbeater’ın "Çakralar" kitabında çakraların sadece enerji noktası değil, bilinç organı olarak anlatılması bakış açımı çok derinleştirdi. 1. Derece dersleriyle birlikte okuyan var mı?',
+      responderKey: 'aurora',
+      responderText: 'Kesinlikle Elif; Leadbeater’ın eterik ağ vurgusunu 1. Derece Aura Koruma ve nefes pratikleriyle birleştirdiğinde teorik bilgi doğrudan bedensel farkındalığa dönüşüyor.',
+    },
+    {
+      openerKey: 'kaan',
+      openerText: 'Louise L. Hay’in "Düşünce Gücüyle Tedavi" kitabını 7Layers’daki Duygusal Hastalıklar kütüphanesiyle karşılaştırarak okuyorum; tekrar eden bedensel sinyallerin ardındaki zihinsel kalıpları yakalamak çok şifalı.',
+      responderKey: 'asli',
+      responderText: 'Bedenin her sinyali aslında bastırılmış bir duygunun yardım çağrısıdır SimyaAynası; yargılamadan dinleyip yeni düşünce modelini nefesle mühürlemek en güçlü Çıraklık pratiği.',
+    },
+    {
+      openerKey: 'mert',
+      openerText: 'Ted J. Kaptchuk’un "The Web That Has No Weaver" eserindeki Yin-Yang dengesi bana 1. Derece Hermetizm’deki Kutupluluk ve Ritim yasalarını birebir hatırlattı.',
+      responderKey: 'aurora',
+      responderText: 'Kadim Çin tıbbı ile Hermetik yasalar aynı doğa ritmini anlatır Mert; ikisinde de sağlık katı bir sabitlik değil, dinamik bir denge halidir.',
+    },
+  ],
+
+  'loca-kalfalik': [
+    {
+      openerKey: 'derin',
+      openerText: 'Robert Lawlor’un "Kutsal Geometri" kitabındaki Altın Oran (Phi) ve Vesica Piscis bölümlerini tefekkür ederken doğadaki hiçbir sarmalın tesadüf olmadığını yeniden hissettim.',
+      responderKey: 'leyla',
+      responderText: 'Özellikle Yaşam Çiçeği oranlarının Hayat Ağacı küreleriyle (Dion Fortune — Mistik Kabala) üst üste oturması Kalfalık seviyesinde hem zihni hem kalbi hizalıyor Derin.',
+    },
+    {
+      openerKey: 'kuzey',
+      openerText: 'Edred Thorsson’un "Futhark" ve "Runelore" kitaplarında 24 runenin 3 Aett döngüsü üzerinden bir inisiyasyon merdiveni olarak anlatılması, 2. Derece Magnum Opus aşamalarıyla çok benziyor.',
+      responderKey: 'defne',
+      responderText: 'Evet KuzeyDüğümü; 1. Aett madde ve kaynak (Tuz), 2. Aett arınma ve sınav (Nigredo–Albedo), 3. Aett ise ruhsal bütünleşme (Rubedo) ritmini taşıyor.',
+    },
+    {
+      openerKey: 'cem',
+      openerText: 'Meher Baba’nın "Söylevler" kitabında "ego, birikmiş izlenimlerin (Sanskara) toplamıdır; onunla savaşmak değil onu farkındalıkla eritmek gerekir" sözü üzerine düşünen var mı?',
+      responderKey: 'derin',
+      responderText: 'Çok derin bir nokta Projektör4_6; ego ile sertçe savaşmak yeni bir ego (manevi kibir) üretiyor. Kalfalık derslerindeki Albedo ve İbn Arabî’nin gözlem bilinci de tam bunu öğretiyor.',
+    },
+  ],
+
+  'loca-ustalik': [
+    {
+      openerKey: 'hermes',
+      openerText: 'Meher Baba’nın "Tanrı Konuşur" (God Speaks) eserindeki 4. Bilinç Katmanı uyarısı çok çarpıcı: muazzam enerji ve güçlerin açıldığı bu eşikte ego düşüş riski en yüksektir. 3. Derece’deki "Manevi Şişkinlikten Korunma" dersiyle doğrudan örtüşüyor.',
+      responderKey: 'sefirot',
+      responderText: 'Tam isabet HermesYolcusu; Zohar’da da "Klipot" (kabuklar) tuzağı aynı eşikte çıkar. Gerçek Üstatlık olağanüstü güç gösterisi değil, Bekâ makamında sade bir İhsan ve sükûnet halidir.',
+    },
+    {
+      openerKey: 'emre',
+      openerText: 'Ra Uru Hu’nun "The Definitive Book of Human Design" eserini Kybalion’un Neden–Sonuç ve Ritim yasalarıyla birlikte okuduğumda, otoriteyi beklemenin aslında evrensel ritmi nötralize etmek olduğunu fark ettim.',
+      responderKey: 'hermes',
+      responderText: 'Zihinsel zorlama (Cüz’î akıl) direnç yaratır Pisagor9; kendi mekaniğini ve evrensel yasayı birleştiren yolcu akışla çatışmadan eser üretir.',
+    },
+    {
+      openerKey: 'ogham',
+      openerText: 'Vedia Bülent Çorak’ın "Bilgi Kitabı" ve Meher Baba’nın "Hiçlik ve Her Şey" eserlerindeki boyutsal bilinç genişlemesi temalarını okurken, tüm bu yüksek kavramların günlük hayattaki nezaket ve sorumlulukla (Tuz / Malkuth) dengelenmesi gerektiğini bir kez daha gördüm.',
+      responderKey: 'sefirot',
+      responderText: 'Zümrüt Tablet’in altın kuralı da budur OghamBilgesi: "Göğe yükselir ve yeniden yeryüzüne iner." Yere basmayan hiçbir yüksek bilgi kalıcı şifa vermez.',
     },
   ],
 };
@@ -1507,6 +1645,21 @@ export function generateContextualPersonaReply(
       `Nefes çalışmalarıyla Solfeggio frekanslarını birleştirmek otonom sinir sistemini ve çakra akışını çok hızlı dengeliyor ${firstName}.`,
       `Schumann Rezonansının yükseldiği günlerde su tüketimini artırmak ve kök-kalp çakra dengesine odaklanmak bedeni çok rahatlatıyor ${firstName}, şifa olsun.`,
       `Ses frekansları ve bilinçli nefes hücresel düzeyde rezonans yaratıyor ${firstName}; günde 10 dakika bile düzenli uygulamak enerji bedenini berraklaştırır.`,
+    ],
+    'loca-ciraklik': [
+      `1. Derece Çıraklık Locası’nda temel odak bedeni, çakraları ve günlük farkındalığı sağlamlaştırmak ${firstName}; Leadbeater’ın Çakralar ve Brennan’ın Işığın Elleri eserlerini derslerle paralel okumak çok berrak bir zemin kuruyor.`,
+      `Louise Hay’in zihinsel kalıp yaklaşımı ile Huangdi Neijing’deki meridyen dengesini kendi günlük gözlemlerinle birleştirdiğinde Çıraklık derecesinin özü hemen açılıyor ${firstName}.`,
+      `Çok değerli bir tefekkür ${firstName}; 1. Derece kaynaklarını acele etmeden, not alarak ve bedensel pratiklerle sindirerek ilerlemek üst derecelere en sağlam köprüyü kurar.`,
+    ],
+    'loca-kalfalik': [
+      `2. Derece Kalfalık Locası’nda artık tek tek sembollerin ötesine geçip sistemler arası bağları kuruyoruz ${firstName}; Dion Fortune’un Mistik Kabala’sı, Robert Lawlor’un Kutsal Geometri’si ve Meher Baba’nın Söylevler’i bu köprüyü harika besliyor.`,
+      `Alice Bailey’nin Ezoterik Astroloji yaklaşımı ile Edred Thorsson’un Runelore derinliğini 2. Derece Magnum Opus ve İbn Arabî dersleriyle birlikte tefekkür etmek çok güçlü içgörüler açıyor ${firstName}.`,
+      `Harika bir Kalfalık gözlemi ${firstName}; burada asıl simya okuduğumuz kitapları zihinsel bilgi (Episteme) olarak bırakmayıp günlük duygu ve karar dönüşümüne (Gnosis) çevirmek.`,
+    ],
+    'loca-ustalik': [
+      `3. Derece Üstatlık Locası’nda Kybalion, Zohar, Sefer Yetzirah, Altın Şafak, Meher Baba’nın Tanrı Konuşur eseri ve Bilgi Kitabı gibi zirve kaynakların ortak eksenini tefekkür ediyoruz ${firstName}.`,
+      `Üstatlık seviyesinde en derin okuma, farklı geleneklerin (Kabala, Hermetizm, Tasavvuf, Human Design ve 7 Bilinç Katmanı) aynı tek hakikati nasıl farklı dillerde anlattığını görüp bunu sade bir İhsan ahlakıyla yaşamaktır ${firstName}.`,
+      `Çok berrak bir Üstatlık tefekkürü ${firstName}; yüksek metafizik kaynakları okurken daima Zümrüt Tablet’in "göğe yükselip yeryüzüne inme" ve Bekâ dengesini merkezde tutmak en sağlam pusuladır.`,
     ],
   };
 

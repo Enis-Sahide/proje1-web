@@ -28,6 +28,9 @@ interface ChatRoom {
   icon: string;
   colorHex: string;
   sortOrder: number;
+  minLevel?: number;
+  requiredLevelLabel?: string | null;
+  isLocked?: boolean;
   messageCount: number;
 }
 
@@ -78,6 +81,11 @@ export default function EsotericCouncilChatPage() {
 
   const [isLoadingRooms, setIsLoadingRooms] = useState<boolean>(true);
   const [isLoadingMessages, setIsLoadingMessages] = useState<boolean>(true);
+  const [lockedRoomInfo, setLockedRoomInfo] = useState<{
+    minLevel: number;
+    requiredLevelLabel: string;
+    message: string;
+  } | null>(null);
   const [isSending, setIsSending] = useState<boolean>(false);
 
   const [inputText, setInputText] = useState<string>('');
@@ -128,6 +136,16 @@ export default function EsotericCouncilChatPage() {
           credentials: 'include',
         });
         const data = await res.json();
+        if (res.status === 403 || data?.locked) {
+          setMessages([]);
+          setLockedRoomInfo({
+            minLevel: Number(data?.minLevel) || 1,
+            requiredLevelLabel: data?.requiredLevelLabel || 'İleri Derece',
+            message: data?.error || 'Bu özel loca yalnızca ilgili dereceye ulaşmış yolculara açıktır.',
+          });
+          return;
+        }
+        setLockedRoomInfo(null);
         if (data?.success && Array.isArray(data.messages)) {
           setMessages(data.messages);
           if (!silent || data.messages.length > prevMsgCountRef.current) {
@@ -408,15 +426,22 @@ export default function EsotericCouncilChatPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <h3
-                            className={`text-sm font-bold truncate ${
+                            className={`text-sm font-bold truncate flex items-center gap-1.5 ${
                               isActive ? 'text-amber-300' : 'text-white'
                             }`}
                           >
-                            {room.title}
+                            {room.isLocked && <Lock size={12} className="text-amber-400 shrink-0" />}
+                            <span className="truncate">{room.title}</span>
                           </h3>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-400 shrink-0">
-                            {room.messageCount || 0}
-                          </span>
+                          {room.isLocked ? (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold shrink-0">
+                              {room.minLevel}. Der.
+                            </span>
+                          ) : (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-gray-400 shrink-0">
+                              {room.messageCount || 0}
+                            </span>
+                          )}
                         </div>
                         <p className="text-[11px] text-gray-400 truncate mt-0.5">{room.subtitle}</p>
                       </div>
@@ -465,6 +490,40 @@ export default function EsotericCouncilChatPage() {
               <div className="h-full flex flex-col items-center justify-center text-gray-400 gap-2">
                 <div className="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
                 <span className="text-xs">Meclis kayıtları yükleniyor...</span>
+              </div>
+            ) : activeRoom?.isLocked || lockedRoomInfo ? (
+              <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto px-4">
+                <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-center text-amber-300 mb-4 shadow-[0_0_25px_rgba(212,175,55,0.2)]">
+                  <Lock size={28} />
+                </div>
+                <span className="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold uppercase tracking-wider mb-3">
+                  {lockedRoomInfo?.requiredLevelLabel || activeRoom?.requiredLevelLabel || `${activeRoom?.minLevel}. Derece Özel Loca`}
+                </span>
+                <h3 className="text-lg font-extrabold text-white mb-2">
+                  {activeRoom?.title}
+                </h3>
+                <p className="text-xs text-gray-300 leading-relaxed mb-3">
+                  {lockedRoomInfo?.message || 'Bu özel loca yalnızca ilgili inisiyasyon derecesine ulaşmış yolculara açıktır.'}
+                </p>
+                {activeRoom?.description && (
+                  <p className="text-[11px] text-gray-400 leading-relaxed bg-white/[0.03] border border-white/10 rounded-xl p-3 mb-5">
+                    {activeRoom.description}
+                  </p>
+                )}
+                <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <Link
+                    href="/tests"
+                    className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-black font-extrabold text-xs transition-all"
+                  >
+                    Derece Sınavlarına Git
+                  </Link>
+                  <Link
+                    href="/membership"
+                    className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs transition-all"
+                  >
+                    Üyelik & Dereceler
+                  </Link>
+                </div>
               </div>
             ) : messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto px-4">
@@ -605,7 +664,12 @@ export default function EsotericCouncilChatPage() {
               </div>
             )}
 
-            {isLoggedIn ? (
+            {activeRoom?.isLocked || lockedRoomInfo ? (
+              <div className="flex items-center justify-center gap-2 py-2.5 text-xs text-amber-200/80">
+                <Lock size={14} className="text-amber-400" />
+                <span>Bu özel locada okumak ve yazmak için derecenizi yükseltin.</span>
+              </div>
+            ) : isLoggedIn ? (
               <form onSubmit={handleSendMessage} className="flex items-end gap-2.5">
                 <div className="flex-1 relative">
                   <textarea

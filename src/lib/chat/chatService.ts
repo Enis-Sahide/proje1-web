@@ -42,7 +42,28 @@ export interface SeedRoom {
   icon: string;
   colorHex: string;
   sortOrder: number;
+  minLevel: number;
 }
+
+export const CHAT_ROLE_LEVELS: Record<string, number> = {
+  free: 0,
+  seeker: 0,
+  apprentice: 1,
+  journeyman: 2,
+  master: 3,
+  admin: 999,
+};
+
+export function getChatRoleLevel(role: string | null | undefined): number {
+  if (!role) return 0;
+  return CHAT_ROLE_LEVELS[role] ?? 0;
+}
+
+export const MIN_LEVEL_LABELS: Record<number, string> = {
+  1: '1. Derece (Çıraklık)',
+  2: '2. Derece (Kalfalık)',
+  3: '3. Derece (Üstatlık)',
+};
 
 export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
   {
@@ -53,6 +74,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '🏛️',
     colorHex: '#D4AF37',
     sortOrder: 1,
+    minLevel: 0,
   },
   {
     id: 'kabala',
@@ -62,6 +84,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '🌳',
     colorHex: '#A855F7',
     sortOrder: 2,
+    minLevel: 0,
   },
   {
     id: 'sembolizm',
@@ -71,6 +94,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '👁️',
     colorHex: '#F59E0B',
     sortOrder: 3,
+    minLevel: 0,
   },
   {
     id: 'astroloji',
@@ -80,6 +104,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '🪐',
     colorHex: '#0EA5E9',
     sortOrder: 4,
+    minLevel: 0,
   },
   {
     id: 'human-design',
@@ -89,6 +114,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '🧬',
     colorHex: '#10B981',
     sortOrder: 5,
+    minLevel: 0,
   },
   {
     id: 'numeroloji',
@@ -98,6 +124,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '🔢',
     colorHex: '#EC4899',
     sortOrder: 6,
+    minLevel: 0,
   },
   {
     id: 'tarot-rune',
@@ -107,6 +134,7 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '🃏',
     colorHex: '#C084FC',
     sortOrder: 7,
+    minLevel: 0,
   },
   {
     id: 'cakra-sifa',
@@ -116,6 +144,37 @@ export const DEFAULT_CHAT_ROOMS: SeedRoom[] = [
     icon: '⚡',
     colorHex: '#6366F1',
     sortOrder: 8,
+    minLevel: 0,
+  },
+  {
+    id: 'loca-ciraklik',
+    title: 'Çıraklık Locası & Okuma Meclisi',
+    subtitle: '1. Derece Özel • Kitap Tefekkürü',
+    description: 'Çıraklık (1. Derece) yolcularına özel meclis: Leadbeater (Çakralar), Barbara Brennan (Işığın Elleri), Louise Hay, Huangdi Neijing ve 1. Derece dersleri üzerine tefekkür.',
+    icon: '🕯️',
+    colorHex: '#F59E0B',
+    sortOrder: 9,
+    minLevel: 1,
+  },
+  {
+    id: 'loca-kalfalik',
+    title: 'Kalfalık Locası & Okuma Meclisi',
+    subtitle: '2. Derece Özel • Kitap Tefekkürü',
+    description: 'Kalfalık (2. Derece) yolcularına özel meclis: Dion Fortune (Mistik Kabala), Robert Lawlor (Kutsal Geometri), Alice Bailey, Edred Thorsson, Meher Baba (Söylevler) ve 2. Derece dersleri üzerine derin sohbetler.',
+    icon: '🔱',
+    colorHex: '#38BDF8',
+    sortOrder: 10,
+    minLevel: 2,
+  },
+  {
+    id: 'loca-ustalik',
+    title: 'Üstatlık Locası & Yüksek Tefekkür',
+    subtitle: '3. Derece Özel • İleri Kaynaklar',
+    description: 'Üstatlık (3. Derece) yolcularına özel kapalı meclis: Kybalion, Zohar, Sefer Yetzirah, Altın Şafak, Ra Uru Hu, Meher Baba (Tanrı Konuşur & Hiçlik ve Her Şey), Bilgi Kitabı (Vedia Bülent Çorak) ve 3. Derece sentezi.',
+    icon: '👑',
+    colorHex: '#D4AF37',
+    sortOrder: 11,
+    minLevel: 3,
   },
 ];
 
@@ -143,8 +202,14 @@ export async function ensureChatReady(runCommunityEngine = true) {
         icon TEXT NOT NULL,
         color_hex TEXT NOT NULL DEFAULT '#D4AF37',
         sort_order INTEGER NOT NULL DEFAULT 0,
+        min_level INTEGER NOT NULL DEFAULT 0,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+    `);
+
+    await db.execute(sql`
+      ALTER TABLE chat_rooms
+      ADD COLUMN IF NOT EXISTS min_level INTEGER NOT NULL DEFAULT 0;
     `);
 
     await db.execute(sql`
@@ -214,6 +279,7 @@ export async function ensureChatReady(runCommunityEngine = true) {
             icon: room.icon,
             colorHex: room.colorHex,
             sortOrder: room.sortOrder,
+            minLevel: room.minLevel,
           },
         });
     }

@@ -6,6 +6,8 @@ import { getAccount } from '@/lib/auth/account';
 import {
   ensureChatReady,
   formatSafeDisplayName,
+  getChatRoleLevel,
+  MIN_LEVEL_LABELS,
   resolveChatUserId,
   ROLE_TITLES,
 } from '@/lib/chat/chatService';
@@ -34,12 +36,7 @@ export async function GET(request: Request) {
       countMap.set(row.roomId, Number(row.count) || 0);
     }
 
-    const enrichedRooms = rooms.map((r) => ({
-      ...r,
-      messageCount: countMap.get(r.id) || 0,
-    }));
-
-    // Check optional logged-in user
+    // Check optional logged-in user first so we can compute isLocked per room
     let myProfile: {
       userId: string;
       nickname: string | null;
@@ -50,10 +47,12 @@ export async function GET(request: Request) {
       isAdmin: boolean;
     } | null = null;
 
+    let userLevel = 0;
     const userId = await resolveChatUserId(request);
     if (userId) {
       const account = await getAccount(userId);
       if (account) {
+        userLevel = getChatRoleLevel(account.role);
         const [cp] = await db
           .select()
           .from(chatProfiles)
@@ -72,6 +71,18 @@ export async function GET(request: Request) {
         };
       }
     }
+
+    const enrichedRooms = rooms.map((r) => {
+      const minLevel = Number(r.minLevel) || 0;
+      const isLocked = minLevel > 0 && userLevel < minLevel;
+      return {
+        ...r,
+        minLevel,
+        requiredLevelLabel: MIN_LEVEL_LABELS[minLevel] || null,
+        isLocked,
+        messageCount: countMap.get(r.id) || 0,
+      };
+    });
 
     return json({
       success: true,
