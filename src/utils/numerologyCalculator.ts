@@ -18,43 +18,59 @@ export const absoluteSingleDigit = (num: number): number => {
   return sum;
 };
 
+const isMasterNum = (num: number): boolean => num === 11 || num === 22 || num === 33;
+
+const buildReductionChain = (initialSum: number, keepMaster: boolean): string => {
+  let curr = initialSum;
+  const parts: string[] = [String(curr)];
+  while (curr > 9 && !(keepMaster && isMasterNum(curr))) {
+    const digits = curr.toString().split('');
+    const next = digits.reduce((a, b) => a + parseInt(b, 10), 0);
+    parts.push(digits.join(' + '));
+    parts.push(String(next));
+    curr = next;
+  }
+  const chain = parts.join(' = ');
+  return keepMaster && isMasterNum(curr) ? `${chain} (Üstat Sayısı)` : chain;
+};
+
 export const calculateLifePath = (dateStr: string) => {
   // dateStr format: YYYY-MM-DD
   const parts = dateStr.split('-');
-  const year = parseInt(parts[0]);
-  const month = parseInt(parts[1]);
-  const day = parseInt(parts[2]);
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
 
-  const sum = year.toString().split('').reduce((a, b) => a + parseInt(b), 0) +
-              month.toString().split('').reduce((a, b) => a + parseInt(b), 0) +
-              day.toString().split('').reduce((a, b) => a + parseInt(b), 0);
-              
+  const sum = year.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0) +
+              month.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0) +
+              day.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0);
+
   const reduced = reduceToSingleDigit(sum);
   return {
     rawSum: sum,
     number: reduced,
     lifePathRaw: `${sum}/${reduced}`,
-    calculationString: `${day}.${month}.${year} = ${day.toString().split('').join(' + ')} + ${month.toString().split('').join(' + ')} + ${year.toString().split('').join(' + ')} = ${sum} = ${sum.toString().split('').join(' + ')} = ${reduced}`
+    calculationString: `${day}.${month}.${year} = ${day.toString().split('').join(' + ')} + ${month.toString().split('').join(' + ')} + ${year.toString().split('').join(' + ')} = ${buildReductionChain(sum, true)}`
   };
 };
 
 export const calculatePersonalYear = (dateStr: string, currentYear: number = new Date().getFullYear()) => {
   const parts = dateStr.split('-');
-  const month = parseInt(parts[1]);
-  const day = parseInt(parts[2]);
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
 
-  const sum = currentYear.toString().split('').reduce((a, b) => a + parseInt(b), 0) +
-              month.toString().split('').reduce((a, b) => a + parseInt(b), 0) +
-              day.toString().split('').reduce((a, b) => a + parseInt(b), 0);
+  const sum = currentYear.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0) +
+              month.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0) +
+              day.toString().split('').reduce((a, b) => a + parseInt(b, 10), 0);
 
   return {
     number: absoluteSingleDigit(sum),
-    calculationString: `${day} + ${month} + ${currentYear.toString().split('').join(' + ')} = ${sum} = ${sum.toString().split('').join(' + ')} = ${absoluteSingleDigit(sum)}`
+    calculationString: `${day}.${month}.${currentYear} = ${day.toString().split('').join(' + ')} + ${month.toString().split('').join(' + ')} + ${currentYear.toString().split('').join(' + ')} = ${buildReductionChain(sum, false)}`
   };
 };
 
 export const calculateArrows = (dateStr: string) => {
-  const digits = dateStr.replace(/-/g, '').replace(/^0+/, '').split('').map(d => parseInt(d)).filter(d => d !== 0);
+  const digits = dateStr.replace(/\D/g, '').split('').map(d => parseInt(d, 10)).filter(d => !isNaN(d) && d !== 0);
   const hasDigit = (d: number) => digits.includes(d);
   const arrowKeys = [];
   const emptyArrowKeys = [];

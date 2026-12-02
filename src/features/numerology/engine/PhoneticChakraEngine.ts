@@ -442,20 +442,20 @@ export class PhoneticChakraEngine {
       };
     }
 
+    // Başta ve sonda O harfi — özel kutsal küre döngüsü (genel eşitlik kontrolünden önce)
+    if (firstLetter.char === 'O' && lastLetter.char === 'O') {
+      return {
+        isClosed: true,
+        title: 'Kutsal Küre Döngüsü (O–O)',
+        description: 'Başta ve sonda O harfiyle kusursuz koruma küresi kurulmuş; enerji isim çatısı altında dengeli biçimde devridaim eder.'
+      };
+    }
+
     if (firstLetter.char === lastLetter.char) {
       return {
         isClosed: true,
         title: 'Tam Aura Kalkanı (Kutsal Döngü)',
-        description: `İsim "${firstLetter.char}" harfiyle başlayıp "${lastLetter.char}" harfiyle bitiyor. Ezoterik olarak kusursuz bir Ouroboros (devridaim) çemberidir. Kazanılan para, bereket ve enerji dışarı kaçmaz, isim çatısı altında sürekli çoğalarak dolaşır.`
-      };
-    }
-
-    // Gırtlak/Kalp -> Dudak/Toprak
-    if ((firstLetter.mahrec === 'throat' || firstLetter.bodyCenter === 'heart') && firstLetter.char === 'O' && lastLetter.char === 'O') {
-      return {
-        isClosed: true,
-        title: 'Kutsal Küre Döngüsü',
-        description: 'Başta ve sonda O harfiyle kusursuz koruma küresi kurulmuş.'
+        description: `İsim "${firstLetter.char}" harfiyle başlayıp "${lastLetter.char}" harfiyle bitiyor. Modern fonetik sembolizmde kapalı bir Ouroboros (devridaim) çemberi olarak yorumlanır; odak ve enerji dağılmadan içeride toplanır.`
       };
     }
 
@@ -517,6 +517,10 @@ export class PhoneticChakraEngine {
     const origMahrecCounts: Record<MahrecType, number> = { throat: origMahrec.throat.count, palate: origMahrec.palate.count, lip: origMahrec.lip.count, dental: origMahrec.dental.count };
     const simMahrecCounts: Record<MahrecType, number> = { throat: simMahrec.throat.count, palate: simMahrec.palate.count, lip: simMahrec.lip.count, dental: simMahrec.dental.count };
 
+    const origCornerstone = origLetters[0] || LETTERS_DB['A'];
+    const origCapstone = origLetters[origLetters.length - 1] || LETTERS_DB['A'];
+    const origOuroboros = this.analyzeOuroboros(origCornerstone, origCapstone);
+
     const cornerstone = simLetters[0] || LETTERS_DB['A'];
     const capstone = simLetters[simLetters.length - 1] || LETTERS_DB['A'];
     const ouroboros = this.analyzeOuroboros(cornerstone, capstone);
@@ -538,6 +542,7 @@ export class PhoneticChakraEngine {
     let origScore = Math.round((origFilledCount / 9) * 80) + 10;
     let simScore = Math.round((simFilledCount / 9) * 80) + 10;
 
+    if (origOuroboros.isClosed) origScore += 10;
     if (ouroboros.isClosed) simScore += 10;
     simScore = Math.min(100, simScore);
     origScore = Math.min(100, origScore);
@@ -686,7 +691,8 @@ export class PhoneticChakraEngine {
     if (goal) pool = pool.filter(item => item.targetGoal === goal);
 
     const scored = pool.map(item => {
-      const intersection = item.supportedChakras.filter(ch => missingChakras.includes(ch));
+      const uniqueSupported = Array.from(new Set(item.supportedChakras));
+      const intersection = uniqueSupported.filter(ch => missingChakras.includes(ch));
       return { item, score: intersection.length };
     });
 

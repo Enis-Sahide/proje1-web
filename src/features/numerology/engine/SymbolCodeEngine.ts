@@ -1478,7 +1478,8 @@ export function analyzePersonalSymbolCodes(
   const destinyCode = reduceToSingle(rawDestinySum, true);
   const soulUrgeCode = reduceToSingle(rawSoulUrgeSum, true);
   const soulUrgeSingle = reduceToSingle(rawSoulUrgeSum, false);
-  const personalityCode = reduceToSingle(rawPersonalitySum, false);
+  const personalityCode = reduceToSingle(rawPersonalitySum, true);
+  const personalitySingle = reduceToSingle(rawPersonalitySum, false);
 
   // En baskın çakra (Gizli Tutku Kodu)
   let dominantChakra = 1;
@@ -1630,7 +1631,7 @@ export function analyzePersonalSymbolCodes(
   const chaldeanEntry = getChaldeanCompoundArchetype(chaldeanCompoundNum);
 
   const soulEntry = SOUL_URGE_LIBRARY[soulUrgeCode] || SOUL_URGE_LIBRARY[soulUrgeSingle] || SOUL_URGE_LIBRARY[1];
-  const personaEntry = SOUL_URGE_LIBRARY[personalityCode] || SOUL_URGE_LIBRARY[1];
+  const personaEntry = SOUL_URGE_LIBRARY[personalityCode] || SOUL_URGE_LIBRARY[personalitySingle] || SOUL_URGE_LIBRARY[1];
   const dominantEntry = SOUL_URGE_LIBRARY[dominantChakra] || SOUL_URGE_LIBRARY[1];
   const auraEntry = AURA_PROTECTION_LIBRARY[auraProtectionCode] || AURA_PROTECTION_LIBRARY[1];
   const chakraLessonEntry = CHAKRA_LESSON_LIBRARY[auraProtectionCode] || CHAKRA_LESSON_LIBRARY[1];
@@ -2076,7 +2077,7 @@ export function analyzePersonalSymbolCodes(
         citation: 'L. Dow Balliett (1908), Matthew O. Goodwin (1981) — Sessiz Harf Dış Kişilik (Personality Number) Hesabı'
       },
       higherSelfTrigger: {
-        clockCodes: [`0${personalityCode}:0${personalityCode}`],
+        clockCodes: getClockCodesForNumber(personalityCode, personalitySingle).list,
         totemSymbol: personaEntry.totem,
         geometricSymbol: personaEntry.geometry,
         instantMessage: `İnsanların seni dışarıdan nasıl gördüğünü anlamak istediğinde ${personalityCode} frekansının aynasına bak.`
@@ -2084,18 +2085,18 @@ export function analyzePersonalSymbolCodes(
       sections: [
         {
           heading: '1. İnsanlar Sizi İlk Tanışmada Nasıl Algılıyor? (Yükselen Burç Vitrini)',
-          content: `Astrolojide "Yükselen Burç (Ascendant)" ne ise, kadim numerolojide Dışsal Aura (Sessiz Harfler) Kodu da tam olarak odur. İçsel Ruh Güdünüz (${soulUrgeCode}) ne olursa olsun, dış dünyaya yaydığınız ilk manyetik vitrin "${personalityCode} — ${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalityCode] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign}" frekansıdır. ${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalityCode] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).outerPersonaAscendantStyle}`
+          content: `Astrolojide "Yükselen Burç (Ascendant)" ne ise, klasik numerolojide Dışsal Aura (Sessiz Harfler) Kodu da tam olarak odur. İçsel Ruh Güdünüz (${soulUrgeCode}) ne olursa olsun, dış dünyaya yaydığınız ilk manyetik vitrin "${personalityCode} — ${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalitySingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign}" frekansıdır. ${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalitySingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).outerPersonaAscendantStyle}`
         },
         {
           heading: '2. İç Öz (Güneş/Ay Doğası) ile Dış Maske (Yükselen Vitrin) Uyumu',
           content:
-            soulUrgeSingle === personalityCode
-              ? `İçsel Ruh Güdünüz (${soulUrgeCode}) ile Dışsal Aura kodunuz (${personalityCode}) aynı burç ve gezegen arketipindedir (${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalityCode] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign})! İçi dışı bir, şeffaf ve içeride ne hissediyorsa dışarıya onu yansıtan bir auranız vardır.`
-              : `İç dünyanızda ${soulUrgeCode} (${(CLASSICAL_ZODIAC_CORRESPONDENCES[soulUrgeSingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign}) doğası çalışırken, dışarıya ${personalityCode} (${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalityCode] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign}) vitrini yansıtırsınız. Tıpkı burcu ile yükselen burcu farklı bir insan gibi; sizi ilk kez görenlerin algıladığı "${personalityCode}" dış profili ile yakınlarınızın bildiği "${soulUrgeCode}" iç dünyanız birbirinden çok farklıdır.`
+            soulUrgeSingle === personalitySingle
+              ? `İçsel Ruh Güdünüz (${soulUrgeCode}) ile Dışsal Aura kodunuz (${personalityCode}) aynı burç ve gezegen arketipindedir (${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalitySingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign})! İçi dışı bir, şeffaf ve içeride ne hissediyorsa dışarıya onu yansıtan bir auranız vardır.`
+              : `İç dünyanızda ${soulUrgeCode} (${(CLASSICAL_ZODIAC_CORRESPONDENCES[soulUrgeSingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign}) doğası çalışırken, dışarıya ${personalityCode} (${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalitySingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).planetAndSign}) vitrini yansıtırsınız. Tıpkı burcu ile yükselen burcu farklı bir insan gibi; sizi ilk kez görenlerin algıladığı "${personalityCode}" dış profili ile yakınlarınızın bildiği "${soulUrgeCode}" iç dünyanız birbirinden çok farklıdır.`
         },
         {
           heading: '3. Kabalistik Sefer Yetzirah Harf & Burç Bağı',
-          content: `${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalityCode] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).seferYetzirahLink} • ${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalityCode] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).classicalDomicile}.`
+          content: `${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalitySingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).seferYetzirahLink} • ${(CLASSICAL_ZODIAC_CORRESPONDENCES[personalitySingle] || CLASSICAL_ZODIAC_CORRESPONDENCES[1]).classicalDomicile}.`
         }
       ]
     },

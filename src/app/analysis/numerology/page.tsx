@@ -24,7 +24,14 @@ import {
 } from '@/features/numerology/engine/PhoneticChakraEngine';
 import { numerologyInputSchema, birthDataSchema, formatZodError } from '@/lib/validation';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
-import { analyzePersonalSymbolCodes } from '@/features/numerology/engine/SymbolCodeEngine';
+import { analyzePersonalSymbolCodes, SourceTraditionType } from '@/features/numerology/engine/SymbolCodeEngine';
+
+const SOURCE_BADGE_STYLES: Record<SourceTraditionType, { color: string; bg: string; border: string }> = {
+  'Kadim Kaynak': { color: '#34D399', bg: 'rgba(52,211,153,0.12)', border: 'rgba(52,211,153,0.4)' },
+  'Erken 20. yy Klasik': { color: '#D4AF37', bg: 'rgba(212,175,55,0.12)', border: 'rgba(212,175,55,0.4)' },
+  '20. yy Batı Numerolojisi': { color: '#38BDF8', bg: 'rgba(56,189,248,0.12)', border: 'rgba(56,189,248,0.4)' },
+  'Modern Sentez': { color: '#C084FC', bg: 'rgba(192,132,252,0.12)', border: 'rgba(192,132,252,0.4)' }
+};
 
 const isMaster = (num: number) => num === 11 || num === 22 || num === 33;
 
@@ -188,9 +195,18 @@ export default function NumerologyPage() {
   const bdData = birthday ? birthdayData[birthday] || birthdayData[1] : null;
   const pyData = personalYear ? personalYearData[personalYear.number] || personalYearData[1] : null;
 
-  // Format date for display: YYYY-MM-DD -> DD Mart YYYY
+  // Format date for display: YYYY-MM-DD -> DD Mart YYYY (UTC kayması olmadan yerel tarih)
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const d = parseInt(parts[2], 10);
+      if (!isNaN(y) && !isNaN(m) && !isNaN(d)) {
+        return new Date(y, m - 1, d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+      }
+    }
     const date = new Date(dateStr);
     return date.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
   };
@@ -274,9 +290,14 @@ export default function NumerologyPage() {
   const renderDisclaimer = () => (
     <div className="bg-[#D4AF37]/5 border border-[#D4AF37]/25 rounded-2xl p-4 flex gap-3 items-start mt-6">
       <Info size={18} className="text-[#D4AF37] shrink-0 mt-0.5" />
-      <p className="text-xs text-mystic-text-muted leading-relaxed">
-        Bu analizler, kadim Pisagor numerolojisi, Kabbalistik harf akustiği ve ses mahreci modellerine dayanan algoritmik ve matematiksel yorumlamalardır. Kişisel farkındalık ve kurumsal strateji yolculuğunuzda size rehberlik etmek üzere tasarlanmıştır.
-      </p>
+      <div className="text-xs text-mystic-text-muted leading-relaxed space-y-1">
+        <p>
+          <strong className="text-gray-200">Kaynak & Metodoloji Şeffaflığı:</strong> Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Karmik Borç (13/14/16/19), Pisagor Okları ve Kişisel Yıl hesapları <strong>20. yüzyıl Batı Pisagor numerolojisi</strong> (<em>L. Dow Balliett, Juno Jordan, Matthew O. Goodwin, David A. Phillips</em>) formüllerine dayanır.
+        </p>
+        <p>
+          9 Çakra harf matrisi, 4 Bedensel Rezonans Merkezi, Ouroboros Marka Akustiği ve Doğum Matrisi Sınır Alanı okumaları ise kişisel farkındalık ve kurumsal iletişim odaklı <strong>modern fonetik/numerolojik sentez</strong> modelleridir; antik el yazmalarında bu adlarla yer almaz.
+        </p>
+      </div>
     </div>
   );
 
@@ -311,7 +332,23 @@ export default function NumerologyPage() {
       );
     }
 
-    const symbolAnalysis = analyzePersonalSymbolCodes(name || "Misafir", birthDate || "1990-05-15");
+    const birthCityObj = birthProfile?.birthCity;
+    const birthCoords =
+      birthCityObj &&
+      typeof (birthCityObj.lat ?? birthCityObj.latitude) === 'number' &&
+      typeof (birthCityObj.lon ?? birthCityObj.longitude) === 'number'
+        ? {
+            lat: (birthCityObj.lat ?? birthCityObj.latitude) as number,
+            lon: (birthCityObj.lon ?? birthCityObj.longitude) as number,
+            name: birthCityObj.name
+          }
+        : undefined;
+    const symbolAnalysis = analyzePersonalSymbolCodes(
+      name || "Misafir",
+      birthDate || "1990-05-15",
+      birthProfile?.birthTime || undefined,
+      birthCoords
+    );
     const m = symbolAnalysis.summaryMetrics;
     const karmicCode = m.primaryKarmicCode;
     const soulCodeItem = symbolAnalysis.codes.find((c) => c.id === "soul-urge");
@@ -361,11 +398,11 @@ export default function NumerologyPage() {
             },
             {
               id: "body-field-code",
-              label: "Alan Koruma Kodu",
+              label: "Matris Alan Kodu",
               value: String(m.birthMatrixFieldCode),
-              sub: "(Alan Kapatan & Sınır)",
+              sub: "(Lo Shu / Sınır Alanı)",
               valClass: "text-xl font-bold text-yellow-400 font-serif",
-              badge: "Beden Haritası • Alan Kalkanı"
+              badge: "Doğum Matrisi • Modern Sentez"
             },
             {
               id: "birth-code",
@@ -416,9 +453,22 @@ export default function NumerologyPage() {
           <div className="mb-8 p-5 md:p-6 rounded-2xl bg-black/60 border border-[#D4AF37]/35 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
               <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">
-                  {activeBoxDetail.layerBadge}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">
+                    {activeBoxDetail.layerBadge}
+                  </span>
+                  {activeBoxDetail.sourceOrigin && (() => {
+                    const bStyle = SOURCE_BADGE_STYLES[activeBoxDetail.sourceOrigin.tradition] || SOURCE_BADGE_STYLES['Modern Sentez'];
+                    return (
+                      <span
+                        className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
+                        style={{ color: bStyle.color, backgroundColor: bStyle.bg, borderColor: bStyle.border }}
+                      >
+                        {activeBoxDetail.sourceOrigin.tradition}
+                      </span>
+                    );
+                  })()}
+                </div>
                 <h4 className="text-base md:text-lg font-extrabold text-white mt-1.5">
                   {activeBoxDetail.title}: <span className="text-[#D4AF37]">{activeBoxDetail.codeValue}</span> — {activeBoxDetail.archetypeTitle}
                 </h4>
@@ -427,6 +477,19 @@ export default function NumerologyPage() {
             </div>
 
             <p className="text-xs md:text-sm text-gray-200 leading-relaxed">{activeBoxDetail.summary}</p>
+
+            <div className="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1 text-[11px] leading-relaxed">
+              <div className="text-gray-300">
+                <strong className="text-gray-100">Hesaplama: </strong>
+                {activeBoxDetail.calculationFormula}
+              </div>
+              {activeBoxDetail.sourceOrigin && (
+                <div className="text-gray-400">
+                  <strong className="text-gray-200">Kaynak ({activeBoxDetail.sourceOrigin.tradition}): </strong>
+                  {activeBoxDetail.sourceOrigin.citation}
+                </div>
+              )}
+            </div>
 
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
