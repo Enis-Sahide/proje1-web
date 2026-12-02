@@ -909,10 +909,10 @@ const globalForSeed = globalThis as unknown as {
   __lastBotCleanupAt?: number;
 };
 
-const BOT_MESSAGE_RETENTION_DAYS = 30;
+const BOT_MESSAGE_RETENTION_DAYS = 7;
 
 /**
- * 30 günü geçmiş ve gerçek üye etkileşimi (yanıtı) olmayan AI Rehber mesajlarını
+ * 7 günü geçmiş ve gerçek üye etkileşimi (yanıtı) olmayan AI Rehber mesajlarını
  * ve teslim edilmiş eski kuyruk kayıtlarını temizler. Gerçek üye mesajlarına dokunmaz.
  */
 async function cleanupOldBotMessages(): Promise<void> {
@@ -993,7 +993,7 @@ export async function ensureCommunitySeededAndActive(): Promise<void> {
         console.warn('[communitySeed] Scheduled reply delivery warning:', err);
       }
 
-      // 2) 30 günü geçen otomatik AI Rehber mesajlarını periyodik olarak temizle (30 dk'da bir)
+      // 2) 7 günü geçen otomatik AI Rehber mesajlarını periyodik olarak temizle (30 dk'da bir)
       const currentNow = Date.now();
       const lastCleanup = globalForSeed.__lastBotCleanupAt || 0;
       if (currentNow - lastCleanup > 30 * 60 * 1000) {

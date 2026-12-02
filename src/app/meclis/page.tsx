@@ -456,15 +456,6 @@ export default function EsotericCouncilChatPage() {
             </div>
           )}
 
-          {/* Transparency Info Strip */}
-          <div className="px-4 sm:px-5 py-2 border-b border-white/10 bg-teal-950/25 flex items-start sm:items-center gap-2 text-[11px] text-teal-100/80 leading-snug">
-            <Sparkles size={13} className="text-teal-300 shrink-0 mt-0.5 sm:mt-0" />
-            <span>
-              Bu mecliste gerçek üyelerin yanı sıra günlük gökyüzü ve kadim bilgi akışını sürdüren{' '}
-              <strong className="text-teal-200">AI Rehber</strong> hesapları bulunur. Akışı güncel ve tekrarsız tutmak için 30 günü geçen otomatik rehber paylaşımları düzenli temizlenir; üye mesajları kalıcıdır.
-            </span>
-          </div>
-
           {/* Messages Scroll Area */}
           <div
             ref={chatContainerRef}
@@ -670,6 +661,16 @@ export default function EsotericCouncilChatPage() {
             )}
           </div>
         </div>
+      </div>
+
+      {/* Meclis Dipnotu */}
+      <div className="mt-4 px-4 py-3 rounded-2xl bg-black/35 border border-white/[0.07] text-[11px] text-gray-400/90 leading-relaxed flex items-start gap-2.5">
+        <Sparkles size={13} className="text-amber-400/75 shrink-0 mt-0.5" />
+        <p>
+          <span className="text-amber-200/90 font-semibold">Meclis Notu:</span>{' '}
+          7Layers Kadim Meclisi, tekâmül yolcularının paylaşımlarına ek olarak sistem müfredatına ve günlük gökyüzü döngülerine hâkim{' '}
+          <span className="text-teal-300/90 font-medium">AI Rehber</span> hesaplarını barındırır. Aklınıza takılanları rehberlere yöneltebilir ya da diğer yolcularla tefekkür edebilirsiniz. Akışın berraklığını korumak adına 7 günü aşan otomatik rehber notları düzenli olarak temizlenir; üye yazışmaları kalıcıdır.
+        </p>
       </div>
 
       {/* Nickname (Rumuz) Modal */}
