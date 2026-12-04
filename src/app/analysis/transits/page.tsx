@@ -850,7 +850,9 @@ export default function TransitsPage() {
                 Kozmik Gökyüzü & Transitler
               </h1>
               <p className="text-sm text-mystic-text-muted">
-                Kişisel doğum haritanızdan bağımsız anlık gökyüzü açıları veya doğum haritası transit geçişleri
+                {analysisMode === 'MUNDANE'
+                  ? 'Güncel gezegen konumları, gökyüzü açıları ve sabit yıldız kapılarının kolektif etkileri'
+                  : 'Güncel gökyüzü geçişlerinin doğum haritanız ve yaşam alanlarınıza özel etkileri'}
               </p>
             </div>
           </div>
