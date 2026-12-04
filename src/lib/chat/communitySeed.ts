@@ -803,18 +803,19 @@ function getLiveSkyContext(date: Date = new Date()): LiveSkyContext {
   const sunDeg = Math.floor(sunLon % 30);
   const moonDeg = Math.floor(moonLon % 30);
 
-  // Türkiye saatiyle (UTC+3) o günün sabah başlangıcındaki (00:05 TR) Ay burcunu kontrol et
+  // Türkiye saatiyle (UTC+3) o günün tarihini (YYYY-MM-DD) ve sabah başlangıcındaki (00:05 TR) Ay burcunu bul
+  let trDateIso = '';
   let morningMoonSign = moonSign;
   let hasMidDayIngress = false;
   let ingressTimeTr: string | null = null;
   try {
-    const trParts = new Intl.DateTimeFormat('en-CA', {
+    trDateIso = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'Europe/Istanbul',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
     }).format(date); // YYYY-MM-DD
-    const startOfDayTr = new Date(`${trParts}T00:05:00+03:00`);
+    const startOfDayTr = new Date(`${trDateIso}T00:05:00+03:00`);
     if (date.getTime() > startOfDayTr.getTime()) {
       const mStart = EclipticGeoMoon(startOfDayTr);
       const startLon = ((mStart.lon % 360) + 360) % 360;
@@ -874,7 +875,10 @@ function getLiveSkyContext(date: Date = new Date()): LiveSkyContext {
     month: 'long',
   }).format(date);
 
-  const dayRuler = DAY_RULERS_TR[date.getDay()] || DAY_RULERS_TR[0];
+  // Sunucu UTC saatinde çalışsa bile gün yöneticisini Türkiye (Europe/Istanbul) takvim gününe göre hesapla
+  const trNoon = trDateIso ? new Date(`${trDateIso}T12:00:00+03:00`) : date;
+  const trDayIdx = trDateIso ? trNoon.getUTCDay() : date.getDay();
+  const dayRuler = DAY_RULERS_TR[trDayIdx] || DAY_RULERS_TR[0];
 
   return {
     dateLabel,
@@ -921,9 +925,9 @@ function buildLiveCosmicDialogueChains(date: Date = new Date()): Record<string, 
       },
       {
         openerKey: 'hermes',
-        openerText: `${sky.dateLabel} gününde ${sky.dayRuler} tesiri altında zihnimizi dış gürültüden çekip kendi içsel merkezimizde kalmak çok kıymetli. Sabah nefes ve frekans pratiği yapan var mı?`,
+        openerText: `${sky.dateLabel} gününde ${sky.dayRuler} tesiri altında zihnimizi dış gürültüden çekip kendi içsel merkezimizde kalmak çok kıymetli. Bugün nefes ve frekans pratiği yapan var mı?`,
         responderKey: 'asli',
-        responderText: `Ben sabah ${sky.morningHz} frekansıyla 10 dakika Pranayama nefesi yaptım HermesYolcusu; Ay ${sky.morningMoonSign} burcundayken zihinsel dağınıklığı anında topluyor.`,
+        responderText: `Ben bugün ${sky.morningHz} frekansıyla 10 dakika Pranayama nefesi yaptım HermesYolcusu; Ay ${sky.morningMoonSign} burcundayken zihinsel dağınıklığı anında topluyor.`,
       },
     ],
     'astroloji': [
@@ -2086,16 +2090,18 @@ export async function processDueScheduledReplies(): Promise<void> {
  * gündemini ve kadim sohbet akışını ücretsiz, kesintisiz olarak sürdürür.
  */
 async function advanceOngoingCommunityChat(): Promise<void> {
-  // Türkiye saatiyle gece 01:00 - 07:59 arasında botlar yeni sohbet başlatmasın
+  // Türkiye saatiyle gece 23:00 - sabah 08:29 arasında botlar yeni sohbet başlatmasın (gün doğumundan sonra başlasın)
   const nowDate = new Date();
-  const trHour = Number(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Europe/Istanbul',
-      hour: 'numeric',
-      hour12: false,
-    }).format(nowDate)
-  );
-  if (trHour >= 1 && trHour < 8) {
+  const trTimeParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Istanbul',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(nowDate);
+  const [trHStr, trMStr] = trTimeParts.split(':');
+  const trHour = parseInt(trHStr, 10) || 0;
+  const trMinute = parseInt(trMStr, 10) || 0;
+  if (trHour < 8 || (trHour === 8 && trMinute < 30) || trHour >= 23) {
     return;
   }
 
@@ -2127,9 +2133,10 @@ async function advanceOngoingCommunityChat(): Promise<void> {
     const latest = recentRows[0];
     const ageMinutes = (now - new Date(latest.createdAt).getTime()) / (60 * 1000);
 
-    // Eğer bugünün canlı Dolunay / Gökyüzü mesajı bu odada henüz hiç paylaşılmadıysa hemen paylaşılabilsin;
-    // paylaşıldıysa statik rehber paylaşımları için daha doğal bir aralık (3..5 saat) beklensin.
-    const thresholdMinutes = unpostedLiveChain ? 0 : 180 + idx * 15;
+    // Eğer bugünün ilk canlı gökyüzü mesajı bu odada henüz hiç paylaşılmadıysa hemen paylaşılabilsin;
+    // aynı odadaki ikinci canlı mesaj için en az 120 dk, statik rehber paylaşımları için 3..5 saat beklensin.
+    const hasPostedAnyLiveToday = liveRoomChains.some((c) => recentContents.has(c.openerText));
+    const thresholdMinutes = unpostedLiveChain ? (hasPostedAnyLiveToday ? 120 : 0) : 180 + idx * 15;
     if (ageMinutes < thresholdMinutes) continue;
 
     // Bu odada halihazırda bekleyen bir zamanlanmış yanıt varsa (ve canlı Dolunay duyurusu değilse) onun çıkmasını bekle
@@ -2151,7 +2158,7 @@ async function advanceOngoingCommunityChat(): Promise<void> {
       const recent20 = new Set(recentRows.slice(0, 20).map((r) => r.content));
       chosenChain =
         staticRoomChains.find((c) => !recent20.has(c.openerText)) ||
-        staticRoomChains[nowDate.getHours() % staticRoomChains.length];
+        staticRoomChains[trHour % staticRoomChains.length];
     }
 
     if (!chosenChain) continue;
