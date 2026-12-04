@@ -174,6 +174,147 @@ const PLANET_CHAKRAS: Record<string, string> = {
   'Lilith': '2. Sakral & 1. Kök - Otantik Gölge Entegrasyonu'
 };
 
+export interface EsotericFixedStarEntry {
+  name: string;
+  shortName: string;
+  lon: number;
+  signLabel: string;
+  chakraId: number;
+  starOrbDeg: number;
+  desc: string;
+  howToEvaluate: string;
+  opportunityText: string;
+  cautionText?: string;
+}
+
+// Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone — 2026 Presesyonlu Boylamlar & Ptolemy/Robson/Brady Geleneği)
+export const ESOTERIC_FIXED_STARS_CATALOG: EsotericFixedStarEntry[] = [
+  {
+    name: 'Alcyone (Pleiades)',
+    shortName: 'Alcyone',
+    lon: 60.35,
+    signLabel: 'İkizler 0°',
+    chakraId: 6,
+    starOrbDeg: 1.6,
+    desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı',
+    howToEvaluate: 'Rüyalarınızı, sezgisel vizyonlarınızı ve içsel rehberliği kaydetmek; yargısız gözlemde kalmak için değerlendirin.',
+    opportunityText: 'Pleiades’in merkez yıldızı Alcyone kapısı aktif: rüya berraklığı, yüksek sezgi ve içsel vizyon çalışmaları için güçlü bir idrak penceresi açılıyor.',
+    cautionText: 'Alcyone kavuşumunda aşırı duygusal keder, nostalji veya katı yargılayıcılığa kapılmaktan kaçının; gözlemci bilinçte kalın.',
+  },
+  {
+    name: 'Aldebaran (Kraliyet Yıldızı)',
+    shortName: 'Aldebaran',
+    lon: 70.65,
+    signLabel: 'İkizler 10°',
+    chakraId: 5,
+    starOrbDeg: 2.6,
+    desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü',
+    howToEvaluate: 'Bugün sözlerinizde, anlaşmalarınızda ve niyetlerinizde %100 dürüstlük ve hakkaniyet sınavındasınız; doğrulukla atılan adım büyük başarı getirir.',
+    opportunityText: 'Doğu Kraliyet Yıldızı Aldebaran devrede: dürüstlükten ve etik ilkelerden sapmadan atılan ticari, zihinsel ve iletişimsel adımlar kalıcı yükselme getirir.',
+    cautionText: 'Aldebaran’ın kadim sınavı doğruluktur: kestirme kazanç, abartılı vaat veya etik taviz vermek bu yıldız altında hızla geri teper.',
+  },
+  {
+    name: 'Sirius (İlahi Güneş)',
+    shortName: 'Sirius',
+    lon: 104.45,
+    signLabel: 'Yengeç 14°',
+    chakraId: 6,
+    starOrbDeg: 2.8,
+    desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon',
+    howToEvaluate: 'Küçük dünyevi adımlarınızın bile kolektif ve kadersel büyük sonuçlar doğuracağı yüksek bir dua, şifa ve kader yazımı kapısıdır.',
+    opportunityText: 'Gökyüzünün en parlak sabit yıldızı Sirius kavuşumu aktif: küçük ama samimi adımların kadersel ve kolektif ölçekte büyüdüğü yüksek bir şifa, niyet ve koruma kapısı açık.',
+  },
+  {
+    name: 'Regulus (Kraliyet Yıldızı)',
+    shortName: 'Regulus',
+    lon: 150.20,
+    signLabel: 'Başak 0°',
+    chakraId: 4,
+    starOrbDeg: 2.6,
+    desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade',
+    howToEvaluate: 'Kibir, öç alma ve güç gösterisinden tamamen uzak durup alçakgönüllü ve adil liderlikle kalp merkezinde kalın.',
+    opportunityText: 'Kuzey Kraliyet Yıldızı Regulus kapısı aktif: kalp merkezli, adil ve alçakgönüllü liderlik sergilediğinizde doğal otorite, saygınlık ve güçlü destekler açılır.',
+    cautionText: 'Regulus’un sınavı intikam ve kibirdir: öç alma dürtüsü veya güç gösterisine girmek eldeki kazanımı zayıflatır; büyüklük gösterip merkezinizde kalın.',
+  },
+  {
+    name: 'Spica',
+    shortName: 'Spica',
+    lon: 204.20,
+    signLabel: 'Terazi 24°',
+    chakraId: 6,
+    starOrbDeg: 2.0,
+    desc: 'İlahi Armağan & Yüksek İdrak',
+    howToEvaluate: 'Sanatsal üretim, ilahi koruma, zarafet ve ruhsal/maddi bereket niyetlerinizi mühürlemek için en uğurlu yıldız kapısıdır.',
+    opportunityText: 'Gökyüzünün en uğurlu sabit yıldızlarından Spica devrede: sanatsal üretim, ilim, uzlaşı ve zarafetle yürütülen işlerde koruyucu ve bereketli bir akış sunuyor.',
+  },
+  {
+    name: 'Antares (Kraliyet Yıldızı)',
+    shortName: 'Antares',
+    lon: 250.15,
+    signLabel: 'Yay 10°',
+    chakraId: 1,
+    starOrbDeg: 2.6,
+    desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya',
+    howToEvaluate: 'Takıntı, aşırılık ve yıkıcı tutkuları durdurup gölgeyi saf yaşam enerjisine ve ruhsal cesarete dönüştürme sınavıdır.',
+    opportunityText: 'Batı Kraliyet Yıldızı Antares kapısı aktif: korkuların içinden geçip gölgeyi bilgeliğe dönüştürmek, stratejik cesaret göstermek ve köklü bir içsel arınma başlatmak için çok güçlü bir simya günü.',
+    cautionText: 'Antares’in sınavı takıntı ve aşırılıktır: yıkıcı güç çekişmelerinden, ya-hep-ya-hiç öfkesinden ve kendi kendini sabote eden dürtüsellikten bilinçle uzak durun.',
+  },
+  {
+    name: 'Fomalhaut (Kraliyet Yıldızı)',
+    shortName: 'Fomalhaut',
+    lon: 334.25,
+    signLabel: 'Balık 4°',
+    chakraId: 7,
+    starOrbDeg: 2.6,
+    desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon',
+    howToEvaluate: 'Maddi hırs uğruna ruhsal ideallerinizden taviz vermeyin; saf niyet, rüya ve manevi vizyon çalışmalarını derinleştirin.',
+    opportunityText: 'Güney Kraliyet Yıldızı Fomalhaut kapısı aktif: saf niyet, sanatsal ilham, rüya rehberliği ve yüksek manevi idealleri somutlaştırmak için çok berrak bir vizyon alanı açılıyor.',
+    cautionText: 'Fomalhaut’un sınavı niyetin saflığıdır: maddi çıkar uğruna ruhsal veya ahlaki değerlerinizden taviz vermekten ve gerçeklikten kopuk yanılsamalardan kaçının.',
+  },
+];
+
+const SKY_STAR_ELIGIBLE_PLANETS = new Set(['Güneş', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn']);
+
+function shortestAngularDistance(lon1: number, lon2: number): number {
+  const diff = Math.abs(((lon1 - lon2) % 360 + 360) % 360);
+  return diff > 180 ? 360 - diff : diff;
+}
+
+export interface ActiveSkyFixedStarHit {
+  planetName: string;
+  planetCoord: string;
+  planetLongitude: number;
+  star: EsotericFixedStarEntry;
+  orb: number;
+}
+
+export function findActiveSkyFixedStarHits(
+  planets: AstroPoint[],
+  maxOrbDeg = 1.25
+): ActiveSkyFixedStarHit[] {
+  if (!planets || planets.length === 0) return [];
+  const hits: ActiveSkyFixedStarHit[] = [];
+  for (const p of planets) {
+    if (!SKY_STAR_ELIGIBLE_PLANETS.has(p.name)) continue;
+    if (typeof p.longitude !== 'number' || !Number.isFinite(p.longitude)) continue;
+    for (const star of ESOTERIC_FIXED_STARS_CATALOG) {
+      const limit = Math.min(maxOrbDeg, star.starOrbDeg);
+      const orb = shortestAngularDistance(p.longitude, star.lon);
+      if (orb <= limit) {
+        hits.push({
+          planetName: p.name,
+          planetCoord: `${p.sign} ${p.degreeInSign}°`,
+          planetLongitude: p.longitude,
+          star,
+          orb,
+        });
+      }
+    }
+  }
+  hits.sort((a, b) => a.orb - b.orb);
+  return hits;
+}
+
 /**
  * Calculates which natal house (1-12) a given longitude falls into.
  */
@@ -516,6 +657,22 @@ export function generateUnifiedSkyPlanet(
       energyType: interp?.energyType || (isHarmonious ? 'Destekleyici' : 'Zorlayıcı / Sınav')
     };
   });
+
+  // Sabit Yıldız Kavuşumu (Güneş, Merkür, Venüs, Mars, Jüpiter, Satürn için <= 1.25° dar kavuşum)
+  const planetStarHits = findActiveSkyFixedStarHits([skyPlanet], 1.25);
+  for (const sh of planetStarHits) {
+    aspectInfos.unshift({
+      targetPlanet: `★ ${sh.star.name}`,
+      targetSign: sh.star.signLabel.split(' ')[0],
+      targetDegree: parseInt(sh.star.signLabel.split(' ')[1] || '0', 10),
+      aspectType: 'Kavuşum',
+      orb: sh.orb,
+      orbStrength: sh.orb <= 0.35 ? 'Tam Zirve (0°)' : 'Aktif Sabit Yıldız Kapısı',
+      isHarmonious: true,
+      summary: `${sh.star.desc}: ${sh.star.opportunityText}${sh.star.cautionText ? ` Sınavı: ${sh.star.cautionText}` : ''}`,
+      energyType: 'Sabit Yıldız Kapısı',
+    });
+  }
 
   const primaryChallenging = aspectInfos.find(a => !a.isHarmonious);
   const primaryHarmonious = aspectInfos.find(a => a.isHarmonious && a.aspectType !== 'Kavuşum');
@@ -1810,17 +1967,41 @@ export function generateCurrentSkyOverview(
     }
   }
 
-  const subHeadline = `☉ Güneş ${sunSign} (${sunDeg}°) • ☽ Ay ${moonSign} (${moonDeg}°)`;
+  const activeSkyStarHits = findActiveSkyFixedStarHits(allSkyPlanets, 1.25);
+  const topSkyStarHit = activeSkyStarHits[0] || null;
+
+  const subHeadline = topSkyStarHit
+    ? `☉ Güneş ${sunSign} (${sunDeg}°) • ☽ Ay ${moonSign} (${moonDeg}°) • ★ ${topSkyStarHit.planetName} ☌ ${topSkyStarHit.star.shortName} (${topSkyStarHit.orb.toFixed(1)}°)`
+    : `☉ Güneş ${sunSign} (${sunDeg}°) • ☽ Ay ${moonSign} (${moonDeg}°)`;
 
   // Genel Anlatı (Alttaki Fırsat/Dikkat maddelerini kopyalamadan günün sentez özeti)
   const sunFlavor = SIGN_FLAVORS[sunSign] || { adj: 'odaklı', style: 'farkındalıkla ilerleyerek' };
-  const vibeNarrative = `Güneş'in ${sunSign} burcundaki ${sunFlavor.adj} doğası ile Ay'ın ${moonSign} burcundaki ${moonData.energy.toLowerCase()} ritmi birleşiyor. Bugün kararlarınızda ${sunFlavor.style} hareket etmek ve duygusal tepkilerde aşırılıklardan kaçınmak günün potansiyelini en verimli şekilde kullanmanızı sağlayacaktır.`;
+  const starNarrativeSuffix = topSkyStarHit
+    ? ` Gökyüzünde ayrıca ${topSkyStarHit.planetName} ile ${topSkyStarHit.star.name} (${topSkyStarHit.star.desc}) kavuşumu devrede olduğu için bugün niyet saflığı ve öz denetim ekstra önem taşıyor.`
+    : '';
+  const vibeNarrative = `Güneş'in ${sunSign} burcundaki ${sunFlavor.adj} doğası ile Ay'ın ${moonSign} burcundaki ${moonData.energy.toLowerCase()} ritmi birleşiyor. Bugün kararlarınızda ${sunFlavor.style} hareket etmek ve duygusal tepkilerde aşırılıklardan kaçınmak günün potansiyelini en verimli şekilde kullanmanızı sağlayacaktır.${starNarrativeSuffix}`;
 
   const harmoniousSky = allEnrichedSkyAspects.filter(a => a.isHarmonious);
   const challengingSky = allEnrichedSkyAspects.filter(a => !a.isHarmonious);
 
   const opportunities = buildMundaneSynthesizedOpportunities(harmoniousSky, moonSign, moonDeg, moonData.doAction);
   const cautions = buildMundaneSynthesizedCautions(challengingSky, moonSign, moonDeg, moonData.dontAction);
+
+  if (topSkyStarHit) {
+    opportunities.splice(1, 0, {
+      text: topSkyStarHit.star.opportunityText,
+      astroTag: `★ Sabit Yıldız Kapısı: ${topSkyStarHit.planetName} (${topSkyStarHit.planetCoord}) ☌ ${topSkyStarHit.star.name} [${topSkyStarHit.orb.toFixed(1)}°]`,
+    });
+    if (opportunities.length > 4) opportunities.length = 4;
+
+    if (topSkyStarHit.star.cautionText) {
+      cautions.splice(1, 0, {
+        text: topSkyStarHit.star.cautionText,
+        astroTag: `★ Kraliyet Yıldızı Sınavı: ${topSkyStarHit.planetName} (${topSkyStarHit.planetCoord}) ☌ ${topSkyStarHit.star.shortName} [${topSkyStarHit.orb.toFixed(1)}°]`,
+      });
+      if (cautions.length > 4) cautions.length = 4;
+    }
+  }
 
   // Kolektif Gökyüzü 3 Durumlu Kadim Astro-Çakra Reçetesi (Partile / Tam Derece Kuralı: Ay Esas Açı <= 1.6° veya Kişisel Gezegen Tam Pik <= 0.45°)
   const fastPlanets = new Set(['Güneş', 'Merkür', 'Venüs', 'Mars']);
@@ -1836,7 +2017,7 @@ export function generateCurrentSkyOverview(
     .sort((a, b) => a.orb - b.orb);
 
   let chakraPrescription: DailyChakraPrescription;
-  if (dailySkyTriggers.length === 0) {
+  if (dailySkyTriggers.length === 0 && !topSkyStarHit) {
     const moonChk = resolveChakraForPlanetOrSign('', moonSign);
     chakraPrescription = {
       mode: 'NATURAL_REST',
@@ -1853,6 +2034,14 @@ export function generateCurrentSkyOverview(
     };
   } else {
     const focusMap = new Map<number, ChakraFrequencyFocusItem>();
+    if (topSkyStarHit) {
+      const starChk = CHAKRA_CATALOG[topSkyStarHit.star.chakraId] || CHAKRA_CATALOG[1];
+      focusMap.set(starChk.chakraId, {
+        ...starChk,
+        planetSource: `★ Sabit Yıldız Kapısı: ${topSkyStarHit.planetName} ☌ ${topSkyStarHit.star.name} [${topSkyStarHit.orb.toFixed(1)}°]`,
+        reason: `${topSkyStarHit.star.desc}: ${topSkyStarHit.star.howToEvaluate}`,
+      });
+    }
     for (const asp of dailySkyTriggers.slice(0, 2)) {
       const targetPlanet = asp.p1 === 'Ay' ? asp.p2 : asp.p1;
       const c1 = resolveChakraForPlanetOrSign(targetPlanet, asp.p1Sign);
@@ -2358,11 +2547,32 @@ export function generatePersonalTransitOverview(
   const challengingAspects = allEnrichedAspects.filter(a => !a.isHarmonious);
 
   const opportunities = buildSynthesizedOpportunities(harmoniousAspects);
+  const cautions = buildSynthesizedCautions(challengingAspects);
+
+  // Kişisel Transit Özetinde de aktif Sabit Yıldız Kavuşumunu (<= 1.25°) Fırsat ve Dikkat kutularına yansıt
+  const personalSkyStarHits = findActiveSkyFixedStarHits(transitPlanets, 1.25);
+  if (personalSkyStarHits.length > 0) {
+    const topPersonalStar = personalSkyStarHits[0];
+    const starHouse = getHouseFromLongitude(topPersonalStar.star.lon, natalHouses);
+    const starHouseTheme = LIFE_AREA_NAMES[starHouse] || `${starHouse}. Ev`;
+    opportunities.unshift({
+      text: `${starHouse}. Evinizde (${starHouseTheme}) ${topPersonalStar.star.opportunityText}`,
+      astroTag: `★ Sabit Yıldız: Transit ${topPersonalStar.planetName} (${topPersonalStar.planetCoord}) ☌ ${topPersonalStar.star.name} • ${starHouse}. Ev [${topPersonalStar.orb.toFixed(1)}°]`,
+    });
+    if (opportunities.length > 4) opportunities.length = 4;
+
+    if (topPersonalStar.star.cautionText) {
+      cautions.unshift({
+        text: `${starHouse}. Evinizde (${starHouseTheme}) ${topPersonalStar.star.cautionText}`,
+        astroTag: `★ Kraliyet Yıldızı Sınavı: Transit ${topPersonalStar.planetName} ☌ ${topPersonalStar.star.shortName} • ${starHouse}. Ev [${topPersonalStar.orb.toFixed(1)}°]`,
+      });
+      if (cautions.length > 4) cautions.length = 4;
+    }
+  }
+
   if (opportunities.length === 0) {
     opportunities.push({ text: 'Günün sakin enerjisi altında geçmiş planlarınızı gözden geçirmek ve içsel dinginliği güçlendirmek için elverişli bir zemin var.' });
   }
-
-  const cautions = buildSynthesizedCautions(challengingAspects);
   if (cautions.length === 0) {
     cautions.push({ text: 'Aşırı rahatlığa kapılıp tamamlanması gereken sorumluluklarınızı ertelemekten kaçının.' });
   }
@@ -2473,72 +2683,8 @@ export function generatePersonalTransitOverview(
   // Alice Bailey (Esoteric Astrology), İshak Luria & Dane Rudhyar kuralı: Merkezde Güneş vardır, Evler ve Ay yoktur.
   const atziluthPlanets: AstroPoint[] = computeNatalAtziluthPlanets(natalBirthDate, natalPlanets);
 
-  // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone - 2026 Presesyonlu Boylamlar & Ptolemy/Robson Kadir Işık Küresi)
-  const ESOTERIC_FIXED_STARS: Array<{
-    name: string;
-    lon: number;
-    chakraId: number;
-    starOrbDeg: number; // 1. Kadir Kraliyet Yıldızları & Sirius = 2.6° (±3 gün Güneş), Spica = 2.0° (±2 gün), Alcyone = 1.5° (±2 gün)
-    desc: string;
-    howToEvaluate: string;
-  }> = [
-    {
-      name: 'Alcyone (Pleiades)',
-      lon: 60.35,
-      chakraId: 6,
-      starOrbDeg: 1.6,
-      desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı',
-      howToEvaluate: 'Rüyalarınızı, sezgisel vizyonlarınızı ve içsel rehberliği kaydetmek; yargısız gözlemde kalmak için değerlendirin.',
-    },
-    {
-      name: 'Aldebaran (Kraliyet Yıldızı)',
-      lon: 70.65,
-      chakraId: 5,
-      starOrbDeg: 2.6,
-      desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü',
-      howToEvaluate: 'Bugün sözlerinizde, anlaşmalarınızda ve niyetlerinizde %100 dürüstlük ve hakkaniyet sınavındasınız; doğrulukla atılan adım büyük başarı getirir.',
-    },
-    {
-      name: 'Sirius (İlahi Güneş)',
-      lon: 104.45,
-      chakraId: 6,
-      starOrbDeg: 2.8,
-      desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon',
-      howToEvaluate: 'Küçük dünyevi adımlarınızın bile kolektif ve kadersel büyük sonuçlar doğuracağı yüksek bir dua, şifa ve kader yazımı kapısıdır.',
-    },
-    {
-      name: 'Regulus (Kraliyet Yıldızı)',
-      lon: 150.20,
-      chakraId: 4,
-      starOrbDeg: 2.6,
-      desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade',
-      howToEvaluate: 'Kibir, öç alma ve güç gösterisinden tamamen uzak durup alçakgönüllü ve adil liderlikle kalp merkezinde kalın.',
-    },
-    {
-      name: 'Spica',
-      lon: 204.20,
-      chakraId: 6,
-      starOrbDeg: 2.0,
-      desc: 'İlahi Armağan & Yüksek İdrak',
-      howToEvaluate: 'Sanatsal üretim, ilahi koruma, zarafet ve ruhsal/maddi bereket niyetlerinizi mühürlemek için en uğurlu yıldız kapısıdır.',
-    },
-    {
-      name: 'Antares (Kraliyet Yıldızı)',
-      lon: 250.15,
-      chakraId: 1,
-      starOrbDeg: 2.6,
-      desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya',
-      howToEvaluate: 'Takıntı, aşırılık ve yıkıcı tutkuları durdurup gölgeyi saf yaşam enerjisine ve ruhsal cesarete dönüştürme sınavıdır.',
-    },
-    {
-      name: 'Fomalhaut (Kraliyet Yıldızı)',
-      lon: 334.25,
-      chakraId: 7,
-      starOrbDeg: 2.6,
-      desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon',
-      howToEvaluate: 'Maddi hırs uğruna ruhsal ideallerinizden taviz vermeyin; saf niyet, rüya ve manevi vizyon çalışmalarını derinleştirin.',
-    },
-  ];
+  // Kraliyet & Ezoterik Sabit Yıldızları ortak katalogdan kullan
+  const ESOTERIC_FIXED_STARS = ESOTERIC_FIXED_STARS_CATALOG;
 
   const getFixedStarEffectWindowDays = (planetName: string, starOrbDeg: number): number => {
     if (planetName.includes('Satürn')) return 14;
@@ -3562,15 +3708,12 @@ export function scanActiveChartScheduleRange(
     { angle: 180, type: 'Karşıt', symbol: '☍' },
   ];
 
-  const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number; starOrbDeg: number }> = [
-    { name: 'Alcyone', lon: 60.35, chakraId: 6, starOrbDeg: 1.6 },
-    { name: 'Aldebaran', lon: 70.65, chakraId: 5, starOrbDeg: 2.6 },
-    { name: 'Sirius', lon: 104.45, chakraId: 6, starOrbDeg: 2.8 },
-    { name: 'Regulus', lon: 150.20, chakraId: 4, starOrbDeg: 2.6 },
-    { name: 'Spica', lon: 204.20, chakraId: 6, starOrbDeg: 2.0 },
-    { name: 'Antares', lon: 250.15, chakraId: 1, starOrbDeg: 2.6 },
-    { name: 'Fomalhaut', lon: 334.25, chakraId: 7, starOrbDeg: 2.6 },
-  ];
+  const ESOTERIC_FIXED_STARS = ESOTERIC_FIXED_STARS_CATALOG.map((s) => ({
+    name: s.shortName,
+    lon: s.lon,
+    chakraId: s.chakraId,
+    starOrbDeg: s.starOrbDeg,
+  }));
 
   const getStarWindowDays = (planetName: string, starOrbDeg: number): number => {
     if (planetName === 'Satürn') return 14;
