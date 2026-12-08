@@ -295,9 +295,13 @@ export default function AnalysisPage() {
               <h3 className="text-xl sm:text-2xl font-extrabold text-white mb-1.5">
                 Günlük Meditasyon Rehberi &amp; 365 Günlük 4 Âlem Takvimi
               </h3>
-              <p className="text-mystic-text-muted text-xs sm:text-sm mb-4 leading-relaxed max-w-xl mx-auto">
+              <p className="text-mystic-text-muted text-xs sm:text-sm mb-3 leading-relaxed max-w-xl mx-auto">
                 Kişiye özel 4 Âlem (0°00&apos;) takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri reçetenize erişmek için lansman paketinizi seçin:
               </p>
+              <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/10 border border-[#D4AF37]/35 text-[11px] sm:text-xs text-gray-200 leading-relaxed mb-3.5 text-left">
+                <strong className="text-[#FDE68A]">⏳ Sınırsız Geçmiş &amp; Gelecek Yıl Taraması:</strong>{' '}
+                1 aylık pakette dahi erişiminiz boyunca geçmiş yılları ve <strong className="text-white">10–50 yıl sonrasına kadar dilediğiniz herhangi bir yıl/tarihi</strong> serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
+              </div>
             </div>
 
             {/* 3'LÜ LANSMAN FİYATLANDIRMA KARTLARI (SEÇENEK A) */}
@@ -326,7 +330,7 @@ export default function AnalysisPage() {
                 {
                   id: 'daily-guide-12m' as const,
                   title: 'Yıllık 365 Günlük',
-                  duration: '365 Gün + Yıllık Takvim',
+                  duration: '365 Gün Kesintisiz Tam Erişim',
                   oldPrice: '3.960 TL',
                   price: '2.999 TL',
                   perMonth: 'Aylık 249 TL • 4 Ay Hediye',

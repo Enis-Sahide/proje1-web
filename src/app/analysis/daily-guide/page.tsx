@@ -912,6 +912,11 @@ export default function SevenLayersDailyGuidePage() {
               </p>
             </div>
 
+            <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#D4AF37]/10 to-cyan-950/30 border border-[#D4AF37]/35 text-xs text-gray-200 leading-relaxed">
+              <strong className="text-[#FDE68A]">⏳ Sınırsız Geçmiş &amp; Gelecek Yıl Taraması Tüm Paketlerde Açık:</strong>{' '}
+              1 aylık paketi seçseniz dahi aktif erişim süreniz boyunca geçmişteki hayat kırılmalarınızı veya <strong className="text-white">10–50 yıl sonrasına kadar dilediğiniz herhangi bir yılın ve günün</strong> 4 Âlem (0°00&apos;) zirve takvimini tarih sınırı olmadan inceleyebilirsiniz. Paket süreleri (30 / 90 / 365 gün); her gün canlı çalışan Çakra Hz sentezleyici, Swara Nefes Sayacı, anlık Keldani Gezegen Saatleri ve günlük Rezonans Aynası takibinizin kesintisiz açık kalma süresini belirler.
+            </div>
+
             {/* 3'LÜ LANSMAN PAKET KARTLARI (SEÇENEK A) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {[
@@ -924,10 +929,10 @@ export default function SevenLayersDailyGuidePage() {
                   price: '369 TL',
                   subPrice: 'Solfeggio 528 TL liste fiyatı yerine lansmana özel',
                   features: [
-                    '30 gün boyunca 8 sütunlu günlük reçete',
-                    'Aylık 4 Âlem (0°00\') aktif harita taraması',
-                    'Canlı Çakra Hz + Swara Nefes Sayacı',
-                    'Frekans Aynası 5 eksenli bilinç senkronu',
+                    '30 gün boyunca canlı Çakra Hz + Swara Nefes Sayacı',
+                    'Geçmiş & gelecek tüm yıllar (sınırsız tarih) 4 Âlem (0°00\') takvim taraması',
+                    'Anlık Keldani Gezegen Saatleri (Hora) & 8 sütunlu reçete',
+                    'Frekans Aynası & 3 Saniyelik Rezonans Aynası kaydı',
                   ],
                   featured: false,
                 },
@@ -940,9 +945,9 @@ export default function SevenLayersDailyGuidePage() {
                   price: '1.050 TL',
                   subPrice: 'Aylık 350 TL’ye gelir (534 TL tasarruf)',
                   features: [
-                    '90 gün (1 tam mevsim) kesintisiz erişim',
-                    'Aylık & Yıllık aktif harita takvimi',
-                    'Keldani Gezegen Saatleri (Hora) & 7 Kraliyet Yıldızı',
+                    '90 gün (1 tam mevsim) kesintisiz canlı seans & pratik erişimi',
+                    'Geçmiş & gelecek tüm yıllar (sınırsız tarih) 4 Âlem takvim taraması',
+                    '90 günlük Keldani Saatleri, Kraliyet Yıldızları & Rezonans takibi',
                     'Web + Mobil eşzamanlı kullanım',
                   ],
                   featured: false,
@@ -956,10 +961,10 @@ export default function SevenLayersDailyGuidePage() {
                   price: '2.999 TL',
                   subPrice: 'Aylık sadece 249 TL (6.336 TL değerinde)',
                   features: [
-                    '365 gün boyunca 4 Âlem tam harita takvimi',
-                    'Yılın her günü için 8 sütunlu canlı seans modu',
-                    '4. Kudret (Güneş Merkezli) & 3. Zihin sıçrama günleri',
-                    'Kurucu üye fiyat koruması + Web & Mobil tam erişim',
+                    'Yılın 365 günü kesintisiz canlı Çakra Hz, Swara & Hora seans modu',
+                    'Geçmiş & gelecek tüm yıllar için 4 Âlem (Beden • Ruh • Zihin • Kudret) taraması',
+                    '1 tam yıllık kişisel Rezonans Aynası & Sefirot örüntü arşivi',
+                    '4 ay hediye + Kurucu üye fiyat koruması (Web & Mobil)',
                   ],
                   featured: true,
                 },
