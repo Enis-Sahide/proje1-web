@@ -1800,7 +1800,7 @@ export default function HumanDesignPage() {
             <div className="text-[#32D74B] mx-auto mb-4 flex justify-center"><AlertCircle size={48} /></div>
             <h3 className="text-xl font-bold text-white mb-2">Kapsamlı Rapor Gereklidir</h3>
             <p className="text-mystic-text-muted text-sm mb-6 leading-relaxed">
-              Human Design haritanızdaki kapılar, enerji merkezleri, tip, otorite ve profil yorumlarının derin detayları Kapsamlı Human Design Raporuna özeldir. Tek seferlik satın alarak bu analize ömür boyu sınırsız erişebilirsiniz.
+              Human Design haritanızdaki kapılar, enerji merkezleri, tip, otorite ve profil yorumlarının derin detayları Kapsamlı Human Design Raporuna özeldir. Satın aldığınız andan itibaren 24 saat boyunca sınırsız sorgulama yapabilir ve PDF indirebilirsiniz.
             </p>
             <div className="flex flex-col gap-3">
               <button 
@@ -1824,7 +1824,7 @@ export default function HumanDesignPage() {
                 }}
                 className="w-full bg-[#32D74B] hover:bg-[#28B83E] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#32D74B]/10"
               >
-                Raporu Satın Al (Ömür Boyu Erişim)
+                Raporu Satın Al (24 Saat Sınırsız Erişim)
               </button>
             </div>
           </div>

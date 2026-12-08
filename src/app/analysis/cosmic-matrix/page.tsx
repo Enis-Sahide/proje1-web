@@ -362,7 +362,7 @@ export default function CosmicMatrixPage() {
             </div>
             <h3 className="text-xl font-bold text-white mb-2">7Layers Kozmik Matris</h3>
             <p className="text-gray-300 text-sm mb-7 leading-relaxed">
-              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Tek ödeme ile sınırsız sorgulama yapabilirsiniz.
+              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Ödeme sonrası 24 saat boyunca kendiniz ve yakınlarınız için sınırsız sorgulama yapıp PDF indirebilirsiniz.
             </p>
             <div className="flex items-center gap-3">
               <button
@@ -733,7 +733,7 @@ export default function CosmicMatrixPage() {
                   <div>
                     <h4 className="text-lg font-bold text-white">13 Gezegen & 5 Katman Sentezi Kapsamlı Rapora Özeldir</h4>
                     <p className="text-xs sm:text-sm text-gray-300 mt-1 max-w-xl leading-relaxed">
-                      Tüm gezegenlerinizin 4 âlemdeki (Assiah, Yetzirah, Beriyah, Atzilut) içe/dışa akış teşhislerini, Kadim Futhark Rune şifa mühürlerini ve bitkisel buhur reçetelerini görmek için Kapsamlı PDF Raporunuzu tek seferlik satın alarak ömür boyu sınırsız erişebilirsiniz.
+                      Tüm gezegenlerinizin 4 âlemdeki (Assiah, Yetzirah, Beriyah, Atzilut) içe/dışa akış teşhislerini, Kadim Futhark Rune şifa mühürlerini ve bitkisel buhur reçetelerini görmek için Kapsamlı PDF Raporunuzu satın alarak 24 saat boyunca kendiniz ve yakınlarınız için sınırsız erişebilirsiniz.
                     </p>
                   </div>
                 </div>
@@ -743,7 +743,7 @@ export default function CosmicMatrixPage() {
                     className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:brightness-110 text-black font-bold text-xs sm:text-sm transition-all shadow-lg shadow-amber-500/25 cursor-pointer flex items-center gap-2 whitespace-nowrap"
                   >
                     <Lock size={15} />
-                    <span>PDF Raporunu Satın Al (Ömür Boyu Erişim - 1.111 TL)</span>
+                    <span>PDF Raporunu Satın Al (24 Saat Sınırsız Erişim - 1.111 TL)</span>
                   </button>
                 </div>
               </div>

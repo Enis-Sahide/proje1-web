@@ -6,6 +6,7 @@ interface UnlockedResponse {
   success: boolean;
   isAllUnlocked: boolean;
   unlockedTypes: string[];
+  unlockedExpiries?: Record<string, string>;
   dailyGuideExpiresAt?: string | null;
   dailyGuidePlanLabel?: string | null;
 }
@@ -14,6 +15,7 @@ export function useAnalysisAccess(analysisType: string) {
   const { user, role, isLoading: authLoading } = useAuth();
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [dailyGuideExpiresAt, setDailyGuideExpiresAt] = useState<string | null>(null);
   const [dailyGuidePlanLabel, setDailyGuidePlanLabel] = useState<string | null>(null);
 
@@ -44,11 +46,13 @@ export function useAnalysisAccess(analysisType: string) {
           if (res?.dailyGuidePlanLabel) setDailyGuidePlanLabel(res.dailyGuidePlanLabel);
           if (res?.isAllUnlocked) {
             setIsUnlocked(true);
+            setExpiresAt(null);
           } else {
             const types = res?.unlockedTypes || [];
             const target = analysisType.toLowerCase();
             const hasAccess = types.includes(target);
             setIsUnlocked(hasAccess);
+            setExpiresAt(res?.unlockedExpiries?.[target] || null);
           }
         })
         .catch((err) => {
@@ -65,5 +69,5 @@ export function useAnalysisAccess(analysisType: string) {
     }
   }, [user, role, isMasterOrAdmin, authLoading, analysisType]);
 
-  return { isUnlocked, loading, dailyGuideExpiresAt, dailyGuidePlanLabel };
+  return { isUnlocked, loading, expiresAt, dailyGuideExpiresAt, dailyGuidePlanLabel };
 }

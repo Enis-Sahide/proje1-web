@@ -2581,7 +2581,7 @@ export default function TransitsPage() {
             <div className="text-[#0EA5E9] mx-auto mb-4 flex justify-center"><AlertCircle size={48} /></div>
             <h3 className="text-xl font-bold text-white mb-2">Detaylı Analiz Kilitli</h3>
             <p className="text-mystic-text-muted text-sm mb-6 leading-relaxed">
-              Transit geçişlerinin doğum haritanızdaki evlere ve gezegenlerinize yaptığı kadersel etkilerin detaylı yorumları Kapsamlı Gökyüzü & Transit Raporuna özeldir. Tek seferlik satın alarak ömür boyu sınırsız erişebilirsiniz.
+              Transit geçişlerinin doğum haritanızdaki evlere ve gezegenlerinize yaptığı kadersel etkilerin detaylı yorumları Kapsamlı Gökyüzü & Transit Raporuna özeldir. Satın aldığınız andan itibaren 24 saat boyunca sınırsız sorgulama yapabilir ve PDF indirebilirsiniz.
             </p>
             <div className="flex flex-col gap-3">
               <button 
@@ -2595,7 +2595,7 @@ export default function TransitsPage() {
                 }}
                 className="w-full bg-[#0EA5E9] hover:bg-[#38BDF8] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#0EA5E9]/10"
               >
-                Raporu Satın Al (Ömür Boyu Erişim)
+                Raporu Satın Al (24 Saat Sınırsız Erişim)
               </button>
               <button 
                 onClick={() => setShowLockModal(false)}

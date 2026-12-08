@@ -258,7 +258,7 @@ export default function AnalysisPage() {
               {lockedTarget.title}
             </h3>
             <p className="text-mystic-text-muted text-sm mb-7 leading-relaxed">
-              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Tek ödeme ile sınırsız sorgulama yapabilirsiniz.
+              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Tek ödeme ile 24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız sorgulama yapabilir ve PDF indirebilirsiniz.
             </p>
             <div className="flex items-center gap-3">
               <button

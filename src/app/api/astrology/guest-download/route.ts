@@ -34,10 +34,10 @@ export async function GET(request: Request) {
       return errorJson('Bu sipariş için ödeme tamamlanmamış', 402);
     }
     
-    // Validate order timeframe (e.g. valid for 48 hours for a good user experience)
+    // Tekil analiz doğrudan indirme bağlantısı 24 saat geçerlidir
     const orderAgeMs = Date.now() - new Date(order.createdAt).getTime();
-    if (orderAgeMs > 48 * 60 * 60 * 1000) {
-      return errorJson('İndirme bağlantısının 48 saatlik geçerlilik süresi dolmuştur', 410);
+    if (orderAgeMs > 24 * 60 * 60 * 1000) {
+      return errorJson('İndirme bağlantısının 24 saatlik geçerlilik süresi dolmuştur', 410);
     }
     
     const { localDate, localTime, cityData } = order.birthData as any;

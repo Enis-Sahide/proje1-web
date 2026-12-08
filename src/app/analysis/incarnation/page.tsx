@@ -166,7 +166,7 @@ export default function IncarnationAnalysisPage() {
         <div>
           <h4 className="text-base font-bold text-white">Detaylı Analizler Kapsamlı Rapora Özeldir</h4>
           <p className="text-xs sm:text-sm text-mystic-text-muted mt-1 max-w-xl">
-            Bu bölümdeki derin karmik nedenleri, dharma reçetelerini ve ezoterik ruh haritanızı görmek için Kapsamlı Enkarnasyon & Ruh Dosyasını (Özel PDF) tek seferlik satın alarak ömür boyu sınırsız erişebilirsiniz.
+            Bu bölümdeki derin karmik nedenleri, dharma reçetelerini ve ezoterik ruh haritanızı görmek için Kapsamlı Enkarnasyon & Ruh Dosyasını (Özel PDF) satın alarak 24 saat boyunca kendiniz ve yakınlarınız için sınırsız erişebilirsiniz.
           </p>
         </div>
       </div>
@@ -216,7 +216,7 @@ export default function IncarnationAnalysisPage() {
             </div>
             <h3 className="text-xl font-bold text-white mb-2">Karmik & Enkarnasyon Analizi</h3>
             <p className="text-mystic-text-muted text-sm mb-7 leading-relaxed">
-              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Tek ödeme ile sınırsız sorgulama yapabilirsiniz.
+              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Ödeme sonrası 24 saat boyunca kendiniz ve yakınlarınız için sınırsız sorgulama yapıp PDF indirebilirsiniz.
             </p>
             <div className="flex items-center gap-3">
               <button
@@ -1708,7 +1708,7 @@ export default function IncarnationAnalysisPage() {
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
         title="Giriş Yapın veya Kayıt Olun"
-        description="Karmik analiz raporunuzu 888 TL karşılığında satın alıp doğrudan ekranınızdan anında indirmek ve sınırsız erişmek için lütfen giriş yapın."
+        description="Karmik analiz raporunuzu 888 TL karşılığında satın alıp doğrudan ekranınızdan anında indirmek ve 24 saat boyunca sınırsız erişmek için lütfen giriş yapın."
         redirectUrl={`/checkout/guest?type=incarnation&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(cityKey?.name || '')}&lat=${cityKey?.lat || ''}&lon=${cityKey?.lon || ''}&tz=${cityKey?.tz || ''}`}
       />
 
@@ -1722,7 +1722,7 @@ export default function IncarnationAnalysisPage() {
             <div className="text-[#D4AF37] mx-auto mb-4 flex justify-center"><Lock size={48} /></div>
             <h3 className="text-xl font-bold text-white mb-2">Detaylı Karmik Analiz Kilitli</h3>
             <p className="text-mystic-text-muted text-sm mb-6 leading-relaxed">
-              Geçmiş yaşam nedenleri, karmik borçlar, sabit yıldız ve kraliyet ezoterik açılımları Kapsamlı Enkarnasyon & Ruh Dosyasına (Özel PDF) özeldir. Tek seferlik satın alarak ömür boyu sınırsız erişebilirsiniz.
+              Geçmiş yaşam nedenleri, karmik borçlar, sabit yıldız ve kraliyet ezoterik açılımları Kapsamlı Enkarnasyon & Ruh Dosyasına (Özel PDF) özeldir. Satın alarak 24 saat boyunca kendiniz ve yakınlarınız için sınırsız erişebilirsiniz.
             </p>
             <div className="flex flex-col gap-3">
               <button 

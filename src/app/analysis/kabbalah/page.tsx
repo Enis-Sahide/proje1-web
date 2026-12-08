@@ -729,7 +729,7 @@ export default function KabbalahAnalysisPage() {
             <div className="text-[#D4AF37] mx-auto mb-4 flex justify-center"><AlertCircle size={48} /></div>
             <h3 className="text-xl font-bold text-white mb-2">Kapsamlı Rapor Gereklidir</h3>
             <p className="text-mystic-text-muted text-sm mb-6 leading-relaxed">
-              Kabalistik gezegen yerleşimlerinin derin ezoterik analizleri Kapsamlı Kabala Raporuna özeldir. Tek seferlik satın alarak bu analize ömür boyu sınırsız erişebilirsiniz.
+              Kabalistik gezegen yerleşimlerinin derin ezoterik analizleri Kapsamlı Kabala Raporuna özeldir. Satın aldığınız andan itibaren 24 saat boyunca sınırsız sorgulama yapabilir ve PDF indirebilirsiniz.
             </p>
             <div className="flex flex-col gap-3">
               <button 
@@ -753,7 +753,7 @@ export default function KabbalahAnalysisPage() {
                 }}
                 className="w-full bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/10"
               >
-                Raporu Satın Al (Ömür Boyu Erişim)
+                Raporu Satın Al (24 Saat Sınırsız Erişim)
               </button>
             </div>
           </div>

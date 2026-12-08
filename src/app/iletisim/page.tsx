@@ -73,7 +73,7 @@ const FAQS = [
   },
   {
     q: 'Satın aldığım bir analizde kaç kez sorgulama yapabilirim?',
-    a: '7Layers\'ta satın aldığınız her analiz modülü, tek ödeme ile hesabınıza süresiz ve sınırsız sorgulama hakkıyla açılır. Farklı doğum bilgileriyle kendiniz veya yakınlarınız için dilediğiniz kadar yeni analiz yapabilirsiniz.'
+    a: 'Tekil olarak satın aldığınız her analiz modülü, ödemenizin onaylandığı andan itibaren hesabınıza 24 saat boyunca sınırsız sorgulama ve PDF indirme hakkıyla açılır. Bu 24 saatlik süre içinde olası doğum tarihi/saati giriş hatalarını dilediğinizce düzeltebilir, aynı gün içinde kendiniz ve tüm aileniz/yakınlarınız için ek ücret ödemeden dilediğiniz kadar yeni analiz yapabilirsiniz. Usta (3. Derece) üyeliğiniz aktif olduğu sürece ise tüm analiz modüllerine kesintisiz erişebilirsiniz.'
   },
   {
     q: 'Seviyemi (Çırak, Kalfa, Usta) nereden ve nasıl yükseltebilirim?',
@@ -81,7 +81,7 @@ const FAQS = [
   },
   {
     q: 'Analiz satın almak için üye olmam gerekiyor mu?',
-    a: 'Satın aldığınız analiz haklarının hesabınıza kalıcı olarak tanımlanabilmesi ve dilediğiniz zaman sınırsız sorgulama yapabilmeniz için ücretsiz üye girişi yaparak işlem gerçekleştirmeniz yeterlidir.'
+    a: 'Satın aldığınız 24 saatlik sınırsız analiz ve PDF indirme hakkının hesabınıza anında tanımlanabilmesi için ücretsiz üye girişi yaparak işlem gerçekleştirmeniz yeterlidir.'
   }
 ];
 

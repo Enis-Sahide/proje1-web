@@ -189,7 +189,7 @@ function CheckoutSuccessContent() {
       <p className="text-mystic-text-muted text-sm mb-5 leading-relaxed">
         {isDailyGuide
           ? 'Ödemeniz başarıyla tamamlandı. Günlük Meditasyon Rehberi ve 4 Âlem Harita Takvimi hesabınıza anında tanımlandı; hem Web hem Mobil uygulamadan hemen kullanabilirsiniz.'
-          : 'Ödemeniz başarıyla tamamlandı. Raporunuzu hemen indirebilirsiniz. Bu analiz modülü hesabınıza süresiz tanımlanmıştır; dilediğiniz zaman sınırsız analiz yapıp indirebilirsiniz.'}
+          : 'Ödemeniz başarıyla tamamlandı. Raporunuzu hemen indirebilirsiniz. Bu analiz modülü hesabınıza 24 saat boyunca sınırsız kullanım hakkıyla tanımlanmıştır; bu süre içinde olası bilgi giriş hatalarını düzeltebilir, kendiniz ve yakınlarınız için dilediğiniz kadar analiz yapıp PDF indirebilirsiniz.'}
       </p>
 
       {/* Info Box */}
@@ -208,7 +208,7 @@ function CheckoutSuccessContent() {
                 : orderData.analysisType === 'daily-guide-3m'
                 ? '90 Gün Tam Erişim Aktif'
                 : '30 Gün Tam Erişim Aktif'
-              : 'Süresiz & Sınırsız Açık'}
+              : '24 Saat Boyunca Sınırsız Açık'}
           </span>
         </div>
       </div>

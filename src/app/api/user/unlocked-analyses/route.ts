@@ -65,6 +65,7 @@ export async function GET(req: NextRequest) {
     }
 
     let unlockedTypes: string[] = [];
+    const unlockedExpiries: Record<string, string> = {};
     let dailyGuideExpiresAt: string | null = null;
     let dailyGuidePlanLabel: string | null = null;
 
@@ -84,12 +85,23 @@ export async function GET(req: NextRequest) {
           );
 
         const typesSet = new Set<string>();
+        const expiryMsMap = new Map<string, number>();
         const nowMs = Date.now();
+        const SINGLE_ANALYSIS_WINDOW_MS = 24 * 60 * 60 * 1000; // Tekil analizlerde 24 saat sınırsız sorgulama
         let latestDailyGuideExpMs = 0;
+
+        const addUnlockedWithExpiry = (key: string, expMs: number) => {
+          typesSet.add(key);
+          const prev = expiryMsMap.get(key) || 0;
+          if (expMs > prev) {
+            expiryMsMap.set(key, expMs);
+          }
+        };
 
         orders.forEach(o => {
           if (o.analysisType) {
             const norm = o.analysisType.toLowerCase();
+            const createdMs = o.createdAt ? new Date(o.createdAt).getTime() : 0;
 
             // Süreli Günlük Meditasyon Rehberi paketleri (30 / 90 / 365 gün)
             if (
@@ -104,11 +116,10 @@ export async function GET(req: NextRequest) {
                   : norm === 'daily-guide-3m'
                   ? 92
                   : 31;
-              const createdMs = o.createdAt ? new Date(o.createdAt).getTime() : 0;
               const expMs = createdMs + durationDays * 24 * 60 * 60 * 1000;
               if (expMs > nowMs) {
-                typesSet.add('daily-guide');
-                typesSet.add(norm);
+                addUnlockedWithExpiry('daily-guide', expMs);
+                addUnlockedWithExpiry(norm, expMs);
                 if (expMs > latestDailyGuideExpMs) {
                   latestDailyGuideExpMs = expMs;
                   dailyGuideExpiresAt = new Date(expMs).toISOString();
@@ -123,28 +134,37 @@ export async function GET(req: NextRequest) {
               return;
             }
 
-            typesSet.add(norm);
+            // Tekil analiz satın alımları: ödeme anından itibaren 24 saat boyunca sınırsız sorgulama & PDF
+            const singleExpMs = createdMs + SINGLE_ANALYSIS_WINDOW_MS;
+            if (singleExpMs <= nowMs) {
+              return;
+            }
+
+            addUnlockedWithExpiry(norm, singleExpMs);
             // Normalizasyon eşleşmeleri
             if (norm === 'career' || norm === 'kariyer') {
-              typesSet.add('career');
-              typesSet.add('kariyer');
+              addUnlockedWithExpiry('career', singleExpMs);
+              addUnlockedWithExpiry('kariyer', singleExpMs);
             }
             if (norm === 'human-design' || norm === 'human_design') {
-              typesSet.add('human-design');
-              typesSet.add('human_design');
+              addUnlockedWithExpiry('human-design', singleExpMs);
+              addUnlockedWithExpiry('human_design', singleExpMs);
             }
             if (norm === 'cosmic-matrix' || norm === 'cosmic_matrix') {
-              typesSet.add('cosmic-matrix');
-              typesSet.add('cosmic_matrix');
+              addUnlockedWithExpiry('cosmic-matrix', singleExpMs);
+              addUnlockedWithExpiry('cosmic_matrix', singleExpMs);
             }
             if (norm === 'incarnation' || norm === 'karmic') {
-              typesSet.add('incarnation');
-              typesSet.add('karmic');
+              addUnlockedWithExpiry('incarnation', singleExpMs);
+              addUnlockedWithExpiry('karmic', singleExpMs);
             }
           }
         });
 
         unlockedTypes = Array.from(typesSet);
+        expiryMsMap.forEach((ms, key) => {
+          unlockedExpiries[key] = new Date(ms).toISOString();
+        });
       } catch (dbErr) {
         console.error('Error fetching unlocked analyses:', dbErr);
       }
@@ -154,6 +174,7 @@ export async function GET(req: NextRequest) {
       success: true,
       isAllUnlocked: false,
       unlockedTypes,
+      unlockedExpiries,
       dailyGuideExpiresAt,
       dailyGuidePlanLabel,
     });

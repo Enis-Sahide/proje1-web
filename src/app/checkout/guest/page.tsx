@@ -267,7 +267,7 @@ function GuestCheckoutForm() {
           <p className="text-mystic-text-muted text-xs md:text-sm leading-relaxed mb-6">
             {isDailyGuidePlan
               ? 'Ödemeniz onaylandığı an Günlük Meditasyon Rehberi (4 Âlem 0°00\' taraması, Aylık/Yıllık aktif harita takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri) hesabınıza otomatik olarak tanımlanır.'
-              : 'Doğum parametrelerinizle anında hesaplanan profesyonel ve derinlikli PDF raporunuza hemen erişin; ödeme sonrası doğrudan ekranınızdan anında indirebilir ve sınırsız kullanabilirsiniz.'}
+              : 'Doğum parametrelerinizle anında hesaplanan profesyonel ve derinlikli PDF raporunuza hemen erişin; ödeme sonrası 24 saat boyunca olası bilgi giriş hatalarını düzeltebilir, kendiniz ve yakınlarınız için sınırsız sorgulama yapıp PDF indirebilirsiniz.'}
           </p>
 
           <div className="space-y-3 pt-6 border-t border-white/10 text-xs">
@@ -280,7 +280,7 @@ function GuestCheckoutForm() {
                   ? '90 Gün Mevsimlik Tam Erişim'
                   : analysisType === 'daily-guide-1m'
                   ? '30 Gün Tam Erişim (Lansman)'
-                  : 'Algoritmik PDF Raporu'}
+                  : 'Dijital PDF Raporu + 24 Saat Sınırsız Erişim'}
               </span>
             </div>
             <div className="flex justify-between items-center">
