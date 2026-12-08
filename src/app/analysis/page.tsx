@@ -89,13 +89,17 @@ export default function AnalysisPage() {
       color: '#AF52DE',
       link: '/analysis/numerology'
     },
-    {
-      id: 'symbol-codes',
-      title: 'Üst Benlik Sembol & Kod Analizi',
-      icon: <KeyRound size={22} />,
-      color: '#F43F5E',
-      link: '/analysis/symbol-codes'
-    },
+    ...(isAdmin
+      ? [
+          {
+            id: 'symbol-codes',
+            title: 'Üst Benlik Sembol & Kod Analizi',
+            icon: <KeyRound size={22} />,
+            color: '#F43F5E',
+            link: '/analysis/symbol-codes'
+          }
+        ]
+      : []),
     {
       id: 'career',
       title: 'Mesleki Yatkınlık & Kariyer',

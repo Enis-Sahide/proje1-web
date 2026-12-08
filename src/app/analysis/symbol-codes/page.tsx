@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Sparkles,
   Eye,
@@ -28,7 +29,15 @@ const SOURCE_BADGE_STYLES: Record<SourceTraditionType, { color: string; bg: stri
 };
 
 export default function SymbolCodesAnalysisPage() {
-  const { user, birthProfile } = useAuth();
+  const router = useRouter();
+  const { user, role, isLoading, birthProfile } = useAuth();
+  const isAdmin = role === 'admin';
+
+  useEffect(() => {
+    if (!isLoading && !isAdmin) {
+      router.replace('/analysis');
+    }
+  }, [isLoading, isAdmin, router]);
 
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
@@ -249,6 +258,10 @@ export default function SymbolCodesAnalysisPage() {
       </div>
     </div>
   );
+
+  if (isLoading || !isAdmin) {
+    return <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 bg-mystic-dark" />;
+  }
 
   return (
     <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 text-white relative overflow-x-hidden">

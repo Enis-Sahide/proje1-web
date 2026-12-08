@@ -49,15 +49,8 @@ export default function NumerologyPage() {
   const { role, user, birthProfile } = useAuth();
   const isLoggedIn = !!user;
   const isApprenticeOrAbove = isLoggedIn;
-  const [isAdmin, setIsAdmin] = useState(false);
+  const isAdmin = role === 'admin';
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      setIsAdmin(params.get('admin') === 'true');
-    }
-  }, []);
 
   const [showResult, setShowResult] = useState(false);
   const [activeTab, setActiveTab] = useState<'name' | 'date' | 'brand'>('name');
@@ -1211,7 +1204,7 @@ export default function NumerologyPage() {
                   {renderAnalysisCard("Ruhunuzu Tanımlama (Ruh Güdüsü)", nameResults.soulUrge, "soulUrgeDetails")}
                 </div>
 
-                {renderBarcodeWarnings(nameResults.lifePath, parseInt(birthDate.split('-')[2]), nameResults.destiny, nameResults.soulUrge, nameResults.personality, nameResults.chakraMatrix)}
+                {isAdmin && renderBarcodeWarnings(nameResults.lifePath, parseInt(birthDate.split('-')[2]), nameResults.destiny, nameResults.soulUrge, nameResults.personality, nameResults.chakraMatrix)}
 
                 {/* INTERACTIVE ADDITIONAL NAME SIMULATOR */}
                 {!isLoggedIn ? (

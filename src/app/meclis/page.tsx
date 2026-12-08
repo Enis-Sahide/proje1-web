@@ -470,13 +470,15 @@ export default function EsotericCouncilChatPage() {
             </div>
             <div className="px-6 py-4 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href="/analysis/symbol-codes"
-                  onClick={markMeclisAnnouncementRead}
-                  className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold transition"
-                >
-                  Sembol Analizine Git
-                </Link>
+                {isAdmin && (
+                  <Link
+                    href="/analysis/symbol-codes"
+                    onClick={markMeclisAnnouncementRead}
+                    className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold transition"
+                  >
+                    Sembol Analizine Git
+                  </Link>
+                )}
                 <Link
                   href="/analysis/numerology"
                   onClick={markMeclisAnnouncementRead}

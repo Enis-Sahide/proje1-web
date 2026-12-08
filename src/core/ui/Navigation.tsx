@@ -539,16 +539,18 @@ export default function Navigation() {
 
               <div className="px-6 py-4 border-t border-white/10 bg-black/40 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveAnnouncement(null);
-                      router.push('/analysis/symbol-codes');
-                    }}
-                    className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold transition cursor-pointer"
-                  >
-                    Sembol Analizine Git
-                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveAnnouncement(null);
+                        router.push('/analysis/symbol-codes');
+                      }}
+                      className="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 hover:bg-[#D4AF37]/25 border border-[#D4AF37]/40 text-[#D4AF37] text-xs font-bold transition cursor-pointer"
+                    >
+                      Sembol Analizine Git
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
