@@ -908,7 +908,7 @@ export default function SevenLayersDailyGuidePage() {
                 Günlük Meditasyon Rehberi &amp; 365 Günlük 4 Âlem Takvimi
               </h1>
               <p className="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-2xl mx-auto">
-                Dışarıda tek bir yıllık astroloji öngörüsü <strong className="text-white">5.000 – 10.000 TL</strong> iken; 4 Âlem (`0°00'`) takviminizi, canlı Çakra Hz sentezleyicinizi, Swara Nefes Sayacınızı ve Keldani Gezegen Saatlerinizi lansmana özel kurucu üye fiyatlarıyla hemen açın:
+                Doğum haritanıza özel 4 Âlem (0°00&apos;) aktif günler takviminizi, canlı Çakra Hz sentezleyicinizi, Swara Nefes Sayacınızı ve Keldani Gezegen Saatlerinizi kurucu üyelere özel lansman avantajıyla hemen açın:
               </p>
             </div>
 

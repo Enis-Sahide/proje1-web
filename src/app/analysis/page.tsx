@@ -296,7 +296,7 @@ export default function AnalysisPage() {
                 Günlük Meditasyon Rehberi &amp; 365 Günlük 4 Âlem Takvimi
               </h3>
               <p className="text-mystic-text-muted text-xs sm:text-sm mb-4 leading-relaxed max-w-xl mx-auto">
-                Kişiye özel 4 Âlem (`0°00'`) takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri reçetenize erişmek için lansman paketinizi seçin:
+                Kişiye özel 4 Âlem (0°00&apos;) takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri reçetenize erişmek için lansman paketinizi seçin:
               </p>
             </div>
 
