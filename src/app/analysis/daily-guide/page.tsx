@@ -319,6 +319,24 @@ export default function SevenLayersDailyGuidePage() {
   const [scheduleFilter, setScheduleFilter] = useState<
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
+
+  // Kişisel Yaşam Döngüsü Tarih/Yıl Sınırları: [Doğum Tarihi, Doğum Yılı + 150 Yıl]
+  const parsedBirthYear = Number((natalDateStr || '').split('-')[0]);
+  const hasValidBirthYear =
+    Number.isFinite(parsedBirthYear) && parsedBirthYear >= 1900 && parsedBirthYear <= today.getFullYear();
+  const minScheduleYear = hasValidBirthYear ? parsedBirthYear : 1900;
+  const maxScheduleYear = hasValidBirthYear ? parsedBirthYear + 150 : today.getFullYear() + 150;
+  const minTransitDate =
+    hasValidBirthYear && /^\d{4}-\d{2}-\d{2}$/.test(natalDateStr) ? natalDateStr : '1900-01-01';
+  const maxTransitDate = `${maxScheduleYear}-12-31`;
+
+  useEffect(() => {
+    setScheduleYear((prev) => {
+      if (prev < minScheduleYear) return minScheduleYear;
+      if (prev > maxScheduleYear) return maxScheduleYear;
+      return prev;
+    });
+  }, [minScheduleYear, maxScheduleYear]);
   const [consciousnessMode, setConsciousnessMode] = useState<ConsciousnessPracticeMode>('AUTO');
   const [calibratedConsciousness, setCalibratedConsciousness] = useState<any>(null);
 
@@ -409,6 +427,16 @@ export default function SevenLayersDailyGuidePage() {
     const maxAllowedYear = new Date().getFullYear();
     if (!Number.isFinite(nYear) || nYear < 1900 || nYear > maxAllowedYear) {
       setError(`Lütfen 4 haneli geçerli bir doğum yılı girin (1900 – ${maxAllowedYear}). Örn: 1984-08-20`);
+      return;
+    }
+    const maxYearForNatal = nYear + 150;
+    const maxDateForNatal = `${maxYearForNatal}-12-31`;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(params.tDate) || params.tDate < params.nDate || params.tDate > maxDateForNatal) {
+      const clamped = params.tDate < params.nDate ? params.nDate : maxDateForNatal;
+      setTransitDateStr(clamped);
+      setError(
+        `Uygulama tarihi yalnızca doğum tarihiniz (${params.nDate}) ile 150 yaş sınırı (${maxYearForNatal}) arasında seçilebilir.`
+      );
       return;
     }
     setIsAnalyzing(true);
@@ -561,8 +589,8 @@ export default function SevenLayersDailyGuidePage() {
       startM,
       daysCount,
       `${natalDateStr}T${natalTimeStr || '12:00'}:00`
-    );
-  }, [transitData, showSchedulePanel, scheduleMode, scheduleYear, scheduleMonth0, natalDateStr, natalTimeStr]);
+    ).filter((it) => it.dateStr >= minTransitDate && it.dateStr <= maxTransitDate);
+  }, [transitData, showSchedulePanel, scheduleMode, scheduleYear, scheduleMonth0, natalDateStr, natalTimeStr, minTransitDate, maxTransitDate]);
 
   const scheduleCounts = useMemo(() => {
     let assiah = 0;
@@ -913,8 +941,8 @@ export default function SevenLayersDailyGuidePage() {
             </div>
 
             <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#D4AF37]/10 to-cyan-950/30 border border-[#D4AF37]/35 text-xs text-gray-200 leading-relaxed">
-              <strong className="text-[#FDE68A]">⏳ Sınırsız Geçmiş &amp; Gelecek Yıl Taraması Tüm Paketlerde Açık:</strong>{' '}
-              1 aylık paketi seçseniz dahi aktif erişim süreniz boyunca geçmişteki hayat kırılmalarınızı veya <strong className="text-white">10–50 yıl sonrasına kadar dilediğiniz herhangi bir yılın ve günün</strong> 4 Âlem (0°00&apos;) zirve takvimini tarih sınırı olmadan inceleyebilirsiniz. Paket süreleri (30 / 90 / 365 gün); her gün canlı çalışan Çakra Hz sentezleyici, Swara Nefes Sayacı, anlık Keldani Gezegen Saatleri ve günlük Rezonans Aynası takibinizin kesintisiz açık kalma süresini belirler.
+              <strong className="text-[#FDE68A]">⏳ 150 Yıllık Tam Yaşam Döngüsü Taraması Tüm Paketlerde Açık:</strong>{' '}
+              1 aylık paketi seçseniz dahi aktif erişim süreniz boyunca doğum tarihinizden itibaren geçmişteki hayat kırılmalarınızı ve <strong className="text-white">150 yaş sınırına kadar gelecek yıllardaki dilediğiniz herhangi bir yılın/günün</strong> 4 Âlem (0°00&apos;) zirve takvimini serbestçe inceleyebilirsiniz. Paket süreleri (30 / 90 / 365 gün); her gün canlı çalışan Çakra Hz sentezleyici, Swara Nefes Sayacı, anlık Keldani Gezegen Saatleri ve günlük Rezonans Aynası takibinizin kesintisiz açık kalma süresini belirler.
             </div>
 
             {/* 3'LÜ LANSMAN PAKET KARTLARI (SEÇENEK A) */}
@@ -930,7 +958,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Solfeggio 528 TL liste fiyatı yerine lansmana özel',
                   features: [
                     '30 gün boyunca canlı Çakra Hz + Swara Nefes Sayacı',
-                    'Geçmiş & gelecek tüm yıllar (sınırsız tarih) 4 Âlem (0°00\') takvim taraması',
+                    'Doğumdan 150 yaşa kadar geçmiş & gelecek 4 Âlem (0°00\') takvim taraması',
                     'Anlık Keldani Gezegen Saatleri (Hora) & 8 sütunlu reçete',
                     'Frekans Aynası & 3 Saniyelik Rezonans Aynası kaydı',
                   ],
@@ -946,7 +974,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Aylık 350 TL’ye gelir (534 TL tasarruf)',
                   features: [
                     '90 gün (1 tam mevsim) kesintisiz canlı seans & pratik erişimi',
-                    'Geçmiş & gelecek tüm yıllar (sınırsız tarih) 4 Âlem takvim taraması',
+                    'Doğumdan 150 yaşa kadar geçmiş & gelecek 4 Âlem takvim taraması',
                     '90 günlük Keldani Saatleri, Kraliyet Yıldızları & Rezonans takibi',
                     'Web + Mobil eşzamanlı kullanım',
                   ],
@@ -962,7 +990,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Aylık sadece 249 TL (6.336 TL değerinde)',
                   features: [
                     'Yılın 365 günü kesintisiz canlı Çakra Hz, Swara & Hora seans modu',
-                    'Geçmiş & gelecek tüm yıllar için 4 Âlem (Beden • Ruh • Zihin • Kudret) taraması',
+                    'Doğumdan 150 yaşa kadar 4 Âlem (Beden • Ruh • Zihin • Kudret) taraması',
                     '1 tam yıllık kişisel Rezonans Aynası & Sefirot örüntü arşivi',
                     '4 ay hediye + Kurucu üye fiyat koruması (Web & Mobil)',
                   ],
@@ -1165,6 +1193,8 @@ export default function SevenLayersDailyGuidePage() {
                     <input
                       type="date"
                       required
+                      min={minTransitDate}
+                      max={maxTransitDate}
                       value={transitDateStr}
                       onChange={(e) => setTransitDateStr(e.target.value)}
                       className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-[#0EA5E9]"
@@ -1226,10 +1256,11 @@ export default function SevenLayersDailyGuidePage() {
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  disabled={isAnalyzing}
+                  disabled={isAnalyzing || transitDateStr <= minTransitDate}
                   onClick={() => {
                     if (!cityKey) return;
                     const prevD = shiftDateStrByDays(transitDateStr, -1);
+                    if (prevD < minTransitDate) return;
                     setTransitDateStr(prevD);
                     void calculateGuideData({
                       nDate: natalDateStr,
@@ -1240,7 +1271,7 @@ export default function SevenLayersDailyGuidePage() {
                       tTime: transitTimeStr,
                     });
                   }}
-                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold border border-white/10 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold border border-white/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   ◀ -1 Gün
                 </button>
@@ -1249,19 +1280,30 @@ export default function SevenLayersDailyGuidePage() {
                   <Calendar size={14} className="text-[#D4AF37] shrink-0" />
                   <input
                     type="date"
+                    min={minTransitDate}
+                    max={maxTransitDate}
                     value={transitDateStr}
                     onChange={(e) => {
                       const newD = e.target.value;
                       setTransitDateStr(newD);
                       if (/^\d{4}-\d{2}-\d{2}$/.test(newD) && cityKey) {
-                        void calculateGuideData({
-                          nDate: natalDateStr,
-                          nTime: natalTimeStr,
-                          nCity: cityKey,
-                          tCity: transitCityKey,
-                          tDate: newD,
-                          tTime: transitTimeStr,
-                        });
+                        const tYear = Number(newD.split('-')[0]);
+                        if (tYear >= 1900) {
+                          if (newD < minTransitDate || newD > maxTransitDate) {
+                            setError(
+                              `Uygulama tarihi yalnızca doğum tarihiniz (${minTransitDate}) ile 150 yaş sınırı (${maxScheduleYear}) arasında seçilebilir.`
+                            );
+                            return;
+                          }
+                          void calculateGuideData({
+                            nDate: natalDateStr,
+                            nTime: natalTimeStr,
+                            nCity: cityKey,
+                            tCity: transitCityKey,
+                            tDate: newD,
+                            tTime: transitTimeStr,
+                          });
+                        }
                       }
                     }}
                     className="bg-transparent text-white text-xs sm:text-sm focus:outline-none"
@@ -1289,10 +1331,11 @@ export default function SevenLayersDailyGuidePage() {
 
                 <button
                   type="button"
-                  disabled={isAnalyzing}
+                  disabled={isAnalyzing || transitDateStr >= maxTransitDate}
                   onClick={() => {
                     if (!cityKey) return;
                     const nextD = shiftDateStrByDays(transitDateStr, 1);
+                    if (nextD > maxTransitDate) return;
                     setTransitDateStr(nextD);
                     void calculateGuideData({
                       nDate: natalDateStr,
@@ -1303,7 +1346,7 @@ export default function SevenLayersDailyGuidePage() {
                       tTime: transitTimeStr,
                     });
                   }}
-                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold border border-white/10 transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3 py-2 bg-white/5 hover:bg-white/10 text-white rounded-xl text-xs font-bold border border-white/10 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   +1 Gün ▶
                 </button>
@@ -1526,8 +1569,9 @@ export default function SevenLayersDailyGuidePage() {
                       <div className="inline-flex items-center gap-1 bg-black/80 border border-white/15 rounded-xl px-2 py-1">
                         <button
                           type="button"
-                          onClick={() => setScheduleYear((y) => y - 1)}
-                          className="px-1.5 text-xs font-black text-gray-300 hover:text-white cursor-pointer"
+                          disabled={scheduleYear <= minScheduleYear}
+                          onClick={() => setScheduleYear((y) => Math.max(minScheduleYear, y - 1))}
+                          className="px-1.5 text-xs font-black text-gray-300 hover:text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           ◀
                         </button>
@@ -1536,8 +1580,9 @@ export default function SevenLayersDailyGuidePage() {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setScheduleYear((y) => y + 1)}
-                          className="px-1.5 text-xs font-black text-gray-300 hover:text-white cursor-pointer"
+                          disabled={scheduleYear >= maxScheduleYear}
+                          onClick={() => setScheduleYear((y) => Math.min(maxScheduleYear, y + 1))}
+                          className="px-1.5 text-xs font-black text-gray-300 hover:text-white cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                         >
                           ▶
                         </button>

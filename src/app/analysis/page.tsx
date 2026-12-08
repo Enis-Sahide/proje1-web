@@ -299,8 +299,8 @@ export default function AnalysisPage() {
                 Kişiye özel 4 Âlem (0°00&apos;) takvimi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatleri reçetenize erişmek için lansman paketinizi seçin:
               </p>
               <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/10 border border-[#D4AF37]/35 text-[11px] sm:text-xs text-gray-200 leading-relaxed mb-3.5 text-left">
-                <strong className="text-[#FDE68A]">⏳ Sınırsız Geçmiş &amp; Gelecek Yıl Taraması:</strong>{' '}
-                1 aylık pakette dahi erişiminiz boyunca geçmiş yılları ve <strong className="text-white">10–50 yıl sonrasına kadar dilediğiniz herhangi bir yıl/tarihi</strong> serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
+                <strong className="text-[#FDE68A]">⏳ 150 Yıllık Yaşam Döngüsü Taraması:</strong>{' '}
+                1 aylık pakette dahi erişiminiz boyunca doğum tarihinizden itibaren geçmiş yıllarınızı ve <strong className="text-white">150 yaş sınırına kadar gelecek yıllardaki dilediğiniz yıl/tarihi</strong> serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
               </div>
             </div>
 

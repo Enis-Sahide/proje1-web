@@ -266,7 +266,7 @@ function GuestCheckoutForm() {
           
           <p className="text-mystic-text-muted text-xs md:text-sm leading-relaxed mb-6">
             {isDailyGuidePlan
-              ? 'Ödemeniz onaylandığı an Günlük Meditasyon Rehberi hesabınıza otomatik tanımlanır. Paket süreniz boyunca canlı Çakra Hz, Swara Nefes Sayacı ve anlık Keldani Gezegen Saatlerini her gün kullanabilir; 4 Âlem (0°00\') takviminizde ise geçmiş yılları veya onlarca yıl sonrasını tarih sınırı olmadan inceleyebilirsiniz.'
+              ? 'Ödemeniz onaylandığı an Günlük Meditasyon Rehberi hesabınıza otomatik tanımlanır. Paket süreniz boyunca canlı Çakra Hz, Swara Nefes Sayacı ve anlık Keldani Gezegen Saatlerini her gün kullanabilir; 4 Âlem (0°00\') takviminizde ise doğum tarihinizden 150 yaş sınırına kadar geçmiş ve gelecek tüm yılları serbestçe inceleyebilirsiniz.'
               : 'Doğum parametrelerinizle anında hesaplanan profesyonel ve derinlikli PDF raporunuza hemen erişin; ödeme sonrası 24 saat boyunca olası bilgi giriş hatalarını düzeltebilir, kendiniz ve yakınlarınız için sınırsız sorgulama yapıp PDF indirebilirsiniz.'}
           </p>
 
