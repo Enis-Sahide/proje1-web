@@ -320,12 +320,14 @@ export default function SevenLayersDailyGuidePage() {
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
 
-  // Kişisel Yaşam Döngüsü Tarih/Yıl Sınırları: [Doğum Tarihi, Doğum Yılı + 150 Yıl]
+  // Kişisel Yaşam Döngüsü Tarih/Yıl Sınırları: [Doğum Tarihi, Doğum Yılı + 120 Yıl]
   const parsedBirthYear = Number((natalDateStr || '').split('-')[0]);
   const hasValidBirthYear =
     Number.isFinite(parsedBirthYear) && parsedBirthYear >= 1900 && parsedBirthYear <= today.getFullYear();
   const minScheduleYear = hasValidBirthYear ? parsedBirthYear : 1900;
-  const maxScheduleYear = hasValidBirthYear ? parsedBirthYear + 150 : today.getFullYear() + 150;
+  const maxScheduleYear = hasValidBirthYear
+    ? Math.max(parsedBirthYear + 120, today.getFullYear())
+    : today.getFullYear() + 120;
   const minTransitDate =
     hasValidBirthYear && /^\d{4}-\d{2}-\d{2}$/.test(natalDateStr) ? natalDateStr : '1900-01-01';
   const maxTransitDate = `${maxScheduleYear}-12-31`;
@@ -429,13 +431,13 @@ export default function SevenLayersDailyGuidePage() {
       setError(`Lütfen 4 haneli geçerli bir doğum yılı girin (1900 – ${maxAllowedYear}). Örn: 1984-08-20`);
       return;
     }
-    const maxYearForNatal = nYear + 150;
+    const maxYearForNatal = Math.max(nYear + 120, maxAllowedYear);
     const maxDateForNatal = `${maxYearForNatal}-12-31`;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(params.tDate) || params.tDate < params.nDate || params.tDate > maxDateForNatal) {
       const clamped = params.tDate < params.nDate ? params.nDate : maxDateForNatal;
       setTransitDateStr(clamped);
       setError(
-        `Uygulama tarihi yalnızca doğum tarihiniz (${params.nDate}) ile 150 yaş sınırı (${maxYearForNatal}) arasında seçilebilir.`
+        `Uygulama tarihi yalnızca doğum tarihiniz (${params.nDate}) ile 120 yıllık yaşam döngüsü sınırı (${maxYearForNatal}) arasında seçilebilir.`
       );
       return;
     }
@@ -941,8 +943,8 @@ export default function SevenLayersDailyGuidePage() {
             </div>
 
             <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-[#D4AF37]/10 to-cyan-950/30 border border-[#D4AF37]/35 text-xs text-gray-200 leading-relaxed">
-              <strong className="text-[#FDE68A]">⏳ 150 Yıllık Tam Yaşam Döngüsü Taraması Tüm Paketlerde Açık:</strong>{' '}
-              1 aylık paketi seçseniz dahi aktif erişim süreniz boyunca doğum tarihinizden itibaren geçmişteki hayat kırılmalarınızı ve <strong className="text-white">150 yaş sınırına kadar gelecek yıllardaki dilediğiniz herhangi bir yılın/günün</strong> 4 Âlem (0°00&apos;) zirve takvimini serbestçe inceleyebilirsiniz. Paket süreleri (30 / 90 / 365 gün); her gün canlı çalışan Çakra Hz sentezleyici, Swara Nefes Sayacı, anlık Keldani Gezegen Saatleri ve günlük Rezonans Aynası takibinizin kesintisiz açık kalma süresini belirler.
+              <strong className="text-[#FDE68A]">⏳ Tam Yaşam Döngüsü (Geçmiş &amp; Gelecek Yıllar) Taraması Tüm Paketlerde Açık:</strong>{' '}
+              1 aylık paketi seçseniz dahi aktif erişim süreniz boyunca doğum tarihinizden itibaren geçmişteki hayat kırılmalarınızı ve <strong className="text-white">gelecek yıllardaki tüm yaşam döngünüzü (120 yıllık kadim ömür takvimine kadar)</strong> serbestçe inceleyebilirsiniz. Paket süreleri (30 / 90 / 365 gün); her gün canlı çalışan Çakra Hz sentezleyici, Swara Nefes Sayacı, anlık Keldani Gezegen Saatleri ve günlük Rezonans Aynası takibinizin kesintisiz açık kalma süresini belirler.
             </div>
 
             {/* 3'LÜ LANSMAN PAKET KARTLARI (SEÇENEK A) */}
@@ -958,7 +960,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Solfeggio 528 TL liste fiyatı yerine lansmana özel',
                   features: [
                     '30 gün boyunca canlı Çakra Hz + Swara Nefes Sayacı',
-                    'Doğumdan 150 yaşa kadar geçmiş & gelecek 4 Âlem (0°00\') takvim taraması',
+                    'Geçmiş & gelecek tüm yaşam döngüsü (120 yıla kadar) 4 Âlem (0°00\') takvimi',
                     'Anlık Keldani Gezegen Saatleri (Hora) & 8 sütunlu reçete',
                     'Frekans Aynası & 3 Saniyelik Rezonans Aynası kaydı',
                   ],
@@ -974,7 +976,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Aylık 350 TL’ye gelir (534 TL tasarruf)',
                   features: [
                     '90 gün (1 tam mevsim) kesintisiz canlı seans & pratik erişimi',
-                    'Doğumdan 150 yaşa kadar geçmiş & gelecek 4 Âlem takvim taraması',
+                    'Geçmiş & gelecek tüm yaşam döngüsü (120 yıla kadar) 4 Âlem takvimi',
                     '90 günlük Keldani Saatleri, Kraliyet Yıldızları & Rezonans takibi',
                     'Web + Mobil eşzamanlı kullanım',
                   ],
@@ -990,7 +992,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Aylık sadece 249 TL (6.336 TL değerinde)',
                   features: [
                     'Yılın 365 günü kesintisiz canlı Çakra Hz, Swara & Hora seans modu',
-                    'Doğumdan 150 yaşa kadar 4 Âlem (Beden • Ruh • Zihin • Kudret) taraması',
+                    'Geçmiş & gelecek tüm yaşam döngüsü 4 Âlem (Beden • Ruh • Zihin • Kudret) takvimi',
                     '1 tam yıllık kişisel Rezonans Aynası & Sefirot örüntü arşivi',
                     '4 ay hediye + Kurucu üye fiyat koruması (Web & Mobil)',
                   ],
@@ -1291,7 +1293,7 @@ export default function SevenLayersDailyGuidePage() {
                         if (tYear >= 1900) {
                           if (newD < minTransitDate || newD > maxTransitDate) {
                             setError(
-                              `Uygulama tarihi yalnızca doğum tarihiniz (${minTransitDate}) ile 150 yaş sınırı (${maxScheduleYear}) arasında seçilebilir.`
+                              `Uygulama tarihi yalnızca doğum tarihiniz (${minTransitDate}) ile 120 yıllık yaşam döngüsü sınırı (${maxScheduleYear}) arasında seçilebilir.`
                             );
                             return;
                           }
