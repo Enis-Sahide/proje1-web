@@ -1341,7 +1341,7 @@ export async function renderConceptSlide(
       footerCallout:
         safeSlide < 3
           ? 'Gölge → Armağan Dönüşümü için kaydırın ›'
-          : 'Ücretsiz Human Design Haritanız: 7layers.tr',
+          : 'Kişisel Human Design Haritanız: 7layers.tr',
     });
 
     let body = '';
@@ -1487,7 +1487,7 @@ export async function renderConceptSlide(
 
         <rect x="68" y="1042" width="944" height="168" rx="24" fill="#120E05" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.6"/>
         <text x="540" y="1106" font-family="${FONT_SANS}" font-size="22" font-weight="700" fill="#FDE68A" text-anchor="middle">
-          Ücretsiz Human Design &amp; Astroloji Sentez Haritanızı Çıkarın:
+          Kişisel Human Design &amp; Astroloji Sentez Haritanız İçin:
         </text>
         <text x="540" y="1162" font-family="${FONT_SANS}" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">
           7layers.tr/analysis/human-design
