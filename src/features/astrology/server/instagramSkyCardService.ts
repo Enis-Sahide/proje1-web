@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { SOCIAL_FONT_SANS, renderSocialSvgToPng } from '@/lib/social/serverFontConfig';
 import sharp from 'sharp';
 import moment from 'moment-timezone';
 import { generateAstrologyChart, ASTRO_CITIES } from '../engine/AstrologyEngine';
@@ -11,7 +12,7 @@ import {
 
 const CARD_W = 1080;
 const CARD_H = 1350;
-const FONT_SANS = "'Segoe UI', Roboto, 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+const FONT_SANS = SOCIAL_FONT_SANS;
 
 const TR_MONTHS = [
   'OCAK',
@@ -584,7 +585,7 @@ export async function renderInstagramSkySlide(
     </svg>
   `;
 
-  let pipeline = sharp(Buffer.from(fullSvg));
+  let pipeline = sharp(renderSocialSvgToPng(fullSvg));
 
   if (hasLogo) {
     try {

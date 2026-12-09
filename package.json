@@ -15,6 +15,7 @@
   "dependencies": {
     "@fusionstrings/swisseph-wasi": "^0.1.0",
     "@microsoft/clarity": "^1.0.2",
+    "@resvg/resvg-js": "2.6.2",
     "@types/suncalc": "^1.9.2",
     "astronomy-engine": "^2.1.19",
     "bcryptjs": "^3.0.3",

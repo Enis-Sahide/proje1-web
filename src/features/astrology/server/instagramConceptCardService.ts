@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { SOCIAL_FONT_SANS, renderSocialSvgToPng } from '@/lib/social/serverFontConfig';
 import sharp from 'sharp';
 import moment from 'moment-timezone';
 import { eq } from 'drizzle-orm';
@@ -139,7 +140,7 @@ export const INSTAGRAM_CONCEPT_CATALOG: Record<
 
 const CARD_W = 1080;
 const CARD_H = 1350;
-const FONT_SANS = "'Segoe UI', Roboto, 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+const FONT_SANS = SOCIAL_FONT_SANS;
 
 const ZODIAC_SIGNS_TR = [
   'Koç',
@@ -428,7 +429,7 @@ function buildConceptFrame(params: {
 async function finalizeSvgToJpeg(fullSvg: string): Promise<Buffer> {
   const logoPath = path.join(process.cwd(), 'public', 'gold-logo.png');
   const hasLogo = fs.existsSync(logoPath);
-  let pipeline = sharp(Buffer.from(fullSvg));
+  let pipeline = sharp(renderSocialSvgToPng(fullSvg));
   if (hasLogo) {
     try {
       const resizedLogo = await sharp(logoPath).resize(56, 56, { fit: 'contain' }).png().toBuffer();

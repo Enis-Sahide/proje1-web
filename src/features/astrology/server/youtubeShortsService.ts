@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { SOCIAL_FONT_SANS, renderSocialSvgToPng } from '@/lib/social/serverFontConfig';
 import sharp from 'sharp';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import {
@@ -28,7 +29,7 @@ const execFileAsync = promisify(execFile);
 
 const SHORTS_W = 1080;
 const SHORTS_H = 1920;
-const FONT_SANS = "'Segoe UI', Roboto, 'DejaVu Sans', 'Liberation Sans', Arial, sans-serif";
+const FONT_SANS = SOCIAL_FONT_SANS;
 
 export type ShortsVoiceGender = 'male' | 'female';
 
@@ -149,7 +150,7 @@ async function frameSlideForShorts(
     </svg>
   `;
 
-  return sharp(Buffer.from(bgSvg))
+  return sharp(renderSocialSvgToPng(bgSvg))
     .composite([{ input: slideBuffer, top: 268, left: 0 }])
     .jpeg({ quality: 92, mozjpeg: true })
     .toBuffer();
@@ -411,7 +412,7 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
     dateBadge: `${d.event.sign.toLocaleUpperCase('tr-TR')} ${d.event.degree}`,
     ambientHz: 432,
     slideNarrations: [
-      `${whenSpeech} ${d.event.sign} burcunun ${d.event.degree} derecesinde ${d.event.phaseName} gerçekleşiyor. Ana temamız: ${d.signInterp.title}. Toplam etki süresi ${d.duration.totalDuration}.`,
+      `${whenSpeech} ${d.event.sign} burcunun ${String(d.event.degree).replace(/°/g, '').trim()} derecesinde ${d.event.phaseName} gerçekleşiyor. Ana temamız: ${d.signInterp.title}. Toplam etki süresi ${d.duration.totalDuration}.`,
       `Kolektif mesaj: ${d.signInterp.collective}`,
       `Koçtan Başağa ilk altı yükselen burç için hangi yaşam evinizin aydınlandığını ekranda durdurarak inceleyebilirsiniz.`,
       `Teraziden Balığa diğer altı yükselen burcun etki alanları da ekranda. Doğum haritanızdaki tam derece etki için 7layers.tr adresine bekleriz.`,

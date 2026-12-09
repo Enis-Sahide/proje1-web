@@ -1,7 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@fusionstrings/swisseph-wasi", "msedge-tts", "ffmpeg-static"],
+  serverExternalPackages: [
+    "@fusionstrings/swisseph-wasi",
+    "msedge-tts",
+    "ffmpeg-static",
+    "@resvg/resvg-js",
+  ],
+  outputFileTracingIncludes: {
+    "/api/social/*": ["./public/fonts/**/*", "./public/gold-logo.png"],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

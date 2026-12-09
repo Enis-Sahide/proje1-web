@@ -1,5 +1,12 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
+    try {
+      const { ensureServerFontConfig } = await import('@/lib/social/serverFontConfig');
+      ensureServerFontConfig();
+    } catch (err) {
+      console.warn('[instrumentation] Font config init warning:', err);
+    }
+
     const g = globalThis as unknown as { __7layersSocialSchedulerStarted?: boolean };
     if (g.__7layersSocialSchedulerStarted) return;
     g.__7layersSocialSchedulerStarted = true;
