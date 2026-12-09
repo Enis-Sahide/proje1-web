@@ -4,9 +4,49 @@ import { instagramSettings, instagramPostLogs } from '@/db/schema';
 import {
   computeDailySkyOverviewForDate,
   buildInstagramCaptionForSkyOverview,
+  renderInstagramSkySlide,
   getIstanbulNowStrings,
   DEFAULT_INSTAGRAM_HASHTAGS,
 } from '@/features/astrology/server/instagramSkyCardService';
+
+const DEFAULT_SUPABASE_URL = 'https://mbqjklupfoqbcfxusigs.supabase.co';
+const DEFAULT_SUPABASE_SERVICE_KEY =
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1icWprbHVwZm9xYmNmeHVzaWdzIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3ODU2MDA4NSwiZXhwIjoyMDk0MTM2MDg1fQ.HcGzOdrjgf_NwWF-6YALN1rYWIGRBMz0Z6UzKqRjxvc';
+
+async function uploadSlideToSupabaseCdn(
+  jpegBuffer: Buffer,
+  dateStr: string,
+  slideNum: number,
+  stamp: number
+): Promise<string | null> {
+  try {
+    const supabaseUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || DEFAULT_SUPABASE_SERVICE_KEY;
+    const objectPath = `instagram/7layers-${dateStr}-slide-${slideNum}-${stamp}.jpg`;
+    const uploadEndpoint = `${supabaseUrl}/storage/v1/object/app-assets/${objectPath}`;
+
+    const res = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'image/jpeg',
+        'x-upsert': 'true',
+      },
+      body: new Uint8Array(jpegBuffer),
+    });
+
+    if (!res.ok) {
+      console.warn('[instagram] Supabase upload warning:', await res.text());
+      return null;
+    }
+
+    return `${supabaseUrl}/storage/v1/object/public/app-assets/${objectPath}`;
+  } catch (err) {
+    console.warn('[instagram] Supabase upload error:', err);
+    return null;
+  }
+}
 
 export const IG_MASKED = '••••••••••••';
 const PROVIDER_KEY = 'meta_graph';
@@ -316,12 +356,6 @@ export async function publishDailySkyCarouselToInstagram(params: {
     return { ok: false, dateStr, error: errMsg };
   }
 
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseUrl)) {
-    const errMsg =
-      'Meta Graph API görselleri çekebilmek için herkese açık bir HTTPS alan adına (örn. https://7layers.tr) ihtiyaç duyar. Site URL ayarını canlı alan adınız olarak güncelleyin.';
-    return { ok: false, dateStr, error: errMsg };
-  }
-
   const graphBase = resolveGraphApiBase(accessToken);
 
   try {
@@ -329,26 +363,39 @@ export async function publishDailySkyCarouselToInstagram(params: {
     const slideNumbers: Array<1 | 2 | 3 | 4> = [1, 2, 3, 4];
     const childContainerIds: string[] = [];
 
-    // 1. 4 slaytın her biri için Carousel Item Container oluştur
+    // 1. 4 slaytın her birini üret, Supabase CDN'e yükle (yedek olarak canlı site URL'si kullan) ve Carousel Item oluştur
     for (const slideNum of slideNumbers) {
-      const imageUrl = `${baseUrl}/api/social/instagram-card?date=${encodeURIComponent(
-        dateStr
-      )}&time=${encodeURIComponent(timeStr)}&slide=${slideNum}&v=${stamp}`;
+      const slideBuffer = await renderInstagramSkySlide(overview, dateStr, slideNum);
+      const cdnUrl = await uploadSlideToSupabaseCdn(slideBuffer, dateStr, slideNum, stamp);
+
+      if (!cdnUrl && /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseUrl)) {
+        throw new Error(
+          'Bulut görsel yüklemesi yapılamadı ve yerel adres (localhost) Meta tarafından erişilemez durumda.'
+        );
+      }
+
+      const imageUrl =
+        cdnUrl ||
+        `${baseUrl}/api/social/instagram-card?date=${encodeURIComponent(
+          dateStr
+        )}&time=${encodeURIComponent(timeStr)}&slide=${slideNum}&v=${stamp}`;
+
+      const form = new URLSearchParams({
+        image_url: imageUrl,
+        is_carousel_item: 'true',
+        access_token: accessToken,
+      });
 
       const itemRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image_url: imageUrl,
-          is_carousel_item: true,
-          access_token: accessToken,
-        }),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
       });
       const itemData = await itemRes.json();
       if (!itemRes.ok || !itemData?.id) {
         throw new Error(
           itemData?.error?.message ||
-            `Slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}). Canlı sunucuda /api/social/instagram-card adresinin erişilebilir olduğundan emin olun.`
+            `Slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}).`
         );
       }
       childContainerIds.push(itemData.id);
@@ -360,15 +407,16 @@ export async function publishDailySkyCarouselToInstagram(params: {
     }
 
     // 3. Ana CAROUSEL Container oluştur
+    const carouselForm = new URLSearchParams({
+      media_type: 'CAROUSEL',
+      children: childContainerIds.join(','),
+      caption,
+      access_token: accessToken,
+    });
     const carouselRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        media_type: 'CAROUSEL',
-        children: childContainerIds.join(','),
-        caption,
-        access_token: accessToken,
-      }),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: carouselForm.toString(),
     });
     const carouselData = await carouselRes.json();
     if (!carouselRes.ok || !carouselData?.id) {
@@ -381,13 +429,14 @@ export async function publishDailySkyCarouselToInstagram(params: {
     await waitForContainerReady(graphBase, carouselData.id, accessToken);
 
     // 4. Gönderiyi Instagram akışında yayınla
+    const pubForm = new URLSearchParams({
+      creation_id: carouselData.id,
+      access_token: accessToken,
+    });
     const pubRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media_publish`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        creation_id: carouselData.id,
-        access_token: accessToken,
-      }),
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: pubForm.toString(),
     });
     const pubData = await pubRes.json();
     if (!pubRes.ok || !pubData?.id) {
