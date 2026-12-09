@@ -36,7 +36,7 @@ export async function ensureYoutubeTables(): Promise<void> {
         "enable_weekly_hd" boolean DEFAULT true NOT NULL,
         "enable_weekly_calendar" boolean DEFAULT true NOT NULL,
         "enable_lunation_special" boolean DEFAULT true NOT NULL,
-        "voice_gender" text DEFAULT 'male' NOT NULL,
+        "voice_gender" text DEFAULT 'female' NOT NULL,
         "privacy_status" text DEFAULT 'public' NOT NULL,
         "client_id" text,
         "client_secret" text,
@@ -115,7 +115,7 @@ export function maskYoutubeSettings(row: YoutubeSettingsRow | null) {
       enableWeeklyHd: true,
       enableWeeklyCalendar: true,
       enableLunationSpecial: true,
-      voiceGender: 'male' as ShortsVoiceGender,
+      voiceGender: 'female' as ShortsVoiceGender,
       privacyStatus: 'public',
       clientId: '',
       clientSecret: '',
@@ -142,7 +142,7 @@ export function maskYoutubeSettings(row: YoutubeSettingsRow | null) {
     enableWeeklyHd: row.enableWeeklyHd ?? true,
     enableWeeklyCalendar: row.enableWeeklyCalendar ?? true,
     enableLunationSpecial: row.enableLunationSpecial ?? true,
-    voiceGender: (row.voiceGender === 'female' ? 'female' : 'male') as ShortsVoiceGender,
+    voiceGender: (row.voiceGender === 'male' ? 'male' : 'female') as ShortsVoiceGender,
     privacyStatus: row.privacyStatus || 'public',
     clientId: row.clientId || '',
     clientSecret: row.clientSecret ? YT_MASKED : '',
@@ -311,7 +311,7 @@ export async function publishConceptShortToYoutube(params: {
   }
 
   const voiceGender: ShortsVoiceGender =
-    params.voiceGender || (settings?.voiceGender === 'female' ? 'female' : 'male');
+    params.voiceGender || (settings?.voiceGender === 'male' ? 'male' : 'female');
   const privacyStatus =
     params.privacyStatus ||
     (settings?.privacyStatus === 'unlisted' || settings?.privacyStatus === 'private'

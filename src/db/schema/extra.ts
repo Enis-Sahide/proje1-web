@@ -157,7 +157,7 @@ export const youtubeSettings = pgTable('youtube_settings', {
   enableWeeklyHd: boolean('enable_weekly_hd').notNull().default(true),
   enableWeeklyCalendar: boolean('enable_weekly_calendar').notNull().default(true),
   enableLunationSpecial: boolean('enable_lunation_special').notNull().default(true),
-  voiceGender: text('voice_gender').notNull().default('male'), // 'male' (Ahmet) | 'female' (Emel)
+  voiceGender: text('voice_gender').notNull().default('female'), // 'female' (Emel) | 'male' (Ahmet)
   privacyStatus: text('privacy_status').notNull().default('public'), // 'public' | 'unlisted' | 'private'
   clientId: text('client_id'),
   clientSecret: text('client_secret'),

@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
     }
 
     const voiceParam = searchParams.get('voice');
-    const voiceGender: ShortsVoiceGender = voiceParam === 'female' ? 'female' : 'male';
+    const voiceGender: ShortsVoiceGender = voiceParam === 'male' ? 'male' : 'female';
 
     const generated = await generateYoutubeShortsMp4({
       concept,
@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
       timeStr: typeof body.timeStr === 'string' ? body.timeStr : undefined,
       customTitle: typeof body.title === 'string' ? body.title : undefined,
       customDescription: typeof body.description === 'string' ? body.description : undefined,
-      voiceGender: body.voiceGender === 'female' ? 'female' : 'male',
+      voiceGender: body.voiceGender === 'male' ? 'male' : 'female',
       privacyStatus:
         body.privacyStatus === 'unlisted' || body.privacyStatus === 'private'
           ? body.privacyStatus

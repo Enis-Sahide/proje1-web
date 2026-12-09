@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
       enableWeeklyHd: existing?.enableWeeklyHd ?? true,
       enableWeeklyCalendar: existing?.enableWeeklyCalendar ?? true,
       enableLunationSpecial: existing?.enableLunationSpecial ?? true,
-      voiceGender: existing?.voiceGender || 'male',
+      voiceGender: existing?.voiceGender || 'female',
       privacyStatus: existing?.privacyStatus || 'public',
       clientId: existing?.clientId ?? null,
       clientSecret: existing?.clientSecret ?? null,

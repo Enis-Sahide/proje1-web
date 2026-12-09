@@ -133,7 +133,7 @@ export default function AdminYoutubeShortsStudioPage() {
     enableWeeklyHd: true,
     enableWeeklyCalendar: true,
     enableLunationSpecial: true,
-    voiceGender: 'male',
+    voiceGender: 'female',
     privacyStatus: 'public',
     clientId: '',
     clientSecret: '',
@@ -514,8 +514,8 @@ export default function AdminYoutubeShortsStudioPage() {
               }
               className="bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-[#FDE68A] focus:outline-none"
             >
-              <option value="male">🎙️ Erkek Ses (Ahmet Neural)</option>
               <option value="female">🎙️ Kadın Ses (Emel Neural)</option>
+              <option value="male">🎙️ Erkek Ses (Ahmet Neural)</option>
             </select>
 
             <button
@@ -927,8 +927,8 @@ export default function AdminYoutubeShortsStudioPage() {
               }
               className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none"
             >
-              <option value="male">Erkek Ses (tr-TR-AhmetNeural)</option>
               <option value="female">Kadın Ses (tr-TR-EmelNeural)</option>
+              <option value="male">Erkek Ses (tr-TR-AhmetNeural)</option>
             </select>
           </div>
 

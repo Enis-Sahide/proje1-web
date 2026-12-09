@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
         body.enableLunationSpecial === undefined
           ? existing?.enableLunationSpecial ?? true
           : Boolean(body.enableLunationSpecial),
-      voiceGender: body.voiceGender === 'female' ? 'female' : 'male',
+      voiceGender: body.voiceGender === 'male' ? 'male' : 'female',
       privacyStatus:
         body.privacyStatus === 'unlisted' || body.privacyStatus === 'private'
           ? body.privacyStatus

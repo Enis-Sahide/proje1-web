@@ -166,7 +166,7 @@ async function synthesizeTurkishSpeechMp3(
   const tts = new MsEdgeTTS({ connectionTimeoutMs: 12000, synthesisTimeoutMs: 35000 });
   try {
     await tts.setMetadata(
-      VOICE_NAMES[voiceGender] || VOICE_NAMES.male,
+      VOICE_NAMES[voiceGender] || VOICE_NAMES.female,
       OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3
     );
     const { audioStream } = tts.toStream(clean, { rate: '+6%' });
@@ -437,7 +437,7 @@ export async function generateYoutubeShortsMp4(params: {
   tags: string[];
   dateStr: string;
 }> {
-  const voiceGender = params.voiceGender || 'male';
+  const voiceGender = params.voiceGender || 'female';
   const meta = await buildYoutubeShortsMetadataAndScript({
     concept: params.concept,
     dateStr: params.dateStr,

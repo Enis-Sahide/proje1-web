@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS "youtube_settings" (
   "enable_weekly_hd" boolean DEFAULT true NOT NULL,
   "enable_weekly_calendar" boolean DEFAULT true NOT NULL,
   "enable_lunation_special" boolean DEFAULT true NOT NULL,
-  "voice_gender" text DEFAULT 'male' NOT NULL,
+  "voice_gender" text DEFAULT 'female' NOT NULL,
   "privacy_status" text DEFAULT 'public' NOT NULL,
   "client_id" text,
   "client_secret" text,
