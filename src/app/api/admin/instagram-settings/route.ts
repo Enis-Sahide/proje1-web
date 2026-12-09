@@ -62,9 +62,17 @@ export async function POST(request: NextRequest) {
     }
 
     const existing = await getInstagramSettings();
+    const allowClear = Boolean(body.clearCredentials);
     const keepSecret = (incoming: unknown, current: string | null) => {
-      if (incoming === '') return null;
+      if (allowClear && incoming === '') return null;
       if (typeof incoming === 'string' && incoming.trim() && incoming !== IG_MASKED) {
+        return incoming.trim();
+      }
+      return current;
+    };
+    const keepStr = (incoming: unknown, current: string | null) => {
+      if (allowClear && incoming === '') return null;
+      if (typeof incoming === 'string' && incoming.trim()) {
         return incoming.trim();
       }
       return current;
@@ -109,7 +117,7 @@ export async function POST(request: NextRequest) {
         body.enableLunationSpecial === undefined
           ? existing?.enableLunationSpecial ?? true
           : Boolean(body.enableLunationSpecial),
-      igUserId: cleanStr(body.igUserId, null),
+      igUserId: keepStr(body.igUserId, existing?.igUserId ?? null),
       accessToken: newToken,
       appId: cleanStr(body.appId, null),
       appSecret: keepSecret(body.appSecret, existing?.appSecret ?? null),

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useCallback } from 'react';
+import { apiFetch } from '@/lib/apiClient';
 import {
   Camera,
   Send,
@@ -191,7 +192,7 @@ export default function AdminInstagramStudioPage() {
   const [isConfigured, setIsConfigured] = useState<boolean>(false);
 
   const [settings, setSettings] = useState<MaskedIgSettings>({
-    isEnabled: false,
+    isEnabled: true,
     scheduleTime: '07:07',
     isConceptsEnabled: true,
     conceptScheduleTime: '19:07',
@@ -242,14 +243,13 @@ export default function AdminInstagramStudioPage() {
         CONCEPT_TABS.find((c) => c.id === concept)?.defaultSlides || CONCEPT_TABS[0].defaultSlides;
       setSlideTitles(tabFallback);
       try {
-        const res = await fetch(
+        const json = await apiFetch<any>(
           `/api/social/instagram-publish?concept=${encodeURIComponent(
             concept
           )}&date=${encodeURIComponent(dStr)}&time=${encodeURIComponent(tStr)}`,
-          { credentials: 'include', cache: 'no-store' }
+          { cache: 'no-store' }
         );
-        const json = await res.json();
-        if (res.ok && json?.success && json.data) {
+        if (json?.success && json.data) {
           setHeadline(json.data.headline || '');
           setSubHeadline(json.data.subHeadline || '');
           if (Array.isArray(json.data.slideTitles) && json.data.slideTitles.length > 0) {
@@ -263,8 +263,12 @@ export default function AdminInstagramStudioPage() {
           if (Array.isArray(json.data.logs)) setLogs(json.data.logs);
           setPreviewKey((k) => k + 1);
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Studio data load error:', err);
+        setFeedback({
+          type: 'error',
+          text: err?.message || 'Oturum süresi dolmuş olabilir; lütfen yeniden giriş yapın.',
+        });
       } finally {
         setLoadingPreview(false);
       }
@@ -329,10 +333,8 @@ export default function AdminInstagramStudioPage() {
     setPublishing(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/social/instagram-publish', {
+      const json = await apiFetch<any>('/api/social/instagram-publish', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({
           concept: activeConcept,
           dateStr: targetDate,
@@ -340,8 +342,7 @@ export default function AdminInstagramStudioPage() {
           caption,
         }),
       });
-      const json = await res.json();
-      if (!res.ok || !json?.success) {
+      if (!json?.success) {
         setFeedback({
           type: 'error',
           text: json?.error || 'Instagram paylaşımı başarısız oldu.',
@@ -369,14 +370,11 @@ export default function AdminInstagramStudioPage() {
     setSavingSettings(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/admin/instagram-settings', {
+      const json = await apiFetch<any>('/api/admin/instagram-settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify(settings),
       });
-      const json = await res.json();
-      if (!res.ok || !json?.success) {
+      if (!json?.success) {
         setFeedback({
           type: 'error',
           text: json?.error || 'Ayarlar kaydedilemedi.',
@@ -403,17 +401,14 @@ export default function AdminInstagramStudioPage() {
     setTestingConn(true);
     setConnInfo(null);
     try {
-      const res = await fetch('/api/admin/instagram-settings', {
+      const json = await apiFetch<any>('/api/admin/instagram-settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({
           action: 'test',
           igUserId: settings.igUserId,
           accessToken: settings.accessToken,
         }),
       });
-      const json = await res.json();
       if (json?.ok && json.account) {
         setConnInfo({
           ok: true,
@@ -441,14 +436,11 @@ export default function AdminInstagramStudioPage() {
     setRefreshingToken(true);
     setConnInfo(null);
     try {
-      const res = await fetch('/api/admin/instagram-settings', {
+      const json = await apiFetch<any>('/api/admin/instagram-settings', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ action: 'refresh_token' }),
       });
-      const json = await res.json();
-      if (res.ok && json?.success) {
+      if (json?.success) {
         if (json.data) setSettings(json.data);
         setConnInfo({
           ok: true,

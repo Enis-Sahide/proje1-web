@@ -47,6 +47,7 @@ import {
 import { AstroCity, TransitChartData, AstroPoint, AstroAspect } from '@/features/astrology/engine/AstrologyConstants';
 import LocationAutocomplete from '@/components/LocationAutocomplete';
 import { useAuth } from '@/context/AuthContext';
+import { apiFetch } from '@/lib/apiClient';
 import TransitTimelineChart from '@/features/astrology/components/TransitTimelineChart';
 import MundaneSkyWheel from '@/features/astrology/components/MundaneSkyWheel';
 import LunationDisplayCard from '@/features/astrology/components/LunationDisplayCard';
@@ -100,17 +101,14 @@ export default function TransitsPage() {
     setIgPublishing(true);
     setIgFeedback(null);
     try {
-      const res = await fetch('/api/social/instagram-publish', {
+      const data = await apiFetch<any>('/api/social/instagram-publish', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({
           dateStr: skyDateStr,
           timeStr: skyTimeStr,
         }),
       });
-      const data = await res.json();
-      if (!res.ok || !data?.success) {
+      if (!data?.success) {
         setIgFeedback({
           ok: false,
           text:
