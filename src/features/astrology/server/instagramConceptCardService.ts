@@ -618,13 +618,25 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
   const days: Array<{
     dateStr: string;
     dayLabel: string;
+    weekdayName: string;
     moonSign: string;
     headline: string;
     avgScore: number;
     tone: 'FAVORABLE' | 'CAUTION' | 'BALANCED';
     keyNote: string;
     topTag: string;
+    miniSummary: string;
   }> = [];
+
+  const usedNotes = new Set<string>();
+  const usedTags = new Set<string>();
+
+  const NON_COLLECTIVE_POINTS = new Set([
+    'Yükselen (ASC)',
+    'Tepe Noktası (MC)',
+    'Vertex (Vx)',
+    'Şans Noktası (POF)',
+  ]);
 
   for (let i = 0; i < 7; i++) {
     const dStr = addDaysIso(startDateStr, i);
@@ -632,6 +644,9 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
     const chart = await generateAstrologyChart(dt, city, false);
     const aspects = (chart.aspects || [])
       .filter((asp) => {
+        if (NON_COLLECTIVE_POINTS.has(asp.planet1) || NON_COLLECTIVE_POINTS.has(asp.planet2)) {
+          return false;
+        }
         const hasMoon = asp.planet1 === 'Ay' || asp.planet2 === 'Ay';
         if (asp.type === 'Görmeyen') return asp.orb <= 2.0;
         return asp.orb <= (hasMoon ? 4.5 : 3.5);
@@ -643,6 +658,8 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
       }));
 
     const ov = generateCurrentSkyOverview(chart.planets, aspects);
+    const moonSign = ov?.moonSign || 'Koç';
+    const moonDeg = ov?.moonDegree ?? 0;
     const attrs = ov?.barometer?.attributes || [];
     const avgScore =
       attrs.length > 0
@@ -663,24 +680,120 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
         ? 'CAUTION'
         : 'BALANCED';
 
-    const keyNote =
-      tone === 'CAUTION'
-        ? ov?.cautions?.[0]?.text || ov?.headline || 'Dengeli ve sakin kalın.'
-        : ov?.opportunities?.[0]?.text || ov?.headline || 'Destekleyici gökyüzü akışı.';
+    // Önce sabit "Ay X Burcunda" cümlesi dışındaki gerçek gezegen açısı maddelerini topla
+    const primaryList = tone === 'CAUTION' ? ov?.cautions || [] : ov?.opportunities || [];
+    const secondaryList = tone === 'CAUTION' ? ov?.opportunities || [] : ov?.cautions || [];
 
-    const topTag =
-      (tone === 'CAUTION' ? ov?.cautions?.[0]?.astroTag : ov?.opportunities?.[0]?.astroTag) ||
-      `Ay ${ov?.moonSign || 'Koç'} Burcunda`;
+    const isGenericMoonItem = (tag?: string) =>
+      !tag || /^Ay\s+\S+\s+Burcunda/i.test(tag.trim());
+
+    const candidatePool: Array<{ text: string; tag: string; shortPair?: string }> = [];
+
+    for (const it of primaryList) {
+      if (!isGenericMoonItem(it.astroTag) && it.text) {
+        candidatePool.push({
+          text: it.text,
+          tag: (it.astroTag || '').replace(/^Gökyüzü:\s*/i, '').trim(),
+        });
+      }
+    }
+    for (const it of secondaryList) {
+      if (!isGenericMoonItem(it.astroTag) && it.text) {
+        candidatePool.push({
+          text: it.text,
+          tag: (it.astroTag || '').replace(/^Gökyüzü:\s*/i, '').trim(),
+        });
+      }
+    }
+
+    // Doğrudan o günün bireysel gökyüzü açılarından da benzersiz adaylar ekle
+    for (const asp of aspects) {
+      const interpObj = asp.interpretation as
+        | { summary?: string; general?: string; advice?: string; headline?: string }
+        | string
+        | undefined;
+      const aspText =
+        typeof interpObj === 'string'
+          ? interpObj
+          : interpObj?.advice || interpObj?.summary || interpObj?.general || '';
+      const pairTag = `${asp.planet1} • ${asp.type} • ${asp.planet2} (${asp.orb.toFixed(1)}°)`;
+      if (aspText) {
+        candidatePool.push({
+          text: aspText,
+          tag: pairTag,
+          shortPair: `${asp.planet1} ${asp.type} ${asp.planet2}`,
+        });
+      }
+    }
+
+    // Eğer hiç açı kalmadıysa genel Ay maddesini (daha önce kullanılmadıysa) en sona ekle
+    for (const it of [...primaryList, ...secondaryList]) {
+      if (it.text) {
+        candidatePool.push({
+          text: it.text,
+          tag: (it.astroTag || `Ay ${moonSign} (${moonDeg}°)`).replace(/^Gökyüzü:\s*/i, '').trim(),
+        });
+      }
+    }
+
+    // Daha önceki günlerde kullanılmamış ilk cümle ve etiketi seç
+    let chosen = candidatePool.find(
+      (c) => !usedNotes.has(c.text) && !usedTags.has(c.tag)
+    );
+    if (!chosen) {
+      chosen = candidatePool.find((c) => !usedNotes.has(c.text)) || candidatePool[0];
+    }
+
+    // Yine de boş veya tekrar ise o günün 10° Dekan bilgisinden özgün mesaj üret
+    const moonLon =
+      chart.planets.find((p) => p.name === 'Ay')?.longitude ?? i * 13;
+    const decanCard =
+      GOLDEN_DAWN_36_DECANS[Math.floor(normalizeDeg(moonLon) / 10) % 36] ||
+      GOLDEN_DAWN_36_DECANS[0];
+
+    let keyNote = chosen?.text || decanCard.lightLesson;
+    let cleanTag = chosen?.tag || `${decanCard.cardName} (${decanCard.shortTag})`;
+
+    if (usedNotes.has(keyNote)) {
+      keyNote = `${decanCard.lightLesson} ${decanCard.dailyIntention.replace(/[“”"]/g, '')}`;
+      cleanTag = `${decanCard.cardName} Dekanı`;
+    }
+
+    usedNotes.add(keyNote);
+    usedTags.add(cleanTag);
+
+    // Alt satırda "Ay Kova" zaten geçmiyorsa tek seferlik kısa "Ay Kova 14°" bilgisini ekle
+    const alreadyMentionsMoon = /\bAy\b/i.test(cleanTag);
+    const topTag = alreadyMentionsMoon
+      ? cleanTag
+      : `${cleanTag}  •  Ay ${moonSign} (${moonDeg}°)`;
+
+    // 1. Slayttaki özet satırı için kısa ve tekrarsız etiket
+    const firstUnusedAspect = aspects.find(
+      (a) => !days.some((prev) => prev.miniSummary.startsWith(`${a.planet1} ${a.type} ${a.planet2}`))
+    ) || aspects[0];
+    const miniSummary = firstUnusedAspect
+      ? `${firstUnusedAspect.planet1} ${firstUnusedAspect.type} ${firstUnusedAspect.planet2}${
+          firstUnusedAspect.planet1 === 'Ay' || firstUnusedAspect.planet2 === 'Ay'
+            ? ` (${moonSign})`
+            : ` • Ay ${moonSign}`
+        }`
+      : `Ay ${moonSign} ${moonDeg}° • ${decanCard.shortTag}`;
+
+    const fullDayLabel = formatDayShortLabel(dStr);
+    const weekdayName = fullDayLabel.split(' ').slice(2).join(' ') || fullDayLabel;
 
     days.push({
       dateStr: dStr,
-      dayLabel: formatDayShortLabel(dStr),
-      moonSign: ov?.moonSign || 'Koç',
+      dayLabel: fullDayLabel,
+      weekdayName,
+      moonSign,
       headline: ov?.headline || 'Kozmik Denge Günü',
       avgScore,
       tone,
       keyNote,
       topTag,
+      miniSummary,
     });
   }
 
@@ -836,7 +949,7 @@ export async function buildConceptCaption(
   concept: Exclude<InstagramConceptType, 'DAILY_SKY'>,
   dateStr: string,
   customHashtags?: string | null
-): Promise<{ headline: string; subHeadline: string; caption: string }> {
+): Promise<{ headline: string; subHeadline: string; caption: string; slideTitles?: string[] }> {
   const tags = (customHashtags && customHashtags.trim()) || DEFAULT_INSTAGRAM_HASHTAGS;
 
   if (concept === 'WEEKLY_RUNE') {
@@ -923,14 +1036,21 @@ export async function buildConceptCaption(
     const dayLines = d.days
       .map(
         (it) =>
-          `• ${it.dayLabel} (Ay ${it.moonSign}): ${
+          `• ${it.dayLabel}: ${
             it.tone === 'FAVORABLE' ? '🌟 Destekleyici' : it.tone === 'CAUTION' ? '⚠️ Dikkat' : '⚖️ Dengeli'
-          } — ${it.avgScore}/10`
+          } (${it.avgScore}/10) — ${it.miniSummary}`
       )
       .join('\n');
+    const dynamicSlides = [
+      '1. Kapak: Haftanın Şanslı & Dikkat Günleri',
+      `2. ${d.days.slice(0, 3).map((x) => x.weekdayName).join(' • ')}`,
+      `3. ${d.days.slice(3, 5).map((x) => x.weekdayName).join(' • ')}`,
+      `4. ${d.days.slice(5, 7).map((x) => x.weekdayName).join(' • ')} & Çağrı`,
+    ];
     return {
       headline: `Yeni Haftanın Kozmik Gökyüzü Takvimi (${d.rangeLabel})`,
       subHeadline: `Şanslı Günler: ${d.favorableDays.join(', ') || 'Dengeli Akış'}`,
+      slideTitles: dynamicSlides,
       caption: [
         `🗓️ ${d.rangeLabel} | YENİ HAFTANIN 7 GÜNLÜK KOZMİK TAKVİMİ`,
         '',
@@ -1538,7 +1658,7 @@ export async function renderConceptSlide(
       return `
         <rect x="68" y="${y}" width="944" height="${height}" rx="26" fill="#090E1A" fill-opacity="0.93" stroke="${c}" stroke-opacity="0.45" stroke-width="1.6"/>
         <text x="100" y="${y + 52}" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
-          ${escapeXml(item.dayLabel)}  •  Ay ${escapeXml(item.moonSign)}
+          ${escapeXml(item.dayLabel)}
         </text>
         <rect x="682" y="${y + 22}" width="300" height="40" rx="20" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
         <text x="832" y="${y + 49}" font-family="${FONT_SANS}" font-size="16" font-weight="800" fill="${c}" text-anchor="middle">
@@ -1576,8 +1696,8 @@ export async function renderConceptSlide(
             <text x="98" y="${y + 43}" font-family="${FONT_SANS}" font-size="22" font-weight="800" fill="#FFFFFF">
               ${escapeXml(it.dayLabel)}
             </text>
-            <text x="450" y="${y + 43}" font-family="${FONT_SANS}" font-size="20" font-weight="600" fill="#94A3B8">
-              Ay ${escapeXml(it.moonSign)} Burcunda
+            <text x="395" y="${y + 43}" font-family="${FONT_SANS}" font-size="19" font-weight="600" fill="#94A3B8">
+              ${escapeXml(it.miniSummary)}
             </text>
             <text x="980" y="${y + 43}" font-family="${FONT_SANS}" font-size="21" font-weight="900" fill="${c}" text-anchor="end">
               ${it.avgScore}/10

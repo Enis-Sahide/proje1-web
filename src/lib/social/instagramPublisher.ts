@@ -415,7 +415,7 @@ export async function buildPreviewForConcept(params: {
     subHeadline: meta.subHeadline,
     defaultCaption: meta.caption,
     slideCount: catalogMeta.slideCount,
-    slideTitles: catalogMeta.slideTitles,
+    slideTitles: meta.slideTitles || catalogMeta.slideTitles,
   };
 }
 
