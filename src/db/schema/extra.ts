@@ -143,3 +143,42 @@ export const instagramPostLogs = pgTable('instagram_post_logs', {
   errorMessage: text('error_message'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// YOUTUBE_SETTINGS (Günlük & Haftalık Otomatik YouTube Shorts Ayarları)
+export const youtubeSettings = pgTable('youtube_settings', {
+  provider: text('provider').primaryKey(), // 'google_youtube_v3'
+  isEnabled: boolean('is_enabled').notNull().default(false),
+  scheduleTime: text('schedule_time').notNull().default('07:17'), // HH:MM (Europe/Istanbul)
+  isConceptsEnabled: boolean('is_concepts_enabled').notNull().default(true),
+  conceptScheduleTime: text('concept_schedule_time').notNull().default('19:17'),
+  lunationConflictTime: text('lunation_conflict_time').notNull().default('21:17'),
+  enableWeeklyRune: boolean('enable_weekly_rune').notNull().default(true),
+  enableWeeklyTarot: boolean('enable_weekly_tarot').notNull().default(true),
+  enableWeeklyHd: boolean('enable_weekly_hd').notNull().default(true),
+  enableWeeklyCalendar: boolean('enable_weekly_calendar').notNull().default(true),
+  enableLunationSpecial: boolean('enable_lunation_special').notNull().default(true),
+  voiceGender: text('voice_gender').notNull().default('male'), // 'male' (Ahmet) | 'female' (Emel)
+  privacyStatus: text('privacy_status').notNull().default('public'), // 'public' | 'unlisted' | 'private'
+  clientId: text('client_id'),
+  clientSecret: text('client_secret'),
+  refreshToken: text('refresh_token'),
+  channelId: text('channel_id'),
+  channelTitle: text('channel_title'),
+  defaultTags: text('default_tags'),
+  lastAutoPostDate: text('last_auto_post_date'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// YOUTUBE_POST_LOGS (YouTube Shorts Paylaşım Tarihçesi)
+export const youtubePostLogs = pgTable('youtube_post_logs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  dateStr: text('date_str').notNull(),
+  conceptType: text('concept_type').notNull().default('DAILY_SKY'),
+  triggerType: text('trigger_type').notNull().default('manual'),
+  status: text('status').notNull(), // 'published' | 'failed'
+  videoId: text('video_id'),
+  videoUrl: text('video_url'),
+  title: text('title').notNull().default(''),
+  errorMessage: text('error_message'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

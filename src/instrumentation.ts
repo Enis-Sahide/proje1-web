@@ -1,8 +1,8 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const g = globalThis as unknown as { __7layersInstagramSchedulerStarted?: boolean };
-    if (g.__7layersInstagramSchedulerStarted) return;
-    g.__7layersInstagramSchedulerStarted = true;
+    const g = globalThis as unknown as { __7layersSocialSchedulerStarted?: boolean };
+    if (g.__7layersSocialSchedulerStarted) return;
+    g.__7layersSocialSchedulerStarted = true;
 
     const runCheck = async () => {
       try {
@@ -13,9 +13,17 @@ export async function register() {
       } catch (err) {
         console.error('[instrumentation] Instagram auto-post check error:', err);
       }
+
+      try {
+        const { checkAndRunDailyYoutubeAutoPost } = await import(
+          '@/lib/social/youtubePublisher'
+        );
+        await checkAndRunDailyYoutubeAutoPost();
+      } catch (err) {
+        console.error('[instrumentation] YouTube auto-post check error:', err);
+      }
     };
 
-    // Sunucu ayağa kalktıktan 25 sn sonra ilk kontrol, ardından her 60 saniyede bir kontrol
     const initTimer = setTimeout(runCheck, 25_000);
     if (typeof initTimer.unref === 'function') initTimer.unref();
 

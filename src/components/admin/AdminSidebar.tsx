@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Shield,
   Users,
+  Video,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -77,6 +78,12 @@ export const ADMIN_NAV: AdminNavItem[] = [
     label: 'Instagram Otomasyonu',
     icon: Camera,
     description: 'Günlük gökyüzü gönderi tasarımı ve otomatik Instagram paylaşımı',
+  },
+  {
+    href: '/admin/youtube',
+    label: 'YouTube Shorts Otomasyonu',
+    icon: Video,
+    description: 'Sesli YouTube Shorts video üretimi ve otomatik kanal paylaşımı',
   },
 ];
 

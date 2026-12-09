@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@fusionstrings/swisseph-wasi", "msedge-tts"],
+  serverExternalPackages: ["@fusionstrings/swisseph-wasi", "msedge-tts", "ffmpeg-static"],
   images: {
     formats: ['image/avif', 'image/webp'],
   },
