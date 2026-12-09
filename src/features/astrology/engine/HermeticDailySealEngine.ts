@@ -165,7 +165,7 @@ const ZODIAC_HEBREW_PATH: Array<{ signTr: string; letter: string; name: string }
 ];
 
 // ── 2. GOLDEN DAWN (BOOK T) 36 ZODYAK DEKANI → 36 KÜÇÜK ARKANA TAROT ────────
-interface DecanCatalogItem {
+export interface DecanCatalogItem {
   cardName: string;
   suitSymbol: string;
   shortTag: string;
@@ -175,7 +175,7 @@ interface DecanCatalogItem {
   dailyIntention: string;
 }
 
-const GOLDEN_DAWN_36_DECANS: DecanCatalogItem[] = [
+export const GOLDEN_DAWN_36_DECANS: DecanCatalogItem[] = [
   // Koç (0°-30°)
   { cardName: 'Değnek İkilisi', suitSymbol: '🔥', shortTag: 'Vizyon & Karar', colorHex: '#F97316', lightLesson: 'Ufka bakıp yönünü cesurca belirlemek.', shadowAlert: 'Kararsız bekleyiş veya kontrol takıntısı.', dailyIntention: '“İlk adımı net bir vizyonla atıyorum.”' },
   { cardName: 'Değnek Üçlüsü', suitSymbol: '🔥', shortTag: 'İlk Erdem', colorHex: '#FB923C', lightLesson: 'Attığın tohumların karşılığını güvenle izlemek.', shadowAlert: 'Sabırsızlanıp süreci erken bozmak.', dailyIntention: '“Emeğimin olgunlaşmasına güvenle alan tanıyorum.”' },
@@ -227,7 +227,7 @@ const GOLDEN_DAWN_36_DECANS: DecanCatalogItem[] = [
 ];
 
 // ── 3. ELDER FUTHARK 24 RUNE (YAZ DÖNÜMÜ 0° YENGEÇ = FEHU, HER 15° = 1 RUNE) ──
-interface RuneCatalogItem {
+export interface RuneCatalogItem {
   glyph: string;
   name: string;
   phonetic: string;
@@ -238,7 +238,7 @@ interface RuneCatalogItem {
   dailyIntention: string;
 }
 
-const ELDER_FUTHARK_24: RuneCatalogItem[] = [
+export const ELDER_FUTHARK_24: RuneCatalogItem[] = [
   { glyph: 'ᚠ', name: 'Fehu', phonetic: 'F', shortTag: 'Akışkan Bereket', colorHex: '#F59E0B', lightLesson: 'Enerjini ve kaynaklarını dolaşımda tutarak çoğaltmak.', shadowAlert: 'Kıtlık korkusuyla sıkı sıkıya tutmak.', dailyIntention: '“Enerjim ve bereketim canlı bir akış içinde.”' },
   { glyph: 'ᚢ', name: 'Uruz', phonetic: 'U', shortTag: 'Ham Yaşam Gücü', colorHex: '#EF4444', lightLesson: 'Bedensel canlılığı ve içsel dayanıklılığı uyandırmak.', shadowAlert: 'Gücü kontrolsüz savurmak veya ihmal etmek.', dailyIntention: '“Bedenimdeki kadim yaşam gücü uyanık ve dengede.”' },
   { glyph: 'ᚦ', name: 'Thurisaz', phonetic: 'Th', shortTag: 'Eşik & Koruma', colorHex: '#F97316', lightLesson: 'Tepki vermeden önce durup bilinçli sınır çizmek.', shadowAlert: 'Düşünmeden sert karşılık vermek.', dailyIntention: '“Eşikte bir nefes duruyor, bilinçle hareket ediyorum.”' },
@@ -340,7 +340,7 @@ function findNatalHouseNumber(pointLon: number, natalHouses?: AstroPoint[]): num
   return null;
 }
 
-function getRuneAettInfo(runeIndex: number): { name: string; theme: string } {
+export function getRuneAettInfo(runeIndex: number): { name: string; theme: string } {
   if (runeIndex < 8) return { name: "Freyr'in Aett'i", theme: 'İnşa & Bereket' };
   if (runeIndex < 16) return { name: "Heimdall'ın Aett'i", theme: 'Dönüşüm & Sınav' };
   return { name: "Tyr'in Aett'i", theme: 'Ustalık & Bilinç' };

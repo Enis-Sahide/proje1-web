@@ -5,12 +5,10 @@ import {
   getInstagramSettings,
   getRecentInstagramLogs,
   maskInstagramSettings,
-  publishDailySkyCarouselToInstagram,
+  parseConceptType,
+  buildPreviewForConcept,
+  publishConceptCarouselToInstagram,
 } from '@/lib/social/instagramPublisher';
-import {
-  computeDailySkyOverviewForDate,
-  buildInstagramCaptionForSkyOverview,
-} from '@/features/astrology/server/instagramSkyCardService';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +16,7 @@ export async function OPTIONS() {
   return preflight();
 }
 
-// GET /api/social/instagram-publish?date=YYYY-MM-DD&time=HH:mm
-// Hem Web (cookie) hem Mobil (Bearer token) üzerinden Admin önizlemesi ve durum bilgisi döndürür.
+// GET /api/social/instagram-publish?concept=...&date=YYYY-MM-DD&time=HH:mm
 export async function GET(request: NextRequest) {
   try {
     if (!(await requireAdmin(request))) {
@@ -27,32 +24,35 @@ export async function GET(request: NextRequest) {
     }
 
     const { searchParams } = new URL(request.url);
+    const concept = parseConceptType(searchParams.get('concept'));
     const dateParam = searchParams.get('date') || undefined;
     const timeParam = searchParams.get('time') || undefined;
 
-    const [settingsRow, logs, computed] = await Promise.all([
+    const [settingsRow, logs] = await Promise.all([
       getInstagramSettings(),
-      getRecentInstagramLogs(15),
-      computeDailySkyOverviewForDate(dateParam, timeParam),
+      getRecentInstagramLogs(25),
     ]);
 
-    const masked = maskInstagramSettings(settingsRow);
-    const defaultCaption = buildInstagramCaptionForSkyOverview(
-      computed.dateStr,
-      computed.overview,
-      settingsRow?.defaultHashtags
-    );
+    const preview = await buildPreviewForConcept({
+      concept,
+      dateStr: dateParam,
+      timeStr: timeParam,
+      customHashtags: settingsRow?.defaultHashtags,
+    });
 
     return json({
       success: true,
       data: {
-        dateStr: computed.dateStr,
-        timeStr: computed.timeStr,
-        headline: computed.overview.headline,
-        subHeadline: computed.overview.subHeadline,
-        defaultCaption,
+        concept: preview.concept,
+        dateStr: preview.dateStr,
+        timeStr: preview.timeStr,
+        headline: preview.headline,
+        subHeadline: preview.subHeadline,
+        defaultCaption: preview.defaultCaption,
+        slideCount: preview.slideCount,
+        slideTitles: preview.slideTitles,
         isConfigured: Boolean(settingsRow?.igUserId && settingsRow?.accessToken),
-        settings: masked,
+        settings: maskInstagramSettings(settingsRow),
         logs,
       },
     });
@@ -62,7 +62,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/social/instagram-publish — Admin Tek Tuşla Instagram'da Gönderi Yayınla
+// POST /api/social/instagram-publish — Admin Tek Tuşla Seçilen Konsepti Yayınla
 export async function POST(request: NextRequest) {
   try {
     if (!(await requireAdmin(request))) {
@@ -70,7 +70,10 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => ({}));
-    const result = await publishDailySkyCarouselToInstagram({
+    const concept = parseConceptType(body.concept);
+
+    const result = await publishConceptCarouselToInstagram({
+      concept,
       dateStr: typeof body.dateStr === 'string' ? body.dateStr : undefined,
       timeStr: typeof body.timeStr === 'string' ? body.timeStr : undefined,
       customCaption: typeof body.caption === 'string' ? body.caption : undefined,
@@ -80,6 +83,7 @@ export async function POST(request: NextRequest) {
     if (!result.ok) {
       return errorJson(result.error || 'Instagram paylaşımı başarısız oldu.', 400, {
         success: false,
+        concept: result.concept,
         dateStr: result.dateStr,
       });
     }

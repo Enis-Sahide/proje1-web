@@ -105,11 +105,19 @@ export const dailyResonanceLogs = pgTable(
   (table) => [uniqueIndex('daily_resonance_logs_user_date_uidx').on(table.userId, table.dateStr)]
 );
 
-// INSTAGRAM_SETTINGS (Günlük Anlık Gökyüzü Otomatik & Tek Tuşla Instagram Gönderi Ayarları)
+// INSTAGRAM_SETTINGS (Günlük Anlık Gökyüzü + Haftalık Konsept Otomatik & Tek Tuşla Instagram Ayarları)
 export const instagramSettings = pgTable('instagram_settings', {
   provider: text('provider').primaryKey(), // 'meta_graph'
   isEnabled: boolean('is_enabled').notNull().default(false),
-  scheduleTime: text('schedule_time').notNull().default('08:30'), // HH:MM (Europe/Istanbul)
+  scheduleTime: text('schedule_time').notNull().default('07:07'), // HH:MM (Europe/Istanbul)
+  isConceptsEnabled: boolean('is_concepts_enabled').notNull().default(true),
+  conceptScheduleTime: text('concept_schedule_time').notNull().default('19:07'),
+  lunationConflictTime: text('lunation_conflict_time').notNull().default('21:07'),
+  enableWeeklyRune: boolean('enable_weekly_rune').notNull().default(true),
+  enableWeeklyTarot: boolean('enable_weekly_tarot').notNull().default(true),
+  enableWeeklyHd: boolean('enable_weekly_hd').notNull().default(true),
+  enableWeeklyCalendar: boolean('enable_weekly_calendar').notNull().default(true),
+  enableLunationSpecial: boolean('enable_lunation_special').notNull().default(true),
   igUserId: text('ig_user_id'),
   accessToken: text('access_token'),
   appId: text('app_id'),
@@ -126,6 +134,7 @@ export const instagramSettings = pgTable('instagram_settings', {
 export const instagramPostLogs = pgTable('instagram_post_logs', {
   id: uuid('id').primaryKey().defaultRandom(),
   dateStr: text('date_str').notNull(), // YYYY-MM-DD
+  conceptType: text('concept_type').notNull().default('DAILY_SKY'),
   triggerType: text('trigger_type').notNull().default('manual'), // 'manual' | 'cron'
   status: text('status').notNull(), // 'published' | 'failed'
   igMediaId: text('ig_media_id'),

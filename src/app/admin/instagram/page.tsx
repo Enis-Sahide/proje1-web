@@ -20,9 +20,107 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
+type ConceptId =
+  | 'DAILY_SKY'
+  | 'WEEKLY_RUNE'
+  | 'WEEKLY_TAROT'
+  | 'WEEKLY_HD'
+  | 'WEEKLY_CALENDAR'
+  | 'LUNATION_SPECIAL';
+
+const CONCEPT_TABS: Array<{
+  id: ConceptId;
+  title: string;
+  scheduleBadge: string;
+  defaultSlides: string[];
+}> = [
+  {
+    id: 'DAILY_SKY',
+    title: '🌌 Günün Gökyüzü',
+    scheduleBadge: 'Her Sabah',
+    defaultSlides: [
+      '1. Hava Durumu, Element & Çakra',
+      '2. 8 Boyutlu Yaşam Pusulası',
+      '3. Bugünün Fırsatları',
+      '4. Dikkat Noktaları & Çağrı',
+    ],
+  },
+  {
+    id: 'WEEKLY_RUNE',
+    title: 'ᚱ Haftalık Rune',
+    scheduleBadge: 'Salı Akşamı',
+    defaultSlides: [
+      '1. Ana Güneş Runesi',
+      '2. Ay Runeleri (1–4. Gün)',
+      '3. Ay Runeleri (5–7. Gün)',
+      '4. Gölge Uyarısı & Mühür',
+    ],
+  },
+  {
+    id: 'WEEKLY_TAROT',
+    title: '🔮 Haftalık Tarot',
+    scheduleBadge: 'Çarşamba Akşamı',
+    defaultSlides: [
+      '1. Ana Güneş Dekan Kartı',
+      '2. Ay Tarot Takvimi (1–4. Gün)',
+      '3. Ay Tarot Takvimi (5–7. Gün)',
+      '4. Hermetik Niyet Mührü',
+    ],
+  },
+  {
+    id: 'WEEKLY_HD',
+    title: '🧬 Human Design Kapısı',
+    scheduleBadge: 'Cuma Akşamı',
+    defaultSlides: [
+      '1. Aktif Güneş & Dünya Kapısı',
+      '2. Gölge → Armağan Dönüşümü',
+      '3. 4 Tip İçin Karar Rehberi',
+    ],
+  },
+  {
+    id: 'WEEKLY_CALENDAR',
+    title: '🗓️ Haftalık Takvim',
+    scheduleBadge: 'Pazar Akşamı',
+    defaultSlides: [
+      '1. Şanslı & Dikkat Günleri Özeti',
+      '2. Pazartesi • Salı • Çarşamba',
+      '3. Perşembe • Cuma',
+      '4. Cumartesi • Pazar',
+    ],
+  },
+  {
+    id: 'LUNATION_SPECIAL',
+    title: '🌕 Yeniay / Dolunay Özel',
+    scheduleBadge: '1 Gün Önceki Akşam',
+    defaultSlides: [
+      '1. Faz / Tutulma Künyesi',
+      '2. Kolektif Mesaj & Ritüel',
+      '3. 12 Yükselen Etkisi (Koç–Başak)',
+      '4. 12 Yükselen Etkisi (Terazi–Balık)',
+    ],
+  },
+];
+
+const CONCEPT_LABELS: Record<string, string> = {
+  DAILY_SKY: '🌌 Günün Gökyüzü',
+  WEEKLY_RUNE: 'ᚱ Haftalık Rune',
+  WEEKLY_TAROT: '🔮 Haftalık Tarot',
+  WEEKLY_HD: '🧬 Human Design Kapısı',
+  WEEKLY_CALENDAR: '🗓️ Haftalık Takvim',
+  LUNATION_SPECIAL: '🌕 Yeniay/Dolunay Özel',
+};
+
 interface MaskedIgSettings {
   isEnabled: boolean;
   scheduleTime: string;
+  isConceptsEnabled: boolean;
+  conceptScheduleTime: string;
+  lunationConflictTime: string;
+  enableWeeklyRune: boolean;
+  enableWeeklyTarot: boolean;
+  enableWeeklyHd: boolean;
+  enableWeeklyCalendar: boolean;
+  enableLunationSpecial: boolean;
   igUserId: string;
   accessToken: string;
   hasAccessToken: boolean;
@@ -40,6 +138,7 @@ interface MaskedIgSettings {
 interface IgPostLog {
   id: string;
   dateStr: string;
+  conceptType?: string;
   triggerType: string;
   status: string;
   igMediaId: string | null;
@@ -67,14 +166,8 @@ function shiftDate(baseDateStr: string, deltaDays: number): string {
   return dt.toISOString().split('T')[0];
 }
 
-const SLIDE_TITLES = [
-  { num: 1, title: '1. Kapak: Hava Durumu, Element & Çakra' },
-  { num: 2, title: '2. 8 Boyutlu Yaşam & Yetkinlik Pusulası' },
-  { num: 3, title: '3. Bugünün Fırsatları & Destekleri' },
-  { num: 4, title: '4. Dikkat Edilmesi Gerekenler & Çağrı' },
-];
-
 export default function AdminInstagramStudioPage() {
+  const [activeConcept, setActiveConcept] = useState<ConceptId>('DAILY_SKY');
   const [targetDate, setTargetDate] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const q = new URLSearchParams(window.location.search).get('date');
@@ -94,11 +187,20 @@ export default function AdminInstagramStudioPage() {
   const [headline, setHeadline] = useState<string>('');
   const [subHeadline, setSubHeadline] = useState<string>('');
   const [caption, setCaption] = useState<string>('');
+  const [slideTitles, setSlideTitles] = useState<string[]>(CONCEPT_TABS[0].defaultSlides);
   const [isConfigured, setIsConfigured] = useState<boolean>(false);
 
   const [settings, setSettings] = useState<MaskedIgSettings>({
     isEnabled: false,
-    scheduleTime: '08:30',
+    scheduleTime: '07:07',
+    isConceptsEnabled: true,
+    conceptScheduleTime: '19:07',
+    lunationConflictTime: '21:07',
+    enableWeeklyRune: true,
+    enableWeeklyTarot: true,
+    enableWeeklyHd: true,
+    enableWeeklyCalendar: true,
+    enableLunationSpecial: true,
     igUserId: '',
     accessToken: '',
     hasAccessToken: false,
@@ -134,19 +236,25 @@ export default function AdminInstagramStudioPage() {
   } | null>(null);
 
   const loadStudioData = useCallback(
-    async (dStr: string, tStr: string, overwriteCaption = true) => {
+    async (concept: ConceptId, dStr: string, tStr: string, overwriteCaption = true) => {
       setLoadingPreview(true);
+      const tabFallback =
+        CONCEPT_TABS.find((c) => c.id === concept)?.defaultSlides || CONCEPT_TABS[0].defaultSlides;
+      setSlideTitles(tabFallback);
       try {
         const res = await fetch(
-          `/api/social/instagram-publish?date=${encodeURIComponent(
-            dStr
-          )}&time=${encodeURIComponent(tStr)}`,
+          `/api/social/instagram-publish?concept=${encodeURIComponent(
+            concept
+          )}&date=${encodeURIComponent(dStr)}&time=${encodeURIComponent(tStr)}`,
           { credentials: 'include', cache: 'no-store' }
         );
         const json = await res.json();
         if (res.ok && json?.success && json.data) {
           setHeadline(json.data.headline || '');
           setSubHeadline(json.data.subHeadline || '');
+          if (Array.isArray(json.data.slideTitles) && json.data.slideTitles.length > 0) {
+            setSlideTitles(json.data.slideTitles);
+          }
           if (overwriteCaption) {
             setCaption(json.data.defaultCaption || '');
           }
@@ -165,8 +273,8 @@ export default function AdminInstagramStudioPage() {
   );
 
   useEffect(() => {
-    void loadStudioData(targetDate, targetTime, true);
-  }, [targetDate, targetTime, loadStudioData]);
+    void loadStudioData(activeConcept, targetDate, targetTime, true);
+  }, [activeConcept, targetDate, targetTime, loadStudioData]);
 
   const handleCopyCaption = async () => {
     try {
@@ -185,16 +293,18 @@ export default function AdminInstagramStudioPage() {
       setCopiedCaption(true);
       setTimeout(() => setCopiedCaption(false), 3000);
 
-      for (const s of [1, 2, 3, 4]) {
-        const url = `/api/social/instagram-card?date=${encodeURIComponent(
-          targetDate
-        )}&time=${encodeURIComponent(targetTime)}&slide=${s}&download=1`;
+      for (let s = 1; s <= slideTitles.length; s++) {
+        const url = `/api/social/instagram-card?concept=${encodeURIComponent(
+          activeConcept
+        )}&date=${encodeURIComponent(targetDate)}&time=${encodeURIComponent(
+          targetTime
+        )}&slide=${s}&download=1`;
         const res = await fetch(url);
         const blob = await res.blob();
         const blobUrl = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = blobUrl;
-        link.download = `7layers-gokyuzu-${targetDate}-slayt-${s}.jpg`;
+        link.download = `7layers-${activeConcept.toLowerCase()}-${targetDate}-slayt-${s}.jpg`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -203,7 +313,7 @@ export default function AdminInstagramStudioPage() {
       }
       setFeedback({
         type: 'success',
-        text: '4 slayt (1080×1350 JPG) cihazınıza indirildi ve gönderi açıklaması panoya kopyalandı!',
+        text: `${slideTitles.length} slayt (1080×1350 JPG) cihazınıza indirildi ve gönderi açıklaması panoya kopyalandı!`,
       });
     } catch {
       setFeedback({
@@ -224,6 +334,7 @@ export default function AdminInstagramStudioPage() {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
+          concept: activeConcept,
           dateStr: targetDate,
           timeStr: targetTime,
           caption,
@@ -238,10 +349,10 @@ export default function AdminInstagramStudioPage() {
       } else {
         setFeedback({
           type: 'success',
-          text: `${targetDate} tarihli 4 slaytlık kaydırmalı gönderi Instagram hesabınızda başarıyla yayınlandı!`,
+          text: `${CONCEPT_LABELS[activeConcept] || activeConcept} (${targetDate}) kaydırmalı gönderisi Instagram hesabınızda başarıyla yayınlandı!`,
           permalink: json.data?.permalink,
         });
-        void loadStudioData(targetDate, targetTime, false);
+        void loadStudioData(activeConcept, targetDate, targetTime, false);
       }
     } catch (err: any) {
       setFeedback({
@@ -275,9 +386,7 @@ export default function AdminInstagramStudioPage() {
         setIsConfigured(Boolean(json.data.igUserId && json.data.hasAccessToken));
         setFeedback({
           type: 'success',
-          text: json.data.isEnabled
-            ? `Instagram otomasyon ayarları kaydedildi! Sistem her gün saat ${json.data.scheduleTime}'da otomatik paylaşım yapacak.`
-            : 'Instagram bağlantı ayarları başarıyla kaydedildi.',
+          text: 'Instagram sabah ve akşam konsept otomasyon ayarları başarıyla kaydedildi!',
         });
       }
     } catch (err: any) {
@@ -343,7 +452,7 @@ export default function AdminInstagramStudioPage() {
         if (json.data) setSettings(json.data);
         setConnInfo({
           ok: true,
-          message: `Token süresi 60 gün uzatıldı! Yeni bitiş: ${
+          message: `Token süresi uzatıldı! Yeni bitiş: ${
             json.expiresAt ? new Date(json.expiresAt).toLocaleDateString('tr-TR') : '-'
           }`,
         });
@@ -373,18 +482,18 @@ export default function AdminInstagramStudioPage() {
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-white">
-              Instagram Gönderi Stüdyosu &amp; Günlük Otomasyon
+              Instagram Çoklu Konsept Stüdyosu &amp; Otomasyon
             </h1>
             <p className="text-xs sm:text-sm text-mystic-text-muted">
-              Anlık Gökyüzü (Element, Çakra, 8 Boyutlu Pusula, Fırsatlar &amp; Dikkat) verilerini 4 slaytlık kaydırmalı gönderi olarak tek tuşla veya her gün otomatik yayınlayın.
+              Sabah Günlük Gökyüzü + Akşam Haftalık Rune, Hermetik Tarot, Human Design Kapısı, Haftalık Takvim ve Yeniay/Dolunay Özel otomasyonu.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span
             className={`px-3 py-1.5 rounded-full text-xs font-bold border flex items-center gap-1.5 ${
-              settings.isEnabled && isConfigured
+              (settings.isEnabled || settings.isConceptsEnabled) && isConfigured
                 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                 : isConfigured
                 ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
@@ -392,11 +501,11 @@ export default function AdminInstagramStudioPage() {
             }`}
           >
             <Clock size={13} />
-            {settings.isEnabled && isConfigured
-              ? `Otomatik Paylaşım Aktif (Her Gün ${settings.scheduleTime})`
-              : isConfigured
-              ? 'API Bağlı (Tek Tuş Modu)'
-              : 'Tasarım Hazır (API Anahtarı Bekleniyor)'}
+            {isConfigured
+              ? `Sabah ${settings.isEnabled ? settings.scheduleTime : 'Kapalı'} • Akşam ${
+                  settings.isConceptsEnabled ? settings.conceptScheduleTime : 'Kapalı'
+                }`
+              : 'API Anahtarı Bekleniyor'}
           </span>
         </div>
       </div>
@@ -432,15 +541,43 @@ export default function AdminInstagramStudioPage() {
         </div>
       )}
 
-      {/* BÖLÜM 1: CANLI TASARIM STÜDYOSU & TEK TUŞLA PAYLAŞ */}
+      {/* BÖLÜM 1: 6 KONSEPT SEÇİCİ & CANLI TASARIM STÜDYOSU */}
       <div className="bg-[#0A0E17] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-6 shadow-2xl">
+        {/* Konsept Sekmeleri */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5">
+          {CONCEPT_TABS.map((tab) => {
+            const active = activeConcept === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveConcept(tab.id)}
+                className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-br from-[#D4AF37]/25 to-[#0EA5E9]/20 border-[#D4AF37] shadow-lg'
+                    : 'bg-black/45 hover:bg-white/5 border-white/10'
+                }`}
+              >
+                <div className="text-xs font-extrabold text-white truncate">{tab.title}</div>
+                <div
+                  className={`text-[10px] mt-1 font-semibold ${
+                    active ? 'text-[#FDE68A]' : 'text-white/45'
+                  }`}
+                >
+                  {tab.scheduleBadge}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-4">
           <div>
             <span className="text-[11px] uppercase tracking-widest font-extrabold text-[#D4AF37] flex items-center gap-1.5">
-              <Sparkles size={13} /> 1080×1350 (4:5 Dikey Kaydırmalı Carousel)
+              <Sparkles size={13} /> {slideTitles.length} Slayt • 1080×1350 (4:5 Dikey Kaydırmalı Carousel)
             </span>
             <h2 className="text-base sm:text-lg font-bold text-white mt-0.5">
-              {headline || 'Günün Gökyüzü Tasarımı Yükleniyor...'}
+              {loadingPreview ? 'Tasarım Hesaplanıyor...' : headline || 'Konsept Tasarımı'}
             </h2>
             {subHeadline && <p className="text-xs text-sky-400 mt-0.5">{subHeadline}</p>}
           </div>
@@ -460,12 +597,14 @@ export default function AdminInstagramStudioPage() {
               onChange={(e) => e.target.value && setTargetDate(e.target.value)}
               className="bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#D4AF37]"
             />
-            <input
-              type="time"
-              value={targetTime}
-              onChange={(e) => e.target.value && setTargetTime(e.target.value)}
-              className="bg-black/60 border border-white/15 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#D4AF37]"
-            />
+            {activeConcept === 'DAILY_SKY' && (
+              <input
+                type="time"
+                value={targetTime}
+                onChange={(e) => e.target.value && setTargetTime(e.target.value)}
+                className="bg-black/60 border border-white/15 rounded-xl px-2.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#D4AF37]"
+              />
+            )}
             <button
               type="button"
               onClick={() => setTargetDate(getLocalTodayStr())}
@@ -483,23 +622,32 @@ export default function AdminInstagramStudioPage() {
           </div>
         </div>
 
-        {/* 4 Slayt Görsel Önizleme Izgarası */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {SLIDE_TITLES.map((sl) => {
-            const imgSrc = `/api/social/instagram-card?date=${encodeURIComponent(
-              targetDate
-            )}&time=${encodeURIComponent(targetTime)}&slide=${sl.num}&k=${previewKey}`;
-            const dlHref = `/api/social/instagram-card?date=${encodeURIComponent(
-              targetDate
-            )}&time=${encodeURIComponent(targetTime)}&slide=${sl.num}&download=1`;
+        {/* Slayt Görsel Önizleme Izgarası */}
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 ${
+            slideTitles.length === 3 ? 'xl:grid-cols-3' : 'xl:grid-cols-4'
+          } gap-4`}
+        >
+          {slideTitles.map((slTitle, idx) => {
+            const slideNum = idx + 1;
+            const imgSrc = `/api/social/instagram-card?concept=${encodeURIComponent(
+              activeConcept
+            )}&date=${encodeURIComponent(targetDate)}&time=${encodeURIComponent(
+              targetTime
+            )}&slide=${slideNum}&k=${previewKey}`;
+            const dlHref = `/api/social/instagram-card?concept=${encodeURIComponent(
+              activeConcept
+            )}&date=${encodeURIComponent(targetDate)}&time=${encodeURIComponent(
+              targetTime
+            )}&slide=${slideNum}&download=1`;
 
             return (
               <div
-                key={sl.num}
+                key={`${activeConcept}-${slideNum}`}
                 className="bg-black/60 border border-white/10 rounded-2xl p-2.5 flex flex-col justify-between gap-2.5"
               >
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-[11px] font-bold text-white/85 truncate">{sl.title}</span>
+                  <span className="text-[11px] font-bold text-white/85 truncate">{slTitle}</span>
                   <a
                     href={dlHref}
                     className="text-[11px] font-bold text-[#0EA5E9] hover:underline shrink-0 ml-1"
@@ -511,7 +659,7 @@ export default function AdminInstagramStudioPage() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={imgSrc}
-                    alt={sl.title}
+                    alt={slTitle}
                     className="w-full h-full object-cover"
                     loading="eager"
                   />
@@ -525,12 +673,12 @@ export default function AdminInstagramStudioPage() {
         <div className="space-y-3 pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-extrabold uppercase tracking-wider text-white/80">
-              Hazır Instagram Gönderi Açıklaması &amp; Etiketler (Paylaşmadan Önce Düzenleyebilirsiniz)
+              Hazır Instagram Gönderi Açıklaması &amp; Etiketler
             </label>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => void loadStudioData(targetDate, targetTime, true)}
+                onClick={() => void loadStudioData(activeConcept, targetDate, targetTime, true)}
                 disabled={loadingPreview}
                 className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white/80 flex items-center gap-1.5 cursor-pointer"
               >
@@ -565,12 +713,16 @@ export default function AdminInstagramStudioPage() {
               {publishing ? (
                 <>
                   <Loader2 size={18} className="animate-spin" />
-                  <span>4 Slayt Instagram&apos;a Yüklenip Yayınlanıyor...</span>
+                  <span>
+                    {slideTitles.length} Slayt Instagram&apos;a Yüklenip Yayınlanıyor...
+                  </span>
                 </>
               ) : (
                 <>
                   <Send size={18} />
-                  <span>🚀 Tek Tuşla Instagram&apos;da Gönderi Olarak Yayınla</span>
+                  <span>
+                    🚀 Seçili Konsepti ({CONCEPT_LABELS[activeConcept]}) Tek Tuşla Yayınla
+                  </span>
                 </>
               )}
             </button>
@@ -586,13 +738,13 @@ export default function AdminInstagramStudioPage() {
               ) : (
                 <Download size={16} className="text-[#0EA5E9]" />
               )}
-              <span>4 Slaytı İndir &amp; Metni Kopyala</span>
+              <span>{slideTitles.length} Slaytı İndir &amp; Metni Kopyala</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* BÖLÜM 2: INSTAGRAM GRAPH API BAĞLANTISI & GÜNLÜK OTOMATİK PAYLAŞIM AYARLARI */}
+      {/* BÖLÜM 2: SABAH & AKŞAM OTOMATİK PAYLAŞIM TAKVİMİ + API AYARLARI */}
       <form
         onSubmit={handleSaveSettings}
         className="bg-[#0A0E17] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-6 shadow-xl"
@@ -602,10 +754,10 @@ export default function AdminInstagramStudioPage() {
             <Settings size={20} className="text-[#0EA5E9]" />
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white">
-                Instagram Hesap Bağlantısı &amp; Her Gün Otomatik Paylaşım
+                Otomatik Yayın Takvimi &amp; Instagram API Ayarları
               </h2>
               <p className="text-xs text-mystic-text-muted">
-                @7layers.tr profesyonel Instagram hesabınızı bağladığınızda sistem her gün belirlediğiniz saatte otomatik paylaşım yapar.
+                Sabah günlük gökyüzü kuşağı ile akşam haftalık/özel gün konsept kuşağını ayrı ayrı yönetebilirsiniz.
               </p>
             </div>
           </div>
@@ -621,27 +773,16 @@ export default function AdminInstagramStudioPage() {
         </div>
 
         {showSetupGuide && (
-          <div className="bg-sky-950/30 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm text-gray-200 leading-relaxed">
-            <p className="font-extrabold text-sky-300">
-              Instagram Hesabınızı 3 Adımda Doğrudan Sisteme Bağlama (Ücretsiz Resmi Meta Graph API):
+          <div className="bg-sky-950/30 border border-sky-500/30 rounded-2xl p-4 sm:p-5 space-y-2 text-xs sm:text-sm text-gray-200 leading-relaxed">
+            <p className="font-extrabold text-sky-300">Meta Graph API Otomasyon Özeti:</p>
+            <p className="text-gray-300">
+              <code>developers.facebook.com</code> panelinden alınan <strong>Instagram Account ID</strong> ve ömür boyu / uzun ömürlü <strong>Access Token</strong> ile sistem 7/24 sunucu üzerinden otomatik görsel üretip paylaşım yapar.
             </p>
-            <ol className="list-decimal list-inside space-y-1.5 text-gray-300">
-              <li>
-                <strong>Profesyonel Hesap:</strong> Instagram hesabınızın (<code>@7layers.tr</code>) <em>İşletme (Business)</em> veya <em>İçerik Üretici (Creator)</em> modunda olduğundan emin olun.
-              </li>
-              <li>
-                <strong>Meta Developer Uygulaması:</strong>{' '}
-                <code>developers.facebook.com</code> adresinde bir uygulama oluşturup <strong>Instagram</strong> ürününü ekleyin; <code>instagram_basic</code> ve <code>instagram_content_publish</code> (Facebook Login kullanıyorsanız ek olarak <code>pages_show_list</code>, <code>pages_read_engagement</code>) izinleriyle <strong>Access Token</strong> ve <strong>Instagram Account ID</strong> üretin.
-              </li>
-              <li>
-                <strong>Alan Adı &amp; Otomatik Saat:</strong> Aşağıdaki alanlara Hesap ID ve Token&apos;ı yapıştırıp <strong>&ldquo;Bağlantıyı Test Et&rdquo;</strong> butonuna tıklayın, ardından <strong>&ldquo;Her Gün Otomatik Paylaş&rdquo;</strong> seçeneğini açıp saati (örn. <code>08:30</code>) kaydedin.
-              </li>
-            </ol>
           </div>
         )}
 
-        {/* Otomasyon Anahtarı & Saat */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-black/45 border border-white/10 rounded-2xl p-4">
+        {/* 1. Kuşak: Sabah Günlük Gökyüzü */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-black/45 border border-[#D4AF37]/30 rounded-2xl p-4">
           <label className="flex items-center gap-3 cursor-pointer md:col-span-2">
             <input
               type="checkbox"
@@ -651,18 +792,17 @@ export default function AdminInstagramStudioPage() {
             />
             <div>
               <span className="text-sm font-extrabold text-white block">
-                Her Gün Otomatik Instagram Gönderisi Paylaş
+                1. Kuşak (Her Sabah): Günün Kozmik Gökyüzü Rehberi
               </span>
               <span className="text-xs text-mystic-text-muted">
-                Aktif edildiğinde her gün belirlenen Türkiye saatinde 4 slaytlık gökyüzü analizi otomatik yayınlanır.
-                {settings.lastAutoPostDate ? ` (Son otomatik paylaşım: ${settings.lastAutoPostDate})` : ''}
+                Her gün belirlenen sabah saatinde 4 slaytlık Element, Çakra, 8 Boyutlu Pusula, Fırsat &amp; Dikkat analizi paylaşılır.
               </span>
             </div>
           </label>
 
           <div>
             <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-              Günlük Paylaşım Saati (TR)
+              Sabah Paylaşım Saati (TR)
             </label>
             <input
               type="time"
@@ -670,6 +810,135 @@ export default function AdminInstagramStudioPage() {
               onChange={(e) => setSettings((s) => ({ ...s, scheduleTime: e.target.value }))}
               className="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#D4AF37]"
             />
+          </div>
+        </div>
+
+        {/* 2. Kuşak: Akşam Haftalık & Özel Gün Konseptleri */}
+        <div className="bg-black/45 border border-[#0EA5E9]/30 rounded-2xl p-4 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+            <label className="flex items-center gap-3 cursor-pointer md:col-span-2">
+              <input
+                type="checkbox"
+                checked={settings.isConceptsEnabled}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, isConceptsEnabled: e.target.checked }))
+                }
+                className="w-5 h-5 accent-[#0EA5E9] rounded cursor-pointer"
+              />
+              <div>
+                <span className="text-sm font-extrabold text-white block">
+                  2. Kuşak (Akşam): Haftalık Kadim Konseptler &amp; Yeniay/Dolunay Özel
+                </span>
+                <span className="text-xs text-mystic-text-muted">
+                  Salı Rune • Çarşamba Tarot • Cuma Human Design • Pazar Haftalık Takvim • Yeniay/Dolunaydan 1 gün önceki akşam.
+                </span>
+              </div>
+            </label>
+
+            <div>
+              <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
+                Akşam Konsept Saati (TR)
+              </label>
+              <input
+                type="time"
+                value={settings.conceptScheduleTime}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, conceptScheduleTime: e.target.value }))
+                }
+                className="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
+                Çakışma Anında Dolunay Saati
+              </label>
+              <input
+                type="time"
+                value={settings.lunationConflictTime}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, lunationConflictTime: e.target.value }))
+                }
+                className="w-full bg-black/70 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#0EA5E9]"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2 border-t border-white/10">
+            <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.enableWeeklyRune}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, enableWeeklyRune: e.target.checked }))
+                }
+                className="w-4 h-4 accent-[#F59E0B]"
+              />
+              <div className="text-xs">
+                <div className="font-bold text-white">ᚱ Salı: Rune</div>
+                <div className="text-[10px] text-white/50">7 Günlük Rune</div>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.enableWeeklyTarot}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, enableWeeklyTarot: e.target.checked }))
+                }
+                className="w-4 h-4 accent-[#A855F7]"
+              />
+              <div className="text-xs">
+                <div className="font-bold text-white">🔮 Çarşamba: Tarot</div>
+                <div className="text-[10px] text-white/50">7 Günlük Dekan</div>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.enableWeeklyHd}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, enableWeeklyHd: e.target.checked }))
+                }
+                className="w-4 h-4 accent-[#0EA5E9]"
+              />
+              <div className="text-xs">
+                <div className="font-bold text-white">🧬 Cuma: H. Design</div>
+                <div className="text-[10px] text-white/50">Aktif Gökyüzü Kapısı</div>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.enableWeeklyCalendar}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, enableWeeklyCalendar: e.target.checked }))
+                }
+                className="w-4 h-4 accent-[#D4AF37]"
+              />
+              <div className="text-xs">
+                <div className="font-bold text-white">🗓️ Pazar: Takvim</div>
+                <div className="text-[10px] text-white/50">Yeni Hafta Özeti</div>
+              </div>
+            </label>
+
+            <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.enableLunationSpecial}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, enableLunationSpecial: e.target.checked }))
+                }
+                className="w-4 h-4 accent-[#10B981]"
+              />
+              <div className="text-xs">
+                <div className="font-bold text-white">🌕 Yeniay/Dolunay</div>
+                <div className="text-[10px] text-white/50">1 Gün Önceki Akşam</div>
+              </div>
+            </label>
           </div>
         </div>
 
@@ -681,7 +950,7 @@ export default function AdminInstagramStudioPage() {
             </label>
             <input
               type="text"
-              placeholder="Örn: 17841400000000000"
+              placeholder="Örn: 17841424078371362"
               value={settings.igUserId}
               onChange={(e) => setSettings((s) => ({ ...s, igUserId: e.target.value }))}
               className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#0EA5E9]"
@@ -690,7 +959,7 @@ export default function AdminInstagramStudioPage() {
 
           <div>
             <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-              Canlı Site Genel URL (Meta Görsel Çekimi İçin HTTPS)
+              Canlı Site Genel URL
             </label>
             <input
               type="url"
@@ -703,44 +972,13 @@ export default function AdminInstagramStudioPage() {
 
           <div className="md:col-span-2">
             <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-              Meta / Instagram Uzun Ömürlü Access Token{' '}
-              {settings.tokenExpiresAt && (
-                <span className="text-emerald-400">
-                  (Bitiş: {new Date(settings.tokenExpiresAt).toLocaleDateString('tr-TR')})
-                </span>
-              )}
+              Meta / Instagram Access Token
             </label>
             <input
               type="password"
-              placeholder="IGA... veya EAA... ile başlayan Meta Graph API Access Token"
+              placeholder="EAA... veya IGA... Access Token"
               value={settings.accessToken}
               onChange={(e) => setSettings((s) => ({ ...s, accessToken: e.target.value }))}
-              className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#0EA5E9]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-              Meta App ID (Opsiyonel — 60 Günlük Token Otomatik Yenileme İçin)
-            </label>
-            <input
-              type="text"
-              placeholder="Opsiyonel Meta App ID"
-              value={settings.appId}
-              onChange={(e) => setSettings((s) => ({ ...s, appId: e.target.value }))}
-              className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#0EA5E9]"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-              Meta App Secret (Opsiyonel — Token Yenileme İçin)
-            </label>
-            <input
-              type="password"
-              placeholder="Opsiyonel Meta App Secret"
-              value={settings.appSecret}
-              onChange={(e) => setSettings((s) => ({ ...s, appSecret: e.target.value }))}
               className="w-full bg-black/60 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#0EA5E9]"
             />
           </div>
@@ -779,7 +1017,11 @@ export default function AdminInstagramStudioPage() {
               onClick={handleTestConnection}
               className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              {testingConn ? <Loader2 size={14} className="animate-spin" /> : <ShieldCheck size={14} className="text-emerald-400" />}
+              {testingConn ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <ShieldCheck size={14} className="text-emerald-400" />
+              )}
               <span>Bağlantıyı Test Et</span>
             </button>
 
@@ -790,8 +1032,12 @@ export default function AdminInstagramStudioPage() {
                 onClick={handleRefreshToken}
                 className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-sky-300 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                {refreshingToken ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-                <span>60 Günlük Token Süresini Uzat</span>
+                {refreshingToken ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <RefreshCw size={14} />
+                )}
+                <span>Token Yenile</span>
               </button>
             )}
           </div>
@@ -802,7 +1048,7 @@ export default function AdminInstagramStudioPage() {
             className="px-6 py-3 rounded-xl bg-[#0EA5E9] hover:bg-[#38BDF8] text-black font-extrabold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             {savingSettings ? <Loader2 size={16} className="animate-spin" /> : <Check size={16} />}
-            <span>Ayarları Kaydet</span>
+            <span>Tüm Otomasyon Ayarlarını Kaydet</span>
           </button>
         </div>
       </form>
@@ -813,7 +1059,9 @@ export default function AdminInstagramStudioPage() {
           Son Instagram Paylaşımları ({logs.length})
         </h3>
         {logs.length === 0 ? (
-          <p className="text-xs text-mystic-text-muted">Henüz kayıtlı bir Instagram paylaşımı bulunmuyor.</p>
+          <p className="text-xs text-mystic-text-muted">
+            Henüz kayıtlı bir Instagram paylaşımı bulunmuyor.
+          </p>
         ) : (
           <div className="space-y-2.5">
             {logs.map((log) => (
@@ -824,6 +1072,9 @@ export default function AdminInstagramStudioPage() {
                 <div className="space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-extrabold text-white">{log.dateStr}</span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#D4AF37]/15 text-[#FDE68A] border border-[#D4AF37]/30">
+                      {CONCEPT_LABELS[log.conceptType || 'DAILY_SKY'] || log.conceptType}
+                    </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                         log.status === 'published'

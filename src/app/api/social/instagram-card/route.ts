@@ -2,8 +2,15 @@ import { NextRequest } from 'next/server';
 import {
   computeDailySkyOverviewForDate,
   renderInstagramSkySlide,
-  buildInstagramCaptionForSkyOverview,
 } from '@/features/astrology/server/instagramSkyCardService';
+import {
+  INSTAGRAM_CONCEPT_CATALOG,
+  renderConceptSlide,
+} from '@/features/astrology/server/instagramConceptCardService';
+import {
+  parseConceptType,
+  buildPreviewForConcept,
+} from '@/lib/social/instagramPublisher';
 import { json, errorJson, preflight } from '@/lib/http/cors';
 
 export const dynamic = 'force-dynamic';
@@ -14,39 +21,65 @@ export async function OPTIONS() {
 
 /**
  * GET /api/social/instagram-card
- * - ?date=YYYY-MM-DD&time=HH:mm&slide=1..4 -> 1080x1350 JPEG görsel döndürür (Meta Graph API ve Önizleme için)
- * - ?date=YYYY-MM-DD&time=HH:mm&mode=meta -> Başlık ve hazır açıklama metnini JSON döndürür
+ * - ?concept=DAILY_SKY|WEEKLY_RUNE|WEEKLY_TAROT|WEEKLY_HD|WEEKLY_CALENDAR|LUNATION_SPECIAL
+ * - &date=YYYY-MM-DD&time=HH:mm&slide=1..4 -> 1080x1350 JPEG görsel döndürür
+ * - &mode=meta -> Başlık, slayt sayısı ve hazır açıklama metnini JSON döndürür
  */
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
+    const concept = parseConceptType(searchParams.get('concept'));
     const dateParam = searchParams.get('date') || undefined;
     const timeParam = searchParams.get('time') || undefined;
     const mode = searchParams.get('mode');
     const download = searchParams.get('download') === '1';
 
-    const { dateStr, timeStr, overview } = await computeDailySkyOverviewForDate(
-      dateParam,
-      timeParam
-    );
-
     if (mode === 'meta') {
+      const preview = await buildPreviewForConcept({
+        concept,
+        dateStr: dateParam,
+        timeStr: timeParam,
+      });
       return json({
         success: true,
         data: {
-          dateStr,
-          timeStr,
-          headline: overview.headline,
-          subHeadline: overview.subHeadline,
-          caption: buildInstagramCaptionForSkyOverview(dateStr, overview),
+          concept: preview.concept,
+          dateStr: preview.dateStr,
+          timeStr: preview.timeStr,
+          headline: preview.headline,
+          subHeadline: preview.subHeadline,
+          caption: preview.defaultCaption,
+          slideCount: preview.slideCount,
+          slideTitles: preview.slideTitles,
         },
       });
     }
 
+    const maxSlides = INSTAGRAM_CONCEPT_CATALOG[concept].slideCount;
     const rawSlide = Number(searchParams.get('slide') || '1');
-    const slideNumber = ([1, 2, 3, 4].includes(rawSlide) ? rawSlide : 1) as 1 | 2 | 3 | 4;
+    const slideNumber =
+      Number.isFinite(rawSlide) && rawSlide >= 1 && rawSlide <= maxSlides ? Math.floor(rawSlide) : 1;
 
-    const imageBuffer = await renderInstagramSkySlide(overview, dateStr, slideNumber);
+    let imageBuffer: Buffer;
+    let resolvedDateStr = dateParam || '';
+
+    if (concept === 'DAILY_SKY') {
+      const { dateStr, overview } = await computeDailySkyOverviewForDate(dateParam, timeParam);
+      resolvedDateStr = dateStr;
+      imageBuffer = await renderInstagramSkySlide(
+        overview,
+        dateStr,
+        slideNumber as 1 | 2 | 3 | 4
+      );
+    } else {
+      const { dateStr } = await buildPreviewForConcept({
+        concept,
+        dateStr: dateParam,
+        timeStr: timeParam,
+      });
+      resolvedDateStr = dateStr;
+      imageBuffer = await renderConceptSlide(concept, dateStr, slideNumber);
+    }
 
     return new Response(new Uint8Array(imageBuffer), {
       status: 200,
@@ -55,7 +88,7 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         'Content-Disposition': `${
           download ? 'attachment' : 'inline'
-        }; filename="7layers-gokyuzu-${dateStr}-slayt-${slideNumber}.jpg"`,
+        }; filename="7layers-${concept.toLowerCase()}-${resolvedDateStr}-slayt-${slideNumber}.jpg"`,
       },
     });
   } catch (err: any) {

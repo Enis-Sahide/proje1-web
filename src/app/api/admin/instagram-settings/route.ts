@@ -23,7 +23,7 @@ export async function OPTIONS() {
 export async function GET(request: NextRequest) {
   try {
     if (!(await requireAdmin(request))) return errorJson('Yetkisiz', 403);
-    const [row, logs] = await Promise.all([getInstagramSettings(), getRecentInstagramLogs(20)]);
+    const [row, logs] = await Promise.all([getInstagramSettings(), getRecentInstagramLogs(25)]);
     return json({
       success: true,
       data: maskInstagramSettings(row),
@@ -71,9 +71,10 @@ export async function POST(request: NextRequest) {
     };
     const cleanStr = (v: unknown, fallback: string | null = null) =>
       typeof v === 'string' && v.trim() ? v.trim() : fallback;
-
-    const rawSchedule = cleanStr(body.scheduleTime, '08:30') || '08:30';
-    const validSchedule = /^\d{2}:\d{2}$/.test(rawSchedule) ? rawSchedule : '08:30';
+    const cleanTime = (v: unknown, fallback: string) => {
+      const s = cleanStr(v, fallback) || fallback;
+      return /^\d{2}:\d{2}$/.test(s) ? s : fallback;
+    };
 
     const newToken = keepSecret(body.accessToken, existing?.accessToken ?? null);
     const tokenChanged = newToken && newToken !== existing?.accessToken;
@@ -81,7 +82,33 @@ export async function POST(request: NextRequest) {
     const values = {
       provider: 'meta_graph',
       isEnabled: Boolean(body.isEnabled),
-      scheduleTime: validSchedule,
+      scheduleTime: cleanTime(body.scheduleTime, '07:07'),
+      isConceptsEnabled:
+        body.isConceptsEnabled === undefined
+          ? existing?.isConceptsEnabled ?? true
+          : Boolean(body.isConceptsEnabled),
+      conceptScheduleTime: cleanTime(body.conceptScheduleTime, '19:07'),
+      lunationConflictTime: cleanTime(body.lunationConflictTime, '21:07'),
+      enableWeeklyRune:
+        body.enableWeeklyRune === undefined
+          ? existing?.enableWeeklyRune ?? true
+          : Boolean(body.enableWeeklyRune),
+      enableWeeklyTarot:
+        body.enableWeeklyTarot === undefined
+          ? existing?.enableWeeklyTarot ?? true
+          : Boolean(body.enableWeeklyTarot),
+      enableWeeklyHd:
+        body.enableWeeklyHd === undefined
+          ? existing?.enableWeeklyHd ?? true
+          : Boolean(body.enableWeeklyHd),
+      enableWeeklyCalendar:
+        body.enableWeeklyCalendar === undefined
+          ? existing?.enableWeeklyCalendar ?? true
+          : Boolean(body.enableWeeklyCalendar),
+      enableLunationSpecial:
+        body.enableLunationSpecial === undefined
+          ? existing?.enableLunationSpecial ?? true
+          : Boolean(body.enableLunationSpecial),
       igUserId: cleanStr(body.igUserId, null),
       accessToken: newToken,
       appId: cleanStr(body.appId, null),
