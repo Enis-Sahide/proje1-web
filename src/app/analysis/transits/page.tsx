@@ -21,7 +21,10 @@ import {
   CheckCircle2,
   AlertTriangle,
   Activity,
-  Zap
+  Zap,
+  Camera,
+  Send,
+  ExternalLink
 } from 'lucide-react';
 import { getTransitHouseInterpretation, getTransitAspectInterpretation } from '@/features/astrology/engine/TransitInterpretations';
 import { getSkyPlanetSignInterpretation, getPlanetSignBriefHeadline, getIngressPhase } from '@/features/astrology/engine/SkyAspectInterpretations';
@@ -84,6 +87,52 @@ export default function TransitsPage() {
   const { role, user, birthProfile } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('transits');
   const isApprenticeOrAbove = role === 'admin' || role === 'master' || isPurchasedOrAdmin;
+  const isAdmin = role === 'admin';
+  const [igPublishing, setIgPublishing] = useState(false);
+  const [igFeedback, setIgFeedback] = useState<{
+    ok: boolean;
+    text: string;
+    permalink?: string;
+  } | null>(null);
+
+  const handleQuickInstagramPublish = async () => {
+    if (!isAdmin || igPublishing) return;
+    setIgPublishing(true);
+    setIgFeedback(null);
+    try {
+      const res = await fetch('/api/social/instagram-publish', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          dateStr: skyDateStr,
+          timeStr: skyTimeStr,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.success) {
+        setIgFeedback({
+          ok: false,
+          text:
+            data?.error ||
+            'Instagram paylaşımı yapılamadı. Tasarım Stüdyosundan slaytları indirebilir veya API ayarlarını kontrol edebilirsiniz.',
+        });
+      } else {
+        setIgFeedback({
+          ok: true,
+          text: '4 slaytlık kaydırmalı gönderi Instagram hesabınızda yayınlandı!',
+          permalink: data.data?.permalink,
+        });
+      }
+    } catch (err: any) {
+      setIgFeedback({
+        ok: false,
+        text: err?.message || 'Sunucu bağlantı hatası oluştu.',
+      });
+    } finally {
+      setIgPublishing(false);
+    }
+  };
 
   // Mode Switch: MUNDANE (Kişiselden Bağımsız Gökyüzü) vs PERSONAL (Natal Bi-Wheel)
   const [analysisMode, setAnalysisMode] = useState<'MUNDANE' | 'PERSONAL'>('MUNDANE');
@@ -1141,6 +1190,86 @@ export default function TransitsPage() {
                               </div>
                             ) : (
                               <div className="bg-gradient-to-br from-black/80 via-black/60 to-[#11052C]/60 backdrop-blur-xl border border-[#D4AF37]/30 rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5">
+                                {/* Yalnızca Admin'e Özel: Tek Tuşla Instagram Gönderi & Tasarım Stüdyosu Barı */}
+                                {isAdmin && (
+                                  <div className="bg-gradient-to-r from-[#D4AF37]/15 via-black/70 to-[#0EA5E9]/15 border border-[#D4AF37]/45 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                                      <div className="flex items-center gap-2.5">
+                                        <div className="w-9 h-9 rounded-xl bg-[#D4AF37]/20 border border-[#D4AF37]/40 flex items-center justify-center text-[#FDE68A] shrink-0">
+                                          <Camera size={17} />
+                                        </div>
+                                        <div>
+                                          <span className="text-[11px] font-black uppercase tracking-wider text-[#FDE68A] block">
+                                            Yönetici Özel • Instagram Gönderi Otomasyonu
+                                          </span>
+                                          <span className="text-xs text-gray-300">
+                                            Bu günün analizini 4 slaytlık (1080×1350) kaydırmalı gönderi olarak tek tuşla yayınlayın veya tasarımları inceleyin.
+                                          </span>
+                                        </div>
+                                      </div>
+
+                                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                        <button
+                                          type="button"
+                                          disabled={igPublishing}
+                                          onClick={handleQuickInstagramPublish}
+                                          className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F59E0B] hover:opacity-95 text-black font-extrabold text-xs flex items-center gap-1.5 shadow-md cursor-pointer disabled:opacity-50"
+                                        >
+                                          {igPublishing ? (
+                                            <>
+                                              <Loader2 size={14} className="animate-spin" />
+                                              <span>Yayınlanıyor...</span>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Send size={13} />
+                                              <span>🚀 Tek Tuşla Instagram&apos;da Paylaş</span>
+                                            </>
+                                          )}
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            router.push(
+                                              `/admin/instagram?date=${encodeURIComponent(
+                                                skyDateStr
+                                              )}&time=${encodeURIComponent(skyTimeStr)}`
+                                            )
+                                          }
+                                          className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                                        >
+                                          <Camera size={13} className="text-[#0EA5E9]" />
+                                          <span>4 Slayt Tasarım &amp; Otomasyon</span>
+                                        </button>
+                                      </div>
+                                    </div>
+
+                                    {igFeedback && (
+                                      <div
+                                        className={`px-3 py-2 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2 ${
+                                          igFeedback.ok
+                                            ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-200'
+                                            : 'bg-rose-500/15 border-rose-500/35 text-rose-200'
+                                        }`}
+                                      >
+                                        <span>{igFeedback.text}</span>
+                                        {igFeedback.permalink && (
+                                          <a
+                                            href={igFeedback.permalink}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="font-bold text-[#FDE68A] hover:underline flex items-center gap-1"
+                                          >
+                                            <span>Gönderiyi Aç</span>
+                                            <ExternalLink size={12} />
+                                          </a>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+
                                 {/* Header / Vibe */}
                                 <div className="border-b border-white/10 pb-4">
                                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">

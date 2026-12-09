@@ -1,4 +1,4 @@
-import { pgTable, text, integer, numeric, serial, jsonb, timestamp, uuid, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, text, integer, numeric, serial, jsonb, timestamp, uuid, uniqueIndex, boolean } from 'drizzle-orm/pg-core';
 import { users } from './auth';
 
 // Daha önce sayfalara gömülü (inline) olan içerikler.
@@ -104,3 +104,33 @@ export const dailyResonanceLogs = pgTable(
   },
   (table) => [uniqueIndex('daily_resonance_logs_user_date_uidx').on(table.userId, table.dateStr)]
 );
+
+// INSTAGRAM_SETTINGS (Günlük Anlık Gökyüzü Otomatik & Tek Tuşla Instagram Gönderi Ayarları)
+export const instagramSettings = pgTable('instagram_settings', {
+  provider: text('provider').primaryKey(), // 'meta_graph'
+  isEnabled: boolean('is_enabled').notNull().default(false),
+  scheduleTime: text('schedule_time').notNull().default('08:30'), // HH:MM (Europe/Istanbul)
+  igUserId: text('ig_user_id'),
+  accessToken: text('access_token'),
+  appId: text('app_id'),
+  appSecret: text('app_secret'),
+  publicBaseUrl: text('public_base_url').notNull().default('https://7layers.tr'),
+  defaultHashtags: text('default_hashtags'),
+  cronSecret: text('cron_secret'),
+  tokenExpiresAt: timestamp('token_expires_at', { withTimezone: true }),
+  lastAutoPostDate: text('last_auto_post_date'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// INSTAGRAM_POST_LOGS (Instagram Paylaşım Tarihçesi)
+export const instagramPostLogs = pgTable('instagram_post_logs', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  dateStr: text('date_str').notNull(), // YYYY-MM-DD
+  triggerType: text('trigger_type').notNull().default('manual'), // 'manual' | 'cron'
+  status: text('status').notNull(), // 'published' | 'failed'
+  igMediaId: text('ig_media_id'),
+  permalink: text('permalink'),
+  caption: text('caption').notNull().default(''),
+  errorMessage: text('error_message'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

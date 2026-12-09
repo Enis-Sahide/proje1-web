@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   Activity,
   BookOpen,
+  Camera,
   ChevronLeft,
   CreditCard,
   LayoutDashboard,
@@ -70,6 +71,12 @@ export const ADMIN_NAV: AdminNavItem[] = [
     label: 'Biyografi Linkleri (Linktree)',
     icon: Link2,
     description: '/links ve /indir biyografi sayfasındaki bağlantıları yönetin',
+  },
+  {
+    href: '/admin/instagram',
+    label: 'Instagram Otomasyonu',
+    icon: Camera,
+    description: 'Günlük gökyüzü gönderi tasarımı ve otomatik Instagram paylaşımı',
   },
 ];
 
