@@ -42,6 +42,18 @@ import {
 } from '@/features/astrology/engine/TransitSynthesisEngine';
 
 const STORAGE_KEY = '7layers_daily_guide_context_v1';
+
+function getLocalNowStrings(d: Date = new Date()): { dateStr: string; timeStr: string } {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return {
+    dateStr: `${yyyy}-${mm}-${dd}`,
+    timeStr: `${hh}:${min}`,
+  };
+}
 const TR_MONTH_NAMES = [
   'Ocak',
   'Şubat',
@@ -71,8 +83,7 @@ export default function SevenLayersDailyGuidePage() {
   const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState('/checkout/guest?type=daily-guide-12m');
   const isAdmin = role === 'admin';
   const today = new Date();
-  const defaultTDate = today.toISOString().split('T')[0];
-  const defaultTTime = today.toTimeString().slice(0, 5);
+  const { dateStr: defaultTDate, timeStr: defaultTTime } = getLocalNowStrings(today);
 
   const [natalDateStr, setNatalDateStr] = useState('1990-01-01');
   const [natalTimeStr, setNatalTimeStr] = useState('12:00');
@@ -476,8 +487,6 @@ export default function SevenLayersDailyGuidePage() {
             natalTimeStr: params.nTime,
             cityKey: params.nCity,
             transitCityKey: params.tCity,
-            transitDateStr: params.tDate,
-            transitTimeStr: params.tTime,
           })
         );
       } catch { }
@@ -504,6 +513,14 @@ export default function SevenLayersDailyGuidePage() {
       const qDate = searchParams.get('date');
       const qTime = searchParams.get('time');
       const qAuto = searchParams.get('auto');
+      const { dateStr: nowDateStr, timeStr: nowTimeStr } = getLocalNowStrings();
+      const tDate = qDate || nowDateStr;
+      const tTime = qTime || nowTimeStr;
+
+      setTransitDateStr(tDate);
+      setTransitTimeStr(tTime);
+      setAppliedDateStr(tDate);
+      setAppliedTimeStr(tTime);
 
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -512,15 +529,26 @@ export default function SevenLayersDailyGuidePage() {
         const nTime = parsed.natalTimeStr || '12:00';
         const nCity = parsed.cityKey || null;
         const tCity = parsed.transitCityKey || null;
-        const tDate = qDate || parsed.transitDateStr || defaultTDate;
-        const tTime = qTime || parsed.transitTimeStr || defaultTTime;
 
         setNatalDateStr(nDate);
         setNatalTimeStr(nTime);
         if (nCity) setCityKey(nCity);
         if (tCity) setTransitCityKey(tCity);
-        setTransitDateStr(tDate);
-        setTransitTimeStr(tTime);
+
+        // Eski kayıtlardan kalma transitDateStr / transitTimeStr / autoLoad alanlarını temizle
+        if (parsed.transitDateStr || parsed.transitTimeStr || parsed.autoLoad) {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({
+                natalDateStr: nDate,
+                natalTimeStr: nTime,
+                cityKey: nCity,
+                transitCityKey: tCity,
+              })
+            );
+          } catch { }
+        }
 
         if (nCity && (qAuto === '1' || parsed.autoLoad)) {
           void calculateGuideData({
@@ -532,9 +560,6 @@ export default function SevenLayersDailyGuidePage() {
             tTime,
           });
         }
-      } else if (qDate) {
-        setTransitDateStr(qDate);
-        if (qTime) setTransitTimeStr(qTime);
       }
     } catch { }
   }, []);
@@ -1358,8 +1383,7 @@ export default function SevenLayersDailyGuidePage() {
                   disabled={isAnalyzing}
                   onClick={() => {
                     if (!cityKey) return;
-                    const nD = new Date().toISOString().split('T')[0];
-                    const nT = new Date().toTimeString().slice(0, 5);
+                    const { dateStr: nD, timeStr: nT } = getLocalNowStrings();
                     setTransitDateStr(nD);
                     setTransitTimeStr(nT);
                     void calculateGuideData({

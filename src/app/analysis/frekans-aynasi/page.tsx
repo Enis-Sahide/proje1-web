@@ -261,10 +261,11 @@ export default function FrekansAynasiPage() {
       if (dateStr && timeStr && cityKey) {
         const existingRaw = localStorage.getItem(DAILY_GUIDE_STORAGE_KEY);
         const existing = existingRaw ? JSON.parse(existingRaw) : {};
+        const { transitDateStr: _td, transitTimeStr: _tt, ...cleanExisting } = existing;
         localStorage.setItem(
           DAILY_GUIDE_STORAGE_KEY,
           JSON.stringify({
-            ...existing,
+            ...cleanExisting,
             natalDateStr: dateStr,
             natalTimeStr: timeStr,
             cityKey,

@@ -371,9 +371,6 @@ export default function TransitsPage() {
                       natalTimeStr,
                       cityKey,
                       transitCityKey,
-                      transitDateStr: targetDate,
-                      transitTimeStr: targetTime,
-                      autoLoad: true,
                     })
                   );
                 } catch {}
