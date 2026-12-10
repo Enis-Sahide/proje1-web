@@ -10,6 +10,7 @@ import {
   getRecentYoutubeLogs,
   maskYoutubeSettings,
   verifyYoutubeChannelConnection,
+  deleteYoutubePostLog,
   YT_MASKED,
 } from '@/lib/social/youtubePublisher';
 import { DEFAULT_YOUTUBE_TAGS } from '@/features/astrology/server/youtubeShortsService';
@@ -49,6 +50,16 @@ export async function POST(request: NextRequest) {
         success: verifyRes.ok,
         ...verifyRes,
         data: maskYoutubeSettings(updated),
+      });
+    }
+
+    if (body.action === 'delete_log' && typeof body.logId === 'string' && body.logId.trim()) {
+      await deleteYoutubePostLog(body.logId.trim());
+      const [updated, logs] = await Promise.all([getYoutubeSettings(), getRecentYoutubeLogs(25)]);
+      return json({
+        success: true,
+        data: maskYoutubeSettings(updated),
+        logs,
       });
     }
 

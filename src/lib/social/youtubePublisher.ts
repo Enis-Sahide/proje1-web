@@ -474,9 +474,53 @@ export async function buildYoutubeStudioPreview(params: {
 }
 
 let isYoutubeAutoRunning = false;
-const attemptedYtCronKeys = new Set<string>();
+const publishedYtCronKeys = new Set<string>();
+const YT_MAX_CRON_ATTEMPTS = 3;
+const YT_RETRY_COOLDOWN_MS = 10 * 60 * 1000;
 
-function isWithinWindow(nowHHmm: string, targetHHmm: string, graceMinutes = 120): boolean {
+export async function deleteYoutubePostLog(logId: string): Promise<{ ok: boolean }> {
+  await ensureYoutubeTables();
+  const rows = await db
+    .select()
+    .from(youtubePostLogs)
+    .where(eq(youtubePostLogs.id, logId))
+    .limit(1);
+  const target = rows[0];
+  if (!target) {
+    return { ok: false };
+  }
+
+  await db.delete(youtubePostLogs).where(eq(youtubePostLogs.id, logId));
+  publishedYtCronKeys.clear();
+
+  if (target.conceptType === 'DAILY_SKY') {
+    const remainingPublished = await db
+      .select()
+      .from(youtubePostLogs)
+      .where(
+        and(
+          eq(youtubePostLogs.dateStr, target.dateStr),
+          eq(youtubePostLogs.conceptType, 'DAILY_SKY'),
+          eq(youtubePostLogs.status, 'published')
+        )
+      )
+      .limit(1);
+
+    if (remainingPublished.length === 0) {
+      const currentSettings = await getYoutubeSettings();
+      if (currentSettings?.lastAutoPostDate === target.dateStr) {
+        await db
+          .update(youtubeSettings)
+          .set({ lastAutoPostDate: null, updatedAt: new Date() })
+          .where(eq(youtubeSettings.provider, YT_PROVIDER));
+      }
+    }
+  }
+
+  return { ok: true };
+}
+
+function isWithinWindow(nowHHmm: string, targetHHmm: string, graceMinutes = 180): boolean {
   const [nH, nM] = nowHHmm.split(':').map(Number);
   const [tH, tM] = targetHHmm.split(':').map(Number);
   if ([nH, nM, tH, tM].some((v) => Number.isNaN(v))) return false;
@@ -490,7 +534,7 @@ async function hasYtConceptRunToday(
   concept: InstagramConceptType
 ): Promise<boolean> {
   const key = `${dateStr}:${concept}`;
-  if (attemptedYtCronKeys.has(key)) return true;
+  if (publishedYtCronKeys.has(key)) return true;
 
   const existing = await db
     .select()
@@ -505,25 +549,35 @@ async function hasYtConceptRunToday(
     .limit(1);
 
   if (existing.length > 0) {
-    attemptedYtCronKeys.add(key);
+    publishedYtCronKeys.add(key);
     return true;
   }
 
-  const attempted = await db
+  const failedCronAttempts = await db
     .select()
     .from(youtubePostLogs)
     .where(
       and(
         eq(youtubePostLogs.dateStr, dateStr),
         eq(youtubePostLogs.conceptType, concept),
-        eq(youtubePostLogs.triggerType, 'cron')
+        eq(youtubePostLogs.triggerType, 'cron'),
+        eq(youtubePostLogs.status, 'failed')
       )
     )
-    .limit(1);
+    .orderBy(desc(youtubePostLogs.createdAt))
+    .limit(YT_MAX_CRON_ATTEMPTS);
 
-  if (attempted.length > 0) {
-    attemptedYtCronKeys.add(key);
+  if (failedCronAttempts.length >= YT_MAX_CRON_ATTEMPTS) {
     return true;
+  }
+
+  if (failedCronAttempts.length > 0) {
+    const lastAttemptMs = failedCronAttempts[0].createdAt
+      ? new Date(failedCronAttempts[0].createdAt).getTime()
+      : 0;
+    if (lastAttemptMs > 0 && Date.now() - lastAttemptMs < YT_RETRY_COOLDOWN_MS) {
+      return true;
+    }
   }
 
   return false;
@@ -554,7 +608,7 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
         !options?.forceNow &&
         (settings.lastAutoPostDate === nowIst.dateStr ||
           (await hasYtConceptRunToday(nowIst.dateStr, 'DAILY_SKY')));
-      if (!already && (options?.forceNow || isWithinWindow(nowIst.timeStr, mTime, 120))) {
+      if (!already && (options?.forceNow || isWithinWindow(nowIst.timeStr, mTime, 180))) {
         due.push({ concept: 'DAILY_SKY', targetTime: mTime });
       }
     }
@@ -569,7 +623,7 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
       else if (weekday === 5 && settings.enableWeeklyHd) weeklyConcept = 'WEEKLY_HD';
       else if (weekday === 0 && settings.enableWeeklyCalendar) weeklyConcept = 'WEEKLY_CALENDAR';
 
-      if (weeklyConcept && isWithinWindow(nowIst.timeStr, eTime, 120)) {
+      if (weeklyConcept && isWithinWindow(nowIst.timeStr, eTime, 180)) {
         if (!(await hasYtConceptRunToday(nowIst.dateStr, weeklyConcept))) {
           due.push({ concept: weeklyConcept, targetTime: eTime });
         }
@@ -579,7 +633,7 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
         const tomorrowLun = findLunationHappeningTomorrow(nowIst.dateStr);
         if (tomorrowLun) {
           const lunTime = weeklyConcept ? cTime : eTime;
-          if (isWithinWindow(nowIst.timeStr, lunTime, 120)) {
+          if (isWithinWindow(nowIst.timeStr, lunTime, 180)) {
             if (!(await hasYtConceptRunToday(nowIst.dateStr, 'LUNATION_SPECIAL'))) {
               due.push({ concept: 'LUNATION_SPECIAL', targetTime: lunTime });
             }
@@ -596,19 +650,21 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
     const results = [];
 
     for (const item of due) {
-      attemptedYtCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
-      if (item.concept === 'DAILY_SKY') {
-        await db
-          .update(youtubeSettings)
-          .set({ lastAutoPostDate: nowIst.dateStr, updatedAt: new Date() })
-          .where(eq(youtubeSettings.provider, YT_PROVIDER));
-      }
       const r = await publishConceptShortToYoutube({
         concept: item.concept,
         dateStr: nowIst.dateStr,
         timeStr: item.targetTime,
         triggerType: 'cron',
       });
+      if (r.ok) {
+        publishedYtCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
+        if (item.concept === 'DAILY_SKY') {
+          await db
+            .update(youtubeSettings)
+            .set({ lastAutoPostDate: nowIst.dateStr, updatedAt: new Date() })
+            .where(eq(youtubeSettings.provider, YT_PROVIDER));
+        }
+      }
       results.push(r);
     }
 

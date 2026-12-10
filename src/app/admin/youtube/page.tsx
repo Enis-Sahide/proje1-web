@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Link2,
   Volume2,
+  Trash2,
 } from 'lucide-react';
 
 type ConceptId =
@@ -152,6 +153,7 @@ export default function AdminYoutubeShortsStudioPage() {
   const [publishing, setPublishing] = useState<boolean>(false);
   const [savingSettings, setSavingSettings] = useState<boolean>(false);
   const [testingConn, setTestingConn] = useState<boolean>(false);
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
   const [showSetupGuide, setShowSetupGuide] = useState<boolean>(false);
 
   const [feedback, setFeedback] = useState<{
@@ -394,6 +396,32 @@ export default function AdminYoutubeShortsStudioPage() {
       });
     } finally {
       setTestingConn(false);
+    }
+  };
+
+  const handleDeleteLog = async (logId: string) => {
+    setDeletingLogId(logId);
+    try {
+      const json = await apiFetch<any>('/api/admin/youtube-settings', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'delete_log', logId }),
+      });
+      if (json?.success) {
+        if (Array.isArray(json.logs)) setLogs(json.logs);
+        else setLogs((prev) => prev.filter((l) => l.id !== logId));
+        if (json.data) setSettings(json.data);
+        setFeedback({
+          type: 'success',
+          text: 'Paylaşım log kaydı silindi (o güne ait otomatik yayın kilidi sıfırlandı).',
+        });
+      }
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        text: err?.message || 'Log kaydı silinemedi.',
+      });
+    } finally {
+      setDeletingLogId(null);
     }
   };
 
@@ -988,9 +1016,14 @@ export default function AdminYoutubeShortsStudioPage() {
 
       {/* BÖLÜM 3: YOUTUBE PAYLAŞIM GEÇMİŞİ */}
       <div className="bg-[#0A0E17] border border-white/10 rounded-3xl p-5 sm:p-6 space-y-4">
-        <h3 className="text-sm sm:text-base font-bold text-white">
-          Son YouTube Shorts Paylaşımları ({logs.length})
-        </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h3 className="text-sm sm:text-base font-bold text-white">
+            Son YouTube Shorts Paylaşımları ({logs.length})
+          </h3>
+          <span className="text-[11px] text-mystic-text-muted">
+            Gece 00:00 sonrası test videosunu YouTube&apos;dan sildiyseniz buradaki kaydını da silerek sabah otomasyonunun tekrar çalışmasını sağlayabilirsiniz.
+          </span>
+        </div>
         {logs.length === 0 ? (
           <p className="text-xs text-mystic-text-muted">
             Henüz kayıtlı bir YouTube Shorts paylaşımı bulunmuyor.
@@ -1007,6 +1040,9 @@ export default function AdminYoutubeShortsStudioPage() {
                     <span className="text-xs font-extrabold text-white">{log.dateStr}</span>
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-200 border border-rose-500/30">
                       {CONCEPT_LABELS[log.conceptType || 'DAILY_SKY'] || log.conceptType}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-gray-300 border border-white/15">
+                      {log.triggerType === 'cron' ? '⚡ Otomatik' : '🖐️ Manuel'}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -1025,17 +1061,33 @@ export default function AdminYoutubeShortsStudioPage() {
                   {log.errorMessage && <p className="text-xs text-rose-300">{log.errorMessage}</p>}
                 </div>
 
-                {log.videoUrl && (
-                  <a
-                    href={log.videoUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-rose-400 hover:underline flex items-center gap-1 shrink-0"
+                <div className="flex items-center gap-3 shrink-0">
+                  {log.videoUrl && (
+                    <a
+                      href={log.videoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-bold text-rose-400 hover:underline flex items-center gap-1"
+                    >
+                      <span>YouTube&apos;da İzle</span>
+                      <ExternalLink size={13} />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    disabled={deletingLogId === log.id}
+                    onClick={() => handleDeleteLog(log.id)}
+                    title="Log kaydını sil ve o günün otomasyon kilidini sıfırla"
+                    className="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-gray-300 hover:text-rose-200 text-[11px] font-bold flex items-center gap-1 transition cursor-pointer disabled:opacity-50"
                   >
-                    <span>YouTube&apos;da İzle</span>
-                    <ExternalLink size={13} />
-                  </a>
-                )}
+                    {deletingLogId === log.id ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={12} />
+                    )}
+                    <span>Kaydı Sil</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>
