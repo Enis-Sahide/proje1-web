@@ -39,6 +39,8 @@ import {
   formatTurkishDateUpper,
   DEFAULT_INSTAGRAM_HASHTAGS,
   enforceInstagramCaptionLimit,
+  condenseForSocialCard,
+  fitSocialTextBlock,
 } from './instagramSkyCardService';
 
 export type InstagramConceptType =
@@ -222,40 +224,9 @@ function escapeXml(unsafe: string): string {
 }
 
 function wrapText(rawText: string, maxChars: number, maxLines: number): string[] {
-  const clean = String(rawText || '')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (!clean) return [];
-
-  const words = clean.split(' ');
-  const lines: string[] = [];
-  let current = '';
-
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
-      current = candidate;
-    } else {
-      if (current) lines.push(current);
-      current = word;
-    }
-  }
-  if (current) lines.push(current);
-
-  if (lines.length > maxLines) {
-    const sliced = lines.slice(0, maxLines);
-    let last = sliced[maxLines - 1].trim();
-    if (last.length > maxChars - 3) {
-      const cut = last.slice(0, maxChars - 3);
-      const lastSpace = cut.lastIndexOf(' ');
-      last = (lastSpace > Math.floor(maxChars * 0.45) ? cut.slice(0, lastSpace) : cut).trim();
-    }
-    last = last.replace(/[.,;:!?\-–—]+$/, '').trim();
-    sliced[maxLines - 1] = `${last}...`;
-    return sliced;
-  }
-  return lines;
+  return fitSocialTextBlock(rawText, [
+    { fontSize: 22, lineStep: 32, maxChars, maxLines },
+  ]).lines;
 }
 
 function normalizeDeg(deg: number): number {
@@ -615,9 +586,12 @@ export async function computeWeeklyHumanDesignData(startDateStr: string) {
 // 6) YENİ HAFTANIN KOZMİK TAKVİMİ (PAZAR 19:07 — 4 SLAYT)
 // ============================================================================
 export async function computeWeeklySkyCalendarData(baseDateStr: string) {
-  // Pazar günü çalıştığında yarından (Pazartesi) başlayan 7 günü alır; başka gün seçilirse o günden itibaren 7 günü alır
+  // Her zaman Pazartesi - Pazar (7 tam gün) aralığını kapsar:
+  // Pazartesi günü bakılırsa o haftanın Pazartesi-Pazar'ı; Salı-Pazar arası bakılırsa yaklaşan Pazartesi-Pazar
   const baseMoment = moment.tz(baseDateStr, 'YYYY-MM-DD', 'Europe/Istanbul');
-  const startMoment = baseMoment.day() === 0 ? baseMoment.clone().add(1, 'day') : baseMoment.clone();
+  const dow = baseMoment.day(); // 0=Pazar, 1=Pazartesi ... 6=Cumartesi
+  const daysUntilMonday = dow === 1 ? 0 : dow === 0 ? 1 : 8 - dow;
+  const startMoment = baseMoment.clone().add(daysUntilMonday, 'days');
   const startDateStr = startMoment.format('YYYY-MM-DD');
   const endDateStr = startMoment.clone().add(6, 'days').format('YYYY-MM-DD');
   const city = ASTRO_CITIES.find((c) => c.name === 'İstanbul') || ASTRO_CITIES[0];
@@ -981,7 +955,7 @@ export async function buildConceptCaption(
           `🕯️ Haftanın Runik Niyet Mührü: ${d.solarRune.dailyIntention}`,
           '',
           '📌 Hafta boyunca her gün dönüp bakmak için gönderiyi KAYDEDİN ve sevdiklerinizle paylaşın.',
-          '📲 Detaylı analizlerin tamamı ve kişisel Doğum Runeniz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
+          '📲 Kişisel Doğum Runeniz ve günlük Hermetik mührünüz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
         ],
         `${tags} #rune #elderfuthark #runiktakvim #kadimbilgelik`,
         2150
@@ -1011,7 +985,7 @@ export async function buildConceptCaption(
           `🗝️ Haftanın Niyet Mührü: ${d.sunCard.dailyIntention}`,
           '',
           '📌 Rastgele çekim değil, gerçek astronomik 10° Golden Dawn Dekan sistemidir. Tüm hafta bakmak için KAYDEDİN!',
-          '📲 Yorumların tamamı ve kişisel doğum dekanınız için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
+          '📲 Kişisel doğum dekanınız ve günlük çakra/meditasyon rehberiniz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
         ],
         `${tags} #tarot #hermetiktarot #dekantarot #farkındalık`,
         2150
@@ -1075,7 +1049,7 @@ export async function buildConceptCaption(
           dayLines,
           '',
           '👉 Her günün detaylı fırsat ve dikkat açıları için görseli yana kaydırın ve tüm hafta elinizin altında olması için gönderiyi KAYDEDİN!',
-          '📲 Görsellerde özetlenen gökyüzü yorumlarının tamamı ve gün içi canlı Element Dengesi akışı için: 7layers.tr & 7Layers Mobil Uygulaması ("Anlık Gökyüzü" • Profildeki bağlantıda)',
+          '📲 Gün içi canlı Element Dengesi akışı ve doğum haritanıza özel kişisel transitler için: 7layers.tr & 7Layers Mobil Uygulaması ("Anlık Gökyüzü" • Profildeki bağlantıda)',
         ],
         `${tags} #haftalıkburç #haftalıkgökyüzü #astrolojitakvimi`,
         2150
@@ -1483,7 +1457,11 @@ export async function renderConceptSlide(
 
     let body = '';
     if (safeSlide === 1) {
-      const descLines = wrapText(d.description, 60, 4);
+      const descFit = fitSocialTextBlock(d.description, [
+        { fontSize: 23, lineStep: 36, maxChars: 60, maxLines: 4 },
+        { fontSize: 21, lineStep: 32, maxChars: 66, maxLines: 5 },
+        { fontSize: 19, lineStep: 28, maxChars: 72, maxLines: 6 },
+      ]);
       body = `
         <rect x="68" y="160" width="944" height="470" rx="30" fill="#071322" fill-opacity="0.94" stroke="#0EA5E9" stroke-opacity="0.5" stroke-width="1.8"/>
         <text x="540" y="216" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#7DD3FC" text-anchor="middle" letter-spacing="2">
@@ -1524,10 +1502,10 @@ export async function renderConceptSlide(
         <text x="100" y="948" font-family="${FONT_SANS}" font-size="20" font-weight="800" fill="#38BDF8" letter-spacing="1.5">
           BU HAFTA HEPİMİZİ NASIL ETKİLİYOR?
         </text>
-        ${descLines
+        ${descFit.lines
           .map(
             (l, idx) =>
-              `<text x="100" y="${998 + idx * 38}" font-family="${FONT_SANS}" font-size="23" font-weight="500" fill="#E2E8F0">${escapeXml(
+              `<text x="100" y="${994 + idx * descFit.lineStep}" font-family="${FONT_SANS}" font-size="${descFit.fontSize}" font-weight="500" fill="#E2E8F0">${escapeXml(
                 l
               )}</text>`
           )
@@ -1670,28 +1648,47 @@ export async function renderConceptSlide(
           : item.tone === 'CAUTION'
           ? `! DİKKAT &amp; DENGE • ${item.avgScore}/10`
           : `• DENGELİ AKIŞ • ${item.avgScore}/10`;
-      const lines = wrapText(item.keyNote, 58, height > 300 ? 4 : 3);
+      const fit = fitSocialTextBlock(
+        item.keyNote,
+        height >= 460
+          ? [
+              { fontSize: 23.5, lineStep: 35, maxChars: 58, maxLines: 6 },
+              { fontSize: 21.5, lineStep: 31, maxChars: 64, maxLines: 8 },
+            ]
+          : height >= 390
+          ? [
+              { fontSize: 22.5, lineStep: 33, maxChars: 59, maxLines: 5 },
+              { fontSize: 20.5, lineStep: 29, maxChars: 65, maxLines: 7 },
+            ]
+          : [
+              { fontSize: 21.5, lineStep: 30, maxChars: 60, maxLines: 4 },
+              { fontSize: 20, lineStep: 27, maxChars: 65, maxLines: 5 },
+              { fontSize: 18.5, lineStep: 24, maxChars: 71, maxLines: 7 },
+            ],
+        height >= 390 ? 480 : 440
+      );
 
       return `
         <rect x="68" y="${y}" width="944" height="${height}" rx="26" fill="#090E1A" fill-opacity="0.93" stroke="${c}" stroke-opacity="0.45" stroke-width="1.6"/>
-        <text x="100" y="${y + 52}" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
+        <text x="100" y="${y + 50}" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
           ${escapeXml(item.dayLabel)}
         </text>
-        <rect x="682" y="${y + 22}" width="300" height="40" rx="20" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
-        <text x="832" y="${y + 49}" font-family="${FONT_SANS}" font-size="16" font-weight="800" fill="${c}" text-anchor="middle">
+        <rect x="682" y="${y + 20}" width="300" height="40" rx="20" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
+        <text x="832" y="${y + 47}" font-family="${FONT_SANS}" font-size="16" font-weight="800" fill="${c}" text-anchor="middle">
           ${badge}
         </text>
 
-        ${lines
+        ${fit.lines
           .map(
             (l, lIdx) =>
-              `<text x="100" y="${y + 104 + lIdx * 34}" font-family="${FONT_SANS}" font-size="22" font-weight="500" fill="#E2E8F0">${escapeXml(
+              `<text x="100" y="${y + 96 + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="500" fill="#E2E8F0">${escapeXml(
                 l
               )}</text>`
           )
           .join('')}
 
-        <text x="100" y="${y + height - 24}" font-family="${FONT_SANS}" font-size="18" font-weight="700" fill="${c}">
+        <line x1="100" y1="${y + height - 50}" x2="980" y2="${y + height - 50}" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+        <text x="100" y="${y + height - 21}" font-family="${FONT_SANS}" font-size="${item.topTag.length > 84 ? '15.5' : '17.5'}" font-weight="700" fill="${c}">
           ${escapeXml(item.topTag)}
         </text>
       `;
@@ -1762,25 +1759,25 @@ export async function renderConceptSlide(
     } else if (safeSlide === 2) {
       body = d.days
         .slice(0, 3)
-        .map((it, idx) => renderDayCard(it, 168 + idx * 352, 330))
+        .map((it, idx) => renderDayCard(it, 162 + idx * 356, 338))
         .join('');
     } else if (safeSlide === 3) {
       body = d.days
         .slice(3, 5)
-        .map((it, idx) => renderDayCard(it, 176 + idx * 510, 480))
+        .map((it, idx) => renderDayCard(it, 172 + idx * 512, 482))
         .join('');
     } else {
       body = `
         ${d.days
           .slice(5, 7)
-          .map((it, idx) => renderDayCard(it, 168 + idx * 432, 410))
+          .map((it, idx) => renderDayCard(it, 164 + idx * 434, 414))
           .join('')}
-        <rect x="68" y="1038" width="944" height="172" rx="24" fill="#120E05" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.6"/>
-        <text x="540" y="1100" font-family="${FONT_SANS}" font-size="22" font-weight="700" fill="#FDE68A" text-anchor="middle">
-          Tüm hafta elinizin altında olması için bu takvimi KAYDEDİN • Kişisel Haritanız:
+        <rect x="68" y="1040" width="944" height="170" rx="24" fill="#120E05" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.6"/>
+        <text x="540" y="1102" font-family="${FONT_SANS}" font-size="21" font-weight="700" fill="#FDE68A" text-anchor="middle">
+          Tüm hafta bakmak için takvimi KAYDEDİN • Canlı Gökyüzü &amp; Kişisel Haritanız:
         </text>
-        <text x="540" y="1156" font-family="${FONT_SANS}" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">
-          7layers.tr   •   @7layers.tr
+        <text x="540" y="1158" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">
+          7layers.tr   •   7Layers Mobil Uygulaması
         </text>
       `;
     }

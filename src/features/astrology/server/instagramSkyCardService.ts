@@ -65,14 +65,76 @@ function escapeXml(unsafe: string): string {
     });
 }
 
-function wrapText(rawText: string, maxChars: number, maxLines: number): string[] {
-  const clean = String(rawText || '')
+export interface TextFitTier {
+  fontSize: number;
+  lineStep: number;
+  maxChars: number;
+  maxLines: number;
+}
+
+/**
+ * Masaüstü için üretilen uzun astrolojik paragrafları anlam ve tavsiyeyi koruyarak
+ * sosyal medya kartlarına tam cümle halinde (asla "..." ile kesmeden) sıkıştırır.
+ */
+export function condenseForSocialCard(rawText: string, maxBudgetChars = 430): string {
+  let text = String(rawText || '')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!clean) return [];
+  if (!text) return '';
 
-  const words = clean.split(' ');
+  // Türkçe dilbilgisi ve masaüstü uzun kalıp sadeleştirmeleri
+  text = text
+    .replace(/(\S+nız)[ıiuü]\s+üzerinde\b/gi, '$1 üzerinde')
+    .replace(/üzerinde şu an çift yönlü bir gökyüzü baskısı var:\s*/gi, 'üzerinde çift yönlü gökyüzü baskısı var: ')
+    .replace(/Gökyüzünde çift yönlü destekleyici bir akış devrede:\s*/gi, 'Çift yönlü destekleyici gökyüzü akışı ')
+    .replace(/günün potansiyelini en verimli şekilde kullanmanızı sağlayacaktır\./gi, 'günü en verimli şekilde değerlendirmenizi sağlar.')
+    .replace(/ve duygusal tepkilerde aşırılıklardan kaçınmak/gi, 've duygusal aşırılıklardan kaçınmak')
+    .replace(/Gökyüzünde ayrıca /gi, 'Ayrıca ')
+    .replace(/kavuşumu devrede olduğu için bugün /gi, 'kavuşumu nedeniyle bugün ')
+    .replace(/önemli adımlarınızı güvenle hızlandırabilirsiniz\./gi, 'adımlarınızı güvenle hızlandırabilirsiniz.')
+    .replace(/karşı ekstra dikkat gerektirir\./gi, 'karşı dikkat gerektirir.')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (text.length <= maxBudgetChars) {
+    return text;
+  }
+
+  // Çok cümleli uzun paragraf bütçeyi hâlâ aşıyorsa "..." koymak yerine tam cümle sınırında tamamla
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  if (sentences.length > 1) {
+    let acc = '';
+    for (const s of sentences) {
+      const next = acc ? `${acc} ${s}` : s;
+      if (next.length <= maxBudgetChars) {
+        acc = next;
+      } else {
+        break;
+      }
+    }
+    if (acc.length >= 60) {
+      return /[.!?]$/.test(acc) ? acc : `${acc}.`;
+    }
+  }
+
+  // Tek bir çok uzun cümle ise son virgülden veya noktalı virgülden tam cümle olarak nokta ile kapat
+  const cut = text.slice(0, maxBudgetChars - 1);
+  const clauseIdx = Math.max(cut.lastIndexOf('; '), cut.lastIndexOf(', '));
+  if (clauseIdx > maxBudgetChars * 0.55) {
+    const cleanClause = cut.slice(0, clauseIdx).replace(/[.,;:!?\-–—]+$/, '').trim();
+    return `${cleanClause}.`;
+  }
+  const lastSpace = cut.lastIndexOf(' ');
+  const cleanWords = (lastSpace > maxBudgetChars * 0.6 ? cut.slice(0, lastSpace) : cut)
+    .replace(/[.,;:!?\-–—]+$/, '')
+    .trim();
+  return /[.!?]$/.test(cleanWords) ? cleanWords : `${cleanWords}.`;
+}
+
+function wrapLinesNoEllipsis(cleanText: string, maxChars: number): string[] {
+  if (!cleanText) return [];
+  const words = cleanText.split(' ');
   const lines: string[] = [];
   let current = '';
 
@@ -86,31 +148,47 @@ function wrapText(rawText: string, maxChars: number, maxLines: number): string[]
     }
   }
   if (current) lines.push(current);
-
-  if (lines.length > maxLines) {
-    const sliced = lines.slice(0, maxLines);
-    let last = sliced[maxLines - 1].trim();
-    if (last.length > maxChars - 3) {
-      const cut = last.slice(0, maxChars - 3);
-      const lastSpace = cut.lastIndexOf(' ');
-      last = (lastSpace > Math.floor(maxChars * 0.45) ? cut.slice(0, lastSpace) : cut).trim();
-    }
-    last = last.replace(/[.,;:!?\-–—]+$/, '').trim();
-    sliced[maxLines - 1] = `${last}...`;
-    return sliced;
-  }
   return lines;
 }
 
+/**
+ * Metni kutuya "..." ile yarım bırakmadan dinamik punto/satır kademeleriyle tam sığdırır.
+ */
+export function fitSocialTextBlock(
+  rawText: string,
+  tiers: TextFitTier[],
+  maxBudgetChars?: number
+): { lines: string[]; fontSize: number; lineStep: number } {
+  const lastTier = tiers[tiers.length - 1];
+  const maxCapacity = maxBudgetChars ?? lastTier.maxChars * lastTier.maxLines;
+  let condensed = condenseForSocialCard(rawText, maxCapacity);
+
+  for (const tier of tiers) {
+    const lines = wrapLinesNoEllipsis(condensed, tier.maxChars);
+    if (lines.length <= tier.maxLines) {
+      return { lines, fontSize: tier.fontSize, lineStep: tier.lineStep };
+    }
+  }
+
+  // Son kademede kelime sarımı nedeniyle 1 satır taştıysa bütçeyi biraz daha sıkıştırıp tam cümleyle bitir
+  condensed = condenseForSocialCard(condensed, Math.floor(lastTier.maxChars * (lastTier.maxLines - 0.35)));
+  const finalLines = wrapLinesNoEllipsis(condensed, lastTier.maxChars).slice(0, lastTier.maxLines);
+  if (finalLines.length > 0) {
+    const lastIdx = finalLines.length - 1;
+    const cleanedLast = finalLines[lastIdx].replace(/[.,;:!?\-–—]+$/, '').trim();
+    finalLines[lastIdx] = /[.!?”"]$/.test(finalLines[lastIdx].trim()) ? finalLines[lastIdx].trim() : `${cleanedLast}.`;
+  }
+  return { lines: finalLines, fontSize: lastTier.fontSize, lineStep: lastTier.lineStep };
+}
+
+function wrapText(rawText: string, maxChars: number, maxLines: number): string[] {
+  return fitSocialTextBlock(rawText, [
+    { fontSize: 22, lineStep: 32, maxChars, maxLines },
+  ]).lines;
+}
+
 export function truncateAtWordBoundary(rawText: string, maxChars: number): string {
-  const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
-  if (clean.length <= maxChars) return clean;
-  const cut = clean.slice(0, Math.max(10, maxChars - 3));
-  const lastSpace = cut.lastIndexOf(' ');
-  const safe = (lastSpace > Math.floor(maxChars * 0.5) ? cut.slice(0, lastSpace) : cut)
-    .replace(/[.,;:!?\-–—]+$/, '')
-    .trim();
-  return `${safe}...`;
+  return condenseForSocialCard(rawText, maxChars);
 }
 
 /**
@@ -137,9 +215,7 @@ export function enforceInstagramCaptionLimit(
   const maxBodyLen = Math.max(300, maxTotalChars - suffix.length);
 
   if (body.length > maxBodyLen) {
-    const cut = body.slice(0, maxBodyLen - 3);
-    const lastBreak = Math.max(cut.lastIndexOf('\n'), cut.lastIndexOf(' '));
-    body = `${(lastBreak > maxBodyLen * 0.6 ? cut.slice(0, lastBreak) : cut).trim()}...`;
+    body = condenseForSocialCard(body, maxBodyLen);
   }
 
   return `${body}${suffix}`;
@@ -216,8 +292,8 @@ export function buildInstagramCaptionForSkyOverview(
     .map((a) => `• ${a.title}: ${a.score}/10`)
     .join('\n');
 
-  const topOpp = truncateAtWordBoundary(overview.opportunities[0]?.text || '', 200);
-  const topCau = truncateAtWordBoundary(overview.cautions[0]?.text || '', 200);
+  const topOpp = condenseForSocialCard(overview.opportunities[0]?.text || '', 260);
+  const topCau = condenseForSocialCard(overview.cautions[0]?.text || '', 260);
   const tags = (customHashtags && customHashtags.trim()) || DEFAULT_INSTAGRAM_HASHTAGS;
 
   const bodyLines = [
@@ -238,7 +314,7 @@ export function buildInstagramCaptionForSkyOverview(
     '',
     '👉 8 Boyutlu Yaşam Pusulası, fırsatlar ve dikkat açıları için görseli yana kaydırın.',
     `⏳ Not: Element Dengesi paylaşım saati (${refTime} TR) kesitidir; gökyüzü hareketiyle gün boyu canlı değişir.`,
-    '📲 Görsellerde (...) ile özetlenen yorumların tamamı ve Element Dengesinin gün içi canlı akışı için: 7layers.tr web sitemizi veya 7Layers Mobil Uygulamamızı ("Anlık Gökyüzü" bölümü • Profildeki bağlantıda) ziyaret edin.',
+    '📲 Element Dengesinin gün içi canlı akışı, 13 gezegen kartları ve kişisel doğum haritanız için: 7layers.tr web sitemizi veya 7Layers Mobil Uygulamamızı ("Anlık Gökyüzü" bölümü • Profildeki bağlantıda) ziyaret edin.',
   ];
 
   return enforceInstagramCaptionLimit(bodyLines, tags, 2150);
@@ -270,7 +346,7 @@ function buildBaseDefsAndFrame(
       ? 'Bugünün Fırsatları &amp; Destekleri için yana kaydırın ›'
       : slideNumber === 3
       ? 'Dikkat Edilmesi Gerekenler için yana kaydırın ›'
-      : 'Tamamı &amp; Canlı Akış: 7layers.tr • Mobil Uygulama';
+      : 'Canlı Element Akışı &amp; Haritanız: 7layers.tr • Mobil Uygulama';
 
   const defs = `
     <defs>
@@ -351,17 +427,31 @@ function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): st
   const cr = overview.barometer.esotericSignature.chakraResonance;
 
   const subHeadline = escapeXml(overview.subHeadline || `Ay ${overview.moonSign} Burcunda`);
-  const headlineLines = wrapText(overview.headline, 44, 3);
-  const narrativeLines = wrapText(overview.vibeNarrative, 64, 3);
+  const headlineFit = fitSocialTextBlock(overview.headline, [
+    { fontSize: 31, lineStep: 39, maxChars: 44, maxLines: 2 },
+    { fontSize: 28, lineStep: 35, maxChars: 50, maxLines: 3 },
+  ]);
+  const narrativeStartY = 256 + headlineFit.lines.length * headlineFit.lineStep + 14;
+  const narrativeAvailPx = 522 - narrativeStartY;
+  const narrativeFit = fitSocialTextBlock(overview.vibeNarrative, [
+    { fontSize: 21, lineStep: 30, maxChars: 64, maxLines: Math.max(3, Math.floor(narrativeAvailPx / 30)) },
+    { fontSize: 19.5, lineStep: 26.5, maxChars: 69, maxLines: Math.max(4, Math.floor(narrativeAvailPx / 26.5)) },
+    { fontSize: 18, lineStep: 23.5, maxChars: 75, maxLines: Math.max(5, Math.floor(narrativeAvailPx / 23.5)) },
+  ]);
 
-  const dominantTitle = escapeXml((eb.dominantLabel || 'Element Dengesi').split(':')[0]);
-  const elementAdviceLines = wrapText(
+  const dominantTitle = (eb.dominantLabel || 'Element Dengesi').split(':')[0];
+  const elementAdviceFit = fitSocialTextBlock(
     `${dominantTitle}: ${eb.lackingAdvice || ''}`,
-    66,
-    2
+    [
+      { fontSize: 20, lineStep: 27, maxChars: 66, maxLines: 2 },
+      { fontSize: 18.5, lineStep: 24, maxChars: 72, maxLines: 3 },
+    ]
   );
 
-  const chakraGuidanceLines = wrapText(cr.guidance, 62, 3);
+  const chakraGuidanceFit = fitSocialTextBlock(cr.guidance, [
+    { fontSize: 23, lineStep: 33, maxChars: 62, maxLines: 3 },
+    { fontSize: 20.5, lineStep: 29, maxChars: 68, maxLines: 4 },
+  ]);
 
   const elements = [
     { label: 'Ateş', pct: eb.firePct, bg: '#7C2D12', border: '#F97316', text: '#FDBA74' },
@@ -374,12 +464,12 @@ function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): st
     .map((el, i) => {
       const x = 96 + i * 226;
       return `
-        <g transform="translate(${x}, 612)">
-          <rect x="0" y="0" width="208" height="114" rx="20" fill="${el.bg}" fill-opacity="0.32" stroke="${el.border}" stroke-opacity="0.48" stroke-width="1.5"/>
-          <text x="104" y="42" font-family="${FONT_SANS}" font-size="20" font-weight="700" fill="${el.text}" text-anchor="middle">
+        <g transform="translate(${x}, 626)">
+          <rect x="0" y="0" width="208" height="110" rx="20" fill="${el.bg}" fill-opacity="0.32" stroke="${el.border}" stroke-opacity="0.48" stroke-width="1.5"/>
+          <text x="104" y="40" font-family="${FONT_SANS}" font-size="20" font-weight="700" fill="${el.text}" text-anchor="middle">
             ${el.label}
           </text>
-          <text x="104" y="88" font-family="${FONT_SANS}" font-size="36" font-weight="900" fill="#FFFFFF" text-anchor="middle">
+          <text x="104" y="85" font-family="${FONT_SANS}" font-size="35" font-weight="900" fill="#FFFFFF" text-anchor="middle">
             %${el.pct}
           </text>
         </g>
@@ -389,79 +479,79 @@ function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): st
 
   return `
     <!-- Card 1: Günün Kozmik Hava Durumu -->
-    <rect x="68" y="160" width="944" height="352" rx="28" fill="#090D18" fill-opacity="0.9" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="1.6"/>
-    <rect x="96" y="186" width="330" height="36" rx="18" fill="#D4AF37" fill-opacity="0.14" stroke="#D4AF37" stroke-opacity="0.4" stroke-width="1"/>
-    <text x="261" y="210" font-family="${FONT_SANS}" font-size="14" font-weight="800" fill="#FDE68A" text-anchor="middle" letter-spacing="1.5">
+    <rect x="68" y="156" width="944" height="386" rx="28" fill="#090D18" fill-opacity="0.9" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="1.6"/>
+    <rect x="96" y="180" width="330" height="36" rx="18" fill="#D4AF37" fill-opacity="0.14" stroke="#D4AF37" stroke-opacity="0.4" stroke-width="1"/>
+    <text x="261" y="204" font-family="${FONT_SANS}" font-size="14" font-weight="800" fill="#FDE68A" text-anchor="middle" letter-spacing="1.5">
       GÜNÜN KOZMİK HAVA DURUMU
     </text>
-    <text x="984" y="210" font-family="${FONT_SANS}" font-size="17" font-weight="700" fill="#38BDF8" text-anchor="end">
+    <text x="984" y="204" font-family="${FONT_SANS}" font-size="17" font-weight="700" fill="#38BDF8" text-anchor="end">
       ${subHeadline}
     </text>
 
-    ${headlineLines
+    ${headlineFit.lines
       .map(
         (line, idx) => `
-      <text x="96" y="${266 + idx * 40}" font-family="${FONT_SANS}" font-size="31" font-weight="900" fill="#FFFFFF">
+      <text x="96" y="${256 + idx * headlineFit.lineStep}" font-family="${FONT_SANS}" font-size="${headlineFit.fontSize}" font-weight="900" fill="#FFFFFF">
         ${escapeXml(line)}
       </text>`
       )
       .join('')}
 
-    ${narrativeLines
+    ${narrativeFit.lines
       .map(
         (line, idx) => `
-      <text x="96" y="${398 + idx * 32}" font-family="${FONT_SANS}" font-size="21" font-weight="500" fill="#CBD5E1">
+      <text x="96" y="${narrativeStartY + idx * narrativeFit.lineStep}" font-family="${FONT_SANS}" font-size="${narrativeFit.fontSize}" font-weight="500" fill="#CBD5E1">
         ${escapeXml(line)}
       </text>`
       )
       .join('')}
 
     <!-- Card 2: Kozmik Element Dengesi -->
-    <rect x="68" y="534" width="944" height="296" rx="28" fill="#080D18" fill-opacity="0.92" stroke="#0EA5E9" stroke-opacity="0.35" stroke-width="1.5"/>
-    <circle cx="106" cy="576" r="8" fill="#38BDF8"/>
-    <text x="126" y="583" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#38BDF8" letter-spacing="1.8">
+    <rect x="68" y="558" width="944" height="286" rx="28" fill="#080D18" fill-opacity="0.92" stroke="#0EA5E9" stroke-opacity="0.35" stroke-width="1.5"/>
+    <circle cx="106" cy="596" r="8" fill="#38BDF8"/>
+    <text x="126" y="603" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#38BDF8" letter-spacing="1.8">
       KOZMİK ELEMENT DENGESİ
     </text>
-    <text x="984" y="582" font-family="${FONT_SANS}" font-size="15.5" font-weight="700" fill="#7DD3FC" text-anchor="end">
+    <text x="984" y="602" font-family="${FONT_SANS}" font-size="15.5" font-weight="700" fill="#7DD3FC" text-anchor="end">
       ${escapeXml(refTime)} TR Kesiti • Gün İçi Canlı Değişir
     </text>
 
     ${elementBoxes}
 
-    ${elementAdviceLines
+    ${elementAdviceFit.lines
       .map(
         (line, idx) => `
-      <text x="96" y="${768 + idx * 28}" font-family="${FONT_SANS}" font-size="20" font-weight="600" fill="#E2E8F0">
+      <text x="96" y="${772 + idx * elementAdviceFit.lineStep}" font-family="${FONT_SANS}" font-size="${elementAdviceFit.fontSize}" font-weight="600" fill="#E2E8F0">
         ${escapeXml(line)}
       </text>`
       )
       .join('')}
 
     <!-- Card 3: Çakra & Hayat Ağacı Frekansı -->
-    <rect x="68" y="852" width="944" height="360" rx="28" fill="#0B091A" fill-opacity="0.92" stroke="#A855F7" stroke-opacity="0.42" stroke-width="1.6"/>
-    <circle cx="106" cy="898" r="8" fill="#C084FC"/>
-    <text x="126" y="905" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#D8B4FE" letter-spacing="1.8">
+    <rect x="68" y="860" width="944" height="354" rx="28" fill="#0B091A" fill-opacity="0.92" stroke="#A855F7" stroke-opacity="0.42" stroke-width="1.6"/>
+    <circle cx="106" cy="904" r="8" fill="#C084FC"/>
+    <text x="126" y="911" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#D8B4FE" letter-spacing="1.8">
       ÇAKRA &amp; HAYAT AĞACI FREKANSI
     </text>
 
-    <rect x="770" y="876" width="214" height="40" rx="20" fill="#A855F7" fill-opacity="0.18" stroke="#C084FC" stroke-opacity="0.45" stroke-width="1.2"/>
-    <text x="877" y="902" font-family="${FONT_SANS}" font-size="17" font-weight="800" fill="#F3E8FF" text-anchor="middle">
+    <rect x="770" y="882" width="214" height="40" rx="20" fill="#A855F7" fill-opacity="0.18" stroke="#C084FC" stroke-opacity="0.45" stroke-width="1.2"/>
+    <text x="877" y="908" font-family="${FONT_SANS}" font-size="17" font-weight="800" fill="#F3E8FF" text-anchor="middle">
       ${escapeXml(cr.activePlanet)} Odağı
     </text>
 
-    <text x="96" y="968" font-family="${FONT_SANS}" font-size="33" font-weight="900" fill="#FFFFFF">
+    <text x="96" y="972" font-family="${FONT_SANS}" font-size="33" font-weight="900" fill="#FFFFFF">
       ${escapeXml(cr.chakraName)}
     </text>
-    <text x="96" y="1012" font-family="${FONT_SANS}" font-size="24" font-weight="700" fill="#D4AF37">
+    <text x="96" y="1014" font-family="${FONT_SANS}" font-size="24" font-weight="700" fill="#D4AF37">
       ${escapeXml(cr.sephirahName)}
     </text>
 
     <line x1="96" y1="1040" x2="984" y2="1040" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
 
-    ${chakraGuidanceLines
+    ${chakraGuidanceFit.lines
       .map(
         (line, idx) => `
-      <text x="96" y="${1086 + idx * 34}" font-family="${FONT_SANS}" font-size="23" font-weight="500" fill="#E2E8F0">
+      <text x="96" y="${1084 + idx * chakraGuidanceFit.lineStep}" font-family="${FONT_SANS}" font-size="${chakraGuidanceFit.fontSize}" font-weight="500" fill="#E2E8F0">
         ${escapeXml(line)}
       </text>`
       )
@@ -539,26 +629,40 @@ function renderGuidanceCardsSlide(
     : 'Gölge Hassasiyetler, Denge &amp; Farkındalık Noktaları';
 
   const visibleItems = items.slice(0, 3);
-  const cardHeight = isOpp ? 286 : 250;
-  const cardGap = isOpp ? 22 : 18;
+  const cardHeight = isOpp ? 286 : 254;
+  const cardGap = isOpp ? 22 : 16;
 
   const cardsSvg = visibleItems
     .map((item, idx) => {
-      const y = 296 + idx * (cardHeight + cardGap);
-      const textLines = wrapText(item.text, 56, isOpp ? 5 : 4);
+      const y = 294 + idx * (cardHeight + cardGap);
+      const fit = fitSocialTextBlock(
+        item.text,
+        isOpp
+          ? [
+              { fontSize: 22.5, lineStep: 32, maxChars: 58, maxLines: 4 },
+              { fontSize: 20.5, lineStep: 28, maxChars: 64, maxLines: 5 },
+              { fontSize: 18.5, lineStep: 24, maxChars: 71, maxLines: 7 },
+            ]
+          : [
+              { fontSize: 22, lineStep: 31, maxChars: 59, maxLines: 4 },
+              { fontSize: 20, lineStep: 26.5, maxChars: 65, maxLines: 5 },
+              { fontSize: 18, lineStep: 22.5, maxChars: 73, maxLines: 6 },
+            ],
+        isOpp ? 470 : 410
+      );
       const tagText = escapeXml(item.astroTag || '');
 
       return `
         <rect x="68" y="${y}" width="944" height="${cardHeight}" rx="26" fill="${bgTint}" fill-opacity="0.72" stroke="${accent}" stroke-opacity="0.38" stroke-width="1.5"/>
-        <circle cx="114" cy="${y + 52}" r="20" fill="${accent}" fill-opacity="0.2" stroke="${accent}" stroke-opacity="0.65" stroke-width="1.5"/>
-        <text x="114" y="${y + 60}" font-family="${FONT_SANS}" font-size="24" font-weight="900" fill="${accentSoft}" text-anchor="middle">
+        <circle cx="110" cy="${y + 48}" r="19" fill="${accent}" fill-opacity="0.2" stroke="${accent}" stroke-opacity="0.65" stroke-width="1.5"/>
+        <text x="110" y="${y + 56}" font-family="${FONT_SANS}" font-size="23" font-weight="900" fill="${accentSoft}" text-anchor="middle">
           ${isOpp ? '✓' : '!'}
         </text>
 
-        ${textLines
+        ${fit.lines
           .map(
             (line, lIdx) => `
-          <text x="154" y="${y + 52 + lIdx * 34}" font-family="${FONT_SANS}" font-size="23" font-weight="600" fill="#F8FAFC">
+          <text x="148" y="${y + 44 + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="600" fill="#F8FAFC">
             ${escapeXml(line)}
           </text>`
           )
@@ -567,8 +671,8 @@ function renderGuidanceCardsSlide(
         ${
           tagText
             ? `
-          <line x1="154" y1="${y + cardHeight - 54}" x2="980" y2="${y + cardHeight - 54}" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
-          <text x="154" y="${y + cardHeight - 22}" font-family="${FONT_SANS}" font-size="18" font-weight="700" fill="${accentSoft}">
+          <line x1="148" y1="${y + cardHeight - 48}" x2="980" y2="${y + cardHeight - 48}" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+          <text x="148" y="${y + cardHeight - 19}" font-family="${FONT_SANS}" font-size="${tagText.length > 78 ? '15.5' : '17.5'}" font-weight="700" fill="${accentSoft}">
             ${tagText}
           </text>`
             : ''
@@ -581,7 +685,7 @@ function renderGuidanceCardsSlide(
     ? `
       <rect x="68" y="1106" width="944" height="112" rx="24" fill="#120E05" fill-opacity="0.9" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.6"/>
       <text x="540" y="1150" font-family="${FONT_SANS}" font-size="19.5" font-weight="700" fill="#FDE68A" text-anchor="middle">
-        Yarım Kalan Yorumların Tamamı &amp; Gün İçi Canlı Element Akışı:
+        Gün İçi Canlı Element Akışı &amp; Kişisel Doğum Haritanız İçin:
       </text>
       <text x="540" y="1192" font-family="${FONT_SANS}" font-size="25" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.1">
         7layers.tr   •   7Layers Mobil Uygulaması
