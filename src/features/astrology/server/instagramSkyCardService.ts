@@ -68,8 +68,44 @@ function escapeXml(unsafe: string): string {
 export interface TextFitTier {
   fontSize: number;
   lineStep: number;
-  maxChars: number;
+  maxChars?: number;
+  maxWidthPx?: number;
+  fontWeight?: number;
   maxLines: number;
+}
+
+// @resvg/resvg-js + LiberationSans (Regular <=500, Bold >=600) gerçek glif genişlik tablosu (em birimi)
+const LIBERATION_EM_500: Record<string, number> = {
+  '0': 0.556, '1': 0.556, '2': 0.556, '3': 0.556, '4': 0.556, '5': 0.556, '6': 0.556, '7': 0.556, '8': 0.556, '9': 0.556,
+  a: 0.556, b: 0.556, c: 0.5, d: 0.556, e: 0.556, f: 0.278, g: 0.556, h: 0.556, i: 0.222, j: 0.222, k: 0.5, l: 0.222,
+  m: 0.833, n: 0.556, o: 0.556, p: 0.556, q: 0.556, r: 0.333, s: 0.5, t: 0.278, u: 0.556, v: 0.5, w: 0.722, x: 0.5, y: 0.5, z: 0.5,
+  A: 0.667, B: 0.667, C: 0.722, D: 0.722, E: 0.667, F: 0.611, G: 0.778, H: 0.722, I: 0.278, J: 0.5, K: 0.667, L: 0.556,
+  M: 0.833, N: 0.722, O: 0.778, P: 0.667, Q: 0.778, R: 0.722, S: 0.667, T: 0.611, U: 0.722, V: 0.667, W: 0.944, X: 0.667, Y: 0.667, Z: 0.611,
+  ç: 0.5, ğ: 0.556, ı: 0.278, ö: 0.556, ş: 0.5, ü: 0.556, Ç: 0.722, Ğ: 0.778, İ: 0.278, Ö: 0.778, Ş: 0.667, Ü: 0.722,
+  ' ': 0.278, '.': 0.278, ',': 0.278, ';': 0.278, ':': 0.278, '!': 0.278, '?': 0.556, '(': 0.333, ')': 0.333, '-': 0.333,
+  '–': 0.556, '—': 0.85, '•': 0.35, '/': 0.278, '+': 0.584, "'": 0.2, '’': 0.22, '"': 0.355, '“': 0.36, '”': 0.36, '%': 0.889, '°': 0.4,
+};
+
+const LIBERATION_EM_700: Record<string, number> = {
+  '0': 0.556, '1': 0.556, '2': 0.556, '3': 0.556, '4': 0.556, '5': 0.556, '6': 0.556, '7': 0.556, '8': 0.556, '9': 0.556,
+  a: 0.556, b: 0.611, c: 0.556, d: 0.611, e: 0.556, f: 0.333, g: 0.611, h: 0.611, i: 0.278, j: 0.278, k: 0.556, l: 0.278,
+  m: 0.889, n: 0.611, o: 0.611, p: 0.611, q: 0.611, r: 0.389, s: 0.556, t: 0.333, u: 0.611, v: 0.556, w: 0.778, x: 0.556, y: 0.556, z: 0.5,
+  A: 0.722, B: 0.722, C: 0.722, D: 0.722, E: 0.667, F: 0.611, G: 0.778, H: 0.722, I: 0.278, J: 0.556, K: 0.722, L: 0.611,
+  M: 0.833, N: 0.722, O: 0.778, P: 0.667, Q: 0.778, R: 0.722, S: 0.667, T: 0.611, U: 0.722, V: 0.667, W: 0.944, X: 0.667, Y: 0.667, Z: 0.611,
+  ç: 0.556, ğ: 0.611, ı: 0.278, ö: 0.611, ş: 0.556, ü: 0.611, Ç: 0.722, Ğ: 0.778, İ: 0.278, Ö: 0.778, Ş: 0.667, Ü: 0.722,
+  ' ': 0.278, '.': 0.278, ',': 0.278, ';': 0.333, ':': 0.333, '!': 0.333, '?': 0.611, '(': 0.333, ')': 0.333, '-': 0.333,
+  '–': 0.556, '—': 0.88, '•': 0.35, '/': 0.278, '+': 0.584, "'": 0.24, '’': 0.26, '"': 0.474, '“': 0.48, '”': 0.48, '%': 0.889, '°': 0.4,
+};
+
+export function measureSvgTextWidthPx(text: string, fontSize: number, fontWeight = 500): number {
+  const table = fontWeight >= 600 ? LIBERATION_EM_700 : LIBERATION_EM_500;
+  const fallbackEm = fontWeight >= 600 ? 0.58 : 0.54;
+  let totalEm = 0;
+  for (const ch of text) {
+    totalEm += table[ch] ?? fallbackEm;
+  }
+  // %1.5 güvenlik payı (kerning varyasyonları için sağ çerçeveden taşmayı sıfırlar)
+  return totalEm * fontSize * 1.015;
 }
 
 /**
@@ -132,7 +168,12 @@ export function condenseForSocialCard(rawText: string, maxBudgetChars = 430): st
   return /[.!?]$/.test(cleanWords) ? cleanWords : `${cleanWords}.`;
 }
 
-function wrapLinesNoEllipsis(cleanText: string, maxChars: number): string[] {
+function wrapLinesByPixelWidth(
+  cleanText: string,
+  fontSize: number,
+  maxWidthPx: number,
+  fontWeight = 500
+): string[] {
   if (!cleanText) return [];
   const words = cleanText.split(' ');
   const lines: string[] = [];
@@ -140,7 +181,7 @@ function wrapLinesNoEllipsis(cleanText: string, maxChars: number): string[] {
 
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length <= maxChars) {
+    if (measureSvgTextWidthPx(candidate, fontSize, fontWeight) <= maxWidthPx) {
       current = candidate;
     } else {
       if (current) lines.push(current);
@@ -152,38 +193,63 @@ function wrapLinesNoEllipsis(cleanText: string, maxChars: number): string[] {
 }
 
 /**
- * Metni kutuya "..." ile yarım bırakmadan dinamik punto/satır kademeleriyle tam sığdırır.
+ * Metni kutuya "..." ile yarım bırakmadan gerçek piksel genişliği (maxWidthPx)
+ * ve büyük punto kademeleriyle sağ boşluğu tam değerlendirerek sığdırır.
  */
 export function fitSocialTextBlock(
   rawText: string,
   tiers: TextFitTier[],
   maxBudgetChars?: number
 ): { lines: string[]; fontSize: number; lineStep: number } {
+  const resolveWidthPx = (t: TextFitTier) =>
+    t.maxWidthPx ?? Math.round((t.maxChars || 62) * t.fontSize * 0.52);
+
   const lastTier = tiers[tiers.length - 1];
-  const maxCapacity = maxBudgetChars ?? lastTier.maxChars * lastTier.maxLines;
+  const lastWeight = lastTier.fontWeight ?? 500;
+  const lastWidthPx = resolveWidthPx(lastTier);
+  const avgCharPx = lastTier.fontSize * (lastWeight >= 600 ? 0.5 : 0.465);
+  const estimatedCapacity = Math.floor((lastWidthPx / avgCharPx) * lastTier.maxLines);
+  const maxCapacity = maxBudgetChars ?? estimatedCapacity;
+
   let condensed = condenseForSocialCard(rawText, maxCapacity);
 
   for (const tier of tiers) {
-    const lines = wrapLinesNoEllipsis(condensed, tier.maxChars);
+    const weight = tier.fontWeight ?? 500;
+    const widthPx = resolveWidthPx(tier);
+    const lines = wrapLinesByPixelWidth(condensed, tier.fontSize, widthPx, weight);
     if (lines.length <= tier.maxLines) {
       return { lines, fontSize: tier.fontSize, lineStep: tier.lineStep };
     }
   }
 
-  // Son kademede kelime sarımı nedeniyle 1 satır taştıysa bütçeyi biraz daha sıkıştırıp tam cümleyle bitir
-  condensed = condenseForSocialCard(condensed, Math.floor(lastTier.maxChars * (lastTier.maxLines - 0.35)));
-  const finalLines = wrapLinesNoEllipsis(condensed, lastTier.maxChars).slice(0, lastTier.maxLines);
+  // Son kademede bile satır taştıysa bütçeyi kademeli daraltıp tam cümleyle sığdır
+  let budget = Math.min(condensed.length - 15, Math.floor(estimatedCapacity * 0.9));
+  while (budget >= 80) {
+    const attempt = condenseForSocialCard(condensed, budget);
+    const lines = wrapLinesByPixelWidth(attempt, lastTier.fontSize, lastWidthPx, lastWeight);
+    if (lines.length <= lastTier.maxLines) {
+      return { lines, fontSize: lastTier.fontSize, lineStep: lastTier.lineStep };
+    }
+    budget -= 25;
+  }
+
+  const finalLines = wrapLinesByPixelWidth(condensed, lastTier.fontSize, lastWidthPx, lastWeight).slice(
+    0,
+    lastTier.maxLines
+  );
   if (finalLines.length > 0) {
     const lastIdx = finalLines.length - 1;
     const cleanedLast = finalLines[lastIdx].replace(/[.,;:!?\-–—]+$/, '').trim();
-    finalLines[lastIdx] = /[.!?”"]$/.test(finalLines[lastIdx].trim()) ? finalLines[lastIdx].trim() : `${cleanedLast}.`;
+    finalLines[lastIdx] = /[.!?”"]$/.test(finalLines[lastIdx].trim())
+      ? finalLines[lastIdx].trim()
+      : `${cleanedLast}.`;
   }
   return { lines: finalLines, fontSize: lastTier.fontSize, lineStep: lastTier.lineStep };
 }
 
 function wrapText(rawText: string, maxChars: number, maxLines: number): string[] {
   return fitSocialTextBlock(rawText, [
-    { fontSize: 22, lineStep: 32, maxChars, maxLines },
+    { fontSize: 22, lineStep: 32, maxWidthPx: Math.min(880, maxChars * 14.5), maxLines },
   ]).lines;
 }
 
@@ -428,30 +494,39 @@ function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): st
 
   const subHeadline = escapeXml(overview.subHeadline || `Ay ${overview.moonSign} Burcunda`);
   const headlineFit = fitSocialTextBlock(overview.headline, [
-    { fontSize: 31, lineStep: 39, maxChars: 44, maxLines: 2 },
-    { fontSize: 28, lineStep: 35, maxChars: 50, maxLines: 3 },
+    { fontSize: 33, lineStep: 41, maxWidthPx: 884, fontWeight: 900, maxLines: 2 },
+    { fontSize: 29.5, lineStep: 37, maxWidthPx: 884, fontWeight: 900, maxLines: 3 },
   ]);
-  const narrativeStartY = 256 + headlineFit.lines.length * headlineFit.lineStep + 14;
-  const narrativeAvailPx = 522 - narrativeStartY;
-  const narrativeFit = fitSocialTextBlock(overview.vibeNarrative, [
-    { fontSize: 21, lineStep: 30, maxChars: 64, maxLines: Math.max(3, Math.floor(narrativeAvailPx / 30)) },
-    { fontSize: 19.5, lineStep: 26.5, maxChars: 69, maxLines: Math.max(4, Math.floor(narrativeAvailPx / 26.5)) },
-    { fontSize: 18, lineStep: 23.5, maxChars: 75, maxLines: Math.max(5, Math.floor(narrativeAvailPx / 23.5)) },
-  ]);
+  const narrativeStartY = 256 + headlineFit.lines.length * headlineFit.lineStep + 16;
+  const narrativeAvailPx = 524 - narrativeStartY;
+  const narrativeFit = fitSocialTextBlock(
+    overview.vibeNarrative,
+    [
+      { fontSize: 24.5, lineStep: 34, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(3, Math.floor(narrativeAvailPx / 34)) },
+      { fontSize: 22.5, lineStep: 31, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(4, Math.floor(narrativeAvailPx / 31)) },
+      { fontSize: 20.5, lineStep: 28, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(5, Math.floor(narrativeAvailPx / 28)) },
+    ],
+    470
+  );
 
   const dominantTitle = (eb.dominantLabel || 'Element Dengesi').split(':')[0];
   const elementAdviceFit = fitSocialTextBlock(
     `${dominantTitle}: ${eb.lackingAdvice || ''}`,
     [
-      { fontSize: 20, lineStep: 27, maxChars: 66, maxLines: 2 },
-      { fontSize: 18.5, lineStep: 24, maxChars: 72, maxLines: 3 },
-    ]
+      { fontSize: 22, lineStep: 29, maxWidthPx: 884, fontWeight: 600, maxLines: 2 },
+      { fontSize: 20, lineStep: 26, maxWidthPx: 884, fontWeight: 600, maxLines: 3 },
+    ],
+    260
   );
 
-  const chakraGuidanceFit = fitSocialTextBlock(cr.guidance, [
-    { fontSize: 23, lineStep: 33, maxChars: 62, maxLines: 3 },
-    { fontSize: 20.5, lineStep: 29, maxChars: 68, maxLines: 4 },
-  ]);
+  const chakraGuidanceFit = fitSocialTextBlock(
+    cr.guidance,
+    [
+      { fontSize: 25.5, lineStep: 36, maxWidthPx: 884, fontWeight: 500, maxLines: 3 },
+      { fontSize: 23, lineStep: 32, maxWidthPx: 884, fontWeight: 500, maxLines: 4 },
+    ],
+    340
+  );
 
   const elements = [
     { label: 'Ateş', pct: eb.firePct, bg: '#7C2D12', border: '#F97316', text: '#FDBA74' },
@@ -639,30 +714,37 @@ function renderGuidanceCardsSlide(
         item.text,
         isOpp
           ? [
-              { fontSize: 22.5, lineStep: 32, maxChars: 58, maxLines: 4 },
-              { fontSize: 20.5, lineStep: 28, maxChars: 64, maxLines: 5 },
-              { fontSize: 18.5, lineStep: 24, maxChars: 71, maxLines: 7 },
+              { fontSize: 26.5, lineStep: 37, maxWidthPx: 834, fontWeight: 600, maxLines: 3 },
+              { fontSize: 24, lineStep: 33.5, maxWidthPx: 834, fontWeight: 600, maxLines: 5 },
+              { fontSize: 22, lineStep: 30, maxWidthPx: 834, fontWeight: 600, maxLines: 6 },
             ]
           : [
-              { fontSize: 22, lineStep: 31, maxChars: 59, maxLines: 4 },
-              { fontSize: 20, lineStep: 26.5, maxChars: 65, maxLines: 5 },
-              { fontSize: 18, lineStep: 22.5, maxChars: 73, maxLines: 6 },
+              { fontSize: 26, lineStep: 36, maxWidthPx: 834, fontWeight: 600, maxLines: 3 },
+              { fontSize: 23.5, lineStep: 32, maxWidthPx: 834, fontWeight: 600, maxLines: 4 },
+              { fontSize: 21.5, lineStep: 28.5, maxWidthPx: 834, fontWeight: 600, maxLines: 5 },
             ],
-        isOpp ? 470 : 410
+        isOpp ? 470 : 460
       );
       const tagText = escapeXml(item.astroTag || '');
+      const textAreaTop = y + 36;
+      const textAreaBottom = y + cardHeight - (tagText ? 54 : 20);
+      const blockHeight = (fit.lines.length - 1) * fit.lineStep + fit.fontSize;
+      const firstLineY =
+        textAreaTop +
+        fit.fontSize * 0.85 +
+        Math.max(0, Math.floor((textAreaBottom - textAreaTop - blockHeight) * 0.35));
 
       return `
         <rect x="68" y="${y}" width="944" height="${cardHeight}" rx="26" fill="${bgTint}" fill-opacity="0.72" stroke="${accent}" stroke-opacity="0.38" stroke-width="1.5"/>
-        <circle cx="110" cy="${y + 48}" r="19" fill="${accent}" fill-opacity="0.2" stroke="${accent}" stroke-opacity="0.65" stroke-width="1.5"/>
-        <text x="110" y="${y + 56}" font-family="${FONT_SANS}" font-size="23" font-weight="900" fill="${accentSoft}" text-anchor="middle">
+        <circle cx="110" cy="${firstLineY - 8}" r="19" fill="${accent}" fill-opacity="0.2" stroke="${accent}" stroke-opacity="0.65" stroke-width="1.5"/>
+        <text x="110" y="${firstLineY}" font-family="${FONT_SANS}" font-size="23" font-weight="900" fill="${accentSoft}" text-anchor="middle">
           ${isOpp ? '✓' : '!'}
         </text>
 
         ${fit.lines
           .map(
             (line, lIdx) => `
-          <text x="148" y="${y + 44 + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="600" fill="#F8FAFC">
+          <text x="148" y="${firstLineY + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="600" fill="#F8FAFC">
             ${escapeXml(line)}
           </text>`
           )

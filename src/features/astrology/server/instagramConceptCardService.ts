@@ -225,7 +225,7 @@ function escapeXml(unsafe: string): string {
 
 function wrapText(rawText: string, maxChars: number, maxLines: number): string[] {
   return fitSocialTextBlock(rawText, [
-    { fontSize: 22, lineStep: 32, maxChars, maxLines },
+    { fontSize: 23, lineStep: 33, maxWidthPx: Math.min(880, Math.round(maxChars * 14.8)), maxLines },
   ]).lines;
 }
 
@@ -1457,11 +1457,15 @@ export async function renderConceptSlide(
 
     let body = '';
     if (safeSlide === 1) {
-      const descFit = fitSocialTextBlock(d.description, [
-        { fontSize: 23, lineStep: 36, maxChars: 60, maxLines: 4 },
-        { fontSize: 21, lineStep: 32, maxChars: 66, maxLines: 5 },
-        { fontSize: 19, lineStep: 28, maxChars: 72, maxLines: 6 },
-      ]);
+      const descFit = fitSocialTextBlock(
+        d.description,
+        [
+          { fontSize: 26, lineStep: 38, maxWidthPx: 880, fontWeight: 500, maxLines: 4 },
+          { fontSize: 24, lineStep: 35, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
+          { fontSize: 22, lineStep: 31, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
+        ],
+        460
+      );
       body = `
         <rect x="68" y="160" width="944" height="470" rx="30" fill="#071322" fill-opacity="0.94" stroke="#0EA5E9" stroke-opacity="0.5" stroke-width="1.8"/>
         <text x="540" y="216" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#7DD3FC" text-anchor="middle" letter-spacing="2">
@@ -1652,43 +1656,53 @@ export async function renderConceptSlide(
         item.keyNote,
         height >= 460
           ? [
-              { fontSize: 23.5, lineStep: 35, maxChars: 58, maxLines: 6 },
-              { fontSize: 21.5, lineStep: 31, maxChars: 64, maxLines: 8 },
+              { fontSize: 30, lineStep: 43, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
+              { fontSize: 27.5, lineStep: 39, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
+              { fontSize: 25.5, lineStep: 36, maxWidthPx: 880, fontWeight: 500, maxLines: 7 },
             ]
           : height >= 390
           ? [
-              { fontSize: 22.5, lineStep: 33, maxChars: 59, maxLines: 5 },
-              { fontSize: 20.5, lineStep: 29, maxChars: 65, maxLines: 7 },
+              { fontSize: 28, lineStep: 39.5, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
+              { fontSize: 25.5, lineStep: 36, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
+              { fontSize: 24, lineStep: 33.5, maxWidthPx: 880, fontWeight: 500, maxLines: 7 },
             ]
           : [
-              { fontSize: 21.5, lineStep: 30, maxChars: 60, maxLines: 4 },
-              { fontSize: 20, lineStep: 27, maxChars: 65, maxLines: 5 },
-              { fontSize: 18.5, lineStep: 24, maxChars: 71, maxLines: 7 },
+              { fontSize: 26.5, lineStep: 36.5, maxWidthPx: 880, fontWeight: 500, maxLines: 4 },
+              { fontSize: 24.5, lineStep: 33.5, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
+              { fontSize: 23, lineStep: 31, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
             ],
-        height >= 390 ? 480 : 440
+        height >= 390 ? 500 : 460
       );
+
+      const textZoneTop = y + 76;
+      const textZoneBottom = y + height - 56;
+      const blockHeight = (fit.lines.length - 1) * fit.lineStep + fit.fontSize;
+      const firstLineY =
+        textZoneTop +
+        fit.fontSize * 0.85 +
+        Math.max(0, Math.floor((textZoneBottom - textZoneTop - blockHeight) * 0.35));
 
       return `
         <rect x="68" y="${y}" width="944" height="${height}" rx="26" fill="#090E1A" fill-opacity="0.93" stroke="${c}" stroke-opacity="0.45" stroke-width="1.6"/>
-        <text x="100" y="${y + 50}" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
+        <text x="96" y="${y + 52}" font-family="${FONT_SANS}" font-size="28" font-weight="900" fill="#FFFFFF">
           ${escapeXml(item.dayLabel)}
         </text>
-        <rect x="682" y="${y + 20}" width="300" height="40" rx="20" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
-        <text x="832" y="${y + 47}" font-family="${FONT_SANS}" font-size="16" font-weight="800" fill="${c}" text-anchor="middle">
+        <rect x="676" y="${y + 20}" width="308" height="42" rx="21" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
+        <text x="830" y="${y + 48}" font-family="${FONT_SANS}" font-size="16.5" font-weight="800" fill="${c}" text-anchor="middle">
           ${badge}
         </text>
 
         ${fit.lines
           .map(
             (l, lIdx) =>
-              `<text x="100" y="${y + 96 + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="500" fill="#E2E8F0">${escapeXml(
+              `<text x="96" y="${firstLineY + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="500" fill="#F1F5F9">${escapeXml(
                 l
               )}</text>`
           )
           .join('')}
 
-        <line x1="100" y1="${y + height - 50}" x2="980" y2="${y + height - 50}" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
-        <text x="100" y="${y + height - 21}" font-family="${FONT_SANS}" font-size="${item.topTag.length > 84 ? '15.5' : '17.5'}" font-weight="700" fill="${c}">
+        <line x1="96" y1="${y + height - 50}" x2="984" y2="${y + height - 50}" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+        <text x="96" y="${y + height - 20}" font-family="${FONT_SANS}" font-size="${item.topTag.length > 84 ? '16' : '18'}" font-weight="700" fill="${c}">
           ${escapeXml(item.topTag)}
         </text>
       `;
