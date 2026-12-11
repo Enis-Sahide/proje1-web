@@ -7,6 +7,16 @@ export async function register() {
       console.warn('[instrumentation] Font config init warning:', err);
     }
 
+    // Otomatik sosyal medya yayınlayıcısını yalnızca canlı üretim ortamında çalıştır.
+    // Böylece yerel geliştirme sunucusu (next dev / localhost:3000) açıkken canlı veritabanına bağlanıp
+    // çift YouTube / Instagram yayını tetiklemez.
+    const isProd =
+      process.env.NODE_ENV === 'production' ||
+      process.env.ENABLE_LOCAL_SOCIAL_CRON === 'true';
+    if (!isProd) {
+      return;
+    }
+
     const g = globalThis as unknown as { __7layersSocialSchedulerStarted?: boolean };
     if (g.__7layersSocialSchedulerStarted) return;
     g.__7layersSocialSchedulerStarted = true;

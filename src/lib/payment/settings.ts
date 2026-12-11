@@ -65,6 +65,9 @@ export function normalizeProductType(raw: string | null | undefined): string {
   if (v === 'daily_guide_1m' || v === 'daily-guide') return 'daily-guide-1m';
   if (v === 'daily_guide_3m') return 'daily-guide-3m';
   if (v === 'daily_guide_12m') return 'daily-guide-12m';
+  if (v === 'membership_apprentice' || v === 'apprentice') return 'membership-apprentice';
+  if (v === 'membership_journeyman' || v === 'journeyman') return 'membership-journeyman';
+  if (v === 'membership_master' || v === 'master') return 'membership-master';
   return v;
 }
 
@@ -113,6 +116,39 @@ const DAILY_GUIDE_DEFAULT_PRODUCTS = [
     isActive: true,
     sort: 8,
   },
+  {
+    id: 'membership-apprentice',
+    name: 'Çırak Seviyesi Üyeliği — 30 Günlük Akademi Erişimi',
+    description:
+      '30 gün boyunca tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri, Çıraklık sınavları ve Ezoterik Meclis Çıraklık Locası erişimi.',
+    price: '396',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 94,
+  },
+  {
+    id: 'membership-journeyman',
+    name: 'Kalfa Seviyesi Üyeliği — 30 Günlük Akademi Erişimi',
+    description:
+      '30 gün boyunca tüm kadim derslerin 1. ve 2. Derece yazılı ve sesli içerikleri, Kalfalık sınavları, Tummo nefes pratiği ve Kalfalık Locası erişimi.',
+    price: '639',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 95,
+  },
+  {
+    id: 'membership-master',
+    name: 'Usta Seviyesi (VIP) Üyeliği — 30 Günlük Tam Erişim',
+    description:
+      '30 gün boyunca Günlük Meditasyon Rehberi, tüm kapsamlı analiz raporları, Kadim Uygulamalar, 1-2-3. Derece tüm dersler ve Ustalık Locası erişimi.',
+    price: '999',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 96,
+  },
 ];
 
 let dailyGuideProductsEnsured = false;
@@ -138,7 +174,7 @@ export async function ensureDailyGuideProductsSeeded(): Promise<void> {
  */
 export async function getReportProduct(type: string): Promise<ReportProductRow | null> {
   const id = normalizeProductType(type);
-  if (id.startsWith('daily-guide')) {
+  if (id.startsWith('daily-guide') || id.startsWith('membership-') || id === 'numerology') {
     await ensureDailyGuideProductsSeeded();
   }
   const [row] = await db.select().from(reportProducts).where(eq(reportProducts.id, id));

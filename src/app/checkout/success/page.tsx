@@ -3,6 +3,7 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { ArrowLeft, CheckCircle2, Download, Loader2, Mail, ShieldAlert } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 import { downloadKabbalahPDF } from '@/utils/kabbalahPdfGenerator';
 import { downloadChartPDF } from '@/utils/pdfGenerator';
 import { downloadHumanDesignPDF } from '@/utils/humanDesignPdfGenerator';
@@ -14,6 +15,7 @@ function CheckoutSuccessContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
+  const { refresh: refreshAuth } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -37,6 +39,9 @@ function CheckoutSuccessContent() {
         }
 
         setOrderData(data);
+        if (typeof data?.analysisType === 'string' && data.analysisType.startsWith('membership-')) {
+          await refreshAuth().catch(() => {});
+        }
       } catch (err: any) {
         setError(err.message || 'Bir hata oluştu.');
       } finally {
@@ -151,7 +156,10 @@ function CheckoutSuccessContent() {
 
   const isCareer = orderData?.analysisType === 'career' || orderData?.analysisType === 'kariyer';
   const isDailyGuide = typeof orderData?.analysisType === 'string' && orderData.analysisType.startsWith('daily-guide');
-  const reportPath = isDailyGuide
+  const isMembership = typeof orderData?.analysisType === 'string' && orderData.analysisType.startsWith('membership-');
+  const reportPath = isMembership
+    ? '/kadim-dersler'
+    : isDailyGuide
     ? '/analysis/daily-guide?auto=1'
     : isCareer
     ? '/analysis/career'
@@ -159,7 +167,13 @@ function CheckoutSuccessContent() {
     ? '/analysis/kabbalah'
     : '/analysis';
 
-  const reportName = isDailyGuide
+  const reportName = isMembership
+    ? orderData.analysisType === 'membership-master'
+      ? 'Usta Seviyesi (VIP) Üyeliği'
+      : orderData.analysisType === 'membership-journeyman'
+      ? 'Kalfa Seviyesi Üyeliği'
+      : 'Çırak Seviyesi Üyeliği'
+    : isDailyGuide
     ? orderData.analysisType === 'daily-guide-12m'
       ? 'Günlük Meditasyon Rehberi (Yıllık 365 Gün)'
       : orderData.analysisType === 'daily-guide-3m'
@@ -184,10 +198,16 @@ function CheckoutSuccessContent() {
       </div>
       
       <h1 className="text-2xl font-bold text-white mb-2">
-        {isDailyGuide ? 'Tebrikler! Erişiminiz Aktif Edildi' : 'Tebrikler! Raporunuz Hazır'}
+        {isMembership
+          ? 'Tebrikler! Tekamül Dereceniz Aktifleştirildi'
+          : isDailyGuide
+          ? 'Tebrikler! Erişiminiz Aktif Edildi'
+          : 'Tebrikler! Raporunuz Hazır'}
       </h1>
       <p className="text-mystic-text-muted text-sm mb-5 leading-relaxed">
-        {isDailyGuide
+        {isMembership
+          ? 'Ödemeniz başarıyla tamamlandı. Yeni tekamül derecenizin tüm kadim dersleri, sınavları, özel Meclis locaları ve ayrıcalıkları hem Web hem de 7Layers Mobil Uygulamasında anında aktifleştirildi.'
+          : isDailyGuide
           ? 'Ödemeniz başarıyla tamamlandı. Günlük Meditasyon Rehberi ve 4 Âlem Harita Takvimi hesabınıza anında tanımlandı; hem Web hem Mobil uygulamadan hemen kullanabilirsiniz.'
           : 'Ödemeniz başarıyla tamamlandı. Raporunuzu hemen indirebilirsiniz. Bu analiz modülü hesabınıza 24 saat boyunca sınırsız kullanım hakkıyla tanımlanmıştır; bu süre içinde olası bilgi giriş hatalarını düzeltebilir, kendiniz ve yakınlarınız için dilediğiniz kadar analiz yapıp PDF indirebilirsiniz.'}
       </p>
@@ -195,14 +215,16 @@ function CheckoutSuccessContent() {
       {/* Info Box */}
       <div className="w-full bg-white/5 border border-white/5 rounded-2xl p-4 text-left space-y-2.5 mb-6">
         <div className="flex justify-between items-center text-xs">
-          <span className="text-mystic-text-muted">{isDailyGuide ? 'Paket Türü:' : 'Rapor Türü:'}</span>
+          <span className="text-mystic-text-muted">{isMembership || isDailyGuide ? 'Paket Türü:' : 'Rapor Türü:'}</span>
           <span className="text-white font-semibold">{reportName}</span>
         </div>
         <div className="flex justify-between items-center text-xs">
           <span className="text-mystic-text-muted">Erişim Durumu:</span>
           <span className="text-green-400 font-semibold flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400"></span>{' '}
-            {isDailyGuide
+            {isMembership
+              ? '30 Gün Tam Akademi Erişimi Aktif'
+              : isDailyGuide
               ? orderData.analysisType === 'daily-guide-12m'
                 ? '365 Gün Tam Erişim Aktif'
                 : orderData.analysisType === 'daily-guide-3m'
@@ -213,7 +235,14 @@ function CheckoutSuccessContent() {
         </div>
       </div>
 
-      {isDailyGuide ? (
+      {isMembership ? (
+        <button 
+          onClick={() => router.push('/kadim-dersler')}
+          className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3 cursor-pointer"
+        >
+          📚 Kadim Derslere Hemen Başla →
+        </button>
+      ) : isDailyGuide ? (
         <button 
           onClick={() => router.push('/analysis/daily-guide?auto=1')}
           className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3 cursor-pointer"

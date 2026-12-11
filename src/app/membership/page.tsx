@@ -15,7 +15,8 @@ import {
   Save, 
   ShieldCheck,
   AlertCircle,
-  Loader2
+  Loader2,
+  Lock
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -120,9 +121,14 @@ export default function MembershipPage() {
   const userLevel = ROLE_LEVELS[role] ?? 0;
 
   // Determine exam completion status
-  const hasPassedEntry = ENTRY_EXAMS.every(id => passedExams.includes(id));
-  const hasPassedLevel1 = LEVEL_1_EXAMS.every(id => passedExams.includes(id));
-  const hasPassedLevel2 = LEVEL_2_EXAMS.every(id => passedExams.includes(id));
+  const passedSet = new Set(passedExams || []);
+  const passedEntryCount = ENTRY_EXAMS.filter(id => passedSet.has(id)).length;
+  const passedL1Count = LEVEL_1_EXAMS.filter(id => passedSet.has(id)).length;
+  const passedL2Count = LEVEL_2_EXAMS.filter(id => passedSet.has(id)).length;
+
+  const hasPassedEntry = passedEntryCount === ENTRY_EXAMS.length;
+  const hasPassedLevel1 = passedL1Count === LEVEL_1_EXAMS.length;
+  const hasPassedLevel2 = passedL2Count === LEVEL_2_EXAMS.length;
 
   // Load from localStorage or default (with version control to override stale cache)
   const [tiers, setTiers] = useState<Tier[]>(() => {
@@ -183,83 +189,48 @@ export default function MembershipPage() {
     });
   };
 
-  // Filter visible tiers based on current role and passing status
-  const getVisibleTiers = () => {
-    if (isAdmin) return tiers;
-
-    const visible: Tier[] = [];
-
-    if (userLevel === 0) {
-      // Free: show Çırak card if entry exams are passed
-      if (hasPassedEntry) {
-        const apprenticeTier = tiers.find(t => t.id === 'apprentice');
-        if (apprenticeTier) visible.push(apprenticeTier);
-      }
-    } else if (userLevel === 1) {
-      // Apprentice: show Çırak card (as Current)
-      const apprenticeTier = tiers.find(t => t.id === 'apprentice');
-      if (apprenticeTier) visible.push(apprenticeTier);
-
-      // Show Kalfa card (with Upgrade action) only if all Level 1 exams are passed
-      if (hasPassedLevel1) {
-        const journeymanTier = tiers.find(t => t.id === 'journeyman');
-        if (journeymanTier) visible.push(journeymanTier);
-      }
-    } else if (userLevel === 2) {
-      // Journeyman: show Kalfa card (as Current)
-      const journeymanTier = tiers.find(t => t.id === 'journeyman');
-      if (journeymanTier) visible.push(journeymanTier);
-
-      // Show Usta card (with Upgrade action) only if all Level 2 exams are passed
-      if (hasPassedLevel2) {
-        const masterTier = tiers.find(t => t.id === 'master');
-        if (masterTier) visible.push(masterTier);
-      }
-    } else if (userLevel === 3) {
-      // Master: show Usta card (as Current)
-      const masterTier = tiers.find(t => t.id === 'master');
-      if (masterTier) visible.push(masterTier);
+  const getTierExamStatus = (tierId: string) => {
+    if (tierId === 'apprentice') {
+      return {
+        eligible: isAdmin || userLevel >= 1 || hasPassedEntry,
+        done: passedEntryCount,
+        total: ENTRY_EXAMS.length,
+        label: 'Başlangıç Sınavları (%80+)',
+        lockReason:
+          'Çırak Seviyesi kilidini açmak için 2 başlangıç sınavını (Aura & Çakra + Hastalıkların Duygusal Nedenleri) en az %80 başarıyla tamamlamalısınız.',
+      };
     }
-
-    return visible;
+    if (tierId === 'journeyman') {
+      const stepOk = userLevel >= 1;
+      return {
+        eligible: isAdmin || userLevel >= 2 || (stepOk && hasPassedEntry && hasPassedLevel1),
+        done: passedL1Count,
+        total: LEVEL_1_EXAMS.length,
+        label: '1. Derece Çıraklık Sınavları (%80+)',
+        lockReason: !stepOk
+          ? 'Kalfa Seviyesine yükselmek için önce Çırak Seviyesi aşamasında olmalı ve tüm 1. Derece sınavlarını tamamlamalısınız.'
+          : `Kalfa Seviyesi kilidini açmak için 7 adet 1. Derece Çıraklık sınavını en az %80 başarıyla tamamlamalısınız (${passedL1Count}/${LEVEL_1_EXAMS.length} tamamlandı).`,
+      };
+    }
+    const stepOk = userLevel >= 2;
+    return {
+      eligible:
+        isAdmin ||
+        userLevel >= 3 ||
+        (stepOk && hasPassedEntry && hasPassedLevel1 && hasPassedLevel2),
+      done: passedL2Count,
+      total: LEVEL_2_EXAMS.length,
+      label: '2. Derece Kalfalık Sınavları (%80+)',
+      lockReason: !stepOk
+        ? 'Usta Seviyesine yükselmek için önce Kalfa Seviyesi aşamasında olmalı ve tüm 2. Derece sınavlarını tamamlamalısınız.'
+        : `Usta Seviyesi kilidini açmak için 7 adet 2. Derece Kalfalık sınavını en az %80 başarıyla tamamlamalısınız (${passedL2Count}/${LEVEL_2_EXAMS.length} tamamlandı).`,
+    };
   };
-
-  const visibleTiers = getVisibleTiers();
-
-  // Lock the page for everyone except admin
-  React.useEffect(() => {
-    if (!isLoading && role !== 'admin') {
-      router.push('/');
-    }
-  }, [role, isLoading, router]);
 
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-white bg-mystic-dark">
         <Loader2 className="animate-spin text-mystic-primary" size={36} />
-      </div>
-    );
-  }
-
-  if (role !== 'admin') {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-white bg-mystic-dark p-6 text-center">
-        {/* Background radial gradient */}
-        <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#0f0724] via-black to-black -z-50" />
-        
-        <div className="max-w-md bg-black/60 backdrop-blur-md border border-red-500/20 rounded-3xl p-8 shadow-2xl">
-          <AlertCircle className="text-red-500 mx-auto mb-4" size={48} />
-          <h1 className="text-2xl font-bold mb-3 text-white">Erişim Engellendi</h1>
-          <p className="text-white/60 text-sm leading-relaxed mb-6">
-            Bu sayfa geçici olarak bakımdadır ve yalnızca yöneticilerin erişimine açıktır.
-          </p>
-          <button 
-            onClick={() => router.push('/')} 
-            className="w-full bg-gradient-to-r from-red-600 to-rose-600 hover:from-rose-600 hover:to-red-600 text-white font-bold py-3.5 rounded-xl transition-all flex justify-center items-center shadow-lg cursor-pointer text-xs uppercase tracking-wider"
-          >
-            Ana Sayfaya Dön
-          </button>
-        </div>
       </div>
     );
   }
@@ -271,7 +242,7 @@ export default function MembershipPage() {
       
       <div className="max-w-6xl mx-auto relative">
         {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-12 gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-6">
           <div>
             {isAdmin ? (
               <>
@@ -282,69 +253,42 @@ export default function MembershipPage() {
                   Seviyeler Yönetimi
                 </h1>
                 <p className="text-sm text-white/50 mt-2">
-                  Seviye kartlarını düzenleyin ve kaydedin. Değişiklikler tarayıcıda kalıcı olarak saklanır.
+                  Seviye kartlarını düzenleyin veya Treps 3D Secure üyelik akışını test edin.
                 </p>
               </>
             ) : (
               <>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-mystic-primary to-mystic-accent tracking-wider uppercase leading-none pb-2">
-                  Üyelik Seviyeleri
+                  Tekamül Dereceleri &amp; Seviyeler
                 </h1>
-                <p className="text-sm text-white/50 mt-2">
-                  Ruhsal yolculuğunuzda yükselmek ve ezoterik kapıları açmak için size en uygun seviyeyi seçin.
+                <p className="text-sm text-white/60 mt-2 max-w-3xl leading-relaxed">
+                  7Layers akademisinde üst dereceler doğrudan satın alınamaz; bir üst derecenin abonelik kilidini açabilmek için mevcut aşamanızın tüm sınavlarından <strong className="text-[#D4AF37]">en az %80</strong> başarı puanı almalısınız. Aktifleştirdiğiniz derece hem Web hem de 7Layers Mobil Uygulamasında anında geçerli olur.
                 </p>
               </>
             )}
           </div>
         </div>
 
-        {/* Empty state for free users who haven't passed entry exams */}
-        {!isAdmin && userLevel === 0 && !hasPassedEntry && (
-          <div className="max-w-2xl mx-auto bg-black/40 backdrop-blur-md border border-[#D4AF37]/20 rounded-3xl p-8 text-center shadow-lg">
-            <div className="w-16 h-16 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 flex items-center justify-center mx-auto mb-6">
-              <AlertCircle className="text-[#D4AF37]" size={32} />
-            </div>
-            <h3 className="text-xl font-bold text-white mb-3">Seviyeler Henüz Açılmadı</h3>
-            <p className="text-white/60 text-sm leading-relaxed mb-8">
-              Üyelik seviyelerine (Çırak, Kalfa, Usta) katılabilmek için öncelikle Giriş Sınavlarını (Aura & Çakra Sınavı ve Hastalıkların Duygusal Nedenleri Sınavı) başarıyla tamamlamanız gerekmektedir.
-            </p>
-            <Link 
-              href="/tests"
-              className="inline-flex bg-gradient-to-r from-[#D4AF37] to-amber-500 text-black font-bold px-8 py-3 rounded-full hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all uppercase tracking-wider text-xs"
-            >
-              Sınav Merkezine Git
-            </Link>
-          </div>
-        )}
-
         {/* Tiers Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 justify-center">
-          {visibleTiers.map((tier) => {
+          {tiers.map((tier) => {
             const tierLevel = tier.level;
-            let buttonText = "Yükselt";
-            let isCurrent = false;
-            let isUnlocked = false;
-
-            if (userLevel === tierLevel) {
-              buttonText = "MEVCUT SEVİYENİZ";
-              isCurrent = true;
-            } else if (userLevel > tierLevel) {
-              buttonText = "ERİŞİME AÇIK";
-              isUnlocked = true;
-            } else {
-              buttonText = `${tier.title.split(' ')[0].toUpperCase()} OL`;
-            }
+            const examStatus = getTierExamStatus(tier.id);
+            const isCurrent = !isAdmin && userLevel === tierLevel;
+            const isUnlockedLower = !isAdmin && userLevel > tierLevel;
+            const progressPct =
+              examStatus.total > 0 ? Math.min(100, Math.round((examStatus.done / examStatus.total) * 100)) : 0;
 
             return (
               <div 
                 key={tier.id}
-                className={`relative overflow-hidden rounded-3xl p-[1px] group transition-all duration-300 ${!isAdmin ? 'hover:-translate-y-2' : ''}`}
+                className={`relative overflow-hidden rounded-3xl p-[1px] group transition-all duration-300 ${!isAdmin ? 'hover:-translate-y-1' : ''}`}
                 style={{
-                  background: `linear-gradient(135deg, ${getTierHexColor(tier.textColor)}30, rgba(255,255,255,0.05))`
+                  background: `linear-gradient(135deg, ${getTierHexColor(tier.textColor)}40, rgba(255,255,255,0.06))`
                 }}
               >
                 {/* Card Body */}
-                <div className="relative h-full bg-black/80 backdrop-blur-xl rounded-3xl p-8 flex flex-col justify-between min-h-[500px]">
+                <div className="relative h-full bg-black/80 backdrop-blur-xl rounded-3xl p-8 flex flex-col justify-between min-h-[560px]">
                   <div 
                     className="absolute inset-0 opacity-10 pointer-events-none blur-3xl rounded-3xl"
                     style={{ backgroundColor: tier.glowColor }}
@@ -354,7 +298,7 @@ export default function MembershipPage() {
                   {isAdmin && (
                     <button 
                       onClick={() => handleEditClick(tier)}
-                      className="absolute top-6 right-6 p-2 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-[#D4AF37] hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/5 transition-all cursor-pointer z-10 animate-pulse"
+                      className="absolute top-6 right-6 p-2 rounded-full bg-white/5 border border-white/10 text-white/60 hover:text-[#D4AF37] hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/5 transition-all cursor-pointer z-10"
                       title="Düzenle"
                     >
                       <Edit3 size={16} />
@@ -375,7 +319,7 @@ export default function MembershipPage() {
                   </div>
 
                   <div>
-                    <div className="border-t border-white/5 pt-6 space-y-3">
+                    <div className="border-t border-white/5 pt-5 space-y-3 mb-6">
                       {tier.benefits.map((benefit, idx) => (
                         <div key={idx} className="flex items-start gap-3 text-xs text-white/80">
                           <Check size={14} className={`mt-0.5 shrink-0 ${tier.textColor}`} />
@@ -384,19 +328,55 @@ export default function MembershipPage() {
                       ))}
                     </div>
 
-                    {!isAdmin && (
-                      <button 
-                        disabled={isCurrent || isUnlocked}
+                    {/* Sınav İlerleme Çubuğu */}
+                    <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5 mb-4">
+                      <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
+                        <span className="text-white/75">{examStatus.label}</span>
+                        <span className={examStatus.done === examStatus.total ? 'text-emerald-400' : 'text-[#FDE68A]'}>
+                          {examStatus.done}/{examStatus.total}
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{
+                            width: `${progressPct}%`,
+                            backgroundColor:
+                              examStatus.done === examStatus.total
+                                ? '#10B981'
+                                : getTierHexColor(tier.textColor),
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {isCurrent ? (
+                      <div className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-center bg-white/10 text-white/70 border border-white/15">
+                        ✓ Mevcut Aktif Dereceniz
+                      </div>
+                    ) : isUnlockedLower ? (
+                      <div className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider text-center bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                        ✓ Üst Dereceniz Kapsamında Açık
+                      </div>
+                    ) : !examStatus.eligible ? (
+                      <div className="space-y-2.5">
+                        <p className="text-[11px] text-amber-200/85 leading-relaxed bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2 flex items-start gap-2">
+                          <Lock size={13} className="mt-0.5 shrink-0 text-amber-400" />
+                          <span>{examStatus.lockReason}</span>
+                        </p>
+                        <Link
+                          href="/tests"
+                          className="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all bg-[#D4AF37] hover:bg-[#e3be42] text-black flex items-center justify-center"
+                        >
+                          Sınav Merkezine Git →
+                        </Link>
+                      </div>
+                    ) : (
+                      <button
                         onClick={() => router.push(`/membership/payment?tier=${tier.id}`)}
-                        className={`w-full mt-8 py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-300 border ${
-                          isCurrent 
-                            ? 'bg-white/10 text-white/40 border-white/5 cursor-default'
-                            : isUnlocked
-                              ? 'bg-green-500/10 text-green-400 border-green-500/20 cursor-default'
-                              : 'bg-blue-600 hover:bg-blue-500 text-white border-blue-600 hover:shadow-xl hover:scale-[1.02] cursor-pointer'
-                        }`}
+                        className="w-full py-3.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-all duration-300 bg-gradient-to-r from-[#D4AF37] to-amber-500 hover:from-amber-400 hover:to-[#D4AF37] text-black shadow-lg hover:scale-[1.01] cursor-pointer"
                       >
-                        {buttonText}
+                        {`${tier.title.split(' ')[0].toLocaleUpperCase('tr-TR')} DERECEYİ AKTİFLEŞTİR →`}
                       </button>
                     )}
                   </div>

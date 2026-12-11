@@ -10,6 +10,7 @@ import {
   maskInstagramSettings,
   verifyInstagramConnection,
   refreshInstagramLongLivedToken,
+  deleteInstagramPostLog,
   IG_MASKED,
 } from '@/lib/social/instagramPublisher';
 import { DEFAULT_INSTAGRAM_HASHTAGS } from '@/features/astrology/server/instagramSkyCardService';
@@ -151,5 +152,22 @@ export async function POST(request: NextRequest) {
   } catch (err: any) {
     console.error('[admin/instagram-settings] POST error:', err);
     return errorJson(err?.message || 'Instagram ayarları kaydedilemedi.', 500);
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    if (!(await requireAdmin(request))) return errorJson('Yetkisiz', 403);
+    const logId = new URL(request.url).searchParams.get('logId')?.trim();
+    if (!logId) return errorJson('logId parametresi zorunludur.', 400);
+
+    const removed = await deleteInstagramPostLog(logId);
+    if (!removed) return errorJson('Silinecek kayıt bulunamadı.', 404);
+
+    const logs = await getRecentInstagramLogs(25);
+    return json({ success: true, logs });
+  } catch (err: any) {
+    console.error('[admin/instagram-settings] DELETE error:', err);
+    return errorJson(err?.message || 'Kayıt silinemedi.', 500);
   }
 }

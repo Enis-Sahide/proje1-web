@@ -181,7 +181,7 @@ export default function Navigation() {
     { name: 'Meclis', href: '/meclis' },
     { name: 'Blog', href: '/blog' },
     { name: 'Dersler', href: '/kadim-dersler', requiresAuth: true },
-    { name: 'Seviyeler', href: '/membership', requiresAuth: true, isLockedForNonAdmin: true },
+    { name: 'Seviyeler', href: '/membership', requiresAuth: true },
     { name: 'İletişim', href: '/iletisim' },
   ];
 

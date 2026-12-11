@@ -2,7 +2,7 @@ import 'server-only';
 import { randomBytes } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { guestOrders, posTransactions } from '@/db/schema';
+import { guestOrders, posTransactions, users } from '@/db/schema';
 import { getTrepsClient, getReportProduct, normalizeProductType } from './settings';
 import { getTrepsErrorMessage } from './treps/error-codes';
 import type { TrepsHPPStatusResponse } from './treps/client';
@@ -290,7 +290,31 @@ async function onPaymentCompleted(
           .update(guestOrders)
           .set({ paymentStatus: 'success', downloadToken })
           .where(eq(guestOrders.id, guestOrderId));
+      }
 
+      // Web Treps üzerinden alınan seviye üyeliği (Çırak / Kalfa / Usta) ise rolü anında yükselt
+      if (
+        order.analysisType === 'membership-apprentice' ||
+        order.analysisType === 'membership-journeyman' ||
+        order.analysisType === 'membership-master'
+      ) {
+        try {
+          const meta = (order.birthData || {}) as { userId?: string };
+          let targetUserId = typeof meta.userId === 'string' ? meta.userId : null;
+          if (!targetUserId && order.email) {
+            const [uRow] = await db
+              .select({ id: users.id })
+              .from(users)
+              .where(eq(users.email, order.email.toLowerCase()));
+            targetUserId = uRow?.id ?? null;
+          }
+          if (targetUserId) {
+            const { recalculateUserRoleFromSubscriptions } = await import('./googlePlay');
+            await recalculateUserRoleFromSubscriptions(targetUserId);
+          }
+        } catch (roleErr) {
+          console.error('[payment] membership role upgrade error:', roleErr);
+        }
       }
     }
   }

@@ -1,18 +1,30 @@
 import { db } from '@/db/client';
 import { profiles } from '@/db/schema';
-import { json, errorJson } from '@/lib/http/cors';
-import { getAuthPayload } from '@/lib/auth/session';
+import { json, errorJson, preflight } from '@/lib/http/cors';
+import { requireAdmin } from '@/lib/auth/requireAdmin';
 import { eq } from 'drizzle-orm';
 
-export async function POST(request: Request) {
-  const payload = await getAuthPayload(request);
-  if (!payload) return errorJson('Yetkisiz', 401);
-  
-  const { targetRole } = await request.json().catch(() => ({}));
-  if (!targetRole) return errorJson('Hedef rol belirtilmedi', 400);
+const ALLOWED_ROLES = new Set(['free', 'apprentice', 'journeyman', 'master', 'admin']);
 
-  // Update the user's role in profiles table
-  await db.update(profiles).set({ role: targetRole }).where(eq(profiles.userId, payload.sub));
-  
-  return json({ success: true, role: targetRole });
+export const OPTIONS = preflight;
+
+export async function POST(request: Request) {
+  const admin = await requireAdmin(request);
+  if (!admin) {
+    return errorJson('Bu uç nokta yalnızca yönetici yetkisiyle kullanılabilir.', 403);
+  }
+
+  const { targetRole, userId } = await request.json().catch(() => ({}));
+  if (!targetRole || !ALLOWED_ROLES.has(String(targetRole))) {
+    return errorJson('Geçersiz hedef rol.', 400);
+  }
+
+  const targetUserId = typeof userId === 'string' && userId.trim() ? userId.trim() : admin.id;
+
+  await db
+    .update(profiles)
+    .set({ role: String(targetRole) })
+    .where(eq(profiles.userId, targetUserId));
+
+  return json({ success: true, role: String(targetRole) });
 }

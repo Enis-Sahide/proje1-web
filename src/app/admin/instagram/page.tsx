@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Share2,
   Smartphone,
+  Trash2,
 } from 'lucide-react';
 
 type ConceptId =
@@ -237,6 +238,7 @@ export default function AdminInstagramStudioPage() {
   const [savingSettings, setSavingSettings] = useState<boolean>(false);
   const [testingConn, setTestingConn] = useState<boolean>(false);
   const [refreshingToken, setRefreshingToken] = useState<boolean>(false);
+  const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
   const [showSetupGuide, setShowSetupGuide] = useState<boolean>(false);
 
   const [feedback, setFeedback] = useState<{
@@ -1296,17 +1298,57 @@ export default function AdminInstagramStudioPage() {
                   )}
                 </div>
 
-                {log.permalink && (
-                  <a
-                    href={log.permalink}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-[#D4AF37] hover:underline flex items-center gap-1 shrink-0"
+                <div className="flex items-center gap-3 shrink-0">
+                  {log.permalink && (
+                    <a
+                      href={log.permalink}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-bold text-[#D4AF37] hover:underline flex items-center gap-1"
+                    >
+                      <span>Instagram&apos;da Gör</span>
+                      <ExternalLink size={13} />
+                    </a>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={deletingLogId === log.id}
+                    onClick={async () => {
+                      if (!window.confirm('Bu paylaşım kaydını geçmişten silmek istediğinize emin misiniz?')) {
+                        return;
+                      }
+                      setDeletingLogId(log.id);
+                      try {
+                        const res = await apiFetch<{ success: boolean; logs?: IgPostLog[] }>(
+                          `/api/admin/instagram-settings?logId=${encodeURIComponent(log.id)}`,
+                          { method: 'DELETE' }
+                        );
+                        if (Array.isArray(res?.logs)) {
+                          setLogs(res.logs);
+                        } else {
+                          setLogs((prev) => prev.filter((item) => item.id !== log.id));
+                        }
+                      } catch (err: any) {
+                        setFeedback({
+                          type: 'error',
+                          text: err?.message || 'Kayıt silinemedi.',
+                        });
+                      } finally {
+                        setDeletingLogId(null);
+                      }
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-[11px] font-bold text-rose-300 flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                    title="Kaydı Sil (Otomatik yayın sayacını sıfırlar)"
                   >
-                    <span>Instagram&apos;da Gör</span>
-                    <ExternalLink size={13} />
-                  </a>
-                )}
+                    {deletingLogId === log.id ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={12} />
+                    )}
+                    <span>Kaydı Sil</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>

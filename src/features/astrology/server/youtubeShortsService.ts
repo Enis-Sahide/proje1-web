@@ -78,7 +78,27 @@ function sanitizeYoutubeText(raw: string, maxUtf8Bytes = 4800): string {
 }
 
 function cleanSpeechLine(raw: string): string {
-  return String(raw || '')
+  const monthExpansions: Array<[RegExp, string]> = [
+    [/\b(\d{1,2})\s+OCA\b/gi, '$1 Ocak'],
+    [/\b(\d{1,2})\s+ŞUB\b/gi, '$1 Şubat'],
+    [/\b(\d{1,2})\s+MAR\b/gi, '$1 Mart'],
+    [/\b(\d{1,2})\s+N[İI]S\b/gi, '$1 Nisan'],
+    [/\b(\d{1,2})\s+MAY\b/gi, '$1 Mayıs'],
+    [/\b(\d{1,2})\s+HAZ\b/gi, '$1 Haziran'],
+    [/\b(\d{1,2})\s+TEM\b/gi, '$1 Temmuz'],
+    [/\b(\d{1,2})\s+A[ĞG]U\b/gi, '$1 Ağustos'],
+    [/\b(\d{1,2})\s+EYL\b/gi, '$1 Eylül'],
+    [/\b(\d{1,2})\s+EK[İI]\b/gi, '$1 Ekim'],
+    [/\b(\d{1,2})\s+KAS\b/gi, '$1 Kasım'],
+    [/\b(\d{1,2})\s+ARA\b/gi, '$1 Aralık'],
+  ];
+
+  let text = String(raw || '');
+  for (const [pattern, replacement] of monthExpansions) {
+    text = text.replace(pattern, replacement);
+  }
+
+  return text
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/7layers\.tr/gi, '7 layers nokta tr')
     .replace(/7Layers/gi, 'Yedi Katman 7 Layers')

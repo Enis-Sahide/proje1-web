@@ -175,19 +175,19 @@ const HOUSE_SHORT_AREAS: Record<number, string> = {
   12: 'Bilinçaltı arınma, ruhsal şifa ve kapanışlar',
 };
 
-const TR_SHORT_MONTHS = [
-  'Oca',
-  'Şub',
-  'Mar',
-  'Nis',
-  'May',
-  'Haz',
-  'Tem',
-  'Ağu',
-  'Eyl',
-  'Eki',
-  'Kas',
-  'Ara',
+const TR_FULL_MONTHS = [
+  'Ocak',
+  'Şubat',
+  'Mart',
+  'Nisan',
+  'Mayıs',
+  'Haziran',
+  'Temmuz',
+  'Ağustos',
+  'Eylül',
+  'Ekim',
+  'Kasım',
+  'Aralık',
 ];
 
 const TR_WEEKDAYS_FULL = [
@@ -244,13 +244,13 @@ function addDaysIso(baseDateStr: string, delta: number): string {
 function formatDayShortLabel(dateStr: string): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-  return `${d} ${TR_SHORT_MONTHS[dt.getUTCMonth()]} ${TR_WEEKDAYS_FULL[dt.getUTCDay()]}`;
+  return `${d} ${TR_FULL_MONTHS[dt.getUTCMonth()]} ${TR_WEEKDAYS_FULL[dt.getUTCDay()]}`;
 }
 
 function formatRangeHeader(startDateStr: string, endDateStr: string): string {
-  const [y1, m1, d1] = startDateStr.split('-').map(Number);
+  const [, m1, d1] = startDateStr.split('-').map(Number);
   const [y2, m2, d2] = endDateStr.split('-').map(Number);
-  return `${d1} ${TR_SHORT_MONTHS[m1 - 1].toLocaleUpperCase('tr-TR')} – ${d2} ${TR_SHORT_MONTHS[
+  return `${d1} ${TR_FULL_MONTHS[m1 - 1].toLocaleUpperCase('tr-TR')} – ${d2} ${TR_FULL_MONTHS[
     m2 - 1
   ].toLocaleUpperCase('tr-TR')} ${y2}`;
 }

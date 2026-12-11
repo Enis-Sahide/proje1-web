@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import { desc, eq, and, sql } from 'drizzle-orm';
-import { db } from '@/db/client';
+import { db, tryWithPgAdvisoryLock } from '@/db/client';
 import { instagramSettings, instagramPostLogs } from '@/db/schema';
 import {
   computeDailySkyOverviewForDate,
@@ -918,6 +918,26 @@ function isWithinScheduleWindow(
   return nowTotal >= targetTotal && nowTotal <= targetTotal + graceMinutes;
 }
 
+export async function deleteInstagramPostLog(logId: string): Promise<boolean> {
+  await ensureInstagramTables();
+  const deleted = await db
+    .delete(instagramPostLogs)
+    .where(eq(instagramPostLogs.id, logId))
+    .returning({
+      id: instagramPostLogs.id,
+      dateStr: instagramPostLogs.dateStr,
+      conceptType: instagramPostLogs.conceptType,
+    });
+
+  if (deleted.length > 0) {
+    for (const row of deleted) {
+      publishedIgCronKeys.delete(`${row.dateStr}:${row.conceptType}`);
+    }
+    return true;
+  }
+  return false;
+}
+
 export async function checkAndRunDailyInstagramAutoPost(options?: {
   forceNow?: boolean;
 }): Promise<{
@@ -929,92 +949,102 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
     return { executed: false, skippedReason: 'already_running' };
   }
 
-  try {
-    await ensureInstagramTables();
-    const settings = await getInstagramSettings();
-    if (!settings) {
-      return { executed: false, skippedReason: 'no_settings' };
-    }
-    if (!settings.igUserId || !settings.accessToken) {
-      return { executed: false, skippedReason: 'missing_credentials' };
-    }
-
-    const nowIst = getIstanbulNowStrings();
-    const weekday = moment.tz(nowIst.dateStr, 'YYYY-MM-DD', 'Europe/Istanbul').day(); // 0=Pazar, 2=Salı, 3=Çarşamba, 5=Cuma
-
-    const dueConcepts: Array<{ concept: InstagramConceptType; targetTime: string }> = [];
-
-    // 1) SABAH GÜNLÜK GÖKYÜZÜ KUŞAĞI (örn. 07:07)
-    if (options?.forceNow || settings.isEnabled) {
-      const morningTime = (settings.scheduleTime || '07:07').trim();
-      const morningAlready =
-        !options?.forceNow &&
-        (settings.lastAutoPostDate === nowIst.dateStr ||
-          (await hasConceptAlreadyRunToday(nowIst.dateStr, 'DAILY_SKY')));
-
-      if (
-        !morningAlready &&
-        (options?.forceNow || isWithinScheduleWindow(nowIst.timeStr, morningTime, 180))
-      ) {
-        dueConcepts.push({ concept: 'DAILY_SKY', targetTime: morningTime });
+  const lockWrap = await tryWithPgAdvisoryLock(7071907, async () => {
+    try {
+      await ensureInstagramTables();
+      const settings = await getInstagramSettings();
+      if (!settings) {
+        return { executed: false, skippedReason: 'no_settings' };
       }
-    }
+      if (!settings.igUserId || !settings.accessToken) {
+        return { executed: false, skippedReason: 'missing_credentials' };
+      }
 
-    // 2) AKŞAM HAFTALIK KONSEPT & YENİAY/DOLUNAY 1 GÜN ÖNCESİ KUŞAĞI (örn. 19:07 / 21:07)
-    if (settings.isConceptsEnabled) {
-      const eveningTime = (settings.conceptScheduleTime || '19:07').trim();
-      const conflictTime = (settings.lunationConflictTime || '21:07').trim();
+      const nowIst = getIstanbulNowStrings();
+      const weekday = moment.tz(nowIst.dateStr, 'YYYY-MM-DD', 'Europe/Istanbul').day(); // 0=Pazar, 2=Salı, 3=Çarşamba, 5=Cuma
 
-      let todayWeeklyConcept: InstagramConceptType | null = null;
-      if (weekday === 2 && settings.enableWeeklyRune) todayWeeklyConcept = 'WEEKLY_RUNE';
-      else if (weekday === 3 && settings.enableWeeklyTarot) todayWeeklyConcept = 'WEEKLY_TAROT';
-      else if (weekday === 5 && settings.enableWeeklyHd) todayWeeklyConcept = 'WEEKLY_HD';
-      else if (weekday === 0 && settings.enableWeeklyCalendar) todayWeeklyConcept = 'WEEKLY_CALENDAR';
+      const dueConcepts: Array<{ concept: InstagramConceptType; targetTime: string }> = [];
 
-      if (todayWeeklyConcept && isWithinScheduleWindow(nowIst.timeStr, eveningTime, 180)) {
-        const done = await hasConceptAlreadyRunToday(nowIst.dateStr, todayWeeklyConcept);
-        if (!done) {
-          dueConcepts.push({ concept: todayWeeklyConcept, targetTime: eveningTime });
+      // 1) SABAH GÜNLÜK GÖKYÜZÜ KUŞAĞI (örn. 07:07)
+      if (options?.forceNow || settings.isEnabled) {
+        const morningTime = (settings.scheduleTime || '07:07').trim();
+        const morningAlready =
+          !options?.forceNow &&
+          (settings.lastAutoPostDate === nowIst.dateStr ||
+            (await hasConceptAlreadyRunToday(nowIst.dateStr, 'DAILY_SKY')));
+
+        if (
+          !morningAlready &&
+          (options?.forceNow || isWithinScheduleWindow(nowIst.timeStr, morningTime, 180))
+        ) {
+          dueConcepts.push({ concept: 'DAILY_SKY', targetTime: morningTime });
         }
       }
 
-      // Yarın Yeniay / Dolunay / Tutulma varsa 1 gün önceki akşam otomatik paylaş!
-      if (settings.enableLunationSpecial) {
-        const tomorrowLunation = findLunationHappeningTomorrow(nowIst.dateStr);
-        if (tomorrowLunation) {
-          const lunationTime = todayWeeklyConcept ? conflictTime : eveningTime;
-          if (isWithinScheduleWindow(nowIst.timeStr, lunationTime, 180)) {
-            const done = await hasConceptAlreadyRunToday(nowIst.dateStr, 'LUNATION_SPECIAL');
-            if (!done) {
-              dueConcepts.push({ concept: 'LUNATION_SPECIAL', targetTime: lunationTime });
+      // 2) AKŞAM HAFTALIK KONSEPT & YENİAY/DOLUNAY 1 GÜN ÖNCESİ KUŞAĞI (örn. 19:07 / 21:07)
+      if (settings.isConceptsEnabled) {
+        const eveningTime = (settings.conceptScheduleTime || '19:07').trim();
+        const conflictTime = (settings.lunationConflictTime || '21:07').trim();
+
+        let todayWeeklyConcept: InstagramConceptType | null = null;
+        if (weekday === 2 && settings.enableWeeklyRune) todayWeeklyConcept = 'WEEKLY_RUNE';
+        else if (weekday === 3 && settings.enableWeeklyTarot) todayWeeklyConcept = 'WEEKLY_TAROT';
+        else if (weekday === 5 && settings.enableWeeklyHd) todayWeeklyConcept = 'WEEKLY_HD';
+        else if (weekday === 0 && settings.enableWeeklyCalendar) todayWeeklyConcept = 'WEEKLY_CALENDAR';
+
+        if (todayWeeklyConcept && isWithinScheduleWindow(nowIst.timeStr, eveningTime, 180)) {
+          const done = await hasConceptAlreadyRunToday(nowIst.dateStr, todayWeeklyConcept);
+          if (!done) {
+            dueConcepts.push({ concept: todayWeeklyConcept, targetTime: eveningTime });
+          }
+        }
+
+        // Yarın Yeniay / Dolunay / Tutulma varsa 1 gün önceki akşam otomatik paylaş!
+        if (settings.enableLunationSpecial) {
+          const tomorrowLunation = findLunationHappeningTomorrow(nowIst.dateStr);
+          if (tomorrowLunation) {
+            const lunationTime = todayWeeklyConcept ? conflictTime : eveningTime;
+            if (isWithinScheduleWindow(nowIst.timeStr, lunationTime, 180)) {
+              const done = await hasConceptAlreadyRunToday(nowIst.dateStr, 'LUNATION_SPECIAL');
+              if (!done) {
+                dueConcepts.push({ concept: 'LUNATION_SPECIAL', targetTime: lunationTime });
+              }
             }
           }
         }
       }
-    }
 
-    if (dueConcepts.length === 0) {
-      return { executed: false, skippedReason: 'nothing_due_now' };
-    }
-
-    isAutoPostRunning = true;
-    const results: Array<Awaited<ReturnType<typeof publishConceptCarouselToInstagram>>> = [];
-
-    for (const item of dueConcepts) {
-      const res = await publishConceptCarouselToInstagram({
-        concept: item.concept,
-        dateStr: nowIst.dateStr,
-        timeStr: item.targetTime,
-        triggerType: 'cron',
-      });
-      if (res.ok) {
-        publishedIgCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
+      if (dueConcepts.length === 0) {
+        return { executed: false, skippedReason: 'nothing_due_now' };
       }
-      results.push(res);
-    }
 
-    return { executed: true, results };
-  } finally {
-    isAutoPostRunning = false;
+      isAutoPostRunning = true;
+      const results: Array<Awaited<ReturnType<typeof publishConceptCarouselToInstagram>>> = [];
+
+      for (const item of dueConcepts) {
+        if (!options?.forceNow && (await hasConceptAlreadyRunToday(nowIst.dateStr, item.concept))) {
+          continue;
+        }
+        const res = await publishConceptCarouselToInstagram({
+          concept: item.concept,
+          dateStr: nowIst.dateStr,
+          timeStr: item.targetTime,
+          triggerType: 'cron',
+        });
+        if (res.ok) {
+          publishedIgCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
+        }
+        results.push(res);
+      }
+
+      return { executed: true, results };
+    } finally {
+      isAutoPostRunning = false;
+    }
+  });
+
+  if (!lockWrap.acquired || !lockWrap.result) {
+    return { executed: false, skippedReason: 'locked_by_other_instance' };
   }
+  return lockWrap.result;
 }

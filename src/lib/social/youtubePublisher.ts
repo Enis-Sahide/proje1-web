@@ -1,6 +1,6 @@
 import moment from 'moment-timezone';
 import { and, desc, eq, sql } from 'drizzle-orm';
-import { db } from '@/db/client';
+import { db, tryWithPgAdvisoryLock } from '@/db/client';
 import { youtubeSettings, youtubePostLogs } from '@/db/schema';
 import { getIstanbulNowStrings } from '@/features/astrology/server/instagramSkyCardService';
 import {
@@ -590,86 +590,97 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
     return { executed: false, skippedReason: 'already_running' };
   }
 
-  try {
-    await ensureYoutubeTables();
-    const settings = await getYoutubeSettings();
-    if (!settings || !settings.refreshToken) {
-      return { executed: false, skippedReason: 'not_connected' };
-    }
-
-    const nowIst = getIstanbulNowStrings();
-    const weekday = moment.tz(nowIst.dateStr, 'YYYY-MM-DD', 'Europe/Istanbul').day();
-
-    const due: Array<{ concept: InstagramConceptType; targetTime: string }> = [];
-
-    if (options?.forceNow || settings.isEnabled) {
-      const mTime = (settings.scheduleTime || '07:17').trim();
-      const already =
-        !options?.forceNow &&
-        (settings.lastAutoPostDate === nowIst.dateStr ||
-          (await hasYtConceptRunToday(nowIst.dateStr, 'DAILY_SKY')));
-      if (!already && (options?.forceNow || isWithinWindow(nowIst.timeStr, mTime, 180))) {
-        due.push({ concept: 'DAILY_SKY', targetTime: mTime });
+  const lockWrap = await tryWithPgAdvisoryLock(7071917, async () => {
+    try {
+      await ensureYoutubeTables();
+      const settings = await getYoutubeSettings();
+      if (!settings || !settings.refreshToken) {
+        return { executed: false, skippedReason: 'not_connected' };
       }
-    }
 
-    if (settings.isConceptsEnabled) {
-      const eTime = (settings.conceptScheduleTime || '19:17').trim();
-      const cTime = (settings.lunationConflictTime || '21:17').trim();
+      const nowIst = getIstanbulNowStrings();
+      const weekday = moment.tz(nowIst.dateStr, 'YYYY-MM-DD', 'Europe/Istanbul').day();
 
-      let weeklyConcept: InstagramConceptType | null = null;
-      if (weekday === 2 && settings.enableWeeklyRune) weeklyConcept = 'WEEKLY_RUNE';
-      else if (weekday === 3 && settings.enableWeeklyTarot) weeklyConcept = 'WEEKLY_TAROT';
-      else if (weekday === 5 && settings.enableWeeklyHd) weeklyConcept = 'WEEKLY_HD';
-      else if (weekday === 0 && settings.enableWeeklyCalendar) weeklyConcept = 'WEEKLY_CALENDAR';
+      const due: Array<{ concept: InstagramConceptType; targetTime: string }> = [];
 
-      if (weeklyConcept && isWithinWindow(nowIst.timeStr, eTime, 180)) {
-        if (!(await hasYtConceptRunToday(nowIst.dateStr, weeklyConcept))) {
-          due.push({ concept: weeklyConcept, targetTime: eTime });
+      if (options?.forceNow || settings.isEnabled) {
+        const mTime = (settings.scheduleTime || '07:17').trim();
+        const already =
+          !options?.forceNow &&
+          (settings.lastAutoPostDate === nowIst.dateStr ||
+            (await hasYtConceptRunToday(nowIst.dateStr, 'DAILY_SKY')));
+        if (!already && (options?.forceNow || isWithinWindow(nowIst.timeStr, mTime, 180))) {
+          due.push({ concept: 'DAILY_SKY', targetTime: mTime });
         }
       }
 
-      if (settings.enableLunationSpecial) {
-        const tomorrowLun = findLunationHappeningTomorrow(nowIst.dateStr);
-        if (tomorrowLun) {
-          const lunTime = weeklyConcept ? cTime : eTime;
-          if (isWithinWindow(nowIst.timeStr, lunTime, 180)) {
-            if (!(await hasYtConceptRunToday(nowIst.dateStr, 'LUNATION_SPECIAL'))) {
-              due.push({ concept: 'LUNATION_SPECIAL', targetTime: lunTime });
+      if (settings.isConceptsEnabled) {
+        const eTime = (settings.conceptScheduleTime || '19:17').trim();
+        const cTime = (settings.lunationConflictTime || '21:17').trim();
+
+        let weeklyConcept: InstagramConceptType | null = null;
+        if (weekday === 2 && settings.enableWeeklyRune) weeklyConcept = 'WEEKLY_RUNE';
+        else if (weekday === 3 && settings.enableWeeklyTarot) weeklyConcept = 'WEEKLY_TAROT';
+        else if (weekday === 5 && settings.enableWeeklyHd) weeklyConcept = 'WEEKLY_HD';
+        else if (weekday === 0 && settings.enableWeeklyCalendar) weeklyConcept = 'WEEKLY_CALENDAR';
+
+        if (weeklyConcept && isWithinWindow(nowIst.timeStr, eTime, 180)) {
+          if (!(await hasYtConceptRunToday(nowIst.dateStr, weeklyConcept))) {
+            due.push({ concept: weeklyConcept, targetTime: eTime });
+          }
+        }
+
+        if (settings.enableLunationSpecial) {
+          const tomorrowLun = findLunationHappeningTomorrow(nowIst.dateStr);
+          if (tomorrowLun) {
+            const lunTime = weeklyConcept ? cTime : eTime;
+            if (isWithinWindow(nowIst.timeStr, lunTime, 180)) {
+              if (!(await hasYtConceptRunToday(nowIst.dateStr, 'LUNATION_SPECIAL'))) {
+                due.push({ concept: 'LUNATION_SPECIAL', targetTime: lunTime });
+              }
             }
           }
         }
       }
-    }
 
-    if (due.length === 0) {
-      return { executed: false, skippedReason: 'nothing_due_now' };
-    }
-
-    isYoutubeAutoRunning = true;
-    const results = [];
-
-    for (const item of due) {
-      const r = await publishConceptShortToYoutube({
-        concept: item.concept,
-        dateStr: nowIst.dateStr,
-        timeStr: item.targetTime,
-        triggerType: 'cron',
-      });
-      if (r.ok) {
-        publishedYtCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
-        if (item.concept === 'DAILY_SKY') {
-          await db
-            .update(youtubeSettings)
-            .set({ lastAutoPostDate: nowIst.dateStr, updatedAt: new Date() })
-            .where(eq(youtubeSettings.provider, YT_PROVIDER));
-        }
+      if (due.length === 0) {
+        return { executed: false, skippedReason: 'nothing_due_now' };
       }
-      results.push(r);
-    }
 
-    return { executed: true, results };
-  } finally {
-    isYoutubeAutoRunning = false;
+      isYoutubeAutoRunning = true;
+      const results = [];
+
+      for (const item of due) {
+        // Çoklu süreç yarışına karşı yayın öncesi veritabanını son kez doğrula
+        if (!options?.forceNow && (await hasYtConceptRunToday(nowIst.dateStr, item.concept))) {
+          continue;
+        }
+        const r = await publishConceptShortToYoutube({
+          concept: item.concept,
+          dateStr: nowIst.dateStr,
+          timeStr: item.targetTime,
+          triggerType: 'cron',
+        });
+        if (r.ok) {
+          publishedYtCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
+          if (item.concept === 'DAILY_SKY') {
+            await db
+              .update(youtubeSettings)
+              .set({ lastAutoPostDate: nowIst.dateStr, updatedAt: new Date() })
+              .where(eq(youtubeSettings.provider, YT_PROVIDER));
+          }
+        }
+        results.push(r);
+      }
+
+      return { executed: true, results };
+    } finally {
+      isYoutubeAutoRunning = false;
+    }
+  });
+
+  if (!lockWrap.acquired || !lockWrap.result) {
+    return { executed: false, skippedReason: 'locked_by_other_instance' };
   }
+  return lockWrap.result;
 }

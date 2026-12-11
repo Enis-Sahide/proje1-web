@@ -478,7 +478,28 @@ export async function recalculateUserRoleFromSubscriptions(userId: string): Prom
       )
     );
 
-  if (subRows.length === 0) {
+  // Web Treps POS üzerinden satın alınmış 30 günlük seviye üyeliği siparişlerini de kontrol et
+  const webMembershipOrders = await db
+    .select({
+      analysisType: guestOrders.analysisType,
+      createdAt: guestOrders.createdAt,
+    })
+    .from(guestOrders)
+    .where(
+      and(
+        eq(guestOrders.email, u.email.toLowerCase()),
+        eq(guestOrders.paymentStatus, 'success')
+      )
+    );
+
+  const webTierOrders = webMembershipOrders.filter(
+    (o) =>
+      o.analysisType === 'membership-apprentice' ||
+      o.analysisType === 'membership-journeyman' ||
+      o.analysisType === 'membership-master'
+  );
+
+  if (subRows.length === 0 && webTierOrders.length === 0) {
     return currentRole;
   }
 
@@ -493,6 +514,22 @@ export async function recalculateUserRoleFromSubscriptions(userId: string): Prom
     const subRole = row.internalTarget.replace(/^role:/, '');
     if ((ROLE_LEVELS[subRole] ?? 0) > (ROLE_LEVELS[highestSubRole] ?? 0)) {
       highestSubRole = subRole;
+    }
+  }
+
+  const WEB_MEMBERSHIP_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 gün
+  for (const ord of webTierOrders) {
+    const createdMs = ord.createdAt ? new Date(ord.createdAt).getTime() : 0;
+    if (createdMs + WEB_MEMBERSHIP_DURATION_MS <= nowMs) continue;
+
+    const ordRole =
+      ord.analysisType === 'membership-master'
+        ? 'master'
+        : ord.analysisType === 'membership-journeyman'
+          ? 'journeyman'
+          : 'apprentice';
+    if ((ROLE_LEVELS[ordRole] ?? 0) > (ROLE_LEVELS[highestSubRole] ?? 0)) {
+      highestSubRole = ordRole;
     }
   }
 

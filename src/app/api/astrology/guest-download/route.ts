@@ -39,7 +39,20 @@ export async function GET(request: Request) {
     if (orderAgeMs > 24 * 60 * 60 * 1000) {
       return errorJson('İndirme bağlantısının 24 saatlik geçerlilik süresi dolmuştur', 410);
     }
-    
+
+    if (
+      order.analysisType.startsWith('membership-') ||
+      order.analysisType.startsWith('daily-guide')
+    ) {
+      return json({
+        success: true,
+        analysisType: order.analysisType,
+        email: order.email,
+        birthData: order.birthData,
+        result: null,
+      });
+    }
+
     const { localDate, localTime, cityData } = order.birthData as any;
     
     const momentObj = moment.tz(`${localDate} ${localTime}:00`, 'YYYY-MM-DD HH:mm:ss', cityData.tz);
