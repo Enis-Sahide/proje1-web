@@ -5,6 +5,8 @@ import { verifyAccessToken } from '@/lib/auth/jwt';
 import { getAccount } from '@/lib/auth/account';
 import {
   GOOGLE_PLAY_CATALOG,
+  checkSubscriptionExamEligibility,
+  getCatalogItemBySku,
   syncUserGooglePlaySubscriptions,
   verifyAndGrantGooglePlayPurchase,
 } from '@/lib/payment/googlePlay';
@@ -40,6 +42,28 @@ export async function GET(req: NextRequest) {
         catalog: GOOGLE_PLAY_CATALOG,
         activeSubscription: null,
       });
+    }
+
+    const checkSku = new URL(req.url).searchParams.get('checkSku')?.trim();
+    if (checkSku) {
+      const item = getCatalogItemBySku(checkSku);
+      if (!item) {
+        return errorJson(`Tanımsız ürün kodu: ${checkSku}`, 400);
+      }
+      if (item.kind === 'subs' && item.membershipRole) {
+        const eligibility = await checkSubscriptionExamEligibility(
+          payload.sub,
+          item.membershipRole
+        );
+        return json({
+          success: true,
+          eligible: eligibility.eligible,
+          reason: eligibility.reason || null,
+          completedCount: eligibility.completedCount,
+          requiredCount: eligibility.requiredCount,
+        });
+      }
+      return json({ success: true, eligible: true });
     }
 
     const subSync = await syncUserGooglePlaySubscriptions(payload.sub);

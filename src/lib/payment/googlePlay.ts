@@ -14,6 +14,7 @@ import {
   users,
 } from '@/db/schema';
 import { ADMIN_EMAIL, deriveRole, ROLE_LEVELS } from '@/lib/auth/roles';
+import { ENTRY_EXAMS, levelExamIds } from '@/lib/levels';
 import { ensureDailyGuideProductsSeeded } from './settings';
 
 export const DEFAULT_ANDROID_PACKAGE_NAME = 'com.enissahide.esk7layers';
@@ -510,6 +511,111 @@ export async function recalculateUserRoleFromSubscriptions(userId: string): Prom
   return targetRole;
 }
 
+export interface SubscriptionEligibilityResult {
+  eligible: boolean;
+  reason?: string;
+  completedCount?: number;
+  requiredCount?: number;
+}
+
+/**
+ * Çırak / Kalfa / Usta seviye aboneliklerini satın almadan önce kullanıcının
+ * gerekli derece sınavlarını (>= %80) ve alt basamağı tamamlayıp tamamlamadığını doğrular.
+ */
+export async function checkSubscriptionExamEligibility(
+  userId: string,
+  targetRole: 'apprentice' | 'journeyman' | 'master'
+): Promise<SubscriptionEligibilityResult> {
+  const [u] = await db.select().from(users).where(eq(users.id, userId));
+  if (!u) {
+    return { eligible: false, reason: 'Kullanıcı hesabı bulunamadı.' };
+  }
+
+  const [p] = await db.select().from(profiles).where(eq(profiles.userId, userId));
+  const currentRole =
+    p?.role === 'admin' || u.email.toLowerCase() === ADMIN_EMAIL ? 'admin' : p?.role || 'free';
+
+  if (currentRole === 'admin') {
+    return { eligible: true };
+  }
+
+  const currentLvl = ROLE_LEVELS[currentRole] ?? 0;
+  const targetLvl = ROLE_LEVELS[targetRole] ?? 0;
+
+  // Kullanıcı zaten bu seviyede veya üstündeyse (yenileme / geri yükleme) izin ver
+  if (currentLvl >= targetLvl) {
+    return { eligible: true };
+  }
+
+  const [pr] = await db.select().from(userProgress).where(eq(userProgress.userId, userId));
+  const passedSet = new Set(pr?.passedExams ?? []);
+
+  const passedEntryCount = ENTRY_EXAMS.filter((id) => passedSet.has(id)).length;
+  const hasPassedEntry = passedEntryCount === ENTRY_EXAMS.length;
+
+  if (targetRole === 'apprentice') {
+    if (!hasPassedEntry) {
+      return {
+        eligible: false,
+        completedCount: passedEntryCount,
+        requiredCount: ENTRY_EXAMS.length,
+        reason: `Çırak Seviyesi aboneliğini açabilmek için önce 2 başlangıç sınavını (Aura & Çakra ve Hastalıkların Duygusal Nedenleri) en az %80 başarıyla tamamlamalısınız (${passedEntryCount}/${ENTRY_EXAMS.length} tamamlandı).`,
+      };
+    }
+    return { eligible: true, completedCount: passedEntryCount, requiredCount: ENTRY_EXAMS.length };
+  }
+
+  const [l1Exams, l2Exams] = await Promise.all([levelExamIds(1), levelExamIds(2)]);
+  const passedL1Count = l1Exams.filter((id) => passedSet.has(id)).length;
+  const hasPassedL1 = l1Exams.length > 0 && passedL1Count === l1Exams.length;
+
+  if (targetRole === 'journeyman') {
+    if (currentLvl < 1) {
+      return {
+        eligible: false,
+        completedCount: passedL1Count,
+        requiredCount: l1Exams.length,
+        reason:
+          'Kalfa Seviyesine geçebilmek için önce Çırak Seviyesi aşamasında olmalı ve tüm 1. Derece Çıraklık sınavlarını tamamlamalısınız.',
+      };
+    }
+    if (!hasPassedEntry || !hasPassedL1) {
+      return {
+        eligible: false,
+        completedCount: passedL1Count,
+        requiredCount: l1Exams.length,
+        reason: `Kalfa Seviyesi aboneliğini açabilmek için tüm 1. Derece Çıraklık sınavlarını en az %80 başarıyla tamamlamalısınız (${passedL1Count}/${l1Exams.length} sınav tamamlandı).`,
+      };
+    }
+    return { eligible: true, completedCount: passedL1Count, requiredCount: l1Exams.length };
+  }
+
+  // targetRole === 'master'
+  const passedL2Count = l2Exams.filter((id) => passedSet.has(id)).length;
+  const hasPassedL2 = l2Exams.length > 0 && passedL2Count === l2Exams.length;
+
+  if (currentLvl < 2) {
+    return {
+      eligible: false,
+      completedCount: passedL2Count,
+      requiredCount: l2Exams.length,
+      reason:
+        'Usta Seviyesine geçebilmek için önce Kalfa Seviyesi aşamasında olmalı ve tüm 2. Derece Kalfalık sınavlarını tamamlamalısınız.',
+    };
+  }
+
+  if (!hasPassedEntry || !hasPassedL1 || !hasPassedL2) {
+    return {
+      eligible: false,
+      completedCount: passedL2Count,
+      requiredCount: l2Exams.length,
+      reason: `Usta Seviyesi aboneliğini açabilmek için tüm 2. Derece Kalfalık sınavlarını en az %80 başarıyla tamamlamalısınız (${passedL2Count}/${l2Exams.length} sınav tamamlandı).`,
+    };
+  }
+
+  return { eligible: true, completedCount: passedL2Count, requiredCount: l2Exams.length };
+}
+
 export interface VerifyGooglePlayParams {
   userId: string;
   userEmail: string;
@@ -564,6 +670,26 @@ export async function verifyAndGrantGooglePlayPurchase(
       accessToken,
       amountTry,
     });
+  }
+
+  if (item.kind === 'subs' && item.membershipRole) {
+    const [existingTokenRow] = await db
+      .select({ id: googlePlayPurchases.id })
+      .from(googlePlayPurchases)
+      .where(eq(googlePlayPurchases.purchaseToken, cleanToken));
+
+    if (!existingTokenRow) {
+      const eligibility = await checkSubscriptionExamEligibility(
+        params.userId,
+        item.membershipRole
+      );
+      if (!eligibility.eligible) {
+        throw new Error(
+          eligibility.reason ||
+            'Bu derece aboneliği için gerekli sınav şartları henüz tamamlanmamış.'
+        );
+      }
+    }
   }
 
   return verifySubscriptionProduct({
