@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           ? existing?.isConceptsEnabled ?? true
           : Boolean(body.isConceptsEnabled),
       conceptScheduleTime: cleanTime(body.conceptScheduleTime, '19:17'),
-      lunationConflictTime: cleanTime(body.lunationConflictTime, '21:17'),
+      lunationConflictTime: cleanTime(body.lunationConflictTime, '20:17'),
       enableWeeklyRune:
         body.enableWeeklyRune === undefined
           ? existing?.enableWeeklyRune ?? true

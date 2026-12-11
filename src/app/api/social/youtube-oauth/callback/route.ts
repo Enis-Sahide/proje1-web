@@ -117,7 +117,7 @@ export async function GET(request: NextRequest) {
       scheduleTime: existing?.scheduleTime || '07:17',
       isConceptsEnabled: existing?.isConceptsEnabled ?? true,
       conceptScheduleTime: existing?.conceptScheduleTime || '19:17',
-      lunationConflictTime: existing?.lunationConflictTime || '21:17',
+      lunationConflictTime: existing?.lunationConflictTime || '20:17',
       enableWeeklyRune: existing?.enableWeeklyRune ?? true,
       enableWeeklyTarot: existing?.enableWeeklyTarot ?? true,
       enableWeeklyHd: existing?.enableWeeklyHd ?? true,

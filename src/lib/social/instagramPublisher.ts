@@ -74,7 +74,7 @@ export async function ensureInstagramTables(): Promise<void> {
         "schedule_time" text DEFAULT '07:07' NOT NULL,
         "is_concepts_enabled" boolean DEFAULT true NOT NULL,
         "concept_schedule_time" text DEFAULT '19:07' NOT NULL,
-        "lunation_conflict_time" text DEFAULT '21:07' NOT NULL,
+        "lunation_conflict_time" text DEFAULT '20:07' NOT NULL,
         "enable_weekly_rune" boolean DEFAULT true NOT NULL,
         "enable_weekly_tarot" boolean DEFAULT true NOT NULL,
         "enable_weekly_hd" boolean DEFAULT true NOT NULL,
@@ -96,7 +96,7 @@ export async function ensureInstagramTables(): Promise<void> {
       ALTER TABLE "instagram_settings"
         ADD COLUMN IF NOT EXISTS "is_concepts_enabled" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "concept_schedule_time" text DEFAULT '19:07' NOT NULL,
-        ADD COLUMN IF NOT EXISTS "lunation_conflict_time" text DEFAULT '21:07' NOT NULL,
+        ADD COLUMN IF NOT EXISTS "lunation_conflict_time" text DEFAULT '20:07' NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_weekly_rune" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_weekly_tarot" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_weekly_hd" boolean DEFAULT true NOT NULL,
@@ -156,7 +156,7 @@ export function maskInstagramSettings(row: InstagramSettingsRow | null) {
       scheduleTime: '07:07',
       isConceptsEnabled: true,
       conceptScheduleTime: '19:07',
-      lunationConflictTime: '21:07',
+      lunationConflictTime: '20:07',
       enableWeeklyRune: true,
       enableWeeklyTarot: true,
       enableWeeklyHd: true,
@@ -184,7 +184,7 @@ export function maskInstagramSettings(row: InstagramSettingsRow | null) {
     scheduleTime: row.scheduleTime || '07:07',
     isConceptsEnabled: row.isConceptsEnabled ?? true,
     conceptScheduleTime: row.conceptScheduleTime || '19:07',
-    lunationConflictTime: row.lunationConflictTime || '21:07',
+    lunationConflictTime: row.lunationConflictTime || '20:07',
     enableWeeklyRune: row.enableWeeklyRune ?? true,
     enableWeeklyTarot: row.enableWeeklyTarot ?? true,
     enableWeeklyHd: row.enableWeeklyHd ?? true,
@@ -981,10 +981,10 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
         }
       }
 
-      // 2) AKŞAM HAFTALIK KONSEPT & YENİAY/DOLUNAY 1 GÜN ÖNCESİ KUŞAĞI (örn. 19:07 / 21:07)
+      // 2) AKŞAM HAFTALIK KONSEPT & YENİAY/DOLUNAY 1 GÜN ÖNCESİ KUŞAĞI (örn. 19:07 / 20:07)
       if (settings.isConceptsEnabled) {
         const eveningTime = (settings.conceptScheduleTime || '19:07').trim();
-        const conflictTime = (settings.lunationConflictTime || '21:07').trim();
+        const conflictTime = (settings.lunationConflictTime || '20:07').trim();
 
         let todayWeeklyConcept: InstagramConceptType | null = null;
         if (weekday === 2 && settings.enableWeeklyRune) todayWeeklyConcept = 'WEEKLY_RUNE';

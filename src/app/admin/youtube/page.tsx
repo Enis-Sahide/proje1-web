@@ -128,7 +128,7 @@ export default function AdminYoutubeShortsStudioPage() {
     scheduleTime: '07:17',
     isConceptsEnabled: true,
     conceptScheduleTime: '19:17',
-    lunationConflictTime: '21:17',
+    lunationConflictTime: '20:17',
     enableWeeklyRune: true,
     enableWeeklyTarot: true,
     enableWeeklyHd: true,

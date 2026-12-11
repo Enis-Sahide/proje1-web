@@ -112,7 +112,7 @@ export const instagramSettings = pgTable('instagram_settings', {
   scheduleTime: text('schedule_time').notNull().default('07:07'), // HH:MM (Europe/Istanbul)
   isConceptsEnabled: boolean('is_concepts_enabled').notNull().default(true),
   conceptScheduleTime: text('concept_schedule_time').notNull().default('19:07'),
-  lunationConflictTime: text('lunation_conflict_time').notNull().default('21:07'),
+  lunationConflictTime: text('lunation_conflict_time').notNull().default('20:07'),
   enableWeeklyRune: boolean('enable_weekly_rune').notNull().default(true),
   enableWeeklyTarot: boolean('enable_weekly_tarot').notNull().default(true),
   enableWeeklyHd: boolean('enable_weekly_hd').notNull().default(true),
@@ -152,7 +152,7 @@ export const youtubeSettings = pgTable('youtube_settings', {
   scheduleTime: text('schedule_time').notNull().default('07:17'), // HH:MM (Europe/Istanbul)
   isConceptsEnabled: boolean('is_concepts_enabled').notNull().default(true),
   conceptScheduleTime: text('concept_schedule_time').notNull().default('19:17'),
-  lunationConflictTime: text('lunation_conflict_time').notNull().default('21:17'),
+  lunationConflictTime: text('lunation_conflict_time').notNull().default('20:17'),
   enableWeeklyRune: boolean('enable_weekly_rune').notNull().default(true),
   enableWeeklyTarot: boolean('enable_weekly_tarot').notNull().default(true),
   enableWeeklyHd: boolean('enable_weekly_hd').notNull().default(true),

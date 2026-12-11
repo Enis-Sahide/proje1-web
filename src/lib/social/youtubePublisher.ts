@@ -30,7 +30,7 @@ export async function ensureYoutubeTables(): Promise<void> {
         "schedule_time" text DEFAULT '07:17' NOT NULL,
         "is_concepts_enabled" boolean DEFAULT true NOT NULL,
         "concept_schedule_time" text DEFAULT '19:17' NOT NULL,
-        "lunation_conflict_time" text DEFAULT '21:17' NOT NULL,
+        "lunation_conflict_time" text DEFAULT '20:17' NOT NULL,
         "enable_weekly_rune" boolean DEFAULT true NOT NULL,
         "enable_weekly_tarot" boolean DEFAULT true NOT NULL,
         "enable_weekly_hd" boolean DEFAULT true NOT NULL,
@@ -109,7 +109,7 @@ export function maskYoutubeSettings(row: YoutubeSettingsRow | null) {
       scheduleTime: '07:17',
       isConceptsEnabled: true,
       conceptScheduleTime: '19:17',
-      lunationConflictTime: '21:17',
+      lunationConflictTime: '20:17',
       enableWeeklyRune: true,
       enableWeeklyTarot: true,
       enableWeeklyHd: true,
@@ -136,7 +136,7 @@ export function maskYoutubeSettings(row: YoutubeSettingsRow | null) {
     scheduleTime: row.scheduleTime || '07:17',
     isConceptsEnabled: row.isConceptsEnabled ?? true,
     conceptScheduleTime: row.conceptScheduleTime || '19:17',
-    lunationConflictTime: row.lunationConflictTime || '21:17',
+    lunationConflictTime: row.lunationConflictTime || '20:17',
     enableWeeklyRune: row.enableWeeklyRune ?? true,
     enableWeeklyTarot: row.enableWeeklyTarot ?? true,
     enableWeeklyHd: row.enableWeeklyHd ?? true,
@@ -616,7 +616,7 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
 
       if (settings.isConceptsEnabled) {
         const eTime = (settings.conceptScheduleTime || '19:17').trim();
-        const cTime = (settings.lunationConflictTime || '21:17').trim();
+        const cTime = (settings.lunationConflictTime || '20:17').trim();
 
         let weeklyConcept: InstagramConceptType | null = null;
         if (weekday === 2 && settings.enableWeeklyRune) weeklyConcept = 'WEEKLY_RUNE';

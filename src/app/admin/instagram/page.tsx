@@ -206,7 +206,7 @@ export default function AdminInstagramStudioPage() {
     scheduleTime: '07:07',
     isConceptsEnabled: true,
     conceptScheduleTime: '19:07',
-    lunationConflictTime: '21:07',
+    lunationConflictTime: '20:07',
     enableWeeklyRune: true,
     enableWeeklyTarot: true,
     enableWeeklyHd: true,
@@ -1140,7 +1140,7 @@ export default function AdminInstagramStudioPage() {
                 3. Kuşak: Otomatik 9:16 Instagram Hikaye (Stories) Eşzamanlı Paylaşım
               </span>
               <span className="text-xs text-mystic-text-muted">
-                Sabah (07:07) ve akşam (19:07 / 21:07) gönderileri otomatik yayınlandığında, kapak/özet kartını resmi Meta Graph API (<code>media_type=STORIES</code>) üzerinden otomatik olarak Instagram Hikayenizde de paylaşır. WhatsApp Business Durum için ise üstteki <strong>&ldquo;🟢 WhatsApp Durum&apos;a Gönder&rdquo;</strong> butonunu telefondan tek dokunuşla (%0 numara kapanma riskiyle) kullanabilirsiniz.
+                Sabah (07:07) ve akşam (19:07 / 20:07) gönderileri otomatik yayınlandığında, kapak/özet kartını resmi Meta Graph API (<code>media_type=STORIES</code>) üzerinden otomatik olarak Instagram Hikayenizde de paylaşır. WhatsApp Business Durum için ise üstteki <strong>&ldquo;🟢 WhatsApp Durum&apos;a Gönder&rdquo;</strong> butonunu telefondan tek dokunuşla (%0 numara kapanma riskiyle) kullanabilirsiniz.
               </span>
             </div>
           </label>
