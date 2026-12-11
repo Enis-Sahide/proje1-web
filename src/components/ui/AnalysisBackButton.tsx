@@ -6,6 +6,7 @@ import { ArrowLeft, AlertTriangle, X, Check } from 'lucide-react';
 
 interface AnalysisBackButtonProps {
   hasActiveResult?: boolean;
+  onResetResult?: () => void;
   targetHref?: string;
   label?: string;
   className?: string;
@@ -13,6 +14,7 @@ interface AnalysisBackButtonProps {
 
 export default function AnalysisBackButton({
   hasActiveResult = false,
+  onResetResult,
   targetHref = '/analysis',
   label = 'Geri Dön',
   className = '',
@@ -22,6 +24,10 @@ export default function AnalysisBackButton({
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (hasActiveResult && onResetResult) {
+      onResetResult();
+      return;
+    }
     if (hasActiveResult) {
       setShowConfirmModal(true);
     } else {

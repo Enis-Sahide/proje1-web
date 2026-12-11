@@ -620,7 +620,11 @@ export default function NumerologyPage() {
   return (
     <div className="min-h-screen pt-24 pb-24 px-4 md:px-6 relative">
       <div className="max-w-4xl mx-auto">
-        <AnalysisBackButton hasActiveResult={showResult} />
+        <AnalysisBackButton
+          hasActiveResult={showResult}
+          onResetResult={() => setShowResult(false)}
+          label={showResult ? 'Sorgulama Ekranına Dön' : 'Geri Dön'}
+        />
 
         <div className="flex items-center gap-4 mb-8">
           <div className="w-16 h-16 rounded-full bg-[#AF52DE]/10 border border-[#AF52DE]/30 flex items-center justify-center text-[#AF52DE]">
@@ -632,41 +636,48 @@ export default function NumerologyPage() {
           </div>
         </div>
 
-        {/* Tab Selection */}
-        {!showResult && (
-          <div className="grid grid-cols-3 border border-white/10 bg-black/40 rounded-2xl p-1 max-w-xl mx-auto mb-8">
-            <button 
-              type="button"
-              onClick={() => setActiveTab('name')}
-              className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-xs md:text-sm font-semibold transition-all ${
-                activeTab === 'name' ? 'bg-[#AF52DE] text-white shadow-lg' : 'text-mystic-text-muted hover:text-white'
-              }`}
-            >
-              <User size={16} />
-              <span>İsim & Ek İsim</span>
-            </button>
-            <button 
-              type="button"
-              onClick={() => setActiveTab('brand')}
-              className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-xs md:text-sm font-semibold transition-all ${
-                activeTab === 'brand' ? 'bg-[#D4AF37] text-black font-bold shadow-lg' : 'text-mystic-text-muted hover:text-white'
-              }`}
-            >
-              <Briefcase size={16} />
-              <span>Marka & Şirket</span>
-            </button>
-            <button 
-              type="button"
-              onClick={() => setActiveTab('date')}
-              className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-xs md:text-sm font-semibold transition-all ${
-                activeTab === 'date' ? 'bg-[#AF52DE] text-white shadow-lg' : 'text-mystic-text-muted hover:text-white'
-              }`}
-            >
-              <Calendar size={16} />
-              <span>Doğum Tarihi</span>
-            </button>
-          </div>
-        )}
+        {/* Tab Selection (Sonuç ekranında da görünür; tıklandığında ilgili sorgulama sekmesine döner) */}
+        <div className="grid grid-cols-3 border border-white/10 bg-black/40 rounded-2xl p-1 max-w-xl mx-auto mb-8">
+          <button 
+            type="button"
+            onClick={() => {
+              setActiveTab('name');
+              setShowResult(false);
+            }}
+            className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === 'name' ? 'bg-[#AF52DE] text-white shadow-lg' : 'text-mystic-text-muted hover:text-white'
+            }`}
+          >
+            <User size={16} />
+            <span>İsim & Ek İsim</span>
+          </button>
+          <button 
+            type="button"
+            onClick={() => {
+              setActiveTab('brand');
+              setShowResult(false);
+            }}
+            className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === 'brand' ? 'bg-[#D4AF37] text-black font-bold shadow-lg' : 'text-mystic-text-muted hover:text-white'
+            }`}
+          >
+            <Briefcase size={16} />
+            <span>Marka & Şirket</span>
+          </button>
+          <button 
+            type="button"
+            onClick={() => {
+              setActiveTab('date');
+              setShowResult(false);
+            }}
+            className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === 'date' ? 'bg-[#AF52DE] text-white shadow-lg' : 'text-mystic-text-muted hover:text-white'
+            }`}
+          >
+            <Calendar size={16} />
+            <span>Doğum Tarihi</span>
+          </button>
+        </div>
 
         {/* INPUT FORMS */}
         {!showResult ? (
