@@ -527,6 +527,7 @@ export default function HumanDesignPage() {
   const [showResult, setShowResult] = useState(false);
   const [showLockModal, setShowLockModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalIntent, setAuthModalIntent] = useState<'preview' | 'checkout'>('preview');
   
   const [name, setName] = useState('');
   const [dateStr, setDateStr] = useState('');
@@ -555,6 +556,65 @@ export default function HumanDesignPage() {
   const [chart, setChart] = useState<HumanDesignChart | null>(null);
   const [activeTab, setActiveTab] = useState<'bodygraph' | 'synthesis'>('bodygraph');
   const [synthesisReport, setSynthesisReport] = useState<AstroHDSynthesisReport | null>(null);
+
+  const saveDraftAndPromptAuth = (intent: 'preview' | 'checkout') => {
+    try {
+      if (typeof window !== 'undefined' && dateStr && city) {
+        window.sessionStorage.setItem(
+          '@7layers_hd_draft',
+          JSON.stringify({ name, dateStr, timeStr: timeStr || '12:00', city })
+        );
+      }
+    } catch {
+      // ignore
+    }
+    setAuthModalIntent(intent);
+    setShowAuthModal(true);
+  };
+
+  const guardDeepAccess = (onAllowed: () => void) => {
+    if (!user) {
+      saveDraftAndPromptAuth('preview');
+      return;
+    }
+    if (!isApprenticeOrAbove) {
+      setShowLockModal(true);
+      return;
+    }
+    onAllowed();
+  };
+
+  const guardBasicSummaryAccess = (onAllowed: () => void) => {
+    if (!user) {
+      saveDraftAndPromptAuth('preview');
+      return;
+    }
+    onAllowed();
+  };
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || chart) return;
+    try {
+      const raw = window.sessionStorage.getItem('@7layers_hd_draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (draft?.dateStr && draft?.city?.tz) {
+        window.sessionStorage.removeItem('@7layers_hd_draft');
+        if (draft.name) setName(draft.name);
+        setDateStr(draft.dateStr);
+        setTimeStr(draft.timeStr || '12:00');
+        setCity(draft.city);
+        const m = moment.tz(`${draft.dateStr} ${draft.timeStr || '12:00'}`, 'YYYY-MM-DD HH:mm', draft.city.tz);
+        if (m.isValid()) {
+          const hdResult = generateChart(m.toDate());
+          setChart(hdResult);
+          setShowResult(true);
+        }
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -748,15 +808,17 @@ export default function HumanDesignPage() {
           key={center} 
           className="cursor-pointer hover:opacity-85 transition-opacity"
           onClick={() => {
-            setActiveGateId(null);
-            const isDefined = chart.definedCenters.includes(center as CenterCode);
-            const centerName = CENTER_NAMES[center as CenterCode];
-            const desc = CENTER_DESCRIPTIONS[center as CenterCode][isDefined ? 'defined' : 'undefined'];
-            setActiveDetail({
-              title: centerName,
-              subtitle: "Enerji Merkezi",
-              badge: isDefined ? "Tanımlı (Renkli)" : "Tanımsız (Beyaz)",
-              description: `Bu merkez haritanızda ${isDefined ? 'TANIMLI' : 'TANIMSIZ'} durumdadır.\n\n${desc}`
+            guardDeepAccess(() => {
+              setActiveGateId(null);
+              const isDefined = chart.definedCenters.includes(center as CenterCode);
+              const centerName = CENTER_NAMES[center as CenterCode];
+              const desc = CENTER_DESCRIPTIONS[center as CenterCode][isDefined ? 'defined' : 'undefined'];
+              setActiveDetail({
+                title: centerName,
+                subtitle: "Enerji Merkezi",
+                badge: isDefined ? "Tanımlı (Renkli)" : "Tanımsız (Beyaz)",
+                description: `Bu merkez haritanızda ${isDefined ? 'TANIMLI' : 'TANIMSIZ'} durumdadır.\n\n${desc}`
+              });
             });
           }}
         >
@@ -782,9 +844,11 @@ export default function HumanDesignPage() {
           key={`glabel-${gateId}`} 
           className="cursor-pointer hover:opacity-80 transition-opacity"
           onClick={() => {
-            setActiveDetail(null);
-            setActiveActivation(null);
-            setActiveGateId(gNum);
+            guardDeepAccess(() => {
+              setActiveDetail(null);
+              setActiveActivation(null);
+              setActiveGateId(gNum);
+            });
           }}
         >
           {isActive && <circle cx={textX} cy={textY} r={5.5} fill="#000" stroke="none" />}
@@ -909,7 +973,7 @@ export default function HumanDesignPage() {
                           }).toString();
 
                           if (!user) {
-                            setShowAuthModal(true);
+                            saveDraftAndPromptAuth('checkout');
                             return;
                           }
                           router.push(`/checkout/guest?${query}`);
@@ -917,7 +981,7 @@ export default function HumanDesignPage() {
                         className="text-xs sm:text-sm px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] rounded-full text-black font-bold transition-all whitespace-nowrap flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
                       >
                         <Lock size={14} />
-                        PDF Raporu Satın Al (555 TL)
+                        Kapsamlı Raporu Aç (555 TL • 24 Saat + PDF)
                       </button>
                     )}
                     <button 
@@ -980,15 +1044,17 @@ export default function HumanDesignPage() {
                           key={`unc-${i}`} 
                           className="flex items-center justify-between px-2 py-1 bg-white/5 rounded border border-white/5 cursor-pointer hover:bg-white/10 hover:border-[#E63946]/30 transition-all"
                           onClick={() => {
-                            setActiveDetail(null);
-                            setActiveGateId(p.gate);
-                            setActiveActivation({
-                              side: 'design',
-                              planet: p.planet,
-                              gate: p.gate,
-                              line: p.line,
-                              fixation: p.fixation,
-                              isRetrograde: p.isRetrograde
+                            guardDeepAccess(() => {
+                              setActiveDetail(null);
+                              setActiveGateId(p.gate);
+                              setActiveActivation({
+                                side: 'design',
+                                planet: p.planet,
+                                gate: p.gate,
+                                line: p.line,
+                                fixation: p.fixation,
+                                isRetrograde: p.isRetrograde
+                              });
                             });
                           }}
                         >
@@ -1030,15 +1096,17 @@ export default function HumanDesignPage() {
                           key={`con-${i}`} 
                           className="flex items-center justify-between px-2 py-1 bg-white/5 rounded border border-white/5 cursor-pointer hover:bg-white/10 hover:border-white/20 transition-all"
                           onClick={() => {
-                            setActiveDetail(null);
-                            setActiveGateId(p.gate);
-                            setActiveActivation({
-                              side: 'personality',
-                              planet: p.planet,
-                              gate: p.gate,
-                              line: p.line,
-                              fixation: p.fixation,
-                              isRetrograde: p.isRetrograde
+                            guardDeepAccess(() => {
+                              setActiveDetail(null);
+                              setActiveGateId(p.gate);
+                              setActiveActivation({
+                                side: 'personality',
+                                planet: p.planet,
+                                gate: p.gate,
+                                line: p.line,
+                                fixation: p.fixation,
+                                isRetrograde: p.isRetrograde
+                              });
                             });
                           }}
                         >
@@ -1109,124 +1177,213 @@ export default function HumanDesignPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = HD_DETAILS_MAP[normalizeHDKey(chart.type)];
-                        setActiveDetail({
-                          title: chart.type,
-                          subtitle: match?.subtitle || "Tür / Tip",
-                          description: match?.description || ""
+                        guardBasicSummaryAccess(() => {
+                          setActiveGateId(null);
+                          const match = HD_DETAILS_MAP[normalizeHDKey(chart.type)];
+                          setActiveDetail({
+                            title: chart.type,
+                            subtitle: match?.subtitle || "Tür / Tip (Ücretsiz Özet)",
+                            description: match?.description || ""
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">Tür</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">Tür</span>
+                        {!user ? (
+                          <Lock size={12} className="text-amber-400/80" />
+                        ) : (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">Ücretsiz Özet</span>
+                        )}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.type}</span>
                     </div>
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = HD_DETAILS_MAP[normalizeHDKey(chart.authority)];
-                        setActiveDetail({
-                          title: chart.authority,
-                          subtitle: match?.subtitle || "İç Otorite",
-                          description: match?.description || ""
+                        guardDeepAccess(() => {
+                          setActiveGateId(null);
+                          const match = HD_DETAILS_MAP[normalizeHDKey(chart.authority)];
+                          setActiveDetail({
+                            title: chart.authority,
+                            subtitle: match?.subtitle || "İç Otorite",
+                            description: match?.description || ""
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">İç Otorite</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">İç Otorite</span>
+                        {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.authority}</span>
                     </div>
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = HD_DETAILS_MAP[normalizeHDKey(chart.strategy)];
-                        setActiveDetail({
-                          title: chart.strategy,
-                          subtitle: match?.subtitle || "Strateji",
-                          description: match?.description || ""
+                        guardDeepAccess(() => {
+                          setActiveGateId(null);
+                          const match = HD_DETAILS_MAP[normalizeHDKey(chart.strategy)];
+                          setActiveDetail({
+                            title: chart.strategy,
+                            subtitle: match?.subtitle || "Strateji",
+                            description: match?.description || ""
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">Strateji</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">Strateji</span>
+                        {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.strategy}</span>
                     </div>
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = getProfileDetails(chart.profile);
-                        setActiveDetail({
-                          title: `Profil ${chart.profile}`,
-                          subtitle: match.subtitle,
-                          description: match.description
+                        guardDeepAccess(() => {
+                          setActiveGateId(null);
+                          const match = getProfileDetails(chart.profile);
+                          setActiveDetail({
+                            title: `Profil ${chart.profile}`,
+                            subtitle: match.subtitle,
+                            description: match.description
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">Profil</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">Profil</span>
+                        {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.profile}</span>
                     </div>
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = HD_DETAILS_MAP[normalizeHDKey(chart.signature)];
-                        setActiveDetail({
-                          title: chart.signature,
-                          subtitle: match?.subtitle || "İmza (Hizalanma Ödülü)",
-                          description: match?.description || ""
+                        guardDeepAccess(() => {
+                          setActiveGateId(null);
+                          const match = HD_DETAILS_MAP[normalizeHDKey(chart.signature)];
+                          setActiveDetail({
+                            title: chart.signature,
+                            subtitle: match?.subtitle || "İmza (Hizalanma Ödülü)",
+                            description: match?.description || ""
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">İmza</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">İmza</span>
+                        {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.signature}</span>
                     </div>
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = HD_DETAILS_MAP[normalizeHDKey(chart.notSelfTheme, chart.type)];
-                        setActiveDetail({
-                          title: chart.notSelfTheme,
-                          subtitle: match?.subtitle || "Benlik Olmayan Tema",
-                          description: match?.description || ""
+                        guardDeepAccess(() => {
+                          setActiveGateId(null);
+                          const match = HD_DETAILS_MAP[normalizeHDKey(chart.notSelfTheme, chart.type)];
+                          setActiveDetail({
+                            title: chart.notSelfTheme,
+                            subtitle: match?.subtitle || "Benlik Olmayan Tema",
+                            description: match?.description || ""
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">Benlik Olmayan Tema</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">Benlik Olmayan Tema</span>
+                        {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.notSelfTheme}</span>
                     </div>
                     <div 
-                      className="bg-white/5 p-4 rounded-2xl border border-white/10 lg:col-span-2 cursor-pointer hover:bg-white/10 transition-colors"
+                      className="bg-white/5 p-4 rounded-2xl border border-white/10 lg:col-span-2 cursor-pointer hover:bg-white/10 transition-colors relative"
                       onClick={() => {
-                        setActiveGateId(null);
-                        const match = getIncarnationCrossDetails(chart.incarnationCross);
-                        setActiveDetail({
-                          title: chart.incarnationCross,
-                          subtitle: match.subtitle,
-                          description: match.description
+                        guardDeepAccess(() => {
+                          setActiveGateId(null);
+                          const match = getIncarnationCrossDetails(chart.incarnationCross);
+                          setActiveDetail({
+                            title: chart.incarnationCross,
+                            subtitle: match.subtitle,
+                            description: match.description
+                          });
                         });
                       }}
                     >
-                      <span className="block text-mystic-text-muted text-sm mb-1">Enkarnasyon Haçı</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-mystic-text-muted text-sm">Enkarnasyon Haçı</span>
+                        {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
+                      </div>
                       <span className="text-lg font-bold text-white">{chart.incarnationCross}</span>
                     </div>
                   </div>
 
-                  {/* Bütünsel Yorum (Holistic Synthesis) */}
+                  {/* Bütünsel Yorum (Holistic Synthesis) - Model A 3 Katmanlı Huni */}
                   {(() => {
                     const synthesis = getHolisticSynthesisText(chart.type);
+                    if (!user) {
+                      return (
+                        <div className="bg-gradient-to-r from-amber-950/25 via-black/50 to-emerald-950/25 rounded-3xl border border-[#D4AF37]/30 p-6 md:p-8 text-center mb-8">
+                          <div className="w-12 h-12 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center text-[#D4AF37] mx-auto mb-3">
+                            <Lock size={22} />
+                          </div>
+                          <h3 className="text-xl md:text-2xl font-serif text-white font-bold mb-2">
+                            Temel Tip Özetinizi Görmek İçin Giriş Yapın
+                          </h3>
+                          <p className="text-sm text-mystic-text-muted max-w-xl mx-auto mb-5 leading-relaxed">
+                            Harita şemanız hesaplandı. Enerji tipinizin temel özetini ücretsiz okumak ve kapsamlı kapı/çizgi analizlerine erişmek için ücretsiz üye olun veya giriş yapın.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => saveDraftAndPromptAuth('preview')}
+                            className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold text-sm shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
+                          >
+                            Ücretsiz Giriş Yap / Üye Ol
+                          </button>
+                        </div>
+                      );
+                    }
                     return (
                       <div className="bg-gradient-to-r from-emerald-950/20 to-teal-950/20 rounded-3xl border border-emerald-500/10 p-6 md:p-8 space-y-6 mb-8 text-left">
-                        <div className="flex items-center gap-3">
-                          <div className="w-2 h-8 rounded-full bg-[#32D74B]" />
-                          <h3 className="text-2xl font-serif text-white font-bold">{synthesis.title}</h3>
+                        <div className="flex items-center justify-between gap-3 flex-wrap">
+                          <div className="flex items-center gap-3">
+                            <div className="w-2 h-8 rounded-full bg-[#32D74B]" />
+                            <h3 className="text-2xl font-serif text-white font-bold">{synthesis.title}</h3>
+                          </div>
+                          {!isApprenticeOrAbove && (
+                            <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
+                              Ücretsiz Temel Özet
+                            </span>
+                          )}
                         </div>
                         <div className="space-y-4 text-gray-300 leading-relaxed text-[15px] md:text-base">
                           <p>{synthesis.text1}</p>
-                          <p>{synthesis.text2}</p>
+                          {isApprenticeOrAbove ? (
+                            <p>{synthesis.text2}</p>
+                          ) : (
+                            <div className="mt-4 pt-5 border-t border-white/10 bg-black/35 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                              <div>
+                                <h4 className="text-white font-bold text-base flex items-center gap-2 mb-1">
+                                  <Lock size={16} className="text-[#D4AF37]" />
+                                  <span>26 Gezegen/Kapı Aktivasyonu, 9 Enerji Merkezi &amp; Astro-HD Sentezi Kilitli</span>
+                                </h4>
+                                <p className="text-xs text-mystic-text-muted leading-relaxed">
+                                  Haritanızdaki tüm kapı ve çizgi fiksasyonlarını (Yücelim/Düşüş sınavları), otorite-profil-enkarnasyon haçı detaylarını ve indirilebilir PDF raporunu 24 saat sınırsız açın.
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setShowLockModal(true)}
+                                className="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold text-xs sm:text-sm shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
+                              >
+                                Kapsamlı Raporu Aç (555 TL)
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     );
@@ -1817,14 +1974,14 @@ export default function HumanDesignPage() {
                     email: user?.email || ''
                   }).toString();
                   if (!user) {
-                    setShowAuthModal(true);
+                    saveDraftAndPromptAuth('checkout');
                     return;
                   }
                   router.push(`/checkout/guest?${query}`);
                 }}
                 className="w-full bg-[#32D74B] hover:bg-[#28B83E] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#32D74B]/10"
               >
-                Raporu Satın Al (24 Saat Sınırsız Erişim)
+                Raporu Satın Al (555 TL • 24 Saat Sınırsız Erişim)
               </button>
             </div>
           </div>
@@ -1834,7 +1991,21 @@ export default function HumanDesignPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        redirectUrl={`/checkout/guest?type=human-design&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(city?.name || '')}&lat=${city?.lat || ''}&lon=${city?.lon || ''}&tz=${city?.tz || ''}`}
+        title={
+          authModalIntent === 'preview'
+            ? 'Temel Özetinizi Açmak İçin Giriş Yapın'
+            : 'Ücretsiz Üyelik Gerekli'
+        }
+        description={
+          authModalIntent === 'preview'
+            ? 'Harita şemanız hesaplandı! Kişisel Tip özetinizi ücretsiz okumak ve kapsamlı kapı/çizgi analizlerine devam etmek için ücretsiz giriş yapın veya 30 saniyede hesabınızı oluşturun.'
+            : 'Satın aldığınız Human Design raporunuza 24 saat boyunca kesintisiz erişmek için lütfen ücretsiz giriş yapın veya hesabınızı oluşturun.'
+        }
+        redirectUrl={
+          authModalIntent === 'preview'
+            ? '/analysis/human-design'
+            : `/checkout/guest?type=human-design&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(city?.name || '')}&lat=${city?.lat || ''}&lon=${city?.lon || ''}&tz=${city?.tz || ''}`
+        }
       />
     </div>
   );

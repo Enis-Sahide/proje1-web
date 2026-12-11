@@ -63,6 +63,7 @@ export default function AstrologyPage() {
   const isApprenticeOrAbove = isPurchasedOrAdmin;
   const [showLockModal, setShowLockModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalIntent, setAuthModalIntent] = useState<'preview' | 'checkout'>('preview');
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [chartData, setChartData] = useState<NatalChartData | null>(null);
@@ -147,6 +148,10 @@ export default function AstrologyPage() {
 
   const handleDownloadImage = async () => {
     if (!chartData) return;
+    if (!user) {
+      saveAstroDraftAndPromptAuth('preview');
+      return;
+    }
     alert("Bilgilendirme: İndirilen görselde sadece astrolojik tablo verileri yer almaktadır. Butonlara tıklayıp açtığınız detaylı uzun yorum metinleri dökümana dahil değildir.");
     try {
       setIsDownloading(true);
@@ -162,6 +167,61 @@ export default function AstrologyPage() {
       setIsDownloading(false);
     }
   };
+
+  const isFreeCorePoint = (pointName: string) =>
+    pointName === 'Güneş' || pointName === 'Ay' || pointName.includes('ASC');
+
+  const saveAstroDraftAndPromptAuth = (intent: 'preview' | 'checkout') => {
+    try {
+      if (typeof window !== 'undefined' && dateStr && cityKey) {
+        window.sessionStorage.setItem(
+          '@7layers_astro_draft',
+          JSON.stringify({ dateStr, timeStr: timeStr || '12:00', cityKey })
+        );
+      }
+    } catch {
+      // ignore
+    }
+    setAuthModalIntent(intent);
+    setShowAuthModal(true);
+  };
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined' || chartData) return;
+    try {
+      const raw = window.sessionStorage.getItem('@7layers_astro_draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      if (draft?.dateStr && draft?.cityKey) {
+        window.sessionStorage.removeItem('@7layers_astro_draft');
+        setDateStr(draft.dateStr);
+        setTimeStr(draft.timeStr || '12:00');
+        setCityKey(draft.cityKey);
+        setIsAnalyzing(true);
+        fetch('/api/astrology/calculate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            localDate: draft.dateStr,
+            localTime: draft.timeStr || '12:00',
+            cityData: draft.cityKey,
+          }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data?.success && data?.data) {
+              const allPoints = [...(data.data.planets || []), data.data.ascendant, data.data.midheaven].filter(Boolean);
+              data.data.aspects = calculateAspects(allPoints);
+              setChartData(data.data);
+            }
+          })
+          .catch(() => {})
+          .finally(() => setIsAnalyzing(false));
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -568,7 +628,7 @@ export default function AstrologyPage() {
                            }).toString();
 
                            if (!user) {
-                             setShowAuthModal(true);
+                             saveAstroDraftAndPromptAuth('checkout');
                              return;
                            }
                            router.push(`/checkout/guest?${query}`);
@@ -576,7 +636,7 @@ export default function AstrologyPage() {
                          className="flex-1 sm:flex-initial text-xs sm:text-sm px-4 py-2 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] rounded-full text-black font-bold transition-all whitespace-nowrap flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
                        >
                          <Lock size={14} />
-                         PDF Raporu Satın Al (444 TL)
+                         Kapsamlı Raporu Aç (444 TL • 24 Saat + PDF)
                        </button>
                      )}
                     <button onClick={() => setChartData(null)} className="flex-1 sm:flex-initial text-xs sm:text-sm px-4 py-2 bg-white/5 hover:bg-white/10 rounded-full text-white transition-colors border border-white/10 whitespace-nowrap text-center">
@@ -622,17 +682,36 @@ export default function AstrologyPage() {
                     <div className="w-[35%] text-right">Derece & Ev</div>
                   </div>
                   <div className="flex-1 space-y-2 overflow-y-auto max-h-[600px] pr-2 custom-scrollbar">
-                  {[...chartData.planets, chartData.ascendant, chartData.midheaven].map((p, i) => (
+                  {[...chartData.planets, chartData.ascendant, chartData.midheaven].map((p, i) => {
+                    const freeCore = isFreeCorePoint(p.name);
+                    return (
                     <button 
                       key={i} 
                       onClick={() => {
+                        if (!user) {
+                          saveAstroDraftAndPromptAuth('preview');
+                          return;
+                        }
+                        if (!isApprenticeOrAbove && !freeCore) {
+                          setShowLockModal(true);
+                          return;
+                        }
                         setSelectedInterp(getFullPlanetInterpretation(p.name, p.sign, p.house));
                       }}
                       className="w-full flex items-center text-left hover:bg-white/5 transition-colors p-3 sm:p-4 rounded-xl border border-transparent hover:border-white/10 group"
                     >
                       <div className="w-[45%] flex items-center gap-2 sm:gap-3 min-w-0">
                         <span className="text-xl sm:text-2xl text-[#D4AF37] font-bold w-8 sm:w-12 shrink-0 text-center">{PLANET_SYMBOLS[p.name] || ''}</span>
-                        <span className="text-white font-medium group-hover:text-[#D4AF37] transition-colors truncate sm:whitespace-normal" title={p.name}>{p.name}</span>
+                        <div className="min-w-0">
+                          <span className="text-white font-medium group-hover:text-[#D4AF37] transition-colors truncate sm:whitespace-normal block" title={p.name}>{p.name}</span>
+                          {!isApprenticeOrAbove && (
+                            user && freeCore ? (
+                              <span className="text-[10px] text-emerald-400 font-semibold">Ücretsiz Özet</span>
+                            ) : (
+                              <span className="text-[10px] text-amber-400/80 inline-flex items-center gap-1"><Lock size={10} /> {!user ? 'Üyelik' : 'Kapsamlı Rapor'}</span>
+                            )
+                          )}
+                        </div>
                       </div>
                       <div className="w-[20%] text-center font-bold text-sm sm:text-base" style={{ color: ZODIAC_COLORS[p.sign] }}>{p.sign}</div>
                       <div className="w-[35%] text-right text-mystic-text-muted text-xs sm:text-sm">
@@ -641,7 +720,8 @@ export default function AstrologyPage() {
                         <span className="text-xs">{p.house}. Ev</span>
                       </div>
                     </button>
-                  ))}
+                    );
+                  })}
                 </div>
                 </div>
               </div>
@@ -675,13 +755,22 @@ export default function AstrologyPage() {
                       <button 
                         key={i} 
                         onClick={() => {
+                          if (!user) {
+                            saveAstroDraftAndPromptAuth('preview');
+                            return;
+                          }
+                          if (!isApprenticeOrAbove) {
+                            setShowLockModal(true);
+                            return;
+                          }
                           setSelectedInterp(getHouseCuspInterpretation(h.house, h.sign));
                         }}
                         className="flex flex-col p-4 bg-white/5 rounded-xl hover:bg-white/10 border border-white/5 hover:border-white/20 transition-all text-left group"
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-mystic-text-muted text-sm block">
-                            {h.house}. Ev {h.house === 1 ? '(ASC)' : h.house === 10 ? '(MC)' : h.house === 4 ? '(IC)' : h.house === 7 ? '(DSC)' : ''}
+                          <span className="text-mystic-text-muted text-sm flex items-center gap-1.5">
+                            <span>{h.house}. Ev {h.house === 1 ? '(ASC)' : h.house === 10 ? '(MC)' : h.house === 4 ? '(IC)' : h.house === 7 ? '(DSC)' : ''}</span>
+                            {!isApprenticeOrAbove && <Lock size={11} className="text-amber-400/80" />}
                           </span>
                           <div className="text-right text-sm text-mystic-text-muted">
                             {h.degreeInSign}° {String(h.minutes).padStart(2, '0')}'
@@ -739,6 +828,14 @@ export default function AstrologyPage() {
                     <button 
                       key={i} 
                       onClick={() => {
+                        if (!user) {
+                          saveAstroDraftAndPromptAuth('preview');
+                          return;
+                        }
+                        if (!isApprenticeOrAbove) {
+                          setShowLockModal(true);
+                          return;
+                        }
                         setSelectedInterp(getAspectInterpretation(a.planet1, a.planet2, a.type));
                       }}
                       className="w-full flex items-center justify-between p-4 bg-white/5 rounded-xl hover:bg-white/10 border border-white/5 hover:border-white/20 transition-all text-left"
@@ -748,6 +845,7 @@ export default function AstrologyPage() {
                           <span>{a.planet1}</span>
                           <span className="text-2xl" style={{ color: ASPECT_COLORS[a.type] }}>{ASPECT_SYMBOLS[a.type]}</span>
                           <span>{a.planet2}</span>
+                          {!isApprenticeOrAbove && <Lock size={12} className="text-amber-400/80" />}
                         </div>
                         <span className="text-sm text-mystic-text-muted mt-1 block">Tolerans: {a.orb.toFixed(1)}° {a.isExact && <span className="text-[#D4AF37] ml-2 font-bold">(Tam Açı)</span>}</span>
                       </div>
@@ -813,11 +911,15 @@ export default function AstrologyPage() {
                     tz: cityKey?.tz || '',
                     email: user?.email || ''
                   }).toString();
+                  if (!user) {
+                    saveAstroDraftAndPromptAuth('checkout');
+                    return;
+                  }
                   router.push(`/checkout/guest?${query}`);
                 }}
                 className="w-full bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/10"
               >
-                Raporu Satın Al (24 Saat Sınırsız Erişim)
+                Raporu Satın Al (444 TL • 24 Saat Sınırsız Erişim)
               </button>
               <button 
                 onClick={() => setShowLockModal(false)}
@@ -857,7 +959,21 @@ export default function AstrologyPage() {
         <AuthPromptModal
           isOpen={showAuthModal}
           onClose={() => setShowAuthModal(false)}
-          redirectUrl={`/checkout/guest?type=astrology&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(cityKey?.name || '')}&lat=${cityKey?.lat || ''}&lon=${cityKey?.lon || ''}&tz=${cityKey?.tz || ''}`}
+          title={
+            authModalIntent === 'preview'
+              ? 'Temel Özetinizi Açmak İçin Giriş Yapın'
+              : 'Ücretsiz Üyelik Gerekli'
+          }
+          description={
+            authModalIntent === 'preview'
+              ? 'Doğum haritası çarkınız oluşturuldu! Güneş, Ay ve Yükselen temel yorumlarınızı ücretsiz görüntülemek için lütfen giriş yapın veya 30 saniyede hesabınızı oluşturun.'
+              : 'Satın aldığınız Doğum Haritası raporunuza 24 saat boyunca kesintisiz erişmek için lütfen ücretsiz giriş yapın veya hesabınızı oluşturun.'
+          }
+          redirectUrl={
+            authModalIntent === 'preview'
+              ? '/analysis/astrology'
+              : `/checkout/guest?type=astrology&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(cityKey?.name || '')}&lat=${cityKey?.lat || ''}&lon=${cityKey?.lon || ''}&tz=${cityKey?.tz || ''}`
+          }
         />
       </div>
     </div>

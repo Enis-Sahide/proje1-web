@@ -25,6 +25,8 @@ import {
 import { numerologyInputSchema, birthDataSchema, formatZodError } from '@/lib/validation';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
 import { analyzePersonalSymbolCodes, SourceTraditionType } from '@/features/numerology/engine/SymbolCodeEngine';
+import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
+import AuthPromptModal from '@/components/AuthPromptModal';
 
 const SOURCE_BADGE_STYLES: Record<SourceTraditionType, { color: string; bg: string; border: string }> = {
   'Kadim Kaynak': { color: '#34D399', bg: 'rgba(52,211,153,0.12)', border: 'rgba(52,211,153,0.4)' },
@@ -48,9 +50,12 @@ export default function NumerologyPage() {
   const router = useRouter();
   const { role, user, birthProfile } = useAuth();
   const isLoggedIn = !!user;
-  const isApprenticeOrAbove = isLoggedIn;
+  const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('numerology');
+  const isApprenticeOrAbove = isPurchasedOrAdmin;
   const isAdmin = role === 'admin';
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalIntent, setAuthModalIntent] = useState<'preview' | 'checkout'>('preview');
 
   const [showResult, setShowResult] = useState(false);
   const [activeTab, setActiveTab] = useState<'name' | 'date' | 'brand'>('name');
@@ -174,6 +179,80 @@ export default function NumerologyPage() {
       setShowResult(true);
     }, 1500);
   };
+
+  const saveNumDraftAndPromptAuth = (intent: 'preview' | 'checkout') => {
+    try {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.setItem(
+          '@7layers_num_draft',
+          JSON.stringify({ activeTab, name, birthDate, brandName, brandSlogan })
+        );
+      }
+    } catch {
+      // ignore
+    }
+    setAuthModalIntent(intent);
+    setShowAuthModal(true);
+  };
+
+  const handlePurchaseNumerology = () => {
+    const query = new URLSearchParams({
+      type: 'numerology',
+      fullName: name || brandName || '',
+      date: birthDate || '',
+      email: user?.email || '',
+    }).toString();
+
+    if (!isLoggedIn) {
+      saveNumDraftAndPromptAuth('checkout');
+      return;
+    }
+    router.push(`/checkout/guest?${query}`);
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || showResult) return;
+    try {
+      const raw = window.sessionStorage.getItem('@7layers_num_draft');
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      window.sessionStorage.removeItem('@7layers_num_draft');
+      if (draft?.activeTab) setActiveTab(draft.activeTab);
+      if (draft?.name) setName(draft.name);
+      if (draft?.birthDate) setBirthDate(draft.birthDate);
+      if (draft?.brandName) setBrandName(draft.brandName);
+      if (draft?.brandSlogan) setBrandSlogan(draft.brandSlogan);
+      if (draft?.activeTab === 'name' && draft?.name && draft?.birthDate) {
+        const lp = calculateLifePath(draft.birthDate);
+        const nameRes = calculateNameAnalysis(draft.name, lp.number);
+        const lifePathRaw = lp.lifePathRaw || `${lp.rawSum}/${lp.number}`;
+        setLifePath(lp);
+        setBirthday(getBirthdayNumber(draft.birthDate));
+        setArrows(calculateArrows(draft.birthDate));
+        setPersonalYear(calculatePersonalYear(draft.birthDate));
+        setNameResults({
+          lifePathRaw,
+          lifePath: lp.number,
+          destiny: nameRes.destiny,
+          soulUrge: nameRes.soulUrge,
+          personality: nameRes.personality,
+          purpose: nameRes.purpose,
+          challenges: nameRes.challenges,
+          chakraMatrix: nameRes.chakraMatrix,
+        });
+        setSimulationData(PhoneticChakraEngine.simulatePersonalName(draft.name, ''));
+        setShowResult(true);
+      } else if (draft?.activeTab === 'date' && draft?.birthDate) {
+        setLifePath(calculateLifePath(draft.birthDate));
+        setBirthday(getBirthdayNumber(draft.birthDate));
+        setArrows(calculateArrows(draft.birthDate));
+        setPersonalYear(calculatePersonalYear(draft.birthDate));
+        setShowResult(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
 
   // Re-run simulation when user types an additional name or clicks a recommendation
   const handleAdditionalNameChange = (newAddName: string) => {
@@ -655,7 +734,7 @@ export default function NumerologyPage() {
                 </>
               )}
 
-              {activeTab === 'brand' && !isLoggedIn && (
+              {activeTab === 'brand' && !isPurchasedOrAdmin && (
                 <div className="bg-gradient-to-br from-[#D4AF37]/15 via-black/70 to-black/90 border border-[#D4AF37]/40 rounded-3xl p-6 md:p-8 text-center space-y-5 shadow-2xl relative overflow-hidden">
                   <div className="w-16 h-16 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/30 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(212,175,55,0.2)]">
                     <Lock className="text-[#D4AF37]" size={32} />
@@ -668,30 +747,35 @@ export default function NumerologyPage() {
                       Marka & Şirket Akustiği Analizi
                     </h3>
                     <p className="text-xs md:text-sm text-mystic-text-muted mt-2 max-w-lg mx-auto leading-relaxed">
-                      Firma, şirket ve proje isimlerinizin <strong>akustik gücünü (0-100)</strong>, <strong>Ouroboros aura kalkanını</strong>, <strong>4 bedensel rezonans merkezini</strong> ve <strong>4 sektörel başarı puanını</strong> analiz edebilmek için lütfen ücretsiz giriş yapın veya yeni bir hesap oluşturun.
+                      Firma, şirket ve proje isimlerinizin <strong>akustik gücünü (0-100)</strong>, <strong>Ouroboros aura kalkanını</strong>, <strong>4 bedensel rezonans merkezini</strong> ve <strong>4 sektörel başarı puanını</strong> analiz etmek Kapsamlı Numeroloji Raporu paketine (24 saat sınırsız erişim) dahildir.
                     </p>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                    <Link
-                      href="/auth/login"
-                      className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#D4AF37] hover:bg-[#b8972e] text-black font-bold text-sm transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center justify-center gap-2"
-                    >
-                      <LogIn size={16} />
-                      <span>Giriş Yap</span>
-                    </Link>
-                    <Link
-                      href="/auth/register"
-                      className="w-full sm:w-auto px-8 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition-all border border-white/10 flex items-center justify-center gap-2"
-                    >
-                      <UserPlus size={16} />
-                      <span>Ücretsiz Hesap Aç</span>
-                    </Link>
+                    {!isLoggedIn ? (
+                      <button
+                        type="button"
+                        onClick={() => saveNumDraftAndPromptAuth('preview')}
+                        className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#D4AF37] hover:bg-[#b8972e] text-black font-bold text-sm transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <LogIn size={16} />
+                        <span>Ücretsiz Giriş Yap / Üye Ol</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handlePurchaseNumerology}
+                        className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#D4AF37] hover:bg-[#b8972e] text-black font-bold text-sm transition-all shadow-[0_0_20px_rgba(212,175,55,0.3)] flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <Lock size={16} />
+                        <span>Kapsamlı Raporu Aç (444 TL • 24 Saat Sınırsız)</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
 
-              {activeTab === 'brand' && isLoggedIn && (
+              {activeTab === 'brand' && isPurchasedOrAdmin && (
                 <>
                   <div>
                     <label className="block text-sm font-medium text-mystic-text-muted mb-2">Firma, Şirket veya Proje İsmi *</label>
@@ -766,7 +850,7 @@ export default function NumerologyPage() {
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700">
             
             {/* BRAND RESULTS */}
-            {activeTab === 'brand' && brandResult && isLoggedIn && (
+            {activeTab === 'brand' && brandResult && isPurchasedOrAdmin && (
               <div className="space-y-8">
                 {/* Brand Header & Score */}
                 <div className="bg-gradient-to-br from-[#D4AF37]/15 via-black/50 to-black/80 border border-[#D4AF37]/40 rounded-3xl p-6 md:p-8 relative overflow-hidden shadow-2xl">
@@ -1099,16 +1183,28 @@ export default function NumerologyPage() {
             {activeTab === 'name' && nameResults && (
               <>
                 {/* Report Header */}
-                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-4 flex items-center justify-between">
+                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-xl font-bold text-[#D4AF37]">
                     {name.toLocaleUpperCase('tr-TR')} ÖZEL ANALİZİ
                   </h2>
-                  <span className="text-white font-medium bg-black/40 px-4 py-1.5 rounded-full border border-white/10">
-                    {formatDate(birthDate)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-white font-medium bg-black/40 px-4 py-1.5 rounded-full border border-white/10 text-sm">
+                      {formatDate(birthDate)}
+                    </span>
+                    {!isPurchasedOrAdmin && (
+                      <button
+                        type="button"
+                        onClick={handlePurchaseNumerology}
+                        className="text-xs px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold flex items-center gap-1.5 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
+                      >
+                        <Lock size={13} />
+                        <span>Kapsamlı Raporu Aç (444 TL • 24 Saat)</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Özet Tablosu */}
+                {/* Özet Tablosu (1. Katman Görsel Kanca: Tüm ziyaretçilere açık) */}
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   <div className="bg-black/40 border border-white/10 rounded-2xl p-4 text-center">
                     <span className="text-xs uppercase tracking-wider text-mystic-text-muted block mb-1">Hayat Kulvarı</span>
@@ -1136,112 +1232,138 @@ export default function NumerologyPage() {
                   </div>
                 </div>
 
-                {/* Çakra Sütunu Ve Açıklaması */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start mt-4">
-                  <div className="md:col-span-5 border border-white/10 bg-black/30 rounded-2xl overflow-hidden">
-                    <div className="bg-white/5 py-3 text-center border-b border-white/10">
-                      <span className="text-sm font-bold text-[#AF52DE]">Çakra Sütunu</span>
-                    </div>
-                    <div className="divide-y divide-white/5">
-                      {[9, 8, 7, 6, 5, 4, 3, 2, 1].map((c) => {
-                        const count = nameResults.chakraMatrix[c - 1];
-                        return (
-                          <div key={c} className="flex items-center justify-between px-4 py-2.5 text-sm">
-                            <span className="text-mystic-text-muted">{c}. Çakra</span>
-                            <span className={`font-semibold ${
-                              count === 0 ? 'text-red-500' : 
-                              count === 2 ? 'text-green-400' :
-                              count === 3 ? 'text-yellow-400' :
-                              count >= 4 ? 'text-[#AF52DE]' : 'text-white'
-                            }`}>
-                              {getMatrixText(count)}
-                            </span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="md:col-span-7 space-y-4">
-                    <div className="bg-[#AF52DE]/10 border border-[#AF52DE]/20 px-3 py-1.5 rounded-lg inline-flex items-center gap-2 text-xs font-bold text-[#AF52DE]">
-                      <Sparkles size={14} />
-                      <span>Enerji Meridyenleri</span>
-                    </div>
-                    <p className="text-sm text-mystic-text-muted leading-relaxed">
-                      Bu tablo, isminizi oluşturan harflerin 9 temel çakranıza ne kadar enerji (frekans) gönderdiğini gösterir. Bu dağılım, doğuştan gelen ruhsal yeteneklerinizi ve bu hayatta öğrenmeniz gereken karmik dersleri belirler.
-                    </p>
-                    <div className="space-y-2.5 pt-2">
-                      <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
-                        <span className="w-3 h-3 rounded-full bg-red-500 shrink-0 mt-0.5"></span>
-                        <p><strong className="text-red-500">Eksik:</strong> Bu yaşamdaki karmik sınavınızdır. Ek isim simülasyonu ile bu frekansı dengeleyebilirsiniz.</p>
-                      </div>
-                      <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
-                        <span className="w-3 h-3 rounded-full bg-white/40 shrink-0 mt-0.5"></span>
-                        <p><strong className="text-white">1 Harf:</strong> Doğal ve dengeli bir enerji akışı vardır.</p>
-                      </div>
-                      <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
-                        <span className="w-3 h-3 rounded-full bg-green-400 shrink-0 mt-0.5"></span>
-                        <p><strong className="text-green-400">2 Harf:</strong> Güçlü ve verimli bir enerji hattıdır.</p>
-                      </div>
-                      <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
-                        <span className="w-3 h-3 rounded-full bg-yellow-400 shrink-0 mt-0.5"></span>
-                        <p><strong className="text-yellow-400">3 Harf:</strong> Baskın güçtür. Seçimlerinizi güçlü bir şekilde yönlendirir.</p>
-                      </div>
-                      <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
-                        <span className="w-3 h-3 rounded-full bg-[#AF52DE] shrink-0 mt-0.5"></span>
-                        <p><strong className="text-[#AF52DE]">4+ Harf:</strong> Ana taşıyıcı kolonunuz olan yeteneğinizdir.</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Detaylı Analizler */}
-                <div className="space-y-6 pt-4">
-                  <h3 className="text-xl font-bold text-white tracking-wide border-b border-white/5 pb-2">Detaylı Analiz Raporları</h3>
-                  {renderAnalysisCard("Hayat Kulvarı (Yaşam Yolu)", nameResults.lifePath, "lifePathDetails")}
-                  {renderAnalysisCard("En Ön Plandaki Kişilik", nameResults.personality, "personalityDetails")}
-                  {renderAnalysisCard("İsim Numaranız (Kader Sayısı)", nameResults.destiny, "description")}
-                  {renderAnalysisCard("Ruhunuzu Tanımlama (Ruh Güdüsü)", nameResults.soulUrge, "soulUrgeDetails")}
-                </div>
-
-                {isAdmin && renderBarcodeWarnings(nameResults.lifePath, parseInt(birthDate.split('-')[2]), nameResults.destiny, nameResults.soulUrge, nameResults.personality, nameResults.chakraMatrix)}
-
-                {/* INTERACTIVE ADDITIONAL NAME SIMULATOR */}
                 {!isLoggedIn ? (
-                  <div className="bg-gradient-to-br from-[#AF52DE]/15 via-black/70 to-black/90 border border-[#AF52DE]/40 rounded-3xl p-6 md:p-8 text-center space-y-5 shadow-2xl mt-6 relative overflow-hidden">
-                    <div className="w-16 h-16 rounded-2xl bg-[#AF52DE]/15 border border-[#AF52DE]/30 flex items-center justify-center mx-auto shadow-[0_0_20px_rgba(175,82,222,0.2)]">
-                      <Lock className="text-[#AF52DE]" size={32} />
+                  <div className="bg-gradient-to-br from-[#AF52DE]/15 via-black/70 to-black/90 border border-[#D4AF37]/35 rounded-3xl p-6 md:p-8 text-center space-y-4 shadow-2xl mt-4">
+                    <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center mx-auto text-[#D4AF37]">
+                      <Lock size={26} />
                     </div>
-                    <div>
-                      <span className="text-[10px] uppercase font-bold tracking-widest text-[#AF52DE] block mb-1">
-                        Özel Laboratuvar
-                      </span>
-                      <h3 className="text-xl md:text-2xl font-bold text-white">
-                        Ek İsim Simülatörü & Beden Rezonansı
-                      </h3>
-                      <p className="text-xs md:text-sm text-mystic-text-muted mt-2 max-w-lg mx-auto leading-relaxed">
-                        İsminize ikinci bir isim ekleyerek eksik çakralarınızı kapatma, <strong>4 bedensel rezonans merkezini</strong> dengeleme ve hedefinize uygun akıllı isim önerilerini canlı test edebilmek için lütfen ücretsiz giriş yapın veya yeni bir hesap oluşturun.
-                      </p>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                      <Link
-                        href="/auth/login"
-                        className="w-full sm:w-auto px-8 py-3 rounded-xl bg-[#AF52DE] hover:bg-[#8e3ec2] text-white font-bold text-sm transition-all shadow-[0_0_20px_rgba(175,82,222,0.3)] flex items-center justify-center gap-2"
-                      >
-                        <LogIn size={16} />
-                        <span>Giriş Yap</span>
-                      </Link>
-                      <Link
-                        href="/auth/register"
-                        className="w-full sm:w-auto px-8 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-sm transition-all border border-white/10 flex items-center justify-center gap-2"
-                      >
-                        <UserPlus size={16} />
-                        <span>Ücretsiz Hesap Aç</span>
-                      </Link>
-                    </div>
+                    <h3 className="text-xl md:text-2xl font-bold text-white">
+                      Temel Hayat Kulvarı Özetinizi Açmak İçin Giriş Yapın
+                    </h3>
+                    <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto leading-relaxed">
+                      Sayısal matrisiniz hesaplandı! Ana Hayat Kulvarı (Yaşam Yolu) yorumunuzu ücretsiz okumak ve kapsamlı çakra/isim rezonans analizlerine devam etmek için ücretsiz giriş yapın veya üye olun.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => saveNumDraftAndPromptAuth('preview')}
+                      className="px-7 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold text-sm shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
+                    >
+                      Ücretsiz Giriş Yap / Üye Ol
+                    </button>
                   </div>
                 ) : (
+                  <>
+                    {/* 2. Katman (Ücretsiz Üye): Yalnızca Hayat Kulvarı Temel Özeti Açık */}
+                    {!isPurchasedOrAdmin && (
+                      <div className="space-y-6 pt-4">
+                        <div className="flex items-center justify-between border-b border-white/5 pb-2 flex-wrap gap-2">
+                          <h3 className="text-xl font-bold text-white tracking-wide">Hayat Kulvarı Temel Özeti</h3>
+                          <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
+                            Ücretsiz Temel Özet
+                          </span>
+                        </div>
+                        {renderAnalysisCard("Hayat Kulvarı (Yaşam Yolu)", nameResults.lifePath, "lifePathDetails")}
+
+                        <div className="bg-gradient-to-br from-[#AF52DE]/15 via-black/75 to-black/95 border border-[#D4AF37]/40 rounded-3xl p-6 md:p-8 text-center space-y-4 shadow-2xl">
+                          <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center mx-auto text-[#D4AF37]">
+                            <Lock size={26} />
+                          </div>
+                          <h3 className="text-xl md:text-2xl font-bold text-white">
+                            9 Çakra Harf Matrisi, Kader &amp; Ruh Güdüsü + Ek İsim Simülatörü Kilitli
+                          </h3>
+                          <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto leading-relaxed">
+                            İsminizdeki eksik karmik çakraları, Kişilik-Kader-Ruh Güdüsü derin raporlarını, Ek İsim Frekans Simülatörünü ve Şirket/Marka Akustiği analizini 24 saat boyunca sınırsız kullanmak için kapsamlı raporu açın.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={handlePurchaseNumerology}
+                            className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold text-sm shadow-lg shadow-[#D4AF37]/20 cursor-pointer inline-flex items-center gap-2"
+                          >
+                            <Lock size={15} />
+                            <span>Kapsamlı Numeroloji Raporunu Aç (444 TL • 24 Saat Sınırsız)</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    {isPurchasedOrAdmin && (
+                      <>
+                        {/* Çakra Sütunu Ve Açıklaması */}
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start mt-4">
+                          <div className="md:col-span-5 border border-white/10 bg-black/30 rounded-2xl overflow-hidden">
+                            <div className="bg-white/5 py-3 text-center border-b border-white/10">
+                              <span className="text-sm font-bold text-[#AF52DE]">Çakra Sütunu</span>
+                            </div>
+                            <div className="divide-y divide-white/5">
+                              {[9, 8, 7, 6, 5, 4, 3, 2, 1].map((c) => {
+                                const count = nameResults.chakraMatrix[c - 1];
+                                return (
+                                  <div key={c} className="flex items-center justify-between px-4 py-2.5 text-sm">
+                                    <span className="text-mystic-text-muted">{c}. Çakra</span>
+                                    <span className={`font-semibold ${
+                                      count === 0 ? 'text-red-500' : 
+                                      count === 2 ? 'text-green-400' :
+                                      count === 3 ? 'text-yellow-400' :
+                                      count >= 4 ? 'text-[#AF52DE]' : 'text-white'
+                                    }`}>
+                                      {getMatrixText(count)}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <div className="md:col-span-7 space-y-4">
+                            <div className="bg-[#AF52DE]/10 border border-[#AF52DE]/20 px-3 py-1.5 rounded-lg inline-flex items-center gap-2 text-xs font-bold text-[#AF52DE]">
+                              <Sparkles size={14} />
+                              <span>Enerji Meridyenleri</span>
+                            </div>
+                            <p className="text-sm text-mystic-text-muted leading-relaxed">
+                              Bu tablo, isminizi oluşturan harflerin 9 temel çakranıza ne kadar enerji (frekans) gönderdiğini gösterir. Bu dağılım, doğuştan gelen ruhsal yeteneklerinizi ve bu hayatta öğrenmeniz gereken karmik dersleri belirler.
+                            </p>
+                            <div className="space-y-2.5 pt-2">
+                              <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
+                                <span className="w-3 h-3 rounded-full bg-red-500 shrink-0 mt-0.5"></span>
+                                <p><strong className="text-red-500">Eksik:</strong> Bu yaşamdaki karmik sınavınızdır. Ek isim simülasyonu ile bu frekansı dengeleyebilirsiniz.</p>
+                              </div>
+                              <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
+                                <span className="w-3 h-3 rounded-full bg-white/40 shrink-0 mt-0.5"></span>
+                                <p><strong className="text-white">1 Harf:</strong> Doğal ve dengeli bir enerji akışı vardır.</p>
+                              </div>
+                              <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
+                                <span className="w-3 h-3 rounded-full bg-green-400 shrink-0 mt-0.5"></span>
+                                <p><strong className="text-green-400">2 Harf:</strong> Güçlü ve verimli bir enerji hattıdır.</p>
+                              </div>
+                              <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
+                                <span className="w-3 h-3 rounded-full bg-yellow-400 shrink-0 mt-0.5"></span>
+                                <p><strong className="text-yellow-400">3 Harf:</strong> Baskın güçtür. Seçimlerinizi güçlü bir şekilde yönlendirir.</p>
+                              </div>
+                              <div className="flex items-start gap-3 text-xs leading-relaxed text-mystic-text-muted">
+                                <span className="w-3 h-3 rounded-full bg-[#AF52DE] shrink-0 mt-0.5"></span>
+                                <p><strong className="text-[#AF52DE]">4+ Harf:</strong> Ana taşıyıcı kolonunuz olan yeteneğinizdir.</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Detaylı Analizler */}
+                        <div className="space-y-6 pt-4">
+                          <h3 className="text-xl font-bold text-white tracking-wide border-b border-white/5 pb-2">Detaylı Analiz Raporları</h3>
+                          {renderAnalysisCard("Hayat Kulvarı (Yaşam Yolu)", nameResults.lifePath, "lifePathDetails")}
+                          {renderAnalysisCard("En Ön Plandaki Kişilik", nameResults.personality, "personalityDetails")}
+                          {renderAnalysisCard("İsim Numaranız (Kader Sayısı)", nameResults.destiny, "description")}
+                          {renderAnalysisCard("Ruhunuzu Tanımlama (Ruh Güdüsü)", nameResults.soulUrge, "soulUrgeDetails")}
+                        </div>
+
+                        {isAdmin && renderBarcodeWarnings(nameResults.lifePath, parseInt(birthDate.split('-')[2]), nameResults.destiny, nameResults.soulUrge, nameResults.personality, nameResults.chakraMatrix)}
+                      </>
+                    )}
+                  </>
+                )}
+
+                {/* INTERACTIVE ADDITIONAL NAME SIMULATOR */}
+                {isPurchasedOrAdmin && (
                   <div className="bg-gradient-to-br from-[#AF52DE]/15 via-black/60 to-black/90 border border-[#AF52DE]/40 rounded-3xl p-6 md:p-8 shadow-2xl space-y-6 mt-6">
                   <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-white/10 pb-4">
                     <div>
@@ -1522,16 +1644,28 @@ export default function NumerologyPage() {
             {/* DATE ONLY RESULTS */}
             {activeTab === 'date' && lifePath && (
               <>
-                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-4 flex items-center justify-between">
+                <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-xl font-bold text-[#D4AF37]">
                     Doğum Tarihi Sayısal Analizi
                   </h2>
-                  <span className="text-white font-medium bg-black/40 px-4 py-1.5 rounded-full border border-white/10">
-                    {formatDate(birthDate)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-white font-medium bg-black/40 px-4 py-1.5 rounded-full border border-white/10 text-sm">
+                      {formatDate(birthDate)}
+                    </span>
+                    {!isPurchasedOrAdmin && (
+                      <button
+                        type="button"
+                        onClick={handlePurchaseNumerology}
+                        className="text-xs px-4 py-2 rounded-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold flex items-center gap-1.5 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
+                      >
+                        <Lock size={13} />
+                        <span>Kapsamlı Raporu Aç (444 TL • 24 Saat)</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                {/* Life Path Number */}
+                {/* Life Path Number (1. Katman Rakam Görsel Kanca, 2. Katman Ücretsiz Üye Temel Özet) */}
                 <div className="bg-black/40 border border-white/10 rounded-3xl p-6 md:p-8 relative overflow-hidden group hover:border-[#AF52DE]/40 transition-colors">
                   <div className="absolute top-0 right-0 w-64 h-64 bg-[#AF52DE]/5 rounded-full blur-3xl -z-10 group-hover:bg-[#AF52DE]/10 transition-colors"></div>
                   
@@ -1544,143 +1678,194 @@ export default function NumerologyPage() {
                     </div>
                     
                     <div className="flex-1 space-y-4">
-                      <div className="border-b border-white/5 pb-4">
-                        <h3 className="text-2xl font-bold text-[#AF52DE] mb-2">Yaşam Yolu Numarası - {lifePath?.number}</h3>
-                        <p className="text-sm text-gray-400 font-mono bg-black/30 p-2 rounded-lg inline-block border border-white/5">
-                          {lifePath?.calculationString}
-                        </p>
-                      </div>
-                      
-                      <div>
-                        <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
-                          <Target size={18} className="text-[#AF52DE]" /> Karakter, olasılıklar:
-                        </h4>
-                        <p className="text-gray-300 leading-relaxed text-sm">
-                          {lpData?.character}
-                        </p>
-                      </div>
-                      
-                      <div className="pt-2">
-                        <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
-                          <ArrowRight size={18} className="text-[#AF52DE]" /> Zayıf yönler, öğrenilmesi gerekenler:
-                        </h4>
-                        <p className="text-gray-300 leading-relaxed text-sm">
-                          {lpData?.weakness}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Birthday Number */}
-                <div className="bg-black/40 border border-white/10 rounded-3xl p-6 md:p-8 relative overflow-hidden group hover:border-[#4285F4]/40 transition-colors">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-[#4285F4]/5 rounded-full blur-3xl -z-10 group-hover:bg-[#4285F4]/10 transition-colors"></div>
-                  
-                  <div className="flex flex-col md:flex-row gap-6 md:gap-10">
-                    <div className="flex flex-col items-center justify-start shrink-0">
-                      <div className="text-sm text-mystic-text-muted mb-3 uppercase tracking-wider font-semibold">Doğum Günü</div>
-                      <div className="w-32 h-32 rounded-2xl bg-gradient-to-br from-[#4285F4]/20 to-transparent border border-[#4285F4]/30 flex flex-col items-center justify-center shadow-lg">
-                        <span className="text-5xl font-light text-white font-serif">{birthday}</span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex-1 space-y-4">
-                      <div className="border-b border-white/5 pb-4">
-                        <h3 className="text-2xl font-bold text-[#4285F4] mb-2">Doğum Günü Numarası - {birthday} - Yetenek</h3>
-                        <p className="text-sm text-gray-400 font-mono bg-black/30 p-2 rounded-lg inline-block border border-white/5">
-                          {birthDate.split('-').reverse().join('.')}
-                        </p>
-                      </div>
-                      
-                      <div>
-                        <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
-                          <Heart size={18} className="text-[#4285F4]" /> Karakter, potansiyeller:
-                        </h4>
-                        <p className="text-gray-300 leading-relaxed text-sm">
-                          {bdData?.character}
-                        </p>
-                      </div>
-                      
-                      <div className="pt-2">
-                        <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
-                          <ArrowRight size={18} className="text-[#4285F4]" /> Zayıf yönler, öğrenilmesi gerekenler:
-                        </h4>
-                        <p className="text-gray-300 leading-relaxed text-sm">
-                          {bdData?.weakness}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Pythagorean Arrows */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {arrows?.arrowKeys.map(arrowKey => {
-                    const arrowData = arrowsData[arrowKey];
-                    return (
-                      <div key={arrowKey} className="bg-black/30 border border-white/5 rounded-2xl p-6">
-                        <h3 className="text-lg font-bold text-white mb-1">{arrowData.name}</h3>
-                        <p className="text-sm text-[#D4AF37] mb-3 font-mono">Tam Ok {arrowKey}</p>
-                        <div className="bg-black/50 py-2 px-4 rounded-lg mb-4 text-center font-mono tracking-widest text-gray-300 border border-white/5">
-                          {arrows.visualString}
+                      <div className="border-b border-white/5 pb-4 flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                          <h3 className="text-2xl font-bold text-[#AF52DE] mb-2">Yaşam Yolu Numarası - {lifePath?.number}</h3>
+                          <p className="text-sm text-gray-400 font-mono bg-black/30 p-2 rounded-lg inline-block border border-white/5">
+                            {lifePath?.calculationString}
+                          </p>
                         </div>
-                        <p className="text-gray-400 text-sm leading-relaxed">
-                          {arrowData.description}
-                        </p>
+                        {isLoggedIn && !isPurchasedOrAdmin && (
+                          <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-semibold">
+                            Ücretsiz Temel Özet
+                          </span>
+                        )}
                       </div>
-                    );
-                  })}
-                  
-                  {arrows?.emptyArrowKeys?.map(arrowKey => {
-                    const arrowData = emptyArrowsData[arrowKey];
-                    return (
-                      <div key={`empty-${arrowKey}`} className="bg-black/30 border border-white/5 rounded-2xl p-6">
-                        <h3 className="text-lg font-bold text-white mb-1">{arrowData.name}</h3>
-                        <p className="text-sm text-gray-400 mb-3 font-mono">Boş Ok {arrowKey}</p>
-                        <div className="bg-black/50 py-2 px-4 rounded-lg mb-4 text-center font-mono tracking-widest text-gray-300 border border-white/5 opacity-50">
-                          {arrows.visualString}
-                        </div>
-                        <p className="text-gray-400 text-sm leading-relaxed">
-                          {arrowData.description}
-                        </p>
-                      </div>
-                    );
-                  })}
-                  
-                  {(!arrows?.arrowKeys || arrows.arrowKeys.length === 0) && (!arrows?.emptyArrowKeys || arrows.emptyArrowKeys.length === 0) && (
-                    <div className="col-span-1 md:col-span-2 bg-black/30 border border-white/5 rounded-2xl p-6 text-center">
-                      <p className="text-gray-400">Haritanızda tam oluşmuş veya tamamen boş bir Pisagor Oku bulunmamaktadır. Bu durum esnekliğinizi ve farklı enerjilere açık olduğunuzu gösterir.</p>
-                    </div>
-                  )}
-                </div>
 
-                {/* Personal Year */}
-                <div className="bg-gradient-to-br from-[#32D74B]/10 to-transparent border border-[#32D74B]/30 rounded-3xl p-6 md:p-8">
-                  <h2 className="text-xl font-bold text-[#32D74B] mb-2 border-b border-[#32D74B]/20 pb-4">
-                    Mevcut Döneme İlişkin Rapor
-                  </h2>
-                  
-                  <div className="mt-6 flex flex-col md:flex-row gap-6">
-                    <div className="w-24 h-24 shrink-0 rounded-2xl bg-black/40 border border-[#32D74B]/30 flex flex-col items-center justify-center shadow-lg">
-                      <span className="text-4xl font-light text-[#32D74B] font-serif">{personalYear?.number}</span>
-                    </div>
-                    
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold text-white mb-2">Kişisel Yıl {personalYear?.number} - {pyData?.title}</h3>
-                      <p className="text-xs text-gray-400 mb-4 font-mono">
-                        Bir sonraki doğum gününe kadar (Son tarih: {formatDate(`${new Date().getFullYear() + 1}-${birthDate.split('-')[1]}-${birthDate.split('-')[2]}`)}):<br/>
-                        {personalYear?.calculationString}
-                      </p>
-                      <p className="text-gray-300 text-sm leading-relaxed">
-                        {pyData?.description}
-                      </p>
+                      {!isLoggedIn ? (
+                        <div className="bg-black/35 border border-[#D4AF37]/30 rounded-2xl p-5 text-center space-y-3">
+                          <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                            Yaşam Yolu numaranız hesaplandı! Karakter özetinizi ücretsiz okumak için lütfen giriş yapın veya ücretsiz hesabınızı oluşturun.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => saveNumDraftAndPromptAuth('preview')}
+                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold text-xs sm:text-sm cursor-pointer"
+                          >
+                            Ücretsiz Giriş Yap / Üye Ol
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div>
+                            <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
+                              <Target size={18} className="text-[#AF52DE]" /> Karakter, olasılıklar:
+                            </h4>
+                            <p className="text-gray-300 leading-relaxed text-sm">
+                              {lpData?.character}
+                            </p>
+                          </div>
+                          {isPurchasedOrAdmin && (
+                            <div className="pt-2">
+                              <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
+                                <ArrowRight size={18} className="text-[#AF52DE]" /> Zayıf yönler, öğrenilmesi gerekenler:
+                              </h4>
+                              <p className="text-gray-300 leading-relaxed text-sm">
+                                {lpData?.weakness}
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
 
-                {isAdmin && renderBarcodeWarnings(
-                  lifePath!.number,
-                  birthday!
+                {isLoggedIn && !isPurchasedOrAdmin && (
+                  <div className="bg-gradient-to-br from-[#AF52DE]/15 via-black/75 to-black/95 border border-[#D4AF37]/40 rounded-3xl p-6 md:p-8 text-center space-y-4 shadow-2xl">
+                    <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center mx-auto text-[#D4AF37]">
+                      <Lock size={26} />
+                    </div>
+                    <h3 className="text-xl md:text-2xl font-bold text-white">
+                      Doğum Günü Yeteneği, Pisagor Okları &amp; Kişisel Yıl Döngüsü Kilitli
+                    </h3>
+                    <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto leading-relaxed">
+                      Zayıf yönler ve karmik öğrenme alanlarınızı, tam/boş Pisagor oklarınızı, mevcut Kişisel Yıl öngörünüzü ve İsim/Çakra simülatörünü 24 saat sınırsız açmak için kapsamlı raporu edinin.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handlePurchaseNumerology}
+                      className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-black font-bold text-sm shadow-lg shadow-[#D4AF37]/20 cursor-pointer inline-flex items-center gap-2"
+                    >
+                      <Lock size={15} />
+                      <span>Kapsamlı Numeroloji Raporunu Aç (444 TL • 24 Saat Sınırsız)</span>
+                    </button>
+                  </div>
+                )}
+
+                {isPurchasedOrAdmin && (
+                  <>
+                    {/* Birthday Number */}
+                    <div className="bg-black/40 border border-white/10 rounded-3xl p-6 md:p-8 relative overflow-hidden group hover:border-[#4285F4]/40 transition-colors">
+                      <div className="absolute top-0 right-0 w-64 h-64 bg-[#4285F4]/5 rounded-full blur-3xl -z-10 group-hover:bg-[#4285F4]/10 transition-colors"></div>
+                      
+                      <div className="flex flex-col md:flex-row gap-6 md:gap-10">
+                        <div className="flex flex-col items-center justify-start shrink-0">
+                          <div className="text-sm text-mystic-text-muted mb-3 uppercase tracking-wider font-semibold">Doğum Günü</div>
+                          <div className="w-32 h-32 rounded-2xl bg-gradient-to-br from-[#4285F4]/20 to-transparent border border-[#4285F4]/30 flex flex-col items-center justify-center shadow-lg">
+                            <span className="text-5xl font-light text-white font-serif">{birthday}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex-1 space-y-4">
+                          <div className="border-b border-white/5 pb-4">
+                            <h3 className="text-2xl font-bold text-[#4285F4] mb-2">Doğum Günü Numarası - {birthday} - Yetenek</h3>
+                            <p className="text-sm text-gray-400 font-mono bg-black/30 p-2 rounded-lg inline-block border border-white/5">
+                              {birthDate.split('-').reverse().join('.')}
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
+                              <Heart size={18} className="text-[#4285F4]" /> Karakter, potansiyeller:
+                            </h4>
+                            <p className="text-gray-300 leading-relaxed text-sm">
+                              {bdData?.character}
+                            </p>
+                          </div>
+                          
+                          <div className="pt-2">
+                            <h4 className="text-white font-semibold mb-2 flex items-center gap-2">
+                              <ArrowRight size={18} className="text-[#4285F4]" /> Zayıf yönler, öğrenilmesi gerekenler:
+                            </h4>
+                            <p className="text-gray-300 leading-relaxed text-sm">
+                              {bdData?.weakness}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Pythagorean Arrows */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {arrows?.arrowKeys.map(arrowKey => {
+                        const arrowData = arrowsData[arrowKey];
+                        return (
+                          <div key={arrowKey} className="bg-black/30 border border-white/5 rounded-2xl p-6">
+                            <h3 className="text-lg font-bold text-white mb-1">{arrowData.name}</h3>
+                            <p className="text-sm text-[#D4AF37] mb-3 font-mono">Tam Ok {arrowKey}</p>
+                            <div className="bg-black/50 py-2 px-4 rounded-lg mb-4 text-center font-mono tracking-widest text-gray-300 border border-white/5">
+                              {arrows.visualString}
+                            </div>
+                            <p className="text-gray-400 text-sm leading-relaxed">
+                              {arrowData.description}
+                            </p>
+                          </div>
+                        );
+                      })}
+                      
+                      {arrows?.emptyArrowKeys?.map(arrowKey => {
+                        const arrowData = emptyArrowsData[arrowKey];
+                        return (
+                          <div key={`empty-${arrowKey}`} className="bg-black/30 border border-white/5 rounded-2xl p-6">
+                            <h3 className="text-lg font-bold text-white mb-1">{arrowData.name}</h3>
+                            <p className="text-sm text-gray-400 mb-3 font-mono">Boş Ok {arrowKey}</p>
+                            <div className="bg-black/50 py-2 px-4 rounded-lg mb-4 text-center font-mono tracking-widest text-gray-300 border border-white/5 opacity-50">
+                              {arrows.visualString}
+                            </div>
+                            <p className="text-gray-400 text-sm leading-relaxed">
+                              {arrowData.description}
+                            </p>
+                          </div>
+                        );
+                      })}
+                      
+                      {(!arrows?.arrowKeys || arrows.arrowKeys.length === 0) && (!arrows?.emptyArrowKeys || arrows.emptyArrowKeys.length === 0) && (
+                        <div className="col-span-1 md:col-span-2 bg-black/30 border border-white/5 rounded-2xl p-6 text-center">
+                          <p className="text-gray-400">Haritanızda tam oluşmuş veya tamamen boş bir Pisagor Oku bulunmamaktadır. Bu durum esnekliğinizi ve farklı enerjilere açık olduğunuzu gösterir.</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Personal Year */}
+                    <div className="bg-gradient-to-br from-[#32D74B]/10 to-transparent border border-[#32D74B]/30 rounded-3xl p-6 md:p-8">
+                      <h2 className="text-xl font-bold text-[#32D74B] mb-2 border-b border-[#32D74B]/20 pb-4">
+                        Mevcut Döneme İlişkin Rapor
+                      </h2>
+                      
+                      <div className="mt-6 flex flex-col md:flex-row gap-6">
+                        <div className="w-24 h-24 shrink-0 rounded-2xl bg-black/40 border border-[#32D74B]/30 flex flex-col items-center justify-center shadow-lg">
+                          <span className="text-4xl font-light text-[#32D74B] font-serif">{personalYear?.number}</span>
+                        </div>
+                        
+                        <div className="flex-1">
+                          <h3 className="text-lg font-bold text-white mb-2">Kişisel Yıl {personalYear?.number} - {pyData?.title}</h3>
+                          <p className="text-xs text-gray-400 mb-4 font-mono">
+                            Bir sonraki doğum gününe kadar (Son tarih: {formatDate(`${new Date().getFullYear() + 1}-${birthDate.split('-')[1]}-${birthDate.split('-')[2]}`)}):<br/>
+                            {personalYear?.calculationString}
+                          </p>
+                          <p className="text-gray-300 text-sm leading-relaxed">
+                            {pyData?.description}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {isAdmin && renderBarcodeWarnings(
+                      lifePath!.number,
+                      birthday!
+                    )}
+                  </>
                 )}
 
                 {renderDisclaimer()}
@@ -1693,6 +1878,26 @@ export default function NumerologyPage() {
           </div>
         )}
       </div>
+
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        title={
+          authModalIntent === 'preview'
+            ? 'Temel Özetinizi Açmak İçin Giriş Yapın'
+            : 'Ücretsiz Üyelik Gerekli'
+        }
+        description={
+          authModalIntent === 'preview'
+            ? 'Sayısal matrisiniz oluşturuldu! Ana Hayat Kulvarı (Yaşam Yolu) özetinizi ücretsiz okumak için giriş yapın veya 30 saniyede hesabınızı oluşturun.'
+            : 'Satın aldığınız Numeroloji raporunuza 24 saat boyunca kesintisiz erişmek için lütfen ücretsiz giriş yapın veya hesabınızı oluşturun.'
+        }
+        redirectUrl={
+          authModalIntent === 'preview'
+            ? '/analysis/numerology'
+            : `/checkout/guest?type=numerology&fullName=${encodeURIComponent(name || brandName || '')}&date=${encodeURIComponent(birthDate || '')}`
+        }
+      />
     </div>
   );
 }
