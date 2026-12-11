@@ -51,12 +51,13 @@ const INITIAL_TIERS: Tier[] = [
     level: 1,
     title: 'Çırak Seviyesi',
     price: '396 TL / Ay',
-    description: 'Ezoterik yolculuğa ilk adımınızı atın. Temel dersler ve başlangıç analizleri.',
+    description: 'Ezoterik akademiye ilk adımınızı atın. 1. Derece kadim dersler, sesli anlatımlar ve Çıraklık locası.',
     benefits: [
-      'Her dersin çıraklık seviyesi',
-      'Çıraklık dersi sınavları',
-      'Arayış derecesi içeriklerinin tamamı (sınavlar hariç)',
-      'Seviyeye uygun kaynak önerileri'
+      'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri',
+      '1. Derece Çıraklık sınavlarına giriş hakkı',
+      'Ezoterik Meclis — Çıraklık Özel Kitap & Tefekkür Locası',
+      'Çıraklık derecesine özel kadim kitap ve kaynak önerileri',
+      'Arayış derecesindeki tüm temel araç ve pratiklere erişim'
     ],
     color: 'from-red-500/20 to-rose-500/20',
     borderColor: 'border-red-500/30',
@@ -68,13 +69,13 @@ const INITIAL_TIERS: Tier[] = [
     level: 2,
     title: 'Kalfa Seviyesi',
     price: '639 TL / Ay',
-    description: 'Bilginizi derinleştirin. 2. Derece dersler, detaylı numeroloji ve astroloji.',
+    description: 'İlmî derinliğinizi artırın. 2. Derece ileri dersler, Tummo nefes pratiği ve Kalfalık locası.',
     benefits: [
-      'Her dersin çıraklık ve kalfa seviyesi',
-      'Kalfa dersi sınavları',
-      'İnsan tasarımı detaylı analiz',
-      'Arayış derecesi içeriklerinin tamamı (sınavlar hariç)',
-      'Seviyeye uygun kaynak önerileri'
+      'Tüm kadim derslerin 1. ve 2. Derece (Çıraklık & Kalfalık) yazılı ve sesli içerikleri',
+      '2. Derece Kalfalık sınavlarına giriş hakkı',
+      'İleri seviye nefes pratiği: Tummo (İçsel Ateş) Nefes Tekniği',
+      'Ezoterik Meclis — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
+      'Kalfalık derecesine özel ileri kaynak ve eser önerileri'
     ],
     color: 'from-green-500/20 to-emerald-500/20',
     borderColor: 'border-green-500/30',
@@ -86,15 +87,15 @@ const INITIAL_TIERS: Tier[] = [
     level: 3,
     title: 'Usta Seviyesi',
     price: '999 TL / Ay',
-    description: 'Sırları çözün ve üstatlığa yükselin. Kadim Uygulamalar ve özel nefes çalışmaları.',
+    description: 'Üstatlık mührüne ulaşın. Günlük Meditasyon Rehberi, tüm kapsamlı analizler, 3. Derece dersler ve Kadim Uygulamalar dahil.',
     benefits: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
-      '4 boyutlu harita okuması',
-      'Kadim uygulamalar',
-      'Her dersin çıraklık, kalfa ve ustalık seviyesi',
-      'Ustalık dersi sınavları',
-      'Alt derecelerin tüm içerikleri (sınavlar hariç)',
-      'Seviyeye uygun kaynak önerileri'
+      'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
+      'Kadim Uygulamalar (Mikrokozmik Yörünge ve ileri inisiyasyon pratikleri)',
+      'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
+      '3. Derece Ustalık sınavlarına giriş hakkı',
+      'Ezoterik Meclis — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',
+      'Ustalık derecesine özel başucu kaynak ve eser önerileri'
     ],
     color: 'from-purple-500/20 to-fuchsia-500/20',
     borderColor: 'border-purple-500/30',
@@ -127,9 +128,9 @@ export default function MembershipPage() {
   const [tiers, setTiers] = useState<Tier[]>(() => {
     if (typeof window !== 'undefined') {
       const version = localStorage.getItem('membership_tiers_version');
-      if (version !== 'v4') {
+      if (version !== 'v5') {
         localStorage.removeItem('membership_tiers');
-        localStorage.setItem('membership_tiers_version', 'v4');
+        localStorage.setItem('membership_tiers_version', 'v5');
         return INITIAL_TIERS;
       }
       const saved = localStorage.getItem('membership_tiers');
