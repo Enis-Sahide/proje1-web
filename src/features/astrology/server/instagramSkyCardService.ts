@@ -841,3 +841,74 @@ export async function renderInstagramSkySlide(
 
   return pipeline.jpeg({ quality: 93, mozjpeg: true }).toBuffer();
 }
+
+/**
+ * 1080x1350 (4:5) slayt görselini Instagram Story ve WhatsApp Business Durum için
+ * 1080x1920 (9:16 tam ekran dikey) lüks çerçeveye yerleştirir.
+ */
+export async function frameSlideForSocialStory(
+  slideBuffer: Buffer,
+  options: {
+    conceptBadge: string;
+    dateBadge: string;
+    slideIdx?: number;
+    totalSlides?: number;
+  }
+): Promise<Buffer> {
+  const STORY_W = 1080;
+  const STORY_H = 1920;
+  const slideIdx = Math.max(0, options.slideIdx ?? 0);
+  const totalSlides = Math.max(1, options.totalSlides ?? 1);
+  const progressWidth = Math.round(((slideIdx + 1) / totalSlides) * 920);
+
+  const bgSvg = `
+    <svg width="${STORY_W}" height="${STORY_H}" viewBox="0 0 ${STORY_W} ${STORY_H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="storyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#03050B"/>
+          <stop offset="50%" stop-color="#090D1A"/>
+          <stop offset="100%" stop-color="#110622"/>
+        </linearGradient>
+        <radialGradient id="storyTopGlow" cx="50%" cy="10%" r="50%">
+          <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#D4AF37" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="storyBotGlow" cx="50%" cy="92%" r="48%">
+          <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <rect width="${STORY_W}" height="${STORY_H}" fill="url(#storyBg)"/>
+      <rect width="${STORY_W}" height="${STORY_H}" fill="url(#storyTopGlow)"/>
+      <rect width="${STORY_W}" height="${STORY_H}" fill="url(#storyBotGlow)"/>
+
+      <!-- Top Story Safe Header -->
+      <rect x="210" y="96" width="660" height="48" rx="24" fill="#D4AF37" fill-opacity="0.15" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.5"/>
+      <text x="540" y="127" font-family="${FONT_SANS}" font-size="18.5" font-weight="900" fill="#FDE68A" text-anchor="middle" letter-spacing="2">
+        ${escapeXml(options.conceptBadge.toLocaleUpperCase('tr-TR'))}
+      </text>
+      <text x="540" y="190" font-family="${FONT_SANS}" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">
+        ${escapeXml(options.dateBadge)}
+      </text>
+
+      <!-- Story Progress Indicator -->
+      <rect x="80" y="222" width="920" height="7" rx="3.5" fill="#FFFFFF" fill-opacity="0.12"/>
+      <rect x="80" y="222" width="${progressWidth}" height="7" rx="3.5" fill="#D4AF37"/>
+
+      <!-- Bottom Story & WhatsApp Status Callout -->
+      <rect x="68" y="1636" width="944" height="148" rx="26" fill="#120E05" fill-opacity="0.92" stroke="#D4AF37" stroke-opacity="0.6" stroke-width="1.8"/>
+      <text x="540" y="1692" font-family="${FONT_SANS}" font-size="21.5" font-weight="700" fill="#FDE68A" text-anchor="middle">
+        Canlı Element Dengesi Akışı &amp; Kişisel Doğum Haritanız İçin:
+      </text>
+      <text x="540" y="1746" font-family="${FONT_SANS}" font-size="29" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.2">
+        7layers.tr   •   7Layers Mobil Uygulaması
+      </text>
+    </svg>
+  `;
+
+  return sharp(renderSocialSvgToPng(bgSvg))
+    .composite([{ input: slideBuffer, top: 252, left: 0 }])
+    .jpeg({ quality: 92, mozjpeg: true })
+    .toBuffer();
+}

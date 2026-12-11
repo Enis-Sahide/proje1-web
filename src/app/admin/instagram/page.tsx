@@ -19,6 +19,8 @@ import {
   ChevronDown,
   ChevronUp,
   ShieldCheck,
+  Share2,
+  Smartphone,
 } from 'lucide-react';
 
 type ConceptId =
@@ -109,6 +111,12 @@ const CONCEPT_LABELS: Record<string, string> = {
   WEEKLY_HD: '🧬 Human Design Kapısı',
   WEEKLY_CALENDAR: '🗓️ Haftalık Takvim',
   LUNATION_SPECIAL: '🌕 Yeniay/Dolunay Özel',
+  DAILY_SKY_STORY: '📸 Hikaye: Günün Gökyüzü',
+  WEEKLY_RUNE_STORY: '📸 Hikaye: Haftalık Rune',
+  WEEKLY_TAROT_STORY: '📸 Hikaye: Haftalık Tarot',
+  WEEKLY_HD_STORY: '📸 Hikaye: Human Design',
+  WEEKLY_CALENDAR_STORY: '📸 Hikaye: Haftalık Takvim',
+  LUNATION_SPECIAL_STORY: '📸 Hikaye: Yeniay/Dolunay',
 };
 
 interface MaskedIgSettings {
@@ -122,6 +130,7 @@ interface MaskedIgSettings {
   enableWeeklyHd: boolean;
   enableWeeklyCalendar: boolean;
   enableLunationSpecial: boolean;
+  enableAutoStory: boolean;
   igUserId: string;
   accessToken: string;
   hasAccessToken: boolean;
@@ -202,6 +211,7 @@ export default function AdminInstagramStudioPage() {
     enableWeeklyHd: true,
     enableWeeklyCalendar: true,
     enableLunationSpecial: true,
+    enableAutoStory: true,
     igUserId: '',
     accessToken: '',
     hasAccessToken: false,
@@ -219,6 +229,9 @@ export default function AdminInstagramStudioPage() {
 
   const [loadingPreview, setLoadingPreview] = useState<boolean>(true);
   const [publishing, setPublishing] = useState<boolean>(false);
+  const [publishingStory, setPublishingStory] = useState<boolean>(false);
+  const [sharingWhatsApp, setSharingWhatsApp] = useState<boolean>(false);
+  const [isQuickShareMode, setIsQuickShareMode] = useState<boolean>(false);
   const [downloadingAll, setDownloadingAll] = useState<boolean>(false);
   const [copiedCaption, setCopiedCaption] = useState<boolean>(false);
   const [savingSettings, setSavingSettings] = useState<boolean>(false);
@@ -277,6 +290,15 @@ export default function AdminInstagramStudioPage() {
   );
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get('quickShare') === '1') {
+        setIsQuickShareMode(true);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
     void loadStudioData(activeConcept, targetDate, targetTime, true);
   }, [activeConcept, targetDate, targetTime, loadStudioData]);
 
@@ -326,6 +348,113 @@ export default function AdminInstagramStudioPage() {
       });
     } finally {
       setDownloadingAll(false);
+    }
+  };
+
+  const handlePublishStoryNow = async () => {
+    setPublishingStory(true);
+    setFeedback(null);
+    try {
+      const json = await apiFetch<any>('/api/social/instagram-publish', {
+        method: 'POST',
+        body: JSON.stringify({
+          mode: 'story',
+          concept: activeConcept,
+          dateStr: targetDate,
+          timeStr: targetTime,
+          slideNum: 1,
+        }),
+      });
+      if (json?.success) {
+        setFeedback({
+          type: 'success',
+          text: `${CONCEPT_LABELS[activeConcept]} 9:16 kapak görseli doğrudan Instagram Hikayenizde (Story) yayınlandı!`,
+        });
+        void loadStudioData(activeConcept, targetDate, targetTime, false);
+      } else {
+        setFeedback({
+          type: 'error',
+          text: json?.error || 'Instagram Hikaye paylaşımı başarısız oldu.',
+        });
+      }
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        text: err?.message || 'Instagram Hikaye paylaşımı sırasında hata oluştu.',
+      });
+    } finally {
+      setPublishingStory(false);
+    }
+  };
+
+  const handleShareWhatsAppStatus = async (allSlides = false) => {
+    setSharingWhatsApp(true);
+    setFeedback(null);
+    try {
+      const shortStatusText = `✨ ${headline || CONCEPT_LABELS[activeConcept]}\n📲 Canlı Element Dengesi & Kişisel Haritanız: https://7layers.tr`;
+      await navigator.clipboard.writeText(shortStatusText).catch(() => {});
+
+      const count = allSlides ? slideTitles.length : 1;
+      const files: File[] = [];
+      const blobs: Array<{ blob: Blob; name: string }> = [];
+
+      for (let s = 1; s <= count; s++) {
+        const url = `/api/social/instagram-card?concept=${encodeURIComponent(
+          activeConcept
+        )}&date=${encodeURIComponent(targetDate)}&time=${encodeURIComponent(
+          targetTime
+        )}&slide=${s}&format=story`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('9:16 Hikaye görseli hazırlanamadı.');
+        const blob = await res.blob();
+        const fileName = `7layers-${activeConcept.toLowerCase()}-${targetDate}-durum-${s}.jpg`;
+        blobs.push({ blob, name: fileName });
+        files.push(new File([blob], fileName, { type: 'image/jpeg' }));
+      }
+
+      const nav = navigator as Navigator & {
+        canShare?: (data?: ShareData) => boolean;
+      };
+
+      if (typeof nav.share === 'function' && typeof nav.canShare === 'function' && nav.canShare({ files })) {
+        await nav.share({
+          files,
+          title: headline || '7Layers Kozmik Rehber',
+          text: shortStatusText,
+        });
+        setFeedback({
+          type: 'success',
+          text: '9:16 Durum görseli telefon paylaşım menüsüne aktarıldı (WhatsApp Business → Durumum seçerek gönderebilirsiniz).',
+        });
+        return;
+      }
+
+      // Masaüstü tarayıcı fallback: 9:16 görselleri indir ve kısa durum açıklamasını panoya kopyala
+      for (const item of blobs) {
+        const blobUrl = window.URL.createObjectURL(item.blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = item.name;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(blobUrl);
+        await new Promise((r) => setTimeout(r, 220));
+      }
+
+      setFeedback({
+        type: 'success',
+        text: `${blobs.length} adet 9:16 (1080×1920) WhatsApp Durum görseli indirildi ve durum linki panoya kopyalandı! (Telefondan açtığınızda doğrudan WhatsApp Business Durum ekranına aktarır.)`,
+      });
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        setFeedback({
+          type: 'error',
+          text: err?.message || 'WhatsApp Durum paylaşım görseli hazırlanırken hata oluştu.',
+        });
+      }
+    } finally {
+      setSharingWhatsApp(false);
     }
   };
 
@@ -638,14 +767,23 @@ export default function AdminInstagramStudioPage() {
                 key={`${activeConcept}-${slideNum}`}
                 className="bg-black/60 border border-white/10 rounded-2xl p-2.5 flex flex-col justify-between gap-2.5"
               >
-                <div className="flex items-center justify-between px-1">
+                <div className="flex items-center justify-between px-1 gap-1.5">
                   <span className="text-[11px] font-bold text-white/85 truncate">{slTitle}</span>
-                  <a
-                    href={dlHref}
-                    className="text-[11px] font-bold text-[#0EA5E9] hover:underline shrink-0 ml-1"
-                  >
-                    İndir
-                  </a>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={`${dlHref}&format=story`}
+                      className="text-[10px] font-bold text-emerald-400 hover:underline"
+                      title="9:16 Hikaye / WhatsApp Durum boyutunda indir (1080×1920)"
+                    >
+                      9:16
+                    </a>
+                    <a
+                      href={dlHref}
+                      className="text-[11px] font-bold text-[#0EA5E9] hover:underline"
+                    >
+                      İndir
+                    </a>
+                  </div>
                 </div>
                 <div className="relative aspect-[4/5] w-full rounded-xl overflow-hidden bg-black/80 border border-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -731,6 +869,58 @@ export default function AdminInstagramStudioPage() {
                 <Download size={16} className="text-[#0EA5E9]" />
               )}
               <span>{slideTitles.length} Slaytı İndir &amp; Metni Kopyala</span>
+            </button>
+          </div>
+
+          {/* 9:16 Instagram Hikaye (Story) & WhatsApp Business Durum Hızlı Paylaşım Satırı */}
+          <div
+            className={`grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 ${
+              isQuickShareMode
+                ? 'p-3.5 rounded-2xl bg-emerald-950/35 border border-emerald-400/50 shadow-lg'
+                : ''
+            }`}
+          >
+            <button
+              type="button"
+              disabled={publishingStory}
+              onClick={handlePublishStoryNow}
+              className="bg-gradient-to-r from-pink-600/85 to-purple-600/85 hover:opacity-95 border border-pink-400/40 text-white font-extrabold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+            >
+              {publishingStory ? (
+                <>
+                  <Loader2 size={16} className="animate-spin" />
+                  <span>Instagram Hikaye Yayınlanıyor...</span>
+                </>
+              ) : (
+                <>
+                  <Camera size={16} />
+                  <span>📸 Instagram Hikaye (Story) Yayınla</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              disabled={sharingWhatsApp}
+              onClick={() => void handleShareWhatsAppStatus(false)}
+              className="bg-emerald-600/25 hover:bg-emerald-600/35 border border-emerald-400/50 text-emerald-200 font-extrabold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+            >
+              {sharingWhatsApp ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Share2 size={16} className="text-emerald-400" />
+              )}
+              <span>🟢 WhatsApp Durum&apos;a Gönder (Kapak 9:16)</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={sharingWhatsApp}
+              onClick={() => void handleShareWhatsAppStatus(true)}
+              className="bg-emerald-950/50 hover:bg-emerald-900/50 border border-emerald-500/35 text-emerald-100 font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+            >
+              <Smartphone size={16} className="text-emerald-400" />
+              <span>🟢 Tüm Slaytları (9:16) Durum&apos;a Gönder</span>
             </button>
           </div>
         </div>
@@ -932,6 +1122,26 @@ export default function AdminInstagramStudioPage() {
               </div>
             </label>
           </div>
+        </div>
+
+        {/* 3. Kuşak: Otomatik 9:16 Instagram Hikaye (Stories) */}
+        <div className="bg-black/45 border border-pink-500/30 rounded-2xl p-4">
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={settings.enableAutoStory}
+              onChange={(e) => setSettings((s) => ({ ...s, enableAutoStory: e.target.checked }))}
+              className="w-5 h-5 accent-pink-500 rounded cursor-pointer"
+            />
+            <div>
+              <span className="text-sm font-extrabold text-white block">
+                3. Kuşak: Otomatik 9:16 Instagram Hikaye (Stories) Eşzamanlı Paylaşım
+              </span>
+              <span className="text-xs text-mystic-text-muted">
+                Sabah (07:07) ve akşam (19:07 / 21:07) gönderileri otomatik yayınlandığında, kapak/özet kartını resmi Meta Graph API (<code>media_type=STORIES</code>) üzerinden otomatik olarak Instagram Hikayenizde de paylaşır. WhatsApp Business Durum için ise üstteki <strong>&ldquo;🟢 WhatsApp Durum&apos;a Gönder&rdquo;</strong> butonunu telefondan tek dokunuşla (%0 numara kapanma riskiyle) kullanabilirsiniz.
+              </span>
+            </div>
+          </label>
         </div>
 
         {/* API Kimlik Bilgileri */}

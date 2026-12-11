@@ -8,6 +8,7 @@ import {
   parseConceptType,
   buildPreviewForConcept,
   publishConceptCarouselToInstagram,
+  publishConceptStoryToInstagram,
 } from '@/lib/social/instagramPublisher';
 
 export const dynamic = 'force-dynamic';
@@ -71,6 +72,27 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json().catch(() => ({}));
     const concept = parseConceptType(body.concept);
+
+    if (body.mode === 'story') {
+      const storyResult = await publishConceptStoryToInstagram({
+        concept,
+        dateStr: typeof body.dateStr === 'string' ? body.dateStr : undefined,
+        timeStr: typeof body.timeStr === 'string' ? body.timeStr : undefined,
+        slideNum: Number(body.slideNum) || 1,
+        triggerType: 'manual',
+      });
+      if (!storyResult.ok) {
+        return errorJson(storyResult.error || 'Instagram Hikaye paylaşımı başarısız oldu.', 400, {
+          success: false,
+          concept: storyResult.concept,
+          dateStr: storyResult.dateStr,
+        });
+      }
+      return json({
+        success: true,
+        data: storyResult,
+      });
+    }
 
     const result = await publishConceptCarouselToInstagram({
       concept,

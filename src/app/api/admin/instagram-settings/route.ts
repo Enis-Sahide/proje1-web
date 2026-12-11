@@ -117,6 +117,10 @@ export async function POST(request: NextRequest) {
         body.enableLunationSpecial === undefined
           ? existing?.enableLunationSpecial ?? true
           : Boolean(body.enableLunationSpecial),
+      enableAutoStory:
+        body.enableAutoStory === undefined
+          ? existing?.enableAutoStory ?? true
+          : Boolean(body.enableAutoStory),
       igUserId: keepStr(body.igUserId, existing?.igUserId ?? null),
       accessToken: newToken,
       appId: cleanStr(body.appId, null),

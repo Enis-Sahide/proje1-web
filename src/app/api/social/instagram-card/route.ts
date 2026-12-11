@@ -2,6 +2,8 @@ import { NextRequest } from 'next/server';
 import {
   computeDailySkyOverviewForDate,
   renderInstagramSkySlide,
+  frameSlideForSocialStory,
+  formatTurkishDateUpper,
 } from '@/features/astrology/server/instagramSkyCardService';
 import {
   INSTAGRAM_CONCEPT_CATALOG,
@@ -32,6 +34,7 @@ export async function GET(request: NextRequest) {
     const dateParam = searchParams.get('date') || undefined;
     const timeParam = searchParams.get('time') || undefined;
     const mode = searchParams.get('mode');
+    const format = searchParams.get('format'); // 'story' => 1080x1920 (9:16 Hikaye & WhatsApp Durum)
     const download = searchParams.get('download') === '1';
 
     if (mode === 'meta') {
@@ -62,6 +65,7 @@ export async function GET(request: NextRequest) {
 
     let imageBuffer: Buffer;
     let resolvedDateStr = dateParam || '';
+    let dateBadge = '';
 
     if (concept === 'DAILY_SKY') {
       const { dateStr, timeStr: resolvedTimeStr, overview } = await computeDailySkyOverviewForDate(
@@ -69,6 +73,7 @@ export async function GET(request: NextRequest) {
         timeParam
       );
       resolvedDateStr = dateStr;
+      dateBadge = formatTurkishDateUpper(dateStr);
       imageBuffer = await renderInstagramSkySlide(
         overview,
         dateStr,
@@ -76,14 +81,30 @@ export async function GET(request: NextRequest) {
         resolvedTimeStr
       );
     } else {
-      const { dateStr } = await buildPreviewForConcept({
+      const preview = await buildPreviewForConcept({
         concept,
         dateStr: dateParam,
         timeStr: timeParam,
       });
-      resolvedDateStr = dateStr;
-      imageBuffer = await renderConceptSlide(concept, dateStr, slideNumber);
+      resolvedDateStr = preview.dateStr;
+      dateBadge = preview.subHeadline?.split('•')[0]?.trim() || formatTurkishDateUpper(preview.dateStr);
+      imageBuffer = await renderConceptSlide(concept, resolvedDateStr, slideNumber);
     }
+
+    if (format === 'story') {
+      const catalogTitle =
+        INSTAGRAM_CONCEPT_CATALOG[concept]?.label
+          ?.replace(/\s*\(.*?\)\s*/g, '')
+          .toLocaleUpperCase('tr-TR') || 'KOZMİK REHBER';
+      imageBuffer = await frameSlideForSocialStory(imageBuffer, {
+        conceptBadge: `7LAYERS • ${catalogTitle}`,
+        dateBadge,
+        slideIdx: slideNumber - 1,
+        totalSlides: maxSlides,
+      });
+    }
+
+    const filePrefix = format === 'story' ? 'hikaye-9x16' : 'slayt';
 
     return new Response(new Uint8Array(imageBuffer), {
       status: 200,
@@ -92,7 +113,7 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         'Content-Disposition': `${
           download ? 'attachment' : 'inline'
-        }; filename="7layers-${concept.toLowerCase()}-${resolvedDateStr}-slayt-${slideNumber}.jpg"`,
+        }; filename="7layers-${concept.toLowerCase()}-${resolvedDateStr}-${filePrefix}-${slideNumber}.jpg"`,
       },
     });
   } catch (err: any) {

@@ -118,6 +118,7 @@ export const instagramSettings = pgTable('instagram_settings', {
   enableWeeklyHd: boolean('enable_weekly_hd').notNull().default(true),
   enableWeeklyCalendar: boolean('enable_weekly_calendar').notNull().default(true),
   enableLunationSpecial: boolean('enable_lunation_special').notNull().default(true),
+  enableAutoStory: boolean('enable_auto_story').notNull().default(true),
   igUserId: text('ig_user_id'),
   accessToken: text('access_token'),
   appId: text('app_id'),

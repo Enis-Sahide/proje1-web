@@ -6,6 +6,8 @@ import {
   computeDailySkyOverviewForDate,
   buildInstagramCaptionForSkyOverview,
   renderInstagramSkySlide,
+  frameSlideForSocialStory,
+  formatTurkishDateUpper,
   getIstanbulNowStrings,
   DEFAULT_INSTAGRAM_HASHTAGS,
 } from '@/features/astrology/server/instagramSkyCardService';
@@ -99,7 +101,8 @@ export async function ensureInstagramTables(): Promise<void> {
         ADD COLUMN IF NOT EXISTS "enable_weekly_tarot" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_weekly_hd" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_weekly_calendar" boolean DEFAULT true NOT NULL,
-        ADD COLUMN IF NOT EXISTS "enable_lunation_special" boolean DEFAULT true NOT NULL
+        ADD COLUMN IF NOT EXISTS "enable_lunation_special" boolean DEFAULT true NOT NULL,
+        ADD COLUMN IF NOT EXISTS "enable_auto_story" boolean DEFAULT true NOT NULL
     `);
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS "instagram_post_logs" (
@@ -159,6 +162,7 @@ export function maskInstagramSettings(row: InstagramSettingsRow | null) {
       enableWeeklyHd: true,
       enableWeeklyCalendar: true,
       enableLunationSpecial: true,
+      enableAutoStory: true,
       igUserId: '',
       accessToken: '',
       hasAccessToken: false,
@@ -186,6 +190,7 @@ export function maskInstagramSettings(row: InstagramSettingsRow | null) {
     enableWeeklyHd: row.enableWeeklyHd ?? true,
     enableWeeklyCalendar: row.enableWeeklyCalendar ?? true,
     enableLunationSpecial: row.enableLunationSpecial ?? true,
+    enableAutoStory: row.enableAutoStory ?? true,
     igUserId: row.igUserId || '',
     accessToken: row.accessToken ? IG_MASKED : '',
     hasAccessToken: Boolean(row.accessToken),
@@ -431,6 +436,7 @@ export async function publishConceptCarouselToInstagram(params: {
   concept: InstagramConceptType;
   dateStr: string;
   igMediaId?: string;
+  storyMediaId?: string;
   permalink?: string;
   error?: string;
 }> {
@@ -606,11 +612,31 @@ export async function publishConceptCarouselToInstagram(params: {
         .where(eq(instagramSettings.provider, PROVIDER_KEY));
     }
 
+    // Otomatik Hikaye (Story) aktifse kaydırmalı gönderinin ardından 1. kapak slaytını 9:16 Hikaye olarak yayınla
+    let storyMediaId: string | undefined;
+    if (params.triggerType === 'cron' && (settings?.enableAutoStory ?? true)) {
+      try {
+        const storyRes = await publishConceptStoryToInstagram({
+          concept,
+          dateStr,
+          timeStr,
+          slideNum: 1,
+          triggerType: 'cron',
+        });
+        if (storyRes.ok) {
+          storyMediaId = storyRes.igMediaId;
+        }
+      } catch (storyErr) {
+        console.warn('[instagram] Auto-story publish warning:', storyErr);
+      }
+    }
+
     return {
       ok: true,
       concept,
       dateStr,
       igMediaId,
+      storyMediaId,
       permalink: permalink || undefined,
     };
   } catch (err: any) {
@@ -622,6 +648,178 @@ export async function publishConceptCarouselToInstagram(params: {
         triggerType: params.triggerType,
         status: 'failed',
         caption,
+        errorMessage,
+      });
+    } catch {
+      // ignore
+    }
+    return {
+      ok: false,
+      concept,
+      dateStr,
+      error: errorMessage,
+    };
+  }
+}
+
+export async function publishConceptStoryToInstagram(params: {
+  concept?: InstagramConceptType;
+  dateStr?: string;
+  timeStr?: string;
+  slideNum?: number;
+  triggerType: 'manual' | 'cron';
+}): Promise<{
+  ok: boolean;
+  concept: InstagramConceptType;
+  dateStr: string;
+  igMediaId?: string;
+  error?: string;
+}> {
+  await ensureInstagramTables();
+  const concept = params.concept || 'DAILY_SKY';
+  const settings = await getInstagramSettings();
+  const preview = await buildPreviewForConcept({
+    concept,
+    dateStr: params.dateStr,
+    timeStr: params.timeStr,
+    customHashtags: settings?.defaultHashtags,
+  });
+
+  const { dateStr, timeStr, slideCount } = preview;
+  const safeSlide = Math.max(1, Math.min(slideCount, params.slideNum || 1));
+
+  const igUserId = settings?.igUserId?.trim() || process.env.INSTAGRAM_IG_USER_ID?.trim() || '';
+  const accessToken =
+    settings?.accessToken?.trim() || process.env.INSTAGRAM_ACCESS_TOKEN?.trim() || '';
+  const baseUrl = (
+    settings?.publicBaseUrl?.trim() ||
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    'https://7layers.tr'
+  ).replace(/\/+$/, '');
+
+  if (!igUserId || !accessToken) {
+    return {
+      ok: false,
+      concept,
+      dateStr,
+      error: 'Instagram hesap bağlantısı henüz yapılandırılmamış.',
+    };
+  }
+
+  const graphBase = resolveGraphApiBase(accessToken);
+  const storyConceptLogKey = `${concept}_STORY`;
+
+  try {
+    const stamp = Date.now();
+    let rawSlideBuffer: Buffer;
+    let dateBadge = '';
+
+    if (concept === 'DAILY_SKY') {
+      const computed = await computeDailySkyOverviewForDate(dateStr, timeStr);
+      dateBadge = formatTurkishDateUpper(dateStr);
+      rawSlideBuffer = await renderInstagramSkySlide(
+        computed.overview,
+        dateStr,
+        safeSlide as 1 | 2 | 3 | 4,
+        timeStr
+      );
+    } else {
+      dateBadge = preview.subHeadline?.split('•')[0]?.trim() || formatTurkishDateUpper(dateStr);
+      rawSlideBuffer = await renderConceptSlide(concept, dateStr, safeSlide);
+    }
+
+    const catalogTitle =
+      INSTAGRAM_CONCEPT_CATALOG[concept]?.label
+        ?.replace(/\s*\(.*?\)\s*/g, '')
+        .toLocaleUpperCase('tr-TR') || 'KOZMİK REHBER';
+    const storyBuffer = await frameSlideForSocialStory(rawSlideBuffer, {
+      conceptBadge: `7LAYERS • ${catalogTitle}`,
+      dateBadge,
+      slideIdx: safeSlide - 1,
+      totalSlides: slideCount,
+    });
+
+    const cdnUrl = await uploadSlideToSupabaseCdn(
+      storyBuffer,
+      concept,
+      `${dateStr}-story`,
+      safeSlide,
+      stamp
+    );
+
+    if (!cdnUrl && /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseUrl)) {
+      throw new Error(
+        'Bulut Hikaye görseli yüklenemedi ve yerel adres (localhost) Meta tarafından erişilemez durumda.'
+      );
+    }
+
+    const imageUrl =
+      cdnUrl ||
+      `${baseUrl}/api/social/instagram-card?concept=${concept}&date=${encodeURIComponent(
+        dateStr
+      )}&time=${encodeURIComponent(timeStr)}&slide=${safeSlide}&format=story&v=${stamp}`;
+
+    const storyForm = new URLSearchParams({
+      media_type: 'STORIES',
+      image_url: imageUrl,
+      access_token: accessToken,
+    });
+
+    const createRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: storyForm.toString(),
+    });
+    const createData = await createRes.json();
+    if (!createRes.ok || !createData?.id) {
+      throw new Error(
+        createData?.error?.message ||
+          `Instagram Hikaye paketi oluşturulamadı (HTTP ${createRes.status}).`
+      );
+    }
+
+    await waitForContainerReady(graphBase, createData.id, accessToken);
+
+    const pubForm = new URLSearchParams({
+      creation_id: createData.id,
+      access_token: accessToken,
+    });
+    const pubRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media_publish`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: pubForm.toString(),
+    });
+    const pubData = await pubRes.json();
+    if (!pubRes.ok || !pubData?.id) {
+      throw new Error(
+        pubData?.error?.message || `Instagram Hikaye yayınlanamadı (HTTP ${pubRes.status}).`
+      );
+    }
+
+    await db.insert(instagramPostLogs).values({
+      dateStr,
+      conceptType: storyConceptLogKey,
+      triggerType: params.triggerType,
+      status: 'published',
+      igMediaId: pubData.id,
+      caption: `[9:16 Instagram Hikaye / Story — Slayt ${safeSlide}] ${preview.headline}`,
+    });
+
+    return {
+      ok: true,
+      concept,
+      dateStr,
+      igMediaId: pubData.id,
+    };
+  } catch (err: any) {
+    const errorMessage = err?.message || 'Instagram Hikaye paylaşımı sırasında hata oluştu.';
+    try {
+      await db.insert(instagramPostLogs).values({
+        dateStr,
+        conceptType: storyConceptLogKey,
+        triggerType: params.triggerType,
+        status: 'failed',
+        caption: `[9:16 Instagram Hikaye / Story] ${preview.headline}`,
         errorMessage,
       });
     } catch {
@@ -649,14 +847,16 @@ export async function publishDailySkyCarouselToInstagram(params: {
 }
 
 let isAutoPostRunning = false;
-const attemptedCronKeysInMemory = new Set<string>();
+const publishedIgCronKeys = new Set<string>();
+const IG_MAX_CRON_ATTEMPTS = 3;
+const IG_RETRY_COOLDOWN_MS = 10 * 60 * 1000;
 
 async function hasConceptAlreadyRunToday(
   dateStr: string,
   concept: InstagramConceptType
 ): Promise<boolean> {
   const key = `${dateStr}:${concept}`;
-  if (attemptedCronKeysInMemory.has(key)) return true;
+  if (publishedIgCronKeys.has(key)) return true;
 
   const existing = await db
     .select()
@@ -671,26 +871,35 @@ async function hasConceptAlreadyRunToday(
     .limit(1);
 
   if (existing.length > 0) {
-    attemptedCronKeysInMemory.add(key);
+    publishedIgCronKeys.add(key);
     return true;
   }
 
-  // Aynı gün cron olarak denendiyse (hata olsa bile sonsuz döngüye girmemesi için) kontrol et
-  const attemptedCron = await db
+  const failedCronAttempts = await db
     .select()
     .from(instagramPostLogs)
     .where(
       and(
         eq(instagramPostLogs.dateStr, dateStr),
         eq(instagramPostLogs.conceptType, concept),
-        eq(instagramPostLogs.triggerType, 'cron')
+        eq(instagramPostLogs.triggerType, 'cron'),
+        eq(instagramPostLogs.status, 'failed')
       )
     )
-    .limit(1);
+    .orderBy(desc(instagramPostLogs.createdAt))
+    .limit(IG_MAX_CRON_ATTEMPTS);
 
-  if (attemptedCron.length > 0) {
-    attemptedCronKeysInMemory.add(key);
+  if (failedCronAttempts.length >= IG_MAX_CRON_ATTEMPTS) {
     return true;
+  }
+
+  if (failedCronAttempts.length > 0) {
+    const lastMs = failedCronAttempts[0].createdAt
+      ? new Date(failedCronAttempts[0].createdAt).getTime()
+      : 0;
+    if (lastMs > 0 && Date.now() - lastMs < IG_RETRY_COOLDOWN_MS) {
+      return true;
+    }
   }
 
   return false;
@@ -699,7 +908,7 @@ async function hasConceptAlreadyRunToday(
 function isWithinScheduleWindow(
   nowHHmm: string,
   targetHHmm: string,
-  graceMinutes = 120
+  graceMinutes = 180
 ): boolean {
   const [nH, nM] = nowHHmm.split(':').map(Number);
   const [tH, tM] = targetHHmm.split(':').map(Number);
@@ -745,7 +954,7 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
 
       if (
         !morningAlready &&
-        (options?.forceNow || isWithinScheduleWindow(nowIst.timeStr, morningTime, 120))
+        (options?.forceNow || isWithinScheduleWindow(nowIst.timeStr, morningTime, 180))
       ) {
         dueConcepts.push({ concept: 'DAILY_SKY', targetTime: morningTime });
       }
@@ -762,7 +971,7 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
       else if (weekday === 5 && settings.enableWeeklyHd) todayWeeklyConcept = 'WEEKLY_HD';
       else if (weekday === 0 && settings.enableWeeklyCalendar) todayWeeklyConcept = 'WEEKLY_CALENDAR';
 
-      if (todayWeeklyConcept && isWithinScheduleWindow(nowIst.timeStr, eveningTime, 120)) {
+      if (todayWeeklyConcept && isWithinScheduleWindow(nowIst.timeStr, eveningTime, 180)) {
         const done = await hasConceptAlreadyRunToday(nowIst.dateStr, todayWeeklyConcept);
         if (!done) {
           dueConcepts.push({ concept: todayWeeklyConcept, targetTime: eveningTime });
@@ -774,7 +983,7 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
         const tomorrowLunation = findLunationHappeningTomorrow(nowIst.dateStr);
         if (tomorrowLunation) {
           const lunationTime = todayWeeklyConcept ? conflictTime : eveningTime;
-          if (isWithinScheduleWindow(nowIst.timeStr, lunationTime, 120)) {
+          if (isWithinScheduleWindow(nowIst.timeStr, lunationTime, 180)) {
             const done = await hasConceptAlreadyRunToday(nowIst.dateStr, 'LUNATION_SPECIAL');
             if (!done) {
               dueConcepts.push({ concept: 'LUNATION_SPECIAL', targetTime: lunationTime });
@@ -792,19 +1001,15 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
     const results: Array<Awaited<ReturnType<typeof publishConceptCarouselToInstagram>>> = [];
 
     for (const item of dueConcepts) {
-      attemptedCronKeysInMemory.add(`${nowIst.dateStr}:${item.concept}`);
-      if (item.concept === 'DAILY_SKY') {
-        await db
-          .update(instagramSettings)
-          .set({ lastAutoPostDate: nowIst.dateStr, updatedAt: new Date() })
-          .where(eq(instagramSettings.provider, PROVIDER_KEY));
-      }
       const res = await publishConceptCarouselToInstagram({
         concept: item.concept,
         dateStr: nowIst.dateStr,
         timeStr: item.targetTime,
         triggerType: 'cron',
       });
+      if (res.ok) {
+        publishedIgCronKeys.add(`${nowIst.dateStr}:${item.concept}`);
+      }
       results.push(res);
     }
 
