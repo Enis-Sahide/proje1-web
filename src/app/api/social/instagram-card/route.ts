@@ -64,12 +64,16 @@ export async function GET(request: NextRequest) {
     let resolvedDateStr = dateParam || '';
 
     if (concept === 'DAILY_SKY') {
-      const { dateStr, overview } = await computeDailySkyOverviewForDate(dateParam, timeParam);
+      const { dateStr, timeStr: resolvedTimeStr, overview } = await computeDailySkyOverviewForDate(
+        dateParam,
+        timeParam
+      );
       resolvedDateStr = dateStr;
       imageBuffer = await renderInstagramSkySlide(
         overview,
         dateStr,
-        slideNumber as 1 | 2 | 3 | 4
+        slideNumber as 1 | 2 | 3 | 4,
+        resolvedTimeStr
       );
     } else {
       const { dateStr } = await buildPreviewForConcept({

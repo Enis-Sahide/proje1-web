@@ -89,12 +89,60 @@ function wrapText(rawText: string, maxChars: number, maxLines: number): string[]
 
   if (lines.length > maxLines) {
     const sliced = lines.slice(0, maxLines);
-    const last = sliced[maxLines - 1];
-    sliced[maxLines - 1] =
-      last.length > maxChars - 3 ? `${last.slice(0, maxChars - 3).trim()}...` : `${last}...`;
+    let last = sliced[maxLines - 1].trim();
+    if (last.length > maxChars - 3) {
+      const cut = last.slice(0, maxChars - 3);
+      const lastSpace = cut.lastIndexOf(' ');
+      last = (lastSpace > Math.floor(maxChars * 0.45) ? cut.slice(0, lastSpace) : cut).trim();
+    }
+    last = last.replace(/[.,;:!?\-–—]+$/, '').trim();
+    sliced[maxLines - 1] = `${last}...`;
     return sliced;
   }
   return lines;
+}
+
+export function truncateAtWordBoundary(rawText: string, maxChars: number): string {
+  const clean = String(rawText || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxChars) return clean;
+  const cut = clean.slice(0, Math.max(10, maxChars - 3));
+  const lastSpace = cut.lastIndexOf(' ');
+  const safe = (lastSpace > Math.floor(maxChars * 0.5) ? cut.slice(0, lastSpace) : cut)
+    .replace(/[.,;:!?\-–—]+$/, '')
+    .trim();
+  return `${safe}...`;
+}
+
+/**
+ * Instagram Meta Graph API 2.200 karakter ve maks 30 etiket sınırını güvenli marjla (2.150 kr) korur.
+ */
+export function enforceInstagramCaptionLimit(
+  bodyLines: string[],
+  rawTags: string,
+  maxTotalChars = 2150
+): string {
+  const limitedTags = String(rawTags || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 28)
+    .join(' ');
+
+  let body = bodyLines
+    .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
+    .join('\n')
+    .trim();
+
+  const suffix = limitedTags ? `\n\n${limitedTags}` : '';
+  const maxBodyLen = Math.max(300, maxTotalChars - suffix.length);
+
+  if (body.length > maxBodyLen) {
+    const cut = body.slice(0, maxBodyLen - 3);
+    const lastBreak = Math.max(cut.lastIndexOf('\n'), cut.lastIndexOf(' '));
+    body = `${(lastBreak > maxBodyLen * 0.6 ? cut.slice(0, lastBreak) : cut).trim()}...`;
+  }
+
+  return `${body}${suffix}`;
 }
 
 export function getIstanbulNowStrings(): { dateStr: string; timeStr: string } {
@@ -155,9 +203,11 @@ export async function computeDailySkyOverviewForDate(
 export function buildInstagramCaptionForSkyOverview(
   dateStr: string,
   overview: CurrentSkyOverview,
-  customHashtags?: string | null
+  customHashtags?: string | null,
+  timeStr?: string
 ): string {
   const formattedDate = formatTurkishDateUpper(dateStr);
+  const refTime = timeStr && /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : '07:07';
   const eb = overview.barometer.esotericSignature.elementBalance;
   const cr = overview.barometer.esotericSignature.chakraResonance;
   const topAttrs = [...overview.barometer.attributes]
@@ -166,17 +216,17 @@ export function buildInstagramCaptionForSkyOverview(
     .map((a) => `• ${a.title}: ${a.score}/10`)
     .join('\n');
 
-  const topOpp = overview.opportunities[0]?.text || '';
-  const topCau = overview.cautions[0]?.text || '';
+  const topOpp = truncateAtWordBoundary(overview.opportunities[0]?.text || '', 200);
+  const topCau = truncateAtWordBoundary(overview.cautions[0]?.text || '', 200);
   const tags = (customHashtags && customHashtags.trim()) || DEFAULT_INSTAGRAM_HASHTAGS;
 
-  return [
+  const bodyLines = [
     `✨ ${formattedDate} | GÜNÜN KOZMİK FREKANS REHBERİ`,
     '',
     `🌌 ${overview.headline}`,
     `🌙 ${overview.subHeadline}`,
     '',
-    `🔥 Kozmik Element Dengesi: Ateş %${eb.firePct} • Toprak %${eb.earthPct} • Hava %${eb.airPct} • Su %${eb.waterPct}`,
+    `🔥 Kozmik Element Dengesi (${refTime} TR): Ateş %${eb.firePct} • Toprak %${eb.earthPct} • Hava %${eb.airPct} • Su %${eb.waterPct}`,
     `🔮 Aktif Çakra & Hayat Ağacı: ${cr.chakraName} — ${cr.sephirahName}`,
     `💡 Niyet Mührü: "${cr.guidance}"`,
     '',
@@ -186,13 +236,12 @@ export function buildInstagramCaptionForSkyOverview(
     topOpp ? `✅ Günün Fırsatı: ${topOpp}` : '',
     topCau ? `⚠️ Dikkat Noktası: ${topCau}` : '',
     '',
-    '👉 8 Boyutlu Yaşam Pusulasının tamamı, fırsatlar ve dikkat edilmesi gereken tüm gökyüzü açıları için görseli yana kaydırın.',
-    '🔗 Doğum haritanıza özel günlük çakra frekansı ve meditasyon rehberiniz için: 7layers.tr (Profildeki bağlantıda)',
-    '',
-    tags,
-  ]
-    .filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''))
-    .join('\n');
+    '👉 8 Boyutlu Yaşam Pusulası, fırsatlar ve dikkat açıları için görseli yana kaydırın.',
+    `⏳ Not: Element Dengesi paylaşım saati (${refTime} TR) kesitidir; gökyüzü hareketiyle gün boyu canlı değişir.`,
+    '📲 Görsellerde (...) ile özetlenen yorumların tamamı ve Element Dengesinin gün içi canlı akışı için: 7layers.tr web sitemizi veya 7Layers Mobil Uygulamamızı ("Anlık Gökyüzü" bölümü • Profildeki bağlantıda) ziyaret edin.',
+  ];
+
+  return enforceInstagramCaptionLimit(bodyLines, tags, 2150);
 }
 
 function buildBaseDefsAndFrame(
@@ -221,7 +270,7 @@ function buildBaseDefsAndFrame(
       ? 'Bugünün Fırsatları &amp; Destekleri için yana kaydırın ›'
       : slideNumber === 3
       ? 'Dikkat Edilmesi Gerekenler için yana kaydırın ›'
-      : 'Kişisel Harita &amp; Günlük Çakra Rehberiniz: 7layers.tr';
+      : 'Tamamı &amp; Canlı Akış: 7layers.tr • Mobil Uygulama';
 
   const defs = `
     <defs>
@@ -296,7 +345,8 @@ function buildBaseDefsAndFrame(
   return { defs, frameStart, footer };
 }
 
-function renderSlide1Content(overview: CurrentSkyOverview): string {
+function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): string {
+  const refTime = timeStr && /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : '07:07';
   const eb = overview.barometer.esotericSignature.elementBalance;
   const cr = overview.barometer.esotericSignature.chakraResonance;
 
@@ -371,6 +421,9 @@ function renderSlide1Content(overview: CurrentSkyOverview): string {
     <circle cx="106" cy="576" r="8" fill="#38BDF8"/>
     <text x="126" y="583" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#38BDF8" letter-spacing="1.8">
       KOZMİK ELEMENT DENGESİ
+    </text>
+    <text x="984" y="582" font-family="${FONT_SANS}" font-size="15.5" font-weight="700" fill="#7DD3FC" text-anchor="end">
+      ${escapeXml(refTime)} TR Kesiti • Gün İçi Canlı Değişir
     </text>
 
     ${elementBoxes}
@@ -527,11 +580,11 @@ function renderGuidanceCardsSlide(
   const ctaBox = !isOpp
     ? `
       <rect x="68" y="1106" width="944" height="112" rx="24" fill="#120E05" fill-opacity="0.9" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.6"/>
-      <text x="540" y="1152" font-family="${FONT_SANS}" font-size="21" font-weight="700" fill="#FDE68A" text-anchor="middle">
-        Doğum Haritanıza Özel Günlük Çakra Frekansı &amp; Meditasyon Rehberiniz İçin:
+      <text x="540" y="1150" font-family="${FONT_SANS}" font-size="19.5" font-weight="700" fill="#FDE68A" text-anchor="middle">
+        Yarım Kalan Yorumların Tamamı &amp; Gün İçi Canlı Element Akışı:
       </text>
-      <text x="540" y="1194" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">
-        7layers.tr   •   @7layers.tr
+      <text x="540" y="1192" font-family="${FONT_SANS}" font-size="25" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.1">
+        7layers.tr   •   7Layers Mobil Uygulaması
       </text>
     `
     : '';
@@ -558,7 +611,8 @@ function renderGuidanceCardsSlide(
 export async function renderInstagramSkySlide(
   overview: CurrentSkyOverview,
   dateStr: string,
-  slideNumber: 1 | 2 | 3 | 4
+  slideNumber: 1 | 2 | 3 | 4,
+  timeStr?: string
 ): Promise<Buffer> {
   const logoPath = path.join(process.cwd(), 'public', 'gold-logo.png');
   const hasLogo = fs.existsSync(logoPath);
@@ -567,7 +621,7 @@ export async function renderInstagramSkySlide(
 
   let bodySvg = '';
   if (slideNumber === 1) {
-    bodySvg = renderSlide1Content(overview);
+    bodySvg = renderSlide1Content(overview, timeStr);
   } else if (slideNumber === 2) {
     bodySvg = renderSlide2Content(overview);
   } else if (slideNumber === 3) {

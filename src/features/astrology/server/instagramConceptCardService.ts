@@ -38,6 +38,7 @@ import {
 import {
   formatTurkishDateUpper,
   DEFAULT_INSTAGRAM_HASHTAGS,
+  enforceInstagramCaptionLimit,
 } from './instagramSkyCardService';
 
 export type InstagramConceptType =
@@ -244,9 +245,14 @@ function wrapText(rawText: string, maxChars: number, maxLines: number): string[]
 
   if (lines.length > maxLines) {
     const sliced = lines.slice(0, maxLines);
-    const last = sliced[maxLines - 1];
-    sliced[maxLines - 1] =
-      last.length > maxChars - 3 ? `${last.slice(0, maxChars - 3).trim()}...` : `${last}...`;
+    let last = sliced[maxLines - 1].trim();
+    if (last.length > maxChars - 3) {
+      const cut = last.slice(0, maxChars - 3);
+      const lastSpace = cut.lastIndexOf(' ');
+      last = (lastSpace > Math.floor(maxChars * 0.45) ? cut.slice(0, lastSpace) : cut).trim();
+    }
+    last = last.replace(/[.,;:!?\-–—]+$/, '').trim();
+    sliced[maxLines - 1] = `${last}...`;
     return sliced;
   }
   return lines;
@@ -961,23 +967,25 @@ export async function buildConceptCaption(
     return {
       headline: `Haftalık Rune Rehberi: ${d.solarRune.name} (${d.solarRune.shortTag})`,
       subHeadline: `${d.rangeLabel} • ${d.solarAett.name}`,
-      caption: [
-        `ᚱ ${d.rangeLabel} | HAFTALIK KADİM RUNE TAKVİMİ`,
-        '',
-        `🔥 Dönemin Ana Güneş Runesi: ${d.solarRune.name} (${d.solarAett.name} — ${d.solarAett.theme})`,
-        `✨ Işık Bilgeliği: ${d.solarRune.lightLesson}`,
-        `⚠️ Gölge Uyarısı: ${d.solarRune.shadowAlert}`,
-        '',
-        '🌙 Önümüzdeki 7 Günün Ay Runeleri Akışı:',
-        dayLines,
-        '',
-        `🕯️ Haftanın Runik Niyet Mührü: ${d.solarRune.dailyIntention}`,
-        '',
-        '📌 Hafta boyunca her gün dönüp bakmak için gönderiyi KAYDEDİN ve sevdiklerinizle paylaşın.',
-        '🔗 Doğum Runeniz ve kişisel günlük Hermetik mührünüz için: 7layers.tr',
-        '',
+      caption: enforceInstagramCaptionLimit(
+        [
+          `ᚱ ${d.rangeLabel} | HAFTALIK KADİM RUNE TAKVİMİ`,
+          '',
+          `🔥 Dönemin Ana Güneş Runesi: ${d.solarRune.name} (${d.solarAett.name} — ${d.solarAett.theme})`,
+          `✨ Işık Bilgeliği: ${d.solarRune.lightLesson}`,
+          `⚠️ Gölge Uyarısı: ${d.solarRune.shadowAlert}`,
+          '',
+          '🌙 Önümüzdeki 7 Günün Ay Runeleri Akışı:',
+          dayLines,
+          '',
+          `🕯️ Haftanın Runik Niyet Mührü: ${d.solarRune.dailyIntention}`,
+          '',
+          '📌 Hafta boyunca her gün dönüp bakmak için gönderiyi KAYDEDİN ve sevdiklerinizle paylaşın.',
+          '📲 Detaylı analizlerin tamamı ve kişisel Doğum Runeniz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
+        ],
         `${tags} #rune #elderfuthark #runiktakvim #kadimbilgelik`,
-      ].join('\n'),
+        2150
+      ),
     };
   }
 
@@ -989,23 +997,25 @@ export async function buildConceptCaption(
     return {
       headline: `Haftalık Hermetik Tarot: ${d.sunCard.cardName} (${d.sunCard.shortTag})`,
       subHeadline: `${d.rangeLabel} • Güneş ${d.sunSignTr} ${d.sunDecanNo}. Dekan`,
-      caption: [
-        `🔮 ${d.rangeLabel} | HAFTALIK HERMETİK DEKAN TAROT TAKVİMİ`,
-        '',
-        `☉ Haftanın Ana Güneş Dekan Kartı: ${d.sunCard.cardName} (${d.sunSignTr} ${d.sunDecanNo}. Dekan)`,
-        `✨ Işık Dersi: ${d.sunCard.lightLesson}`,
-        `⚠️ Gölge Uyarısı: ${d.sunCard.shadowAlert}`,
-        '',
-        '🌙 Gün Gün 7 Günlük Ay Tarot Kartları:',
-        dayLines,
-        '',
-        `🗝️ Haftanın Niyet Mührü: ${d.sunCard.dailyIntention}`,
-        '',
-        '📌 Rastgele çekim değil, gerçek astronomik 10° Golden Dawn Dekan sistemidir. Tüm hafta bakmak için KAYDEDİN!',
-        '🔗 Kişisel doğum dekanınız ve günlük rehberiniz için: 7layers.tr',
-        '',
+      caption: enforceInstagramCaptionLimit(
+        [
+          `🔮 ${d.rangeLabel} | HAFTALIK HERMETİK DEKAN TAROT TAKVİMİ`,
+          '',
+          `☉ Haftanın Ana Güneş Dekan Kartı: ${d.sunCard.cardName} (${d.sunSignTr} ${d.sunDecanNo}. Dekan)`,
+          `✨ Işık Dersi: ${d.sunCard.lightLesson}`,
+          `⚠️ Gölge Uyarısı: ${d.sunCard.shadowAlert}`,
+          '',
+          '🌙 Gün Gün 7 Günlük Ay Tarot Kartları:',
+          dayLines,
+          '',
+          `🗝️ Haftanın Niyet Mührü: ${d.sunCard.dailyIntention}`,
+          '',
+          '📌 Rastgele çekim değil, gerçek astronomik 10° Golden Dawn Dekan sistemidir. Tüm hafta bakmak için KAYDEDİN!',
+          '📲 Yorumların tamamı ve kişisel doğum dekanınız için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
+        ],
         `${tags} #tarot #hermetiktarot #dekantarot #farkındalık`,
-      ].join('\n'),
+        2150
+      ),
     };
   }
 
@@ -1014,21 +1024,23 @@ export async function buildConceptCaption(
     return {
       headline: `Human Design ${d.sunGate}. Kapı: ${d.sunMeta.title}`,
       subHeadline: `${d.rangeLabel} • Dengeleyici Dünya: ${d.earthGate}. Kapı`,
-      caption: [
-        `🧬 ${d.rangeLabel} | HAFTALIK HUMAN DESIGN GÖKYÜZÜ KAPISI`,
-        '',
-        `☉ Aktif Güneş Kapısı: ${d.sunGate}.${d.sunLine} — ${d.sunMeta.title} (${d.sunSignTr})`,
-        `⊕ Dengeleyici Dünya Kapısı: ${d.earthGate}.${d.earthLine} — ${d.earthMeta.title} (${d.earthSignTr})`,
-        '',
-        `⚠️ Gölge Frekansı (Düşük Bilinç): ${d.sunMeta.shadow}`,
-        `✨ Armağan Frekansı (Yüksek Bilinç): ${d.sunMeta.gift}`,
-        '',
-        `📖 Kolektif Enerji Mesajı: ${d.description}`,
-        '',
-        '📌 Kendi Human Design haritanızda bu kapının açık mı tanımlı mı olduğunu görmek için: 7layers.tr/analysis/human-design',
-        '',
+      caption: enforceInstagramCaptionLimit(
+        [
+          `🧬 ${d.rangeLabel} | HAFTALIK HUMAN DESIGN GÖKYÜZÜ KAPISI`,
+          '',
+          `☉ Aktif Güneş Kapısı: ${d.sunGate}.${d.sunLine} — ${d.sunMeta.title} (${d.sunSignTr})`,
+          `⊕ Dengeleyici Dünya Kapısı: ${d.earthGate}.${d.earthLine} — ${d.earthMeta.title} (${d.earthSignTr})`,
+          '',
+          `⚠️ Gölge Frekansı (Düşük Bilinç): ${d.sunMeta.shadow}`,
+          `✨ Armağan Frekansı (Yüksek Bilinç): ${d.sunMeta.gift}`,
+          '',
+          `📖 Kolektif Enerji Mesajı: ${d.description}`,
+          '',
+          '📲 Kapı analizinin tamamı ve kendi Human Design haritanız için: 7layers.tr/analysis/human-design & 7Layers Mobil Uygulaması',
+        ],
         `${tags} #humandesign #insantasarımı #iching #frekansdönüşümü`,
-      ].join('\n'),
+        2150
+      ),
     };
   }
 
@@ -1052,20 +1064,22 @@ export async function buildConceptCaption(
       headline: `Yeni Haftanın Kozmik Gökyüzü Takvimi (${d.rangeLabel})`,
       subHeadline: `Şanslı Günler: ${d.favorableDays.join(', ') || 'Dengeli Akış'}`,
       slideTitles: dynamicSlides,
-      caption: [
-        `🗓️ ${d.rangeLabel} | YENİ HAFTANIN 7 GÜNLÜK KOZMİK TAKVİMİ`,
-        '',
-        `🌟 Haftanın En Destekleyici Günleri: ${d.favorableDays.join(', ') || 'Uyumlu ve dengeli günler'}`,
-        `⚠️ Sabır & Farkındalık İsteyen Günler: ${d.cautionDays.join(', ') || 'Yumuşak geçişli hafta'}`,
-        '',
-        '📊 Gün Gün Haftalık Gökyüzü Özeti:',
-        dayLines,
-        '',
-        '👉 Her günün detaylı fırsat ve dikkat açıları için görseli yana kaydırın ve tüm hafta elinizin altında olması için gönderiyi KAYDEDİN!',
-        '🔗 Doğum haritanıza özel kişisel haftalık transitler için: 7layers.tr',
-        '',
+      caption: enforceInstagramCaptionLimit(
+        [
+          `🗓️ ${d.rangeLabel} | YENİ HAFTANIN 7 GÜNLÜK KOZMİK TAKVİMİ`,
+          '',
+          `🌟 Haftanın En Destekleyici Günleri: ${d.favorableDays.join(', ') || 'Uyumlu ve dengeli günler'}`,
+          `⚠️ Sabır & Farkındalık İsteyen Günler: ${d.cautionDays.join(', ') || 'Yumuşak geçişli hafta'}`,
+          '',
+          '📊 Gün Gün Haftalık Gökyüzü Özeti:',
+          dayLines,
+          '',
+          '👉 Her günün detaylı fırsat ve dikkat açıları için görseli yana kaydırın ve tüm hafta elinizin altında olması için gönderiyi KAYDEDİN!',
+          '📲 Görsellerde özetlenen gökyüzü yorumlarının tamamı ve gün içi canlı Element Dengesi akışı için: 7layers.tr & 7Layers Mobil Uygulaması ("Anlık Gökyüzü" • Profildeki bağlantıda)',
+        ],
         `${tags} #haftalıkburç #haftalıkgökyüzü #astrolojitakvimi`,
-      ].join('\n'),
+        2150
+      ),
     };
   }
 
@@ -1078,20 +1092,22 @@ export async function buildConceptCaption(
   return {
     headline: `${d.event.sign} Burcunda ${d.event.degree} ${d.event.phaseName}: ${d.signInterp.title}`,
     subHeadline: `${whenPrefix} • Etki Süresi: ${d.duration.totalDuration}`,
-    caption: [
-      `🌕 ${whenPrefix} | ${d.event.sign.toLocaleUpperCase('tr-TR')} BURCUNDA ${d.event.phaseName.toLocaleUpperCase('tr-TR')}!`,
-      '',
-      `✨ Ana Tema: ${d.signInterp.title}`,
-      `⏳ Etki Süresi: ${d.duration.totalDuration} (Zirve Penceresi: ${d.duration.peakWindow})`,
-      '',
-      `🌌 Kolektif Mesaj: ${d.signInterp.collective}`,
-      `🕯️ Niyet & Arınma Önerisi: ${d.signInterp.ritual}`,
-      '',
-      '👉 Yükselen burcunuza göre hangi yaşam alanınızın tetiklendiğini görmek için görseli yana kaydırın ve kendi yükselen burcunuzu yorumlara yazın!',
-      '🔗 Kişisel haritanızdaki tam ev yerleşimi ve çakra reçetesi için: 7layers.tr',
-      '',
+    caption: enforceInstagramCaptionLimit(
+      [
+        `🌕 ${whenPrefix} | ${d.event.sign.toLocaleUpperCase('tr-TR')} BURCUNDA ${d.event.phaseName.toLocaleUpperCase('tr-TR')}!`,
+        '',
+        `✨ Ana Tema: ${d.signInterp.title}`,
+        `⏳ Etki Süresi: ${d.duration.totalDuration} (Zirve Penceresi: ${d.duration.peakWindow})`,
+        '',
+        `🌌 Kolektif Mesaj: ${d.signInterp.collective}`,
+        `🕯️ Niyet & Arınma Önerisi: ${d.signInterp.ritual}`,
+        '',
+        '👉 Yükselen burcunuza göre hangi yaşam alanınızın tetiklendiğini görmek için görseli yana kaydırın ve kendi yükselen burcunuzu yorumlara yazın!',
+        '📲 Burç etkilerinin tamamı, canlı gökyüzü akışı ve kişisel harita yerleşiminiz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
+      ],
       `${tags} #${d.event.phaseName.toLowerCase().replace(/\s+/g, '')} #dolunay #yeniay #tutulma #12burç`,
-    ].join('\n'),
+      2150
+    ),
   };
 }
 

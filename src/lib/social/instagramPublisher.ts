@@ -399,7 +399,8 @@ export async function buildPreviewForConcept(params: {
       defaultCaption: buildInstagramCaptionForSkyOverview(
         computed.dateStr,
         computed.overview,
-        params.customHashtags
+        params.customHashtags,
+        computed.timeStr
       ),
       slideCount: catalogMeta.slideCount,
       slideTitles: catalogMeta.slideTitles,
@@ -444,8 +445,11 @@ export async function publishConceptCarouselToInstagram(params: {
   });
 
   const { dateStr, timeStr, slideCount } = preview;
-  const caption =
+  const rawCaption =
     (params.customCaption && params.customCaption.trim()) || preview.defaultCaption;
+  // Meta Graph API hard limit: 2,200 characters
+  const caption =
+    rawCaption.length > 2180 ? `${rawCaption.slice(0, 2177).replace(/\s+\S*$/, '').trim()}...` : rawCaption;
 
   const igUserId = settings?.igUserId?.trim() || process.env.INSTAGRAM_IG_USER_ID?.trim() || '';
   const accessToken =
@@ -479,7 +483,7 @@ export async function publishConceptCarouselToInstagram(params: {
     for (let slideNum = 1; slideNum <= slideCount; slideNum++) {
       const slideBuffer =
         concept === 'DAILY_SKY' && dailyOverview
-          ? await renderInstagramSkySlide(dailyOverview, dateStr, slideNum as 1 | 2 | 3 | 4)
+          ? await renderInstagramSkySlide(dailyOverview, dateStr, slideNum as 1 | 2 | 3 | 4, timeStr)
           : await renderConceptSlide(
               concept as Exclude<InstagramConceptType, 'DAILY_SKY'>,
               dateStr,

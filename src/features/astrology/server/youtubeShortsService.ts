@@ -64,9 +64,17 @@ function escapeXml(unsafe: string): string {
     });
 }
 
-function sanitizeYoutubeText(raw: string): string {
-  // YouTube Data API v3 rejects raw '<' and '>' characters in snippet title & description
-  return String(raw || '').replace(/[<>]/g, '').trim();
+function sanitizeYoutubeText(raw: string, maxUtf8Bytes = 4800): string {
+  // YouTube Data API v3 rejects raw '<' and '>' characters and enforces 5,000 UTF-8 bytes max on description
+  let text = String(raw || '').replace(/[<>]/g, '').trim();
+  if (Buffer.byteLength(text, 'utf8') <= maxUtf8Bytes) {
+    return text;
+  }
+  while (text.length > 0 && Buffer.byteLength(`${text}...`, 'utf8') > maxUtf8Bytes) {
+    const lastSpace = Math.max(text.lastIndexOf('\n'), text.lastIndexOf(' '));
+    text = lastSpace > text.length * 0.7 ? text.slice(0, lastSpace).trim() : text.slice(0, -25).trim();
+  }
+  return `${text}...`;
 }
 
 function cleanSpeechLine(raw: string): string {
@@ -240,7 +248,7 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
     );
 
     const description = sanitizeYoutubeText(
-      `${buildInstagramCaptionForSkyOverview(dateStr, overview)}\n\n#Shorts #YouTubeShorts`
+      `${buildInstagramCaptionForSkyOverview(dateStr, overview, null, timeStr)}\n\n#Shorts #YouTubeShorts`
     );
 
     const slideNarrations = [
@@ -464,7 +472,8 @@ export async function generateYoutubeShortsMp4(params: {
           ? await renderInstagramSkySlide(
               dailyOverview,
               meta.dateStr,
-              slideNum as 1 | 2 | 3 | 4
+              slideNum as 1 | 2 | 3 | 4,
+              meta.timeStr
             )
           : await renderConceptSlide(
               params.concept as Exclude<InstagramConceptType, 'DAILY_SKY'>,
