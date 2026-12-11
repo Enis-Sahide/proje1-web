@@ -62,7 +62,7 @@ const DEFAULT_BIO_LINKS: Omit<BioLinkItem, 'createdAt'>[] = [
   },
   {
     id: 'kadim-meclis',
-    title: '7Layers Kadim Meclis (8 Oda)',
+    title: '7Layers Bilgelik Meydanı (8 Oda)',
     subtitle: 'Astroloji, Kabala, Sembolizm & Çakra Sohbet Odaları',
     url: '/meclis',
     iconKey: 'chat',

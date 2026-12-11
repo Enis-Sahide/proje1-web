@@ -120,7 +120,7 @@ const DAILY_GUIDE_DEFAULT_PRODUCTS = [
     id: 'membership-apprentice',
     name: 'Çırak Seviyesi Üyeliği — 30 Günlük Akademi Erişimi',
     description:
-      '30 gün boyunca tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri, Çıraklık sınavları ve Ezoterik Meclis Çıraklık Locası erişimi.',
+      '30 gün boyunca tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri, Çıraklık sınavları ve Bilgelik Meydanı Çıraklık Locası erişimi.',
     price: '396',
     taxRate: '20',
     currency: 'TRY',

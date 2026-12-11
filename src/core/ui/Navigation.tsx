@@ -178,7 +178,7 @@ export default function Navigation() {
     { name: 'Frekans Odası', href: '/meditation' },
     { name: 'Nefes', href: '/breathwork' },
     { name: 'Analiz', href: '/analysis' },
-    { name: 'Meclis', href: '/meclis' },
+    { name: 'Meydan', href: '/meclis' },
     { name: 'Blog', href: '/blog' },
     { name: 'Dersler', href: '/kadim-dersler', requiresAuth: true },
     { name: 'Seviyeler', href: '/membership', requiresAuth: true },
@@ -233,7 +233,7 @@ export default function Navigation() {
               <button
                 onClick={() => setNotifOpen((prev) => !prev)}
                 className="relative w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-mystic-primary hover:bg-white/10 transition-colors"
-                title="Meclis Bildirimleri"
+                title="Bilgelik Meydanı Bildirimleri"
               >
                 <Bell size={14} />
                 {unreadCount > 0 && (
@@ -616,7 +616,7 @@ export default function Navigation() {
               </span>
             )}
           </div>
-          <span className="text-[9px] mt-1 font-semibold uppercase tracking-wider">Meclis</span>
+          <span className="text-[9px] mt-1 font-semibold uppercase tracking-wider">Meydan</span>
         </Link>
         
         <Link 

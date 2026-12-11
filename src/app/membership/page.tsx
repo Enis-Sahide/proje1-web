@@ -56,7 +56,7 @@ const INITIAL_TIERS: Tier[] = [
     benefits: [
       'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri',
       '1. Derece Çıraklık sınavlarına giriş hakkı',
-      'Ezoterik Meclis — Çıraklık Özel Kitap & Tefekkür Locası',
+      'Bilgelik Meydanı — Çıraklık Özel Kitap & Tefekkür Locası',
       'Çıraklık derecesine özel kadim kitap ve kaynak önerileri',
       'Arayış derecesindeki tüm temel araç ve pratiklere erişim'
     ],
@@ -75,7 +75,7 @@ const INITIAL_TIERS: Tier[] = [
       'Tüm kadim derslerin 1. ve 2. Derece (Çıraklık & Kalfalık) yazılı ve sesli içerikleri',
       '2. Derece Kalfalık sınavlarına giriş hakkı',
       'İleri seviye nefes pratiği: Tummo (İçsel Ateş) Nefes Tekniği',
-      'Ezoterik Meclis — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
+      'Bilgelik Meydanı — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
       'Kalfalık derecesine özel ileri kaynak ve eser önerileri'
     ],
     color: 'from-green-500/20 to-emerald-500/20',
@@ -95,7 +95,7 @@ const INITIAL_TIERS: Tier[] = [
       'Kadim Uygulamalar (Mikrokozmik Yörünge ve ileri inisiyasyon pratikleri)',
       'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
       '3. Derece Ustalık sınavlarına giriş hakkı',
-      'Ezoterik Meclis — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',
+      'Bilgelik Meydanı — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',
       'Ustalık derecesine özel başucu kaynak ve eser önerileri'
     ],
     color: 'from-purple-500/20 to-fuchsia-500/20',

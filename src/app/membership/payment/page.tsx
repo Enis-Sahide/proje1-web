@@ -36,7 +36,7 @@ const TIER_DETAILS: Record<
     defaultPrice: 396,
     role: 'apprentice',
     summary:
-      'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri, Çıraklık sınavları ve Ezoterik Meclis Çıraklık Locası erişimi.',
+      'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri, Çıraklık sınavları ve Bilgelik Meydanı Çıraklık Locası erişimi.',
   },
   journeyman: {
     productId: 'membership-journeyman',

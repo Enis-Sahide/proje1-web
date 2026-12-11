@@ -141,13 +141,16 @@ export default function EsotericCouncilChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const prevMsgCountRef = useRef<number>(0);
+  const pendingInitialScrollRef = useRef<boolean>(true);
 
   const scrollToBottom = (smooth = true) => {
-    if (!chatContainerRef.current) return;
-    chatContainerRef.current.scrollTo({
-      top: chatContainerRef.current.scrollHeight,
-      behavior: smooth ? 'smooth' : 'auto',
-    });
+    const el = chatContainerRef.current;
+    if (!el) return;
+    if (smooth) {
+      el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    } else {
+      el.scrollTop = el.scrollHeight;
+    }
   };
 
   const fetchRooms = useCallback(async () => {
@@ -188,8 +191,8 @@ export default function EsotericCouncilChatPage() {
         setLockedRoomInfo(null);
         if (data?.success && Array.isArray(data.messages)) {
           setMessages(data.messages);
-          if (!silent || data.messages.length > prevMsgCountRef.current) {
-            setTimeout(() => scrollToBottom(silent), 60);
+          if (silent && data.messages.length > prevMsgCountRef.current) {
+            setTimeout(() => scrollToBottom(true), 60);
           }
           prevMsgCountRef.current = data.messages.length;
         }
@@ -215,6 +218,7 @@ export default function EsotericCouncilChatPage() {
 
   useEffect(() => {
     prevMsgCountRef.current = 0;
+    pendingInitialScrollRef.current = true;
     setReplyTarget(null);
     fetchMessages(activeRoomId, false);
 
@@ -235,6 +239,17 @@ export default function EsotericCouncilChatPage() {
 
     return () => clearInterval(interval);
   }, [activeRoomId, fetchMessages, isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoadingMessages && messages.length > 0 && pendingInitialScrollRef.current) {
+      requestAnimationFrame(() => scrollToBottom(false));
+      const t = setTimeout(() => {
+        scrollToBottom(false);
+        pendingInitialScrollRef.current = false;
+      }, 80);
+      return () => clearTimeout(t);
+    }
+  }, [isLoadingMessages, messages.length, activeRoomId]);
 
   const handleSendMessage = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -358,10 +373,10 @@ export default function EsotericCouncilChatPage() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mystic-primary/10 border border-mystic-primary/30 text-mystic-primary text-xs font-bold tracking-wider uppercase mb-2">
             <Sparkles size={13} />
-            <span>7Layers Kadim Meclis</span>
+            <span>7Layers Bilgelik Meydanı</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Ezoterik Sohbet Odaları
+            Bilgelik Meydanı &amp; Sohbet Odaları
           </h1>
           <p className="text-xs sm:text-sm text-gray-400 mt-1">
             Kadim ilimler, sembolizm, astroloji ve ruhsal uyanış yolculuğunda diğer üyelerle fikir alışverişinde bulunun.
@@ -376,7 +391,7 @@ export default function EsotericCouncilChatPage() {
             </div>
             <div className="text-left">
               <div className="text-[11px] text-gray-400 flex items-center gap-1.5">
-                <span>Meclis Kimliğiniz</span>
+                <span>Meydan Kimliğiniz</span>
                 <span
                   className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border ${
                     ROLE_BADGE_CLASSES[myProfile.role] || ROLE_BADGE_CLASSES.free
@@ -517,7 +532,7 @@ export default function EsotericCouncilChatPage() {
         {/* Left Sidebar: 8 Esoteric Rooms */}
         <div className="lg:col-span-4 xl:col-span-3 flex flex-col gap-2">
           <div className="text-xs font-bold uppercase tracking-wider text-amber-400/90 px-2 mb-1 flex items-center justify-between">
-            <span>Meclis Odaları ({rooms.length})</span>
+            <span>Sohbet Odaları ({rooms.length})</span>
             <button
               onClick={() => {
                 fetchRooms();
@@ -621,12 +636,12 @@ export default function EsotericCouncilChatPage() {
           {/* Messages Scroll Area */}
           <div
             ref={chatContainerRef}
-            className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 scroll-smooth"
+            className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4"
           >
             {isLoadingMessages ? (
               <div className="h-full flex flex-col items-center justify-center text-gray-400 gap-2">
                 <div className="w-8 h-8 rounded-full border-2 border-amber-400 border-t-transparent animate-spin" />
-                <span className="text-xs">Meclis kayıtları yükleniyor...</span>
+                <span className="text-xs">Sohbet kayıtları yükleniyor...</span>
               </div>
             ) : activeRoom?.isLocked || lockedRoomInfo ? (
               <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto px-4">
@@ -820,7 +835,7 @@ export default function EsotericCouncilChatPage() {
                         handleSendMessage();
                       }
                     }}
-                    placeholder={`${activeRoom?.title || 'Meclis'} odasına düşüncenizi yazın...`}
+                    placeholder={`${activeRoom?.title || 'Meydan'} odasına düşüncenizi yazın...`}
                     className="w-full rounded-2xl bg-white/[0.05] border border-white/15 focus:border-amber-400/60 focus:outline-none px-4 py-2.5 text-xs sm:text-sm text-white placeholder-gray-500 resize-none"
                   />
                   <span className="absolute right-3 bottom-2 text-[10px] text-gray-500">
@@ -864,12 +879,12 @@ export default function EsotericCouncilChatPage() {
         </div>
       </div>
 
-      {/* Meclis Dipnotu */}
+      {/* Meydan Dipnotu */}
       <div className="mt-4 px-4 py-3 rounded-2xl bg-black/35 border border-white/[0.07] text-[11px] text-gray-400/90 leading-relaxed flex items-start gap-2.5">
         <Sparkles size={13} className="text-amber-400/75 shrink-0 mt-0.5" />
         <p>
-          <span className="text-amber-200/90 font-semibold">Meclis Notu:</span>{' '}
-          7Layers Kadim Meclisi, tekâmül yolcularının paylaşımlarına ek olarak sistem müfredatına ve günlük gökyüzü döngülerine hâkim{' '}
+          <span className="text-amber-200/90 font-semibold">Meydan Notu:</span>{' '}
+          7Layers Bilgelik Meydanı, tekâmül yolcularının paylaşımlarına ek olarak sistem müfredatına ve günlük gökyüzü döngülerine hâkim{' '}
           <span className="text-teal-300/90 font-medium">AI Rehber</span> hesaplarını barındırır. Aklınıza takılanları rehberlere yöneltebilir ya da diğer yolcularla tefekkür edebilirsiniz. Akışın berraklığını korumak adına 7 günü aşan otomatik rehber notları düzenli olarak temizlenir; üye yazışmaları kalıcıdır.
         </p>
       </div>
@@ -884,7 +899,7 @@ export default function EsotericCouncilChatPage() {
                   <Edit3 size={17} />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-white">Meclis Rumuzu Belirle</h3>
+                  <h3 className="text-base font-extrabold text-white">Meydan Rumuzu Belirle</h3>
                   <p className="text-[11px] text-gray-400">
                     Gerçek isminiz yerine görünecek özel mahlasınız
                   </p>

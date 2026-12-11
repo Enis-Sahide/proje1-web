@@ -53,7 +53,7 @@ export default function MeclisMiniWidget() {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-purple-300 text-[10px] font-bold uppercase tracking-widest block">
-                7Layers Kadim Meclis
+                7Layers Bilgelik Meydanı
               </span>
               {unreadCount > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-black text-[9px] font-extrabold">
@@ -62,7 +62,7 @@ export default function MeclisMiniWidget() {
               )}
             </div>
             <h4 className="text-white font-extrabold text-sm mt-0.5 tracking-tight group-hover/meclis:text-purple-200 transition-colors">
-              Ezoterik Sohbet Odaları (8 Oda)
+              Bilgelik Meydanı &amp; Sohbet (8 Oda)
             </h4>
           </div>
         </div>
@@ -74,10 +74,10 @@ export default function MeclisMiniWidget() {
 
       <div className="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between text-[10px] text-mystic-text-muted">
         <span className="truncate max-w-[210px] italic">
-          🏛️ {totalMessages !== null ? `${totalMessages} meclis paylaşımı • Canlı` : 'Kabala, Sembolizm & Astroloji'}
+          🏛️ {totalMessages !== null ? `${totalMessages} meydan paylaşımı • Canlı` : 'Kabala, Sembolizm & Astroloji'}
         </span>
         <span className="text-purple-300 font-bold flex items-center gap-1 group-hover/meclis:translate-x-1 transition-transform">
-          Meclise Katıl <ArrowRight size={10} />
+          Meydana Katıl <ArrowRight size={10} />
         </span>
       </div>
     </Link>
