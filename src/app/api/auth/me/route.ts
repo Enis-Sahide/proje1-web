@@ -2,12 +2,14 @@ import { json, errorJson, preflight } from '@/lib/http/cors';
 import { getAuthPayload } from '@/lib/auth/session';
 import { getAccount } from '@/lib/auth/account';
 import { publicUser } from '@/lib/auth/respond';
+import { syncUserGooglePlaySubscriptions } from '@/lib/payment/googlePlay';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   const payload = await getAuthPayload(request);
   if (!payload) return errorJson('Yetkisiz', 401);
+  await syncUserGooglePlaySubscriptions(payload.sub).catch(() => null);
   const account = await getAccount(payload.sub);
   if (!account) return errorJson('Kullanıcı bulunamadı', 404);
   return json({

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthPayload } from '@/lib/auth/session';
 import { verifyAccessToken } from '@/lib/auth/jwt';
 import { getAccount } from '@/lib/auth/account';
+import { syncUserGooglePlaySubscriptions } from '@/lib/payment/googlePlay';
 import { db } from '@/db/client';
 import { guestOrders } from '@/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
 
     if (payload.sub) {
       try {
+        await syncUserGooglePlaySubscriptions(payload.sub).catch(() => null);
         const account = await getAccount(payload.sub);
         if (account) {
           if (account.role === 'master' || account.role === 'admin') {

@@ -13,6 +13,7 @@ import {
   Receipt,
   RefreshCw,
   Save,
+  Smartphone,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/apiClient';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
@@ -27,10 +28,11 @@ function s(v: unknown): string {
   return v === null || v === undefined ? '' : String(v);
 }
 
-type Tab = 'pos' | 'invoice' | 'invoices' | 'products' | 'transactions';
+type Tab = 'pos' | 'google_play' | 'invoice' | 'invoices' | 'products' | 'transactions';
 
 const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
   { id: 'pos', label: 'Sanal POS (Treps)', icon: CreditCard },
+  { id: 'google_play', label: 'Google Play (Mobil)', icon: Smartphone },
   { id: 'invoice', label: 'Faturalama', icon: Receipt },
   { id: 'invoices', label: 'Faturalar', icon: FileCheck },
   { id: 'products', label: 'Ürün & Fiyat', icon: Package },
@@ -1072,6 +1074,249 @@ function InvoicesTab() {
   );
 }
 
+// ─── Google Play (Mobil) Sekmesi ─────────────────────────────
+
+interface GooglePlaySkuRow {
+  sku: string;
+  kind: 'inapp' | 'subs';
+  basePlanId?: string;
+  title: string;
+  subtitle: string;
+  defaultPriceTry: number;
+  durationLabel: string;
+}
+
+function GooglePlayTab() {
+  const [form, setForm] = useState<Record<string, unknown>>({
+    isActive: true,
+    packageName: 'com.enissahide.esk7layers',
+    serviceAccountJson: '',
+    rtdnSharedSecret: '',
+  });
+  const [catalog, setCatalog] = useState<GooglePlaySkuRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [copiedSku, setCopiedSku] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await apiFetch<{ data: Record<string, unknown>; catalog: GooglePlaySkuRow[] }>(
+        '/api/admin/google-play-settings'
+      );
+      if (res?.data) setForm(res.data);
+      if (Array.isArray(res?.catalog)) setCatalog(res.catalog);
+    } catch (e) {
+      setNotice({ kind: 'err', text: errText(e) });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const save = async () => {
+    setSaving(true);
+    setNotice(null);
+    try {
+      const res = await apiFetch<{ data: Record<string, unknown> }>(
+        '/api/admin/google-play-settings',
+        {
+          method: 'PUT',
+          body: JSON.stringify({
+            isActive: Boolean(form.isActive),
+            packageName: s(form.packageName),
+            serviceAccountJson: s(form.serviceAccountJson),
+            rtdnSharedSecret: s(form.rtdnSharedSecret),
+          }),
+        }
+      );
+      if (res?.data) setForm(res.data);
+      setNotice({ kind: 'ok', text: 'Google Play ayarları kaydedildi.' });
+    } catch (e) {
+      setNotice({ kind: 'err', text: errText(e) });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const testConn = async () => {
+    setTesting(true);
+    setNotice(null);
+    try {
+      const res = await apiFetch<{ data: { message: string; serviceAccountEmail: string } }>(
+        '/api/admin/google-play-settings',
+        { method: 'POST' }
+      );
+      setNotice({
+        kind: 'ok',
+        text: `${res?.data?.message || 'Bağlantı başarılı.'} (${res?.data?.serviceAccountEmail || ''})`,
+      });
+      await load();
+    } catch (e) {
+      setNotice({ kind: 'err', text: errText(e) });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+  const copyText = (val: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(val);
+      setCopiedSku(val);
+      setTimeout(() => setCopiedSku(null), 1600);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-white/60 text-sm py-8">
+        <Loader2 className="animate-spin" size={16} /> Google Play ayarları yükleniyor...
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <h2 className="text-lg font-bold text-white">Google Play Billing & Abonelik Doğrulama</h2>
+          <p className="text-xs text-white/50 mt-0.5">
+            Android uygulamasından yapılan tek seferlik analiz/rehber satışlarını ve otomatik yenilenen Çırak/Kalfa/Usta aboneliklerini doğrular.
+          </p>
+        </div>
+        <Toggle
+          checked={Boolean(form.isActive)}
+          onChange={(v) => setForm((f) => ({ ...f, isActive: v }))}
+          label="Google Play Doğrulaması Aktif"
+        />
+      </div>
+
+      {notice && <Notice kind={notice.kind} text={notice.text} />}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Field
+          label="Android Paket Adı (Package Name)"
+          hint="Play Console'daki uygulama paket kimliği"
+        >
+          <input
+            value={s(form.packageName)}
+            onChange={(e) => setForm((f) => ({ ...f, packageName: e.target.value }))}
+            className={inputCls}
+            placeholder="com.enissahide.esk7layers"
+          />
+        </Field>
+
+        <Field
+          label="RTDN Webhook Gizli Anahtarı (İsteğe Bağlı)"
+          hint="Pub/Sub bildirim URL'si: https://www.7layers.tr/api/payment/google-play/rtdn?secret=..."
+        >
+          <input
+            type="password"
+            value={s(form.rtdnSharedSecret)}
+            onChange={(e) => setForm((f) => ({ ...f, rtdnSharedSecret: e.target.value }))}
+            className={inputCls}
+            placeholder="İsteğe bağlı webhook şifresi"
+          />
+        </Field>
+      </div>
+
+      <Field
+        label={`Google Cloud Service Account JSON Anahtarı ${
+          form.serviceAccountEmail ? `• Aktif: ${s(form.serviceAccountEmail)}` : ''
+        }`}
+        hint="Google Cloud Console → IAM & Admin → Service Accounts üzerinden oluşturduğunuz JSON dosyasının tamamını buraya yapıştırın ve Play Console → Kullanıcılar ve izinler kısmından bu e-postaya 'Finansal verileri ve siparişleri görüntüleme / yönetme' izni verin."
+      >
+        <textarea
+          rows={5}
+          value={s(form.serviceAccountJson)}
+          onChange={(e) => setForm((f) => ({ ...f, serviceAccountJson: e.target.value }))}
+          className={`${inputCls} font-mono text-xs`}
+          placeholder='{"type":"service_account","project_id":"...","private_key":"-----BEGIN PRIVATE KEY-----\n...","client_email":"...@....iam.gserviceaccount.com"}'
+        />
+      </Field>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          onClick={save}
+          disabled={saving}
+          className="flex items-center gap-2 rounded-xl bg-[#D4AF37] px-5 py-2.5 text-xs font-bold text-black hover:bg-[#e3be42] disabled:opacity-50"
+        >
+          {saving ? <Loader2 className="animate-spin" size={14} /> : <Save size={14} />}
+          Ayarları Kaydet
+        </button>
+        <button
+          onClick={testConn}
+          disabled={testing}
+          className="flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10 disabled:opacity-50"
+        >
+          {testing ? <Loader2 className="animate-spin" size={14} /> : <Plug size={14} />}
+          Play API Bağlantısını Test Et
+        </button>
+      </div>
+
+      <div className="border-t border-white/10 pt-6">
+        <h3 className="text-sm font-bold text-[#D4AF37] mb-1">
+          Play Console&apos;da Tanımlanacak Ürün &amp; Abonelik Kodları (SKU Listesi)
+        </h3>
+        <p className="text-xs text-white/50 mb-4">
+          Play Console → <strong>Google Play ile para kazanma → Ürünler</strong> menüsünde aşağıdaki ürün kimliklerini birebir aynı kodla oluşturun:
+        </p>
+
+        <div className="overflow-x-auto rounded-2xl border border-white/10">
+          <table className="w-full text-left text-xs text-white/80">
+            <thead className="bg-white/5 text-[10px] uppercase tracking-wider text-white/50">
+              <tr>
+                <th className="px-4 py-3">Play Console Bölümü</th>
+                <th className="px-4 py-3">Ürün Kimliği (SKU)</th>
+                <th className="px-4 py-3">Ürün Adı</th>
+                <th className="px-4 py-3">Çalışma Şekli</th>
+                <th className="px-4 py-3 text-right">Önerilen Fiyat</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {catalog.map((item) => (
+                <tr key={item.sku} className="hover:bg-white/[0.03]">
+                  <td className="px-4 py-2.5">
+                    {item.kind === 'subs' ? (
+                      <span className="rounded-full bg-purple-500/20 border border-purple-400/30 px-2.5 py-0.5 text-[10px] font-bold text-purple-300">
+                        Abonelikler (Base Plan: {item.basePlanId || 'monthly'})
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-emerald-500/15 border border-emerald-400/30 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                        Uygulama İçi Ürünler
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 font-mono text-[#FDE68A]">
+                    <button
+                      type="button"
+                      onClick={() => copyText(item.sku)}
+                      className="hover:underline text-left"
+                      title="Kopyalamak için tıklayın"
+                    >
+                      {item.sku} {copiedSku === item.sku ? '✓ Kopyalandı' : '📋'}
+                    </button>
+                  </td>
+                  <td className="px-4 py-2.5 font-medium text-white">{item.title}</td>
+                  <td className="px-4 py-2.5 text-white/60">{item.durationLabel}</td>
+                  <td className="px-4 py-2.5 text-right font-bold text-white">
+                    {item.defaultPriceTry} TL{item.kind === 'subs' ? ' / Ay' : ''}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ─── Sayfa ───────────────────────────────────────────────────
 
 export default function AdminPaymentPage() {
@@ -1104,6 +1349,7 @@ export default function AdminPaymentPage() {
 
       <div className="rounded-3xl border border-white/10 bg-black/50 p-6 md:p-8">
         {tab === 'pos' && <PosTab />}
+        {tab === 'google_play' && <GooglePlayTab />}
         {tab === 'invoice' && <InvoiceTab />}
         {tab === 'products' && <ProductsTab />}
         {tab === 'invoices' && <InvoicesTab />}

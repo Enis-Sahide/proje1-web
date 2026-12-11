@@ -70,6 +70,17 @@ export function normalizeProductType(raw: string | null | undefined): string {
 
 const DAILY_GUIDE_DEFAULT_PRODUCTS = [
   {
+    id: 'numerology',
+    name: 'Numeroloji & Fonetik Çakra Kapsamlı Analizi (24 Saat Sınırsız)',
+    description:
+      '24 saat boyunca sınırsız İsim & Çakra Matrisi, Yaşam Yolu, Pisagor Okları, Ek İsim Simülatörü ve Marka Akustiği kapsamlı analizi.',
+    price: '444',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 7,
+  },
+  {
     id: 'daily-guide-1m',
     name: 'Günlük Meditasyon Rehberi — 1 Aylık Lansman Erişimi (30 Gün)',
     description:

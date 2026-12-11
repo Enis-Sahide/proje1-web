@@ -214,3 +214,43 @@ export const invoiceCounters = pgTable('invoice_counters', {
   year: integer('year').notNull(),
   lastNumber: integer('last_number').notNull().default(0),
 });
+
+// ─────────────────────────────────────────────────────────────
+// Google Play Billing (Uygulama İçi Satın Alma & Abonelik) Ayarları
+// ─────────────────────────────────────────────────────────────
+export const googlePlaySettings = pgTable('google_play_settings', {
+  provider: text('provider').primaryKey().default('google_play'),
+  isActive: boolean('is_active').notNull().default(true),
+  packageName: text('package_name').notNull().default('com.enissahide.esk7layers'),
+  serviceAccountEmail: text('service_account_email'),
+  serviceAccountJson: text('service_account_json'),
+  rtdnSharedSecret: text('rtdn_shared_secret'),
+  lastTestedAt: timestamp('last_tested_at', { withTimezone: true }),
+  lastTestResult: boolean('last_test_result'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ─────────────────────────────────────────────────────────────
+// Google Play Doğrulanmış Satın Alma & Abonelik Kayıtları
+// ─────────────────────────────────────────────────────────────
+export const googlePlayPurchases = pgTable('google_play_purchases', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  purchaseToken: text('purchase_token').notNull().unique(),
+  orderId: text('order_id'),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  userEmail: text('user_email').notNull(),
+  sku: text('sku').notNull(),
+  productKind: text('product_kind').notNull(), // 'inapp' | 'subs'
+  internalTarget: text('internal_target').notNull(), // 'daily-guide-1m' | 'career' | 'role:apprentice' vb.
+  status: text('status').notNull().default('active'), // 'active' | 'expired' | 'canceled' | 'superseded' | 'refunded'
+  autoRenewing: boolean('auto_renewing').notNull().default(false),
+  acknowledged: boolean('acknowledged').notNull().default(false),
+  consumed: boolean('consumed').notNull().default(false),
+  expiryTime: timestamp('expiry_time', { withTimezone: true }),
+  amountTry: numeric('amount_try').notNull().default('0'),
+  guestOrderId: text('guest_order_id'),
+  rawPayload: jsonb('raw_payload'),
+  lastCheckedAt: timestamp('last_checked_at', { withTimezone: true }).notNull().defaultNow(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
