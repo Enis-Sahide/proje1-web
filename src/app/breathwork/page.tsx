@@ -4,12 +4,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import {
   Play,
-  Square,
-  X,
+  Pause,
+  RotateCcw,
+  ArrowLeft,
+  Volume2,
+  VolumeX,
   Wind,
   Lock,
   Info,
   ChevronDown,
+  ChevronUp,
   BookOpen,
   AlertTriangle,
   Sparkles,
@@ -38,7 +42,6 @@ interface InteractiveLabMeta {
   id: string;
   title: string;
   subtitle: string;
-  desc: string;
   requiredRole: 'apprentice' | 'journeyman' | 'master';
   path: string;
   accentText: string;
@@ -49,12 +52,10 @@ interface InteractiveLabMeta {
 }
 
 const INTERACTIVE_LABS: InteractiveLabMeta[] = [
-  // Çırak (1. Derece)
   {
     id: 'organ-sesleri',
     title: '6 Şifalı Organ Sesi (Liu Zi Jue)',
     subtitle: 'İnteraktif Taoist Organ & Duygu Arındırma Laboratuvarı',
-    desc: 'Akciğer, böbrek, karaciğer, kalp ve midede biriken duygusal toksinleri 6 özel fonetik fısıltı ve İçsel Gülümseme simyasıyla temizleyin.',
     requiredRole: 'apprentice',
     path: '/vip-teknolojiler/organ-sesleri',
     accentText: 'text-teal-300',
@@ -63,12 +64,10 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     Icon: Wind,
     badgeText: 'İnteraktif Organ Laboratuvarı',
   },
-  // Kalfa (2. Derece)
   {
     id: 'tummo',
     title: 'Tummo (İçsel Ateş & Vazo Nefesi)',
     subtitle: 'İnteraktif Tibet Termogenez & Kumbhaka Laboratuvarı',
-    desc: '15 diyafram körük nefesi ve çift yönlü Vazo Kilidi (15/30/45 sn) ile Alt Dantian ateşini uyandırıp merkez kanalda yükseltin.',
     requiredRole: 'journeyman',
     path: '/vip-teknolojiler/tummo',
     accentText: 'text-orange-300',
@@ -81,7 +80,6 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     id: 'mikrokozmik',
     title: 'Mikrokozmik Yörünge',
     subtitle: 'İnteraktif Du Mai & Ren Mai Meridyen Döngüsü',
-    desc: 'Yükselen yaşam enerjisini Saksağan Köprüsü (dil kilidi) üzerinden omurga ve ön göğüs meridyenlerinde döndürüp Alt Dantian’da mühürleyin.',
     requiredRole: 'journeyman',
     path: '/vip-teknolojiler/mikrokozmik',
     accentText: 'text-blue-300',
@@ -90,12 +88,10 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     Icon: Activity,
     badgeText: 'İnteraktif Meridyen Laboratuvarı',
   },
-  // Usta (3. Derece)
   {
     id: 'bone-marrow',
     title: 'Kemik İliği Nefesi (Xi Sui Jing)',
     subtitle: 'İnteraktif Gözenek Emilimi & Chi Presleme Simyası',
-    desc: 'Avuç içi, ayak tabanı ve gözeneklerden çekilen yaşam ışığını omurga, kol-bacak kemikleri ve kristal saraya izometrik olarak presleyin.',
     requiredRole: 'master',
     path: '/vip-teknolojiler/bone-marrow',
     accentText: 'text-rose-300',
@@ -108,7 +104,6 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     id: 'epifiz-pompa',
     title: 'Epifiz Kristal Pompa (Maha Bandha)',
     subtitle: 'İnteraktif Üçlü Kilit & Serebrospinal Sıvı Aktivasyonu',
-    desc: 'Kök, Karın ve Boğaz üçlü kilidiyle omurga sıvısı basıncını yükselterek Epifiz bezindeki piezoelektrik kristalleri (852 & 963 Hz) ateşleyin.',
     requiredRole: 'master',
     path: '/vip-teknolojiler/epifiz-pompa',
     accentText: 'text-violet-300',
@@ -121,7 +116,6 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     id: 'silva',
     title: 'Silva Teta Zihin Ekranı',
     subtitle: 'İnteraktif 6 Hz Teta İnişi & Zihinsel Ayna Kodlaması',
-    desc: '20° göz açısı ve 3-2-1 inişiyle Teta frekansına geçin; koyu çerçevede eski blokajı mavi lazerle silip beyaz çerçevede yeni gerçekliği mühürleyin.',
     requiredRole: 'master',
     path: '/vip-teknolojiler/silva',
     accentText: 'text-emerald-300',
@@ -134,7 +128,6 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     id: 'rahmani',
     title: 'Kimatik Zikir & Sufi Nefes',
     subtitle: 'İnteraktif Habs-i Dem & Chladni Çakra Su Geometrisi',
-    desc: '4-4-8 Sufi kalp nefesi ve çakra frekanslı esma rezonansıyla bedeninizin %70’ini oluşturan hücresel suyu simetrik kimatik mandalalara hizalayın.',
     requiredRole: 'master',
     path: '/vip-teknolojiler/rahmani',
     accentText: 'text-[#FDE68A]',
@@ -147,7 +140,6 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     id: 'merkaba',
     title: '3D Merkaba Uyanışı',
     subtitle: 'İnteraktif Dişil / Eril Yıldız Tetrahedron & 18 Küresel Nefes',
-    desc: 'Cinsiyet kutbunuza uygun 3 boyutlu Yıldız Tetrahedron yönelimini seçin; 18 nefeslik kadim protokol ve 34/21 Fibonacci dönüşüyle ışık aracınızı uyandırın.',
     requiredRole: 'master',
     path: '/vip-teknolojiler/merkaba',
     accentText: 'text-cyan-300',
@@ -219,6 +211,7 @@ export default function BreathworkPage() {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [openTechGuideId, setOpenTechGuideId] = useState<string | null>(null);
   const [playerDetailOpen, setPlayerDetailOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [isPlaying, setIsPlaying] = useState(false);
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
@@ -229,12 +222,47 @@ export default function BreathworkPage() {
   const phaseIndexRef = useRef(phaseIndex);
   const activeTechRef = useRef(activeTech);
   const isPlayingRef = useRef(isPlaying);
+  const soundRef = useRef(soundEnabled);
+  const audioCtxRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
     phaseIndexRef.current = phaseIndex;
     activeTechRef.current = activeTech;
     isPlayingRef.current = isPlaying;
-  }, [phaseIndex, activeTech, isPlaying]);
+    soundRef.current = soundEnabled;
+  }, [phaseIndex, activeTech, isPlaying, soundEnabled]);
+
+  const playCue = (phaseName: string) => {
+    if (!soundRef.current || typeof window === 'undefined') return;
+    try {
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new Ctx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') void ctx.resume();
+      const freq = phaseName.includes('AL')
+        ? 432
+        : phaseName.includes('TUT')
+        ? 528
+        : phaseName.includes('VER')
+        ? 396
+        : 285;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.4);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     if (!isPlaying || !activeTech) return;
@@ -256,6 +284,7 @@ export default function BreathworkPage() {
         setPhaseIndex(nextIndex);
         phaseIndexRef.current = nextIndex;
         currentDuration = activeTechRef.current.phases[nextIndex].time * 1000;
+        playCue(activeTechRef.current.phases[nextIndex].name);
         if (nextIndex === 0) {
           setRoundCount((r) => r + 1);
         }
@@ -273,48 +302,245 @@ export default function BreathworkPage() {
     return () => cancelAnimationFrame(animationFrame);
   }, [isPlaying, activeTech, phaseIndex]);
 
-  const handleStart = (tech: any) => {
+  const handleOpenTech = (tech: any) => {
+    setIsPlaying(false);
     setActiveTech(tech);
     setPhaseIndex(0);
     setTimeLeft(tech.phases[0].time);
     setRoundCount(0);
     setElapsedMs(0);
     setProgress(0);
-    setIsPlaying(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setPlayerDetailOpen(false);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   };
 
-  const handleStop = () => {
+  const handleBackToList = () => {
     setIsPlaying(false);
     setActiveTech(null);
     setElapsedMs(0);
     setProgress(0);
+    setRoundCount(0);
   };
 
-  const getSmoothScale = () => {
-    if (!activeTech) return 1;
-    const currentName = activeTech.phases[phaseIndex].name;
-    const isAl = currentName.includes('AL');
-    const isVer = currentName.includes('VER');
-
-    if (isAl) {
-      return 1.0 + progress * 0.5;
-    } else if (isVer) {
-      return 1.5 - progress * 0.75;
-    } else {
-      const prevIndex = (phaseIndex - 1 + activeTech.phases.length) % activeTech.phases.length;
-      const prevName = activeTech.phases[prevIndex].name;
-      if (prevName.includes('AL')) {
-        return 1.5;
-      }
-      return 0.75;
+  const togglePlay = () => {
+    if (!activeTech) return;
+    if (!isPlaying) {
+      playCue(activeTech.phases[phaseIndex].name);
     }
+    setIsPlaying((p) => !p);
+  };
+
+  const handleReset = () => {
+    if (!activeTech) return;
+    setIsPlaying(false);
+    setPhaseIndex(0);
+    setTimeLeft(activeTech.phases[0].time);
+    setRoundCount(0);
+    setElapsedMs(0);
+    setProgress(0);
+  };
+
+  // Kompakt ve zarif nefes ölçeği (taşma yapmayan 1.0 -> 1.24 aralığı)
+  const getCompactScale = () => {
+    if (!activeTech || !isPlaying) return 1;
+    const currentName = activeTech.phases[phaseIndex].name;
+    if (currentName.includes('AL')) {
+      return 1.0 + progress * 0.24;
+    }
+    if (currentName.includes('VER')) {
+      return 1.24 - progress * 0.24;
+    }
+    const prevIndex = (phaseIndex - 1 + activeTech.phases.length) % activeTech.phases.length;
+    const prevName = activeTech.phases[prevIndex].name;
+    return prevName.includes('AL') ? 1.24 : 1.0;
   };
 
   const currentPhase = activeTech ? activeTech.phases[phaseIndex] : null;
   const userLevel = user ? (ROLE_LEVELS[role] ?? 0) : 0;
   const upgradeHref = user ? '/membership' : '/auth/login?redirect=/membership';
 
+  // ── ODAKLANMIŞ AYRI PRANAYAMA UYGULAMA EKRANI ───────────────────────
+  if (activeTech) {
+    const guide = ANCIENT_BREATH_GUIDES[activeTech.id];
+    const phaseAccent = currentPhase?.name.includes('AL')
+      ? '#FDE047'
+      : currentPhase?.name.includes('TUT')
+      ? '#C084FC'
+      : '#38BDF8';
+
+    return (
+      <div className="min-h-screen pt-24 pb-24 px-6 relative bg-transparent">
+        <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-950/30 via-black to-black -z-50" />
+
+        <div className="max-w-3xl mx-auto relative z-10">
+          <div className="flex justify-between items-center mb-8">
+            <button
+              type="button"
+              onClick={handleBackToList}
+              className="flex items-center text-white/65 hover:text-mystic-primary transition-colors cursor-pointer font-semibold text-sm"
+            >
+              <ArrowLeft size={20} className="mr-2" /> Nefes Çalışmalarına Dön
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((s) => !s)}
+              className="text-white/65 hover:text-white p-3 bg-white/5 rounded-full backdrop-blur-md cursor-pointer"
+              title={soundEnabled ? 'Sesli Sinyali Kapat' : 'Sesli Sinyali Aç'}
+            >
+              {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+            </button>
+          </div>
+
+          <div className="text-center mb-6">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-200 text-xs font-bold uppercase tracking-wider mb-3">
+              <Wind size={13} /> Kadim Pranayama Laboratuvarı
+            </span>
+            <h1 className="text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-amber-100 to-[#D4AF37] py-1 mb-2 uppercase tracking-wider">
+              {activeTech.name}
+            </h1>
+            <p className="text-amber-100/70 text-sm">{activeTech.desc}</p>
+          </div>
+
+          {/* Tıklanınca Açılır Uygulama Protokolü */}
+          {guide && (
+            <div className="mb-6 rounded-2xl border border-amber-400/35 bg-gradient-to-br from-amber-950/35 via-black/80 to-black backdrop-blur-xl overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setPlayerDetailOpen((o) => !o)}
+                className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left hover:bg-white/5 transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-xl bg-amber-400/15 border border-amber-400/35 text-amber-300 shrink-0">
+                    <BookOpen size={18} />
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-white flex flex-wrap items-center gap-2">
+                      <span>Uygulama Protokolü, Kadim Kökeni &amp; Uyarılar</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
+                        {playerDetailOpen ? 'Kapat' : 'Tıkla & Oku'}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-amber-300 shrink-0">
+                  {playerDetailOpen ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                </div>
+              </button>
+
+              {playerDetailOpen && (
+                <div className="px-5 pb-5 pt-3 border-t border-white/10 space-y-2.5 text-xs md:text-sm text-white/80 leading-relaxed">
+                  <p>
+                    <strong className="text-amber-300">📜 Kadim Köken:</strong> {guide.origin}
+                  </p>
+                  <p>
+                    <strong className="text-amber-300">🧘 Oturuş &amp; Tutuş:</strong> {guide.postureAndMudra}
+                  </p>
+                  <div className="space-y-1 bg-white/[0.03] p-3 rounded-xl border border-white/10">
+                    <strong className="text-amber-300 block mb-1">🌬️ Adım Adım Uygulama Protokolü:</strong>
+                    {guide.steps.map((st, idx) => (
+                      <p key={idx} className="text-white/85">
+                        {st}
+                      </p>
+                    ))}
+                  </div>
+                  <p>
+                    <strong className="text-amber-300">⏱️ Önerilen Süre:</strong> {guide.durationTip}
+                  </p>
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-2.5 text-xs text-amber-100/90">
+                    <AlertTriangle size={15} className="text-amber-300 shrink-0 mt-0.5" />
+                    <span>
+                      <strong className="text-amber-200">Dikkat:</strong> {guide.caution}
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Kompakt & Zarif Nefes Oynatıcı Kartı */}
+          <div className="bg-black/65 backdrop-blur-2xl border border-[#D4AF37]/30 rounded-[2.2rem] p-6 sm:p-8 shadow-[0_0_70px_rgba(212,175,55,0.1)] flex flex-col items-center justify-center">
+            <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-4">
+              <span className="px-3.5 py-1.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A]">
+                Tamamlanan Tur: {roundCount}
+              </span>
+              <div className="flex flex-wrap gap-1.5">
+                {activeTech.phases.map((ph: any, idx: number) => (
+                  <span
+                    key={idx}
+                    className={`px-2.5 py-1 rounded-full border text-[11px] ${
+                      isPlaying && idx === phaseIndex
+                        ? 'bg-amber-400 text-black border-amber-200 font-extrabold'
+                        : 'bg-white/5 text-white/65 border-white/10'
+                    }`}
+                  >
+                    {ph.name} {ph.time}s
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="text-center mb-2">
+              <h2 className="text-base sm:text-xl font-extrabold text-white">
+                {!isPlaying ? 'Hazır Olduğunuzda Başlatın' : currentPhase?.name}
+              </h2>
+              {isPlaying && (
+                <div className="w-48 h-1.5 bg-white/10 rounded-full overflow-hidden mx-auto mt-2.5">
+                  <div
+                    className="h-full transition-all duration-75 rounded-full"
+                    style={{ width: `${progress * 100}%`, backgroundColor: phaseAccent }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Kompakt Kutsal Halka Nefes Küresi (176px) */}
+            <div className="relative w-44 h-44 flex items-center justify-center my-5">
+              <div
+                className="absolute inset-1 rounded-full border border-dashed border-[#D4AF37]/35 transition-transform duration-100 ease-out"
+                style={{ transform: `scale(${getCompactScale()})` }}
+              />
+              <div
+                className="w-32 h-32 rounded-full bg-gradient-to-b from-[#D4AF37]/20 via-black/90 to-black border-2 transition-transform duration-100 ease-out flex flex-col items-center justify-center shadow-[0_0_35px_rgba(212,175,55,0.22)] px-2 text-center"
+                style={{
+                  transform: `scale(${getCompactScale()})`,
+                  borderColor: isPlaying ? phaseAccent : '#D4AF37',
+                }}
+              >
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-200/80 mb-0.5">
+                  {isPlaying ? currentPhase?.name : 'SÜRE'}
+                </span>
+                <span className="text-3xl font-black text-white">
+                  {timeLeft}
+                  <span className="text-xs font-bold text-white/55 ml-0.5">sn</span>
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4 mt-2">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="p-4 bg-gradient-to-tr from-[#D4AF37] to-amber-300 rounded-full flex items-center justify-center text-black hover:scale-105 transition-transform shadow-[0_0_25px_rgba(212,175,55,0.4)] cursor-pointer"
+              >
+                {isPlaying ? <Pause size={26} /> : <Play size={26} className="ml-0.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="p-3 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors cursor-pointer"
+                title="Sıfırla"
+              >
+                <RotateCcw size={20} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── 4 KADEMELİ ANA LİSTE EKRANI ─────────────────────────────────────
   return (
     <div className="min-h-screen pt-24 px-4 pb-20 relative flex flex-col items-center bg-transparent">
       <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#11052C]/35 via-black to-black -z-50" />
@@ -330,10 +556,10 @@ export default function BreathworkPage() {
         </div>
 
         {/* Collapsible General Guidelines */}
-        <div className="bg-white/5 border border-white/10 rounded-3xl p-6 mb-10 backdrop-blur-md relative overflow-hidden transition-all duration-300">
+        <div className="bg-white/5 border border-white/10 rounded-3xl p-5 mb-10 backdrop-blur-md relative overflow-hidden transition-all duration-300">
           <button
             onClick={() => setIsGuideOpen(!isGuideOpen)}
-            className="w-full flex items-center justify-between font-bold text-white text-base text-left focus:outline-none cursor-pointer"
+            className="w-full flex items-center justify-between font-bold text-white text-sm sm:text-base text-left focus:outline-none cursor-pointer"
           >
             <span className="flex items-center gap-3 text-mystic-accent">
               <Info className="text-mystic-accent animate-pulse" size={20} />
@@ -347,139 +573,26 @@ export default function BreathworkPage() {
             />
           </button>
           {isGuideOpen && (
-            <div className="mt-5 pt-5 border-t border-white/10 text-sm text-mystic-text-muted space-y-3 leading-relaxed">
+            <div className="mt-4 pt-4 border-t border-white/10 text-sm text-mystic-text-muted space-y-2.5 leading-relaxed">
               <p>• <strong className="text-white">Ortam ve Havalandırma:</strong> Çalışmaları sessiz, temiz ve önceden havalandırılmış bir odada uygulayın.</p>
-              <p>• <strong className="text-white">Dik Omurga &amp; Dil Köprüsü:</strong> Enerji kanallarının (Nadi / Meridyen) rahatça akması için omurganız dik olsun; özel aksi belirtilmedikçe dilinizin ucunu üst damağa hafifçe değdirin.</p>
-              <p>• <strong className="text-white">Kademe Sırasına Saygı:</strong> İleri kilit (Bandha) ve ateş çalışmaları öncesinde mutlaka temel diyafram ve kanal dengeleme (Nadi Shodhana) aşamalarında ustalaşın.</p>
-              <p>• <strong className="text-white">Açlık Durumu:</strong> Özellikle karın pompası ve kilit içeren pratikleri aç karnına veya yemekten en az 2 saat sonra yapın.</p>
-              <p>• <strong className="text-white">Beden Sinyalleri:</strong> Baş dönmesi veya aşırı basınç hissederseniz zorlamayı bırakıp gözlerinizi açın ve doğal nefesinize dönün.</p>
+              <p>• <strong className="text-white">Dik Omurga &amp; Dil Köprüsü:</strong> Enerji kanallarının rahatça akması için omurganız dik olsun; aksi belirtilmedikçe dilinizin ucunu üst damağa hafifçe değdirin.</p>
+              <p>• <strong className="text-white">Açlık Durumu:</strong> Karın pompası ve kilit içeren pratikleri aç karnına veya yemekten en az 2 saat sonra yapın.</p>
+              <p>• <strong className="text-white">Beden Sinyalleri:</strong> Baş dönmesi veya aşırı basınç hissederseniz zorlamayı bırakıp doğal nefesinize dönün.</p>
             </div>
           )}
         </div>
 
-        {/* Built-in Pranayama Player UI */}
-        {activeTech && (
-          <div className="bg-mystic-surface/85 backdrop-blur-xl border-2 border-mystic-primary/50 rounded-3xl p-6 sm:p-8 mb-12 shadow-[0_0_40px_rgba(212,175,55,0.15)] flex flex-col items-center">
-            <div className="flex flex-wrap justify-between items-center gap-3 w-full mb-6">
-              <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
-                <Wind className="text-mystic-primary" /> {activeTech.name}
-              </h2>
-              <div className="flex items-center gap-3">
-                <div className="bg-mystic-primary/10 text-mystic-primary border border-mystic-primary/30 px-4 py-1.5 rounded-full font-bold text-xs sm:text-sm tracking-wide">
-                  TUR: {roundCount}
-                </div>
-                <button
-                  onClick={handleStop}
-                  className="p-2 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-full transition-colors border border-red-500/30 cursor-pointer"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-            </div>
-
-            <div className="relative w-64 h-64 flex items-center justify-center my-10">
-              <div
-                className="absolute inset-0 rounded-full border border-mystic-primary/20 transition-transform duration-75 ease-out"
-                style={{ transform: `scale(${getSmoothScale()})` }}
-              />
-              <div
-                className="absolute inset-4 rounded-full border border-mystic-primary/40 transition-transform duration-100 ease-out"
-                style={{ transform: `scale(${getSmoothScale()})` }}
-              />
-              <div
-                className="w-32 h-32 bg-gradient-to-tr from-mystic-primary to-mystic-accent rounded-full shadow-[0_0_50px_rgba(212,175,55,0.4)] flex flex-col items-center justify-center z-10 transition-transform duration-75 ease-out px-2 text-center"
-                style={{ transform: `scale(${getSmoothScale()})` }}
-              >
-                <span className="text-black font-extrabold text-[11px] tracking-wider uppercase mb-1 leading-tight">
-                  {currentPhase?.name}
-                </span>
-                <span className="text-black font-black text-4xl">{timeLeft}</span>
-              </div>
-            </div>
-
-            <div className="flex gap-4 mt-6">
-              <button
-                onClick={() => setIsPlaying(!isPlaying)}
-                className="flex items-center gap-2 bg-mystic-primary text-black px-8 py-3 rounded-full font-bold hover:bg-[#D4AF37] transition-colors cursor-pointer"
-              >
-                {isPlaying ? (
-                  <>
-                    <Square size={18} /> Duraklat
-                  </>
-                ) : (
-                  <>
-                    <Play size={18} /> Devam Et
-                  </>
-                )}
-              </button>
-            </div>
-
-            {ANCIENT_BREATH_GUIDES[activeTech.id] && (
-              <div className="mt-6 w-full max-w-2xl bg-black/45 border border-white/10 rounded-2xl p-4 text-left">
-                <button
-                  type="button"
-                  onClick={() => setPlayerDetailOpen((o) => !o)}
-                  className="w-full flex items-center justify-between text-xs font-extrabold text-amber-300 hover:text-amber-200 cursor-pointer"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <BookOpen size={15} />
-                    Adım Adım Uygulama Protokolü &amp; Kadim Notlar
-                  </span>
-                  <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider">
-                    {playerDetailOpen ? 'Kapat' : 'Tıkla & Oku'}
-                    <ChevronDown
-                      size={16}
-                      className={`transition-transform ${playerDetailOpen ? 'rotate-180' : ''}`}
-                    />
-                  </span>
-                </button>
-                {playerDetailOpen && (
-                  <div className="mt-3 pt-3 border-t border-white/10 space-y-2.5 text-xs text-white/80 leading-relaxed">
-                    <p>
-                      <strong className="text-amber-300">📜 Kadim Köken:</strong>{' '}
-                      {ANCIENT_BREATH_GUIDES[activeTech.id].origin}
-                    </p>
-                    <p>
-                      <strong className="text-amber-300">🧘 Oturuş &amp; El/Dil Duruşu:</strong>{' '}
-                      {ANCIENT_BREATH_GUIDES[activeTech.id].postureAndMudra}
-                    </p>
-                    <div className="space-y-1">
-                      <strong className="text-amber-300 block">🌬️ Adım Adım Uygulama:</strong>
-                      {ANCIENT_BREATH_GUIDES[activeTech.id].steps.map((st, idx) => (
-                        <p key={idx} className="pl-2 text-white/85">
-                          {st}
-                        </p>
-                      ))}
-                    </div>
-                    <p>
-                      <strong className="text-amber-300">⏱️ Önerilen Süre:</strong>{' '}
-                      {ANCIENT_BREATH_GUIDES[activeTech.id].durationTip}
-                    </p>
-                    <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-2 text-amber-100/90">
-                      <AlertTriangle size={14} className="text-amber-300 shrink-0 mt-0.5" />
-                      <span>{ANCIENT_BREATH_GUIDES[activeTech.id].caution}</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
         {/* 4-Tier Grouped Practices & Interactive Laboratories */}
-        <div className="space-y-14">
+        <div className="space-y-12">
           {TIER_SECTIONS.map((tier) => {
-            const tierTechs = TECHNIQUES.filter((t) => {
-              const r = t.requiredRole || 'free';
-              return r === tier.key;
-            });
+            const tierTechs = TECHNIQUES.filter((t) => (t.requiredRole || 'free') === tier.key);
             const tierLabs = INTERACTIVE_LABS.filter((l) => l.requiredRole === tier.key);
             const hasTierAccess = tier.minLevel === 0 || userLevel >= tier.minLevel;
 
             if (tierTechs.length === 0 && tierLabs.length === 0) return null;
 
             return (
-              <section key={tier.key} className="space-y-5">
+              <section key={tier.key} className="space-y-4">
                 <div className={`rounded-2xl border ${tier.accentBorder} bg-white/[0.02] p-5 backdrop-blur-md`}>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <span className={`text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full border ${tier.accentPill}`}>
@@ -498,62 +611,58 @@ export default function BreathworkPage() {
                   <p className="text-xs md:text-sm text-white/65 mt-1 leading-relaxed">{tier.subtitle}</p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Standard Pranayama Cards in this Tier */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {/* Standard Pranayama Cards */}
                   {tierTechs.map((tech) => (
                     <div
                       key={tech.id}
-                      className={`bg-mystic-surface/80 backdrop-blur-md border rounded-2xl overflow-hidden transition-all duration-300 p-6 flex flex-col justify-between ${
-                        activeTech?.id === tech.id
-                          ? 'border-mystic-primary shadow-[0_0_20px_rgba(212,175,55,0.2)]'
-                          : 'border-mystic-surface-light hover:border-mystic-primary/50'
-                      } ${!hasTierAccess ? 'opacity-80' : ''}`}
+                      className={`bg-mystic-surface/80 backdrop-blur-md border border-mystic-surface-light hover:border-mystic-primary/55 rounded-2xl transition-all duration-300 p-5 flex flex-col justify-between ${
+                        !hasTierAccess ? 'opacity-80' : ''
+                      }`}
                     >
                       <div>
-                        <div className="flex justify-between items-start gap-3 mb-3.5">
+                        <div className="flex justify-between items-start gap-3 mb-3">
                           <div>
-                            <h3 className="text-lg font-bold text-mystic-text mb-0.5 flex items-center gap-2">
-                              {tech.name}
-                            </h3>
+                            <h3 className="text-lg font-bold text-mystic-text mb-0.5">{tech.name}</h3>
                             <p className="text-mystic-primary-light text-xs font-semibold">{tech.desc}</p>
                           </div>
-                          {activeTech?.id !== tech.id &&
-                            (hasTierAccess ? (
-                              <button
-                                onClick={() => handleStart(tech)}
-                                className="p-2.5 bg-mystic-primary/15 text-mystic-primary hover:bg-mystic-primary hover:text-black rounded-full transition-all border border-mystic-primary/35 cursor-pointer hover:scale-105 shrink-0"
-                                title="Başlat"
-                              >
-                                <Play size={17} />
-                              </button>
-                            ) : (
-                              <Link
-                                href={upgradeHref}
-                                className="p-2.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-full border border-red-500/30 shrink-0 transition-colors"
-                                title="Kilidi Açmak İçin Seviyeleri İncele"
-                              >
-                                <Lock size={17} />
-                              </Link>
-                            ))}
+                          {hasTierAccess ? (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenTech(tech)}
+                              className="p-2.5 bg-mystic-primary/15 text-mystic-primary hover:bg-mystic-primary hover:text-black rounded-full transition-all border border-mystic-primary/35 cursor-pointer hover:scale-105 shrink-0"
+                              title="Uygulama Ekranını Aç"
+                            >
+                              <Play size={17} />
+                            </button>
+                          ) : (
+                            <Link
+                              href={upgradeHref}
+                              className="p-2.5 bg-red-500/10 text-red-400 hover:bg-red-500/20 rounded-full border border-red-500/30 shrink-0 transition-colors"
+                              title="Kilidi Açmak İçin Seviyeleri İncele"
+                            >
+                              <Lock size={17} />
+                            </Link>
+                          )}
                         </div>
 
                         {ANCIENT_BREATH_GUIDES[tech.id] && (
-                          <div className="mb-3.5 rounded-xl border border-amber-400/25 bg-black/50 overflow-hidden">
+                          <div className="mb-3 rounded-xl border border-amber-400/25 bg-black/50 overflow-hidden">
                             <button
                               type="button"
                               onClick={() =>
                                 setOpenTechGuideId((prev) => (prev === tech.id ? null : tech.id))
                               }
-                              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-extrabold text-amber-200 hover:bg-white/5 transition-colors cursor-pointer"
+                              className="w-full flex items-center justify-between gap-2 px-3.5 py-2 text-left text-xs font-extrabold text-amber-200 hover:bg-white/5 transition-colors cursor-pointer"
                             >
                               <span className="flex items-center gap-2">
-                                <BookOpen size={15} className="text-amber-300 shrink-0" />
+                                <BookOpen size={14} className="text-amber-300 shrink-0" />
                                 <span>Nasıl Yapılır, Kadim Kökeni &amp; Uyarılar</span>
                               </span>
                               <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-300/90 shrink-0">
                                 {openTechGuideId === tech.id ? 'Kapat' : 'Tıkla & Oku'}
                                 <ChevronDown
-                                  size={15}
+                                  size={14}
                                   className={`transition-transform ${
                                     openTechGuideId === tech.id ? 'rotate-180' : ''
                                   }`}
@@ -562,7 +671,7 @@ export default function BreathworkPage() {
                             </button>
 
                             {openTechGuideId === tech.id && (
-                              <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2.5 text-xs text-white/80 leading-relaxed">
+                              <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2 text-xs text-white/80 leading-relaxed">
                                 <p>
                                   <strong className="text-amber-300">📜 Kadim Köken:</strong>{' '}
                                   {ANCIENT_BREATH_GUIDES[tech.id].origin}
@@ -599,22 +708,33 @@ export default function BreathworkPage() {
                       </div>
 
                       <div className="mt-auto">
-                        <div className="flex flex-wrap gap-2">
-                          {tech.phases.map((ph: any, idx: number) => (
-                            <div
-                              key={idx}
-                              className="bg-mystic-surface-light/50 px-3 py-1.5 rounded-lg border border-mystic-surface-light text-xs font-medium text-mystic-text flex items-center gap-2"
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap gap-1.5">
+                            {tech.phases.map((ph: any, idx: number) => (
+                              <div
+                                key={idx}
+                                className="bg-mystic-surface-light/50 px-2.5 py-1 rounded-lg border border-mystic-surface-light text-[11px] font-medium text-mystic-text flex items-center gap-1.5"
+                              >
+                                <span className="text-mystic-accent">{ph.name}</span>
+                                <span className="text-mystic-text-muted">{ph.time}s</span>
+                              </div>
+                            ))}
+                          </div>
+                          {hasTierAccess && (
+                            <button
+                              type="button"
+                              onClick={() => handleOpenTech(tech)}
+                              className="text-xs font-extrabold text-mystic-primary hover:text-amber-200 inline-flex items-center gap-1 cursor-pointer"
                             >
-                              <span className="text-mystic-accent">{ph.name}</span>
-                              <span className="text-mystic-text-muted">{ph.time}s</span>
-                            </div>
-                          ))}
+                              Uygulamaya Gir <ArrowRight size={13} />
+                            </button>
+                          )}
                         </div>
 
                         {!hasTierAccess && (
                           <Link
                             href={upgradeHref}
-                            className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors"
+                            className="mt-3.5 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-bold text-amber-300 hover:text-amber-200 transition-colors"
                           >
                             <span className="flex items-center gap-1.5">
                               <Lock size={13} className="shrink-0" />
@@ -629,7 +749,7 @@ export default function BreathworkPage() {
                     </div>
                   ))}
 
-                  {/* Interactive Alchemy Laboratory Cards in this Tier */}
+                  {/* Interactive Alchemy Laboratory Cards */}
                   {tierLabs.map((lab) => {
                     const LabIcon = lab.Icon;
                     const targetHref = hasTierAccess ? lab.path : upgradeHref;
@@ -638,29 +758,29 @@ export default function BreathworkPage() {
                       <Link
                         key={lab.id}
                         href={targetHref}
-                        className={`group relative rounded-2xl border ${lab.borderClass} bg-gradient-to-br ${lab.bgGlowClass} via-black/85 to-black/95 p-6 flex flex-col justify-between transition-all duration-300 hover:scale-[1.015] shadow-[0_0_30px_rgba(0,0,0,0.4)]`}
+                        className={`group relative rounded-2xl border ${lab.borderClass} bg-gradient-to-br ${lab.bgGlowClass} via-black/85 to-black/95 p-5 flex flex-col justify-between transition-all duration-300 hover:scale-[1.01] shadow-[0_0_30px_rgba(0,0,0,0.4)]`}
                       >
                         <div>
-                          <div className="flex items-start justify-between gap-3 mb-4">
+                          <div className="flex items-start justify-between gap-3 mb-2.5">
                             <div className="flex items-center gap-3">
-                              <div className={`w-12 h-12 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center ${lab.accentText} shrink-0`}>
-                                <LabIcon size={24} />
+                              <div className={`w-11 h-11 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center ${lab.accentText} shrink-0`}>
+                                <LabIcon size={22} />
                               </div>
                               <div>
                                 <span className={`inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 ${lab.accentText} mb-1`}>
                                   <Sparkles size={10} /> {lab.badgeText}
                                 </span>
-                                <h3 className="text-xl font-extrabold text-white">{lab.title}</h3>
+                                <h3 className="text-lg font-extrabold text-white">{lab.title}</h3>
                               </div>
                             </div>
 
                             {hasTierAccess ? (
-                              <div className={`p-2.5 rounded-full bg-white/10 ${lab.accentText} group-hover:scale-110 transition-transform shrink-0`}>
-                                <ArrowRight size={18} />
+                              <div className={`p-2 rounded-full bg-white/10 ${lab.accentText} group-hover:scale-110 transition-transform shrink-0`}>
+                                <ArrowRight size={17} />
                               </div>
                             ) : (
-                              <div className="p-2.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">
-                                <Lock size={17} />
+                              <div className="p-2 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 shrink-0">
+                                <Lock size={16} />
                               </div>
                             )}
                           </div>
@@ -668,7 +788,7 @@ export default function BreathworkPage() {
                           <p className={`text-xs font-semibold ${lab.accentText} mb-3`}>{lab.subtitle}</p>
                         </div>
 
-                        <div className="pt-3.5 border-t border-white/10 flex items-center justify-between text-xs font-extrabold">
+                        <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs font-extrabold">
                           {hasTierAccess ? (
                             <span className={`inline-flex items-center gap-1.5 ${lab.accentText} group-hover:translate-x-1 transition-transform`}>
                               <Sparkles size={14} /> İnteraktif Laboratuvara Gir
