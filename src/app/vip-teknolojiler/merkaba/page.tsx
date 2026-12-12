@@ -578,8 +578,8 @@ export default function MerkabaAwakeningPage() {
           </div>
         </div>
 
-        <div className="bg-black/65 backdrop-blur-2xl border border-cyan-500/25 rounded-[2.5rem] p-8 md:p-12 shadow-[0_0_90px_rgba(34,211,238,0.12)] flex flex-col items-center justify-center relative overflow-hidden min-h-[560px]">
-          <div className="absolute top-6 left-6 right-6 flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        <div className="bg-black/65 backdrop-blur-2xl border border-cyan-500/25 rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-[0_0_90px_rgba(34,211,238,0.12)] flex flex-col items-center justify-center relative overflow-hidden min-h-[560px]">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-5 z-20">
             <span className="px-3.5 py-1.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200">
               Nefes: {breathNum} / 18
             </span>
@@ -601,7 +601,7 @@ export default function MerkabaAwakeningPage() {
             </span>
           </div>
 
-          <div className="text-center mt-10 mb-3 z-20">
+          <div className="text-center mb-3 z-20">
             <h2 className="text-lg md:text-2xl font-extrabold text-white">
               {!isActive
                 ? `18 Nefeslik ${polarity === 'female' ? 'Dişil' : 'Eril'} Merkaba Sekansını Başlatın`

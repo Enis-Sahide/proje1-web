@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Square, X, Wind, Lock, Sparkles, ShieldAlert, Info, ChevronDown } from 'lucide-react';
+import { Play, Square, X, Wind, Lock, ShieldAlert, Info, ChevronDown, BookOpen, AlertTriangle } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useContent } from '@/lib/useContent';
 import { useRouter } from 'next/navigation';
+import { ANCIENT_BREATH_GUIDES } from '@/data/ancientBreathGuides';
 
 const roleLevels: Record<string, number> = {
   free: 0,
@@ -23,6 +24,8 @@ export default function BreathworkPage() {
   const TECHNIQUES = techData ?? [];
   const [activeTech, setActiveTech] = useState<any>(null);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [openTechGuideId, setOpenTechGuideId] = useState<string | null>(null);
+  const [playerDetailOpen, setPlayerDetailOpen] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
@@ -270,11 +273,58 @@ export default function BreathworkPage() {
             </div>
 
             {/* Dynamic Instruction Context */}
-            <div className="mt-8 w-full max-w-xl bg-black/45 border border-white/5 rounded-2xl p-4 text-center">
+            <div className="mt-8 w-full max-w-xl bg-black/45 border border-white/10 rounded-2xl p-4 text-center">
               <p className="text-mystic-accent text-sm font-bold uppercase tracking-wider mb-1">Talimat</p>
               <p className="text-white/90 text-sm leading-relaxed whitespace-pre-line">
                 {getInstructionText()}
               </p>
+
+              {ANCIENT_BREATH_GUIDES[activeTech.id] && (
+                <div className="mt-3 pt-3 border-t border-white/10 text-left">
+                  <button
+                    type="button"
+                    onClick={() => setPlayerDetailOpen((o) => !o)}
+                    className="w-full flex items-center justify-between text-xs font-extrabold text-amber-300 hover:text-amber-200 cursor-pointer"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <BookOpen size={15} />
+                      Hiç Bilmeyenler İçin Adım Adım Uygulama &amp; Kadim Notlar
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`transition-transform ${playerDetailOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {playerDetailOpen && (
+                    <div className="mt-3 space-y-2.5 text-xs text-white/80 leading-relaxed">
+                      <p>
+                        <strong className="text-amber-200">📜 Kadim Köken:</strong>{' '}
+                        {ANCIENT_BREATH_GUIDES[activeTech.id].origin}
+                      </p>
+                      <p>
+                        <strong className="text-cyan-200">🧘 Oturuş &amp; El/Dil Duruşu:</strong>{' '}
+                        {ANCIENT_BREATH_GUIDES[activeTech.id].postureAndMudra}
+                      </p>
+                      <div className="space-y-1">
+                        <strong className="text-emerald-200 block">🌬️ Adım Adım Uygulama:</strong>
+                        {ANCIENT_BREATH_GUIDES[activeTech.id].steps.map((st, idx) => (
+                          <p key={idx} className="pl-2 text-white/85">
+                            {st}
+                          </p>
+                        ))}
+                      </div>
+                      <p>
+                        <strong className="text-purple-200">⏱️ Önerilen Süre:</strong>{' '}
+                        {ANCIENT_BREATH_GUIDES[activeTech.id].durationTip}
+                      </p>
+                      <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-2 text-amber-100/90">
+                        <AlertTriangle size={14} className="text-amber-300 shrink-0 mt-0.5" />
+                        <span>{ANCIENT_BREATH_GUIDES[activeTech.id].caution}</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Warning Alert if Mikrokozmik */}
@@ -322,11 +372,71 @@ export default function BreathworkPage() {
                     )}
                   </div>
                   
-                  <div className="bg-mystic-dark/60 p-4 rounded-xl border border-mystic-surface-light/50 mb-4">
-                    <p className="text-mystic-text-muted text-sm leading-relaxed italic whitespace-pre-line">
+                  <div className="bg-mystic-dark/60 p-4 rounded-xl border border-mystic-surface-light/50 mb-3">
+                    <p className="text-mystic-text-muted text-sm leading-relaxed whitespace-pre-line">
                       {tech.instruction}
                     </p>
                   </div>
+
+                  {ANCIENT_BREATH_GUIDES[tech.id] && (
+                    <div className="mb-4 rounded-xl border border-amber-400/25 bg-black/50 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenTechGuideId((prev) => (prev === tech.id ? null : tech.id))
+                        }
+                        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-extrabold text-amber-200 hover:bg-white/5 transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2">
+                          <BookOpen size={15} className="text-amber-300 shrink-0" />
+                          <span>Nasıl Yapılır, Kadim Kökeni &amp; Uyarılar</span>
+                        </span>
+                        <span className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-amber-300/90 shrink-0">
+                          {openTechGuideId === tech.id ? 'Kapat' : 'Tıkla & Oku'}
+                          <ChevronDown
+                            size={15}
+                            className={`transition-transform ${
+                              openTechGuideId === tech.id ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </span>
+                      </button>
+
+                      {openTechGuideId === tech.id && (
+                        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 space-y-2.5 text-xs text-white/80 leading-relaxed">
+                          <p>
+                            <strong className="text-amber-300">📜 Kadim Köken:</strong>{' '}
+                            {ANCIENT_BREATH_GUIDES[tech.id].origin}
+                          </p>
+                          <p>
+                            <strong className="text-cyan-300">🧘 Oturuş &amp; Tutuş:</strong>{' '}
+                            {ANCIENT_BREATH_GUIDES[tech.id].postureAndMudra}
+                          </p>
+                          <div className="space-y-1 bg-white/[0.03] p-2.5 rounded-lg border border-white/5">
+                            <strong className="text-emerald-300 block mb-1">
+                              🌬️ Hiç Bilmeyenler İçin Adım Adım:
+                            </strong>
+                            {ANCIENT_BREATH_GUIDES[tech.id].steps.map((st, sIdx) => (
+                              <p key={sIdx} className="text-white/85">
+                                {st}
+                              </p>
+                            ))}
+                          </div>
+                          <p>
+                            <strong className="text-purple-300">⏱️ Önerilen Süre:</strong>{' '}
+                            {ANCIENT_BREATH_GUIDES[tech.id].durationTip}
+                          </p>
+                          <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/30 flex items-start gap-2 text-amber-100/90">
+                            <AlertTriangle size={14} className="text-amber-300 shrink-0 mt-0.5" />
+                            <span>
+                              <strong className="text-amber-200">Dikkat:</strong>{' '}
+                              {ANCIENT_BREATH_GUIDES[tech.id].caution}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-auto">

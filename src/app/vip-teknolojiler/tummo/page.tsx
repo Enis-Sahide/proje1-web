@@ -2,13 +2,14 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Flame, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Flame, ShieldAlert, BookOpen, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 
 type TummoPhase = 'IDLE' | 'BELLOWS_IN' | 'BELLOWS_OUT' | 'VASE_HOLD' | 'RADIATE_OUT';
 
 export default function TummoLabPage() {
   const router = useRouter();
   const [isActive, setIsActive] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [phase, setPhase] = useState<TummoPhase>('IDLE');
   const [bellowsCount, setBellowsCount] = useState(0);
   const [holdSeconds, setHoldSeconds] = useState<15 | 30 | 45>(30);
@@ -173,16 +174,73 @@ export default function TummoLabPage() {
           </button>
         </div>
 
-        <div className="text-center mb-8">
+        <div className="text-center mb-7">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-500/35 text-orange-300 text-xs font-bold uppercase tracking-wider mb-3">
-            <Flame size={13} /> Kalfa &amp; Usta Seviyesi • İçsel Termogenez
+            <Flame size={13} /> Kalfa &amp; Usta Seviyesi • Tibet Vajrayana İçsel Ateşi (gtum-mo)
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-amber-200 to-red-400 py-2 mb-3 tracking-wider uppercase">
             Tummo (İçsel Ateş)
           </h1>
           <p className="text-orange-100/65 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-            Göbek deliğinin dört parmak altındaki (Alt Dantian) psişik ısı merkezini 15 körük nefesi ve Vazo (Kumbhaka) tutuşuyla uyandırarak merkez kanal (Sushumna) boyunca yükseltin.
+            Göbek deliğinin dört parmak altındaki psişik ısı ocağını 15 körük nefesi ve Vazo Nefesi (<em>Kumbhaka</em>) kilidiyle ateşleyerek omurga merkez kanalında yükseltin.
           </p>
+        </div>
+
+        {/* Tıklanınca Açılır Başlangıç Rehberi */}
+        <div className="mb-6 rounded-2xl border border-orange-400/35 bg-gradient-to-br from-orange-950/40 via-black/75 to-red-950/25 backdrop-blur-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setGuideOpen((o) => !o)}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-orange-400/15 border border-orange-400/35 text-orange-300 shrink-0">
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
+                  <span>Hiç Bilmeyenler İçin Tummo (Vazo Nefesi) Rehberi</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-400/20 text-orange-200 border border-orange-400/30">
+                    {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
+                  </span>
+                </div>
+                <p className="text-xs text-orange-100/65 mt-0.5">
+                  Naropa&apos;nın 6 Yogası kökeni, 15 körük nefesi, Vazo Kilidi (Mula Bandha) ve güvenlik kuralları
+                </p>
+              </div>
+            </div>
+            <div className="text-orange-300 shrink-0">
+              {guideOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+            </div>
+          </button>
+
+          {guideOpen && (
+            <div className="px-5 pb-6 pt-3 border-t border-white/10 space-y-3.5 text-xs md:text-sm text-white/80 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-orange-300 mb-1">1. Tummo (İçsel Ateş) Nedir?</h3>
+                <p>
+                  Tibetli yogilerin dondurucu Himalaya soğuğunda ıslak çarşafları beden ısısıyla kuruttukları kadim <em>gtum-mo</em> (Naropa&apos;nın Altı Yogası&apos;nın temeli) tekniğidir. Amacı yalnızca fiziksel ısı üretmek değil; omurganın önündeki merkez kanalda (<em>Avadhuti / Sushumna</em>) uyuyan yaşam ateşini uyandırarak bağışıklığı, iradeyi ve zihinsel berraklığı çelikleştirmektir.
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-amber-300 mb-1">2. 3 Aşamalı Tur Adım Adım Nasıl Yapılır?</h3>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li><strong className="text-orange-200">1. Aşama – 15 Körük Hazırlık Nefesi:</strong> Dik oturun, elleriniz dizlerinizde olsun. Burnunuzdan karnınızı şişirerek güçlü nefes alın (<code className="text-white">1,4 sn</code>) ve karın kaslarınızı içeri çekerek burnunuzdan canlı şekilde verin (<code className="text-white">1,1 sn</code>). 15 nefes boyunca göbek deliğinizin 4 parmak altında kor bir ateş kıvılcımının körüklendiğini hayal edin.</li>
+                  <li><strong className="text-amber-300">2. Aşama – Vazo Nefesi Tutuşu (Kumbhaka • 15 / 30 / 45 sn):</strong> 15. nefesi derin şekilde aldıktan sonra <strong className="text-white">havayı içeride tutun</strong>:
+                    <br />• <em>Üst Kilit:</em> Hafifçe yutkunun, diyaframınızı aşağı doğru bastırın ve çenenizi çok hafif göğse yaklaştırın.
+                    <br />• <em>Alt Kilit (Mula Bandha):</em> Pelvik taban kaslarınızı nazikçe yukarı doğru çekin.
+                    <br />Üstten inen ve alttan çıkan iki rüzgarın göbek altınızda bir <strong className="text-orange-200">vazo (küp)</strong> gibi sıkıştığını ve içindeki kor alev sütununun omurganızdan başınızın tepesine yükseldiğini imgeleyin.</li>
+                  <li><strong className="text-emerald-300">3. Aşama – İlahi Yayılım (8 sn • Burundan Yumuşak Veriş):</strong> Önce pelvik kilidi gevşetin, ardından burnunuzdan çok sakin ve uzun bir nefes verirken tepeden eriyen altın sıcak ışığın tüm organlarınıza ve hücrelerinize yayıldığını hissedin. (3 tur idealdir.)</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-400/35 flex items-start gap-2.5 text-xs text-red-100/90">
+                <AlertTriangle className="text-red-300 shrink-0 mt-0.5" size={16} />
+                <div>
+                  <strong className="text-red-200">Hayati Güvenlik Uyarısı:</strong> İlk kez yapıyorsanız mutlaka <strong>15 sn (Başlangıç)</strong> seçeneğiyle başlayın. Hamileler, yüksek tansiyon, kalp-damar rahatsızlığı, epilepsi veya göz tansiyonu olanlar nefes tutma (Vazo) kilidini uygulamamalıdır. Kesinlikle su içinde, ayakta veya araç kullanırken yapmayın!
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-orange-950/25 border border-orange-500/30 p-4 rounded-2xl flex items-start gap-3.5 mb-8 backdrop-blur-md">
@@ -212,14 +270,17 @@ export default function TummoLabPage() {
           ))}
         </div>
 
-        <div className="bg-black/65 backdrop-blur-2xl border border-orange-500/25 rounded-[2.5rem] p-8 md:p-12 shadow-[0_0_90px_rgba(249,115,22,0.12)] flex flex-col items-center justify-center relative overflow-hidden min-h-[510px]">
-          {rounds > 0 && (
-            <div className="absolute top-6 left-6 bg-orange-500/20 border border-orange-500/45 text-orange-200 px-4 py-1.5 rounded-full text-xs font-bold">
-              {rounds} Tam Tur
-            </div>
-          )}
+        <div className="bg-black/65 backdrop-blur-2xl border border-orange-500/25 rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-[0_0_90px_rgba(249,115,22,0.12)] flex flex-col items-center justify-center relative overflow-hidden min-h-[510px]">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-5 z-20">
+            <span className="bg-orange-500/20 border border-orange-500/45 text-orange-200 px-3.5 py-1.5 rounded-full">
+              Tamamlanan Tur: {rounds}
+            </span>
+            <span className="bg-amber-500/15 border border-amber-400/35 text-amber-200 px-3.5 py-1.5 rounded-full">
+              15 Körük + {holdSeconds} sn Vazo Kilidi
+            </span>
+          </div>
 
-          <div className="text-center mb-6 z-20">
+          <div className="text-center mb-5 z-20">
             <h2
               className={`text-lg md:text-2xl font-extrabold transition-all ${
                 phase === 'VASE_HOLD'

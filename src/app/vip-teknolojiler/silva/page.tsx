@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Brain, Sparkles, Volume2, VolumeX, Zap, CheckCircle2, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Brain, Sparkles, Volume2, VolumeX, Zap, CheckCircle2, RotateCcw, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 
 type SilvaStage = 'DESCENT' | 'BLUE_LASER' | 'WHITE_FRAME' | 'SEALED';
 
 export default function SilvaThetaScreenPage() {
   const router = useRouter();
+  const [guideOpen, setGuideOpen] = useState(false);
   const [stage, setStage] = useState<SilvaStage>('DESCENT');
   const [descentNum, setDescentNum] = useState<number>(3);
   const [isDescending, setIsDescending] = useState(false);
@@ -134,7 +135,7 @@ export default function SilvaThetaScreenPage() {
           </button>
         </div>
 
-        <div className="text-center mb-8">
+        <div className="text-center mb-7">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
             <Brain size={13} /> Usta Seviyesi • Zihinsel Ayna &amp; 3 Parmak Tekniği
           </span>
@@ -142,8 +143,63 @@ export default function SilvaThetaScreenPage() {
             Silva Teta Ekranı
           </h1>
           <p className="text-emerald-100/65 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-            Göz kapaklarınızı hafifçe 20° yukarı (alın merkezine) yönlendirerek Teta dalgasına inin; koyu çerçeveli ekranda eski kalıbı mavi ışık lazeriyle çözündürüp beyaz çerçeveli ekranda yeni gerçekliği mühürleyin.
+            Göz kapaklarınızı hafifçe 20° yukarı (alın merkezine) yönlendirerek Alfa/Teta dalgasına inin; koyu çerçeveli ekranda eski kalıbı mavi ışık lazeriyle çözündürüp beyaz çerçeveli ekranda yeni gerçekliği mühürleyin.
           </p>
+        </div>
+
+        {/* Tıklanınca Açılır Başlangıç Rehberi */}
+        <div className="mb-6 rounded-2xl border border-emerald-400/35 bg-gradient-to-br from-emerald-950/40 via-black/75 to-teal-950/25 backdrop-blur-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setGuideOpen((o) => !o)}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-emerald-400/15 border border-emerald-400/35 text-emerald-300 shrink-0">
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
+                  <span>Hiç Bilmeyenler İçin Silva Teta Ekranı Rehberi</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
+                    {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
+                  </span>
+                </div>
+                <p className="text-xs text-emerald-100/65 mt-0.5">
+                  20° göz açısı sırrı, 3 Parmak Çapası, 3-2-1 nefes inişi ve Zihin Aynası (Koyu → Beyaz Çerçeve) kuralı
+                </p>
+              </div>
+            </div>
+            <div className="text-emerald-300 shrink-0">
+              {guideOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+            </div>
+          </button>
+
+          {guideOpen && (
+            <div className="px-5 pb-6 pt-3 border-t border-white/10 space-y-3.5 text-xs md:text-sm text-white/80 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-emerald-300 mb-1">1. Silva Teta Ekranı (Zihin Aynası) Nedir?</h3>
+                <p>
+                  José Silva&apos;nın beyin dalgaları araştırmalarına dayanan bu protokol, beyni günlük stresli Beta dalgasından (14–30 Hz) yaratıcı ve bilinçaltı kodlamaya açık <strong className="text-emerald-200">Alfa (8–12 Hz) ve Teta (4–7 Hz)</strong> frekansına indirir. Sağ üstteki <strong className="text-white">6 Hz Teta Tonu</strong> butonunu kulaklıkla açarak inişi hızlandırabilirsiniz.
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-cyan-300 mb-1">2. İki Fiziksel Anahtar: 20° Göz Açısı &amp; 3 Parmak Çapası</h3>
+                <ul className="list-disc pl-5 space-y-1">
+                  <li><strong className="text-white">20° Yukarı Bakış:</strong> Gözleriniz kapalıyken (veya ekrana yumuşak bakarken) göz kürelerinizi ufuk çizgisinin hafifçe <strong className="text-emerald-200">20° yukarısına</strong> (kaş ortasına doğru, alnı kasmadan) yönlendirin. Bu göz açısı beynin doğal Alfa/Teta üretimini tetikler.</li>
+                  <li><strong className="text-white">3 Parmak Tekniği:</strong> Bir elinizin <strong className="text-emerald-200">başparmak, işaret ve orta parmak</strong> uçlarını birbirine değdirin. Bu el mührü sinir sisteminizde &ldquo;anında derin odak&rdquo; çapası kurar.</li>
+                </ul>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-emerald-300 mb-1">3. 3 Aşamalı Uygulama Nasıl Yapılır?</h3>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li><strong className="text-emerald-200">1. Adım – 3-2-1 Nefes İnişi:</strong> Her sayıda burnunuzdan derin bir nefes alıp yavaşça verirken; <strong>3</strong>&apos;te tepeden ayak ucuna tüm kaslarınızı gevşetin, <strong>2</strong>&apos;de zihinsel gürültüyü susturun, <strong>1</strong>&apos;de Teta merkezine yerleşin.</li>
+                  <li><strong className="text-cyan-200">2. Adım – Koyu Çerçeve &amp; Mavi Lazer Silme:</strong> Dönüştürmek istediğiniz alışkanlığı, ağrıyı veya korkuyu koyu çerçeveli ekrana yazın ve zihninizde tüm detaylarıyla görün; ardından <strong className="text-white">mavi ışık lazeriyle</strong> tamamen silinip çözüldüğünü izleyin.</li>
+                  <li><strong className="text-white">3. Adım – Sol Tarafa Beyaz Çerçeve Mühürleme:</strong> Zihin aynasında gözlerinizi hafifçe <strong className="text-emerald-200">sola</strong> (gelecek/yaratım yönüne) kaydırın. Parlak <strong>beyaz çerçeveli</strong> ekrana, istediğiniz sonucun <em>şu an zaten gerçekleşmiş</em> halini şimdiki zamanda yazıp duyguyla hissederek mühürleyin.</li>
+                </ul>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Stage Stepper */}

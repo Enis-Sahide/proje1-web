@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Fingerprint, Sparkles } from 'lucide-react';
+import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Fingerprint, Sparkles, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 
 interface CymaticMode {
   id: string;
@@ -71,6 +71,7 @@ const CYMATIC_MODES: CymaticMode[] = [
 export default function CymaticDhikrPage() {
   const router = useRouter();
   const [selected, setSelected] = useState<CymaticMode>(CYMATIC_MODES[0]);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [breathPhase, setBreathPhase] = useState<'INHALE' | 'HOLD' | 'CHANT'>('INHALE');
   const [phaseProgress, setPhaseProgress] = useState(0);
@@ -215,16 +216,72 @@ export default function CymaticDhikrPage() {
           </button>
         </div>
 
-        <div className="text-center mb-8">
+        <div className="text-center mb-7">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#FDE68A] text-xs font-bold uppercase tracking-wider mb-3">
-            <Fingerprint size={13} /> Usta Seviyesi • Sufi Nefes &amp; Chladni Ses Geometrisi
+            <Fingerprint size={13} /> Usta Seviyesi • Sufi Habs-i Dem &amp; Chladni Ses Geometrisi
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-amber-100 to-[#D4AF37] py-2 mb-3 tracking-wider uppercase">
             Kimatik Zikir
           </h1>
           <p className="text-amber-100/65 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
-            4-4-8 Sufi kalp nefesiyle fonetik ses titreşimlerini birleştirerek bedeninizin %70’ini oluşturan hücresel suyu simetrik kimatik mandalalara dönüştürün.
+            4-4-8 Sufi kalp nefesiyle (<em>Habs-i Dem</em>) fonetik ses titreşimlerini birleştirerek bedeninizin %70’ini oluşturan hücresel suyu simetrik kimatik mandalalara dönüştürün.
           </p>
+        </div>
+
+        {/* Tıklanınca Açılır Başlangıç Rehberi */}
+        <div className="mb-6 rounded-2xl border border-[#D4AF37]/40 bg-gradient-to-br from-amber-950/40 via-black/75 to-yellow-950/20 backdrop-blur-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setGuideOpen((o) => !o)}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A] shrink-0">
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
+                  <span>Hiç Bilmeyenler İçin Kimatik Zikir &amp; Sufi Nefes Rehberi</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#FDE68A] border border-[#D4AF37]/35">
+                    {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
+                  </span>
+                </div>
+                <p className="text-xs text-amber-100/65 mt-0.5">
+                  Kimatik (Cymatics) su geometrisi, 4-4-8 Habs-i Dem kalp nefesi ve 5 esmanın okunuş tekniği
+                </p>
+              </div>
+            </div>
+            <div className="text-[#FDE68A] shrink-0">
+              {guideOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+            </div>
+          </button>
+
+          {guideOpen && (
+            <div className="px-5 pb-6 pt-3 border-t border-white/10 space-y-3.5 text-xs md:text-sm text-white/80 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-[#FDE68A] mb-1">1. Kimatik (Cymatics) Zikir Nedir?</h3>
+                <p>
+                  Fizik biliminde <em>Kimatik (Chladni Plakaları)</em> deneyleri, saf ses frekanslarının su ve kum taneciklerini kusursuz geometrik mandalalara dönüştürdüğünü kanıtlar. İnsan bedeninin yaklaşık %70&apos;i sudur. Kadim Tasavvuf geleneğindeki <strong className="text-white">sesli/titreşimli esma nefesi</strong>, göğüs kafesi ve kafatası boşluklarını birer akustik rezonans odası gibi kullanarak hücresel sıvıyı uyumlu bir geometriye hizalar.
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-amber-300 mb-1">2. 4-4-8 Sufi Kalp Nefesi (Habs-i Dem) Nasıl Uygulanır?</h3>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li><strong className="text-amber-200">1. Nefes Al (4 sn • Burundan Diyaframa):</strong> Omurganız dik, sağ eliniz isteğe bağlı kalbinizin üzerinde olsun. Burnunuzdan sessizce derin nefes alırken saf nurun kalp merkezinize (<em>Letaif-i Kalb</em>) dolduğunu hayal edin.</li>
+                  <li><strong className="text-amber-200">2. Kalpte Tut – Habs-i Dem (4 sn):</strong> Nefesi boğazınızı sıkmadan kalp merkezinde tutun; seçtiğiniz esmanın anlamına kalbinizle odaklanın.</li>
+                  <li><strong className="text-white">3. Sesli Titreştirerek Ver (8 sn):</strong> Nefesinizi verirken seçtiğiniz esmayı (<strong className="text-[#FDE68A]">Hûûû... / Yâ Hayyyy... / Yâ Nûûûr...</strong>) derin, tok ve kesintisiz bir ses tonuyla (veya hafif fısıltılı göğüs titreşimiyle) 8 saniye boyunca uzatarak okuyun. Ses titreşiminin göğüs kemiğinizden tüm hücrelerinize yayıldığını hissedin. (33 devir tam bir tesbih halkasıdır.)</li>
+                </ul>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs space-y-1">
+                <div className="font-extrabold text-[#FDE68A] mb-1">3. Hangi İhtiyaç İçin Hangi Frekans Seçilmeli?</div>
+                <p>• <strong className="text-white">HÛ (432 Hz):</strong> Zihni susturma, merkezlenme ve derin tevhid dinginliği.</p>
+                <p>• <strong className="text-emerald-300">YÂ HAYY (528 Hz):</strong> Yorgunluk giderme, hücresel canlılık ve yaşam enerjisi.</p>
+                <p>• <strong className="text-yellow-300">YÂ NÛR (639 Hz):</strong> Kalp ferahlığı, sezgi açıklığı ve gönül aydınlanması.</p>
+                <p>• <strong className="text-sky-300">YÂ HAKK (741 Hz):</strong> Kararsızlık ve illüzyonları dağıtma, net irade.</p>
+                <p>• <strong className="text-purple-300">YÂ KUDDÛS (852 Hz):</strong> Ağır duygusal yüklerden ve negatif enerjiden arınma.</p>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Mode Selector */}
@@ -253,8 +310,8 @@ export default function CymaticDhikrPage() {
           </div>
         </div>
 
-        <div className="bg-black/65 backdrop-blur-2xl border border-[#D4AF37]/25 rounded-[2.5rem] p-8 md:p-12 shadow-[0_0_90px_rgba(212,175,55,0.12)] flex flex-col items-center justify-center relative overflow-hidden min-h-[510px]">
-          <div className="absolute top-6 left-6 right-6 flex items-center justify-between text-xs font-bold">
+        <div className="bg-black/65 backdrop-blur-2xl border border-[#D4AF37]/25 rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-[0_0_90px_rgba(212,175,55,0.12)] flex flex-col items-center justify-center relative overflow-hidden min-h-[510px]">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-5 z-20">
             <span className="px-3.5 py-1.5 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/45 text-[#FDE68A]">
               Devir: {count} / 33
             </span>
@@ -263,7 +320,7 @@ export default function CymaticDhikrPage() {
             </span>
           </div>
 
-          <div className="text-center mt-8 mb-4 z-20">
+          <div className="text-center mb-4 z-20">
             <h2 className="text-lg md:text-2xl font-extrabold text-white">
               {!isActive
                 ? `${selected.dhikr} (${selected.hz} Hz) Rezonansını Başlatın`

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Droplet, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Droplet, ShieldAlert, BookOpen, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-react';
 
 type MarrowPhase = 'IDLE' | 'ABSORB' | 'COMPRESS' | 'RELEASE';
 type TargetZone = 'spine' | 'femur' | 'cranial';
@@ -28,6 +28,7 @@ const ZONES: Record<TargetZone, { label: string; hz: number; note: string }> = {
 export default function BoneMarrowLabPage() {
   const router = useRouter();
   const [zone, setZone] = useState<TargetZone>('spine');
+  const [guideOpen, setGuideOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [phase, setPhase] = useState<MarrowPhase>('IDLE');
   const [progress, setProgress] = useState(0);
@@ -158,9 +159,9 @@ export default function BoneMarrowLabPage() {
           </button>
         </div>
 
-        <div className="text-center mb-8">
+        <div className="text-center mb-7">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold uppercase tracking-wider mb-3">
-            <Droplet size={13} /> Usta Seviyesi • Taoist Nei Kung Simyası
+            <Droplet size={13} /> Usta Seviyesi • Taoist Xi Sui Jing (Nei Kung)
           </span>
           <h1 className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-amber-100 to-rose-400 py-2 mb-3 tracking-wider uppercase">
             Kemik İliği Nefesi
@@ -168,6 +169,66 @@ export default function BoneMarrowLabPage() {
           <p className="text-rose-100/65 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
             Kan ve kök hücre üretiminin merkezi olan kemik iliğini nefes, zihinsel odak ve izometrik Chi sıkıştırmasıyla yıkayarak yaşam enerjisi yoğunluğunu artırın.
           </p>
+        </div>
+
+        {/* Tıklanınca Açılır Başlangıç Rehberi */}
+        <div className="mb-6 rounded-2xl border border-rose-400/35 bg-gradient-to-br from-rose-950/40 via-black/75 to-amber-950/25 backdrop-blur-xl overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setGuideOpen((o) => !o)}
+            className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-white/5 transition-colors cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-rose-400/15 border border-rose-400/35 text-rose-300 shrink-0">
+                <BookOpen size={20} />
+              </div>
+              <div>
+                <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
+                  <span>Hiç Bilmeyenler İçin Kemik İliği Nefesi Rehberi</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-400/20 text-rose-200 border border-rose-400/30">
+                    {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
+                  </span>
+                </div>
+                <p className="text-xs text-rose-100/65 mt-0.5">
+                  Xi Sui Jing (Kemik İliği Yıkama) kökeni, gözenek nefesi ve 6-6-6 Chi presleme tekniği
+                </p>
+              </div>
+            </div>
+            <div className="text-rose-300 shrink-0">
+              {guideOpen ? <ChevronUp size={22} /> : <ChevronDown size={22} />}
+            </div>
+          </button>
+
+          {guideOpen && (
+            <div className="px-5 pb-6 pt-3 border-t border-white/10 space-y-3.5 text-xs md:text-sm text-white/80 leading-relaxed">
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-rose-300 mb-1">1. Kemik İliği Nefesi (Xi Sui Jing) Nedir?</h3>
+                <p>
+                  Shaolin ve Taoist geleneğin kurucularından Bodhidharma&apos;ya (Da Mo) dayanan <em>Xi Sui Jing (Kemik İliği Yıkama)</em> öğretisine göre yaşlanma, kemik iliğinin kuruması ve kan üretim kalitesinin düşmesiyle başlar. Bu teknik, yaşam enerjisini (Chi) deri gözeneklerinden doğrudan kemiklerin içine çekip sıkıştırarak kemik iliğini canlandırmayı hedefler.
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-amber-300 mb-1">2. Duruş ve Bölge Seçimi</h3>
+                <p>
+                  Dik oturun veya dizleriniz çok hafif bükülü ayakta (<em>Zhan Zhuang / Ağaç Duruşu</em>) durun. Önce odaklanacağınız kemik hattını seçin: <strong className="text-white">Omurga</strong> (merkez sinir sistemi), <strong className="text-white">Uzun Kemikler</strong> (kol ve bacaklardaki ana kan üretim kemikleri) veya <strong className="text-white">Kafatası</strong> (epifiz ve hipofiz çevresi).
+                </p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
+                <h3 className="font-extrabold text-rose-300 mb-1">3. 3 Aşamalı (6-6-6 sn) Uygulama Nasıl Yapılır?</h3>
+                <ul className="list-disc pl-5 space-y-1.5">
+                  <li><strong className="text-rose-200">1. Gözeneklerden Emilim (6 sn • Burundan Nefes Al):</strong> Burnunuzdan derin nefes alırken, avuç içlerinizden (<em>Laogong</em>), ayak tabanlarınızdan (<em>Yongquan</em>) ve seçtiğiniz bölgenin üzerindeki tüm deri gözeneklerinden bembeyaz-altın bir ışığın sünger gibi emilip kemiğin dış zarında toplandığını hayal edin.</li>
+                  <li><strong className="text-amber-200">2. Chi Sıkıştırma / Packing (6 sn • Nefesi Tut & Kasları Kemiğe Sar):</strong> Nefesinizi içeride tutun. Pelvik tabanı hafifçe yukarı çekin ve seçtiğiniz bölgedeki kasları <strong className="text-white">%40–50 orta güçle kemiğe doğru izometrik olarak sıkın</strong> (kafatası seçiliyse yalnızca dilinizi damağa bastırıp çene/boyun kaslarını zorlamadan içsel odak kurun). Işığın kemik gözeneklerinden içeri, tam iliğin merkezine preslendiğini hissedin.</li>
+                  <li><strong className="text-emerald-200">3. Hücresel Arınma & Yayılım (6 sn • Burundan/Ağızdan Yumuşak Ver):</strong> Tüm kaslarınızı tamamen gevşetin ve nefesinizi yavaşça bırakın. Kemiklerin içinde tatlı bir sıcaklık ve elektriklenmenin yayıldığını, dumanlı/yorgun enerjinin gözeneklerden dışarı çıktığını imgeleyin.</li>
+                </ul>
+              </div>
+              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-2.5 text-xs text-amber-100/85">
+                <AlertTriangle className="text-amber-300 shrink-0 mt-0.5" size={16} />
+                <div>
+                  <strong className="text-amber-200">Güvenlik Notu:</strong> Sıkıştırma aşamasında yüzünüze ve şakaklarınıza kan basıncı bindirmeyin; yüksek tansiyonunuz varsa nefesi tutarken aşırı ıkınma yapmadan yalnızca hafif kas tonusu ve zihinsel ışık preslemesi uygulayın.
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="bg-rose-950/25 border border-rose-500/30 p-4 rounded-2xl flex items-start gap-3.5 mb-6 backdrop-blur-md">
@@ -195,8 +256,8 @@ export default function BoneMarrowLabPage() {
           ))}
         </div>
 
-        <div className="bg-black/65 backdrop-blur-2xl border border-rose-500/25 rounded-[2.5rem] p-8 md:p-12 shadow-[0_0_90px_rgba(244,63,94,0.1)] flex flex-col items-center justify-center relative overflow-hidden min-h-[500px]">
-          <div className="absolute top-6 left-6 right-6 flex items-center justify-between text-xs font-bold">
+        <div className="bg-black/65 backdrop-blur-2xl border border-rose-500/25 rounded-[2.5rem] p-6 sm:p-8 md:p-12 shadow-[0_0_90px_rgba(244,63,94,0.1)] flex flex-col items-center justify-center relative overflow-hidden min-h-[500px]">
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-5 z-20">
             <span className="px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-200">
               {cycles} Döngü
             </span>
@@ -205,7 +266,7 @@ export default function BoneMarrowLabPage() {
             </span>
           </div>
 
-          <div className="text-center mt-8 mb-6 z-20">
+          <div className="text-center mb-5 z-20">
             <h2 className="text-lg md:text-2xl font-extrabold text-white">{phaseText}</h2>
             {isActive && (
               <div className="mt-3 flex flex-col items-center">
