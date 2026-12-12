@@ -45,8 +45,9 @@ const CONCEPT_TABS: Array<{
     defaultSlides: [
       '1. Hava Durumu, Element & Çakra',
       '2. 8 Boyutlu Yaşam Pusulası',
-      '3. Bugünün Fırsatları',
-      '4. Dikkat Noktaları & Çağrı',
+      '3. Günün Birleşik Kadim Mührü',
+      '4. Bugünün Fırsatları',
+      '5. Dikkat Noktaları & Çağrı',
     ],
   },
   {
@@ -979,7 +980,7 @@ export default function AdminInstagramStudioPage() {
                 1. Kuşak (Her Sabah): Günün Kozmik Gökyüzü Rehberi
               </span>
               <span className="text-xs text-mystic-text-muted">
-                Her gün belirlenen sabah saatinde 4 slaytlık Element, Çakra, 8 Boyutlu Pusula, Fırsat &amp; Dikkat analizi paylaşılır.
+                Her gün belirlenen sabah saatinde 5 slaytlık Element, Çakra, 8 Boyutlu Pusula, Günün Birleşik Kadim Mührü (HD • Rune • Tarot), Fırsat &amp; Dikkat analizi paylaşılır.
               </span>
             </div>
           </label>

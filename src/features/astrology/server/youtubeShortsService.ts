@@ -279,7 +279,8 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
       } frekansı ön planda.`,
       `Sekiz boyutlu yaşam pusulasında bugün en güçlü alanınız ${
         topAttr ? `${topAttr.title}, 10 üzerinden ${topAttr.score}` : 'ruhsal denge'
-      }. Bugünün birleşik mühründe Human Design ${seal.sunGate}. kapı ${seal.sunLine}. çizgi ve ${seal.moonRuneName} Ay Runesi çalışıyor.`,
+      }. Element dengesinde ateş yüzde ${eb.firePct}, su yüzde ${eb.waterPct}.`,
+      `Günün birleşik kadim mühründe bugün Human Design ${seal.sunGate}. kapı ${seal.sunLine}. çizgi, ${seal.moonRuneName} Ay Runesi ve ${seal.moonTarotName} Hermetik Tarot dekanı birlikte çalışıyor.`,
       `Bugünün en önemli gökyüzü fırsatı: ${opp}`,
       `Dikkat edilmesi gereken gölge hassasiyet ise şu: ${cau} Kişisel doğum haritanız için 7layers.tr adresini ziyaret edin.`,
     ];
@@ -509,7 +510,7 @@ export async function generateYoutubeShortsMp4(params: {
           ? await renderInstagramSkySlide(
               dailyOverview,
               meta.dateStr,
-              slideNum as 1 | 2 | 3 | 4,
+              slideNum as 1 | 2 | 3 | 4 | 5,
               meta.timeStr
             )
           : await renderConceptSlide(

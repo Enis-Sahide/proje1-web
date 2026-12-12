@@ -346,6 +346,91 @@ export async function computeDailySkyOverviewForDate(
   return { dateStr: targetDate, timeStr: targetTime, overview };
 }
 
+const HD_LINE_DAILY_THEMES: Record<number, { name: string; tip: string }> = {
+  1: {
+    name: '1. Çizgi • Araştırmacı & Temel',
+    tip: 'Bugün acele etmeden sağlam bilgi toplayın ve adımlarınızı güvenli temele oturtun.',
+  },
+  2: {
+    name: '2. Çizgi • Doğal Akış & İçsel Alan',
+    tip: 'Zorlama çabadan kaçının; kendi doğal yeteneğinize ve içsel alanınıza güvenin.',
+  },
+  3: {
+    name: '3. Çizgi • Deneyim & Keşif',
+    tip: 'Deneme-yanılmalardan korkmayın; bugünkü her aksaklık yeni bir kapı ve bilgelik açar.',
+  },
+  4: {
+    name: '4. Çizgi • Gönül Ağı & Paylaşım',
+    tip: 'Tanıdık çevreniz ve samimi bağlantılarınız üzerinden gelen işbirliklerine açık olun.',
+  },
+  5: {
+    name: '5. Çizgi • Pratik Çözüm & Etki',
+    tip: 'Başkalarının beklentilerine kapılmadan net sınırlarla somut ve pratik çözümler sunun.',
+  },
+  6: {
+    name: '6. Çizgi • Üst Bakış & Bilgelik',
+    tip: 'Günlük karmaşanın içine çekilmek yerine olaylara yukarıdan, sakin bir bilgelikle bakın.',
+  },
+};
+
+const ZODIAC_TR_NAMES = [
+  'Koç',
+  'Boğa',
+  'İkizler',
+  'Yengeç',
+  'Aslan',
+  'Başak',
+  'Terazi',
+  'Akrep',
+  'Yay',
+  'Oğlak',
+  'Kova',
+  'Balık',
+];
+
+function renderRuneSymbolSvg(
+  runeIndex: number,
+  cx: number,
+  cy: number,
+  height: number,
+  strokeColor = '#FDE68A',
+  strokeWidth = 5
+): string {
+  const paths: Record<number, string> = {
+    0: 'M-14,48 L-14,-48 M-14,-18 L20,-44 M-14,8 L18,-16',
+    1: 'M-20,48 L-20,-44 L18,-20 L18,48',
+    2: 'M-14,48 L-14,-48 M-14,-22 L22,2 L-14,24',
+    3: 'M-14,48 L-14,-48 M-14,-34 L20,-12 M-14,-6 L20,16',
+    4: 'M-16,48 L-16,-48 L18,-22 L-16,2 L20,46',
+    5: 'M18,-42 L-18,0 L18,42',
+    6: 'M-24,-44 L24,44 M24,-44 L-24,44',
+    7: 'M-16,48 L-16,-48 L20,-22 L-16,4',
+    8: 'M-22,-48 L-22,48 M22,-48 L22,48 M-22,-16 L22,16',
+    9: 'M0,-48 L0,48 M-22,-16 L22,16',
+    10: 'M0,-48 L0,48',
+    11: 'M-6,-44 L22,-16 L-4,10 M6,44 L-22,16 L4,-10',
+    12: 'M0,-46 L0,46 M0,-46 L-22,-20 M0,46 L22,20',
+    13: 'M-18,-46 L-18,46 M-18,-46 L16,-24 L-2,0 L16,24 L-18,46',
+    14: 'M0,48 L0,-48 M0,-10 L-24,-44 M0,-10 L24,-44',
+    15: 'M16,-46 L-16,-4 L16,4 L-16,46',
+    16: 'M0,48 L0,-46 M-24,-20 L0,-46 L24,-20',
+    17: 'M-16,-48 L-16,48 M-16,-48 L16,-24 L-16,0 L16,24 L-16,48',
+    18: 'M-24,48 L-24,-44 L0,-14 L24,-44 L24,48',
+    19: 'M-24,48 L-24,-46 M24,48 L24,-46 M-24,-46 L24,2 M24,-46 L-24,2',
+    20: 'M-10,48 L-10,-48 L20,-16',
+    21: 'M0,-36 L26,0 L0,36 L-26,0 Z',
+    22: 'M-24,-44 L-24,44 L24,-44 L24,44 Z',
+    23: 'M-22,46 L18,-10 L0,-44 L-18,-10 L22,46',
+  };
+  const scale = height / 100;
+  const d = paths[runeIndex % 24] || paths[0];
+  return `
+    <g transform="translate(${cx}, ${cy}) scale(${scale})">
+      <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+  `;
+}
+
 export function computeDailyUnifiedEsotericSealTr(dateStr: string, timeStr = '09:00') {
   const norm = (deg: number) => {
     const n = deg % 360;
@@ -366,10 +451,20 @@ export function computeDailyUnifiedEsotericSealTr(dateStr: string, timeStr = '09
     gift: 'Farkındalık',
     shadow: 'Tepkisellik',
   };
-  const moonRune =
-    ELDER_FUTHARK_24[Math.floor(norm(moonLon - 90) / 15) % 24] || ELDER_FUTHARK_24[0];
-  const moonDecanCard =
-    GOLDEN_DAWN_36_DECANS[Math.floor(moonLon / 10) % 36] || GOLDEN_DAWN_36_DECANS[0];
+  const earthMeta = GATE_TITLES[earthGL.gate] || {
+    title: `${earthGL.gate}. Kapı`,
+    gift: 'İçsel Denge',
+    shadow: 'Dengesizlik',
+  };
+  const lineInfo = HD_LINE_DAILY_THEMES[sunGL.line] || HD_LINE_DAILY_THEMES[1];
+
+  const moonRuneIdx = Math.floor(norm(moonLon - 90) / 15) % 24;
+  const moonRune = ELDER_FUTHARK_24[moonRuneIdx] || ELDER_FUTHARK_24[0];
+
+  const moonDecanIdx = Math.floor(moonLon / 10) % 36;
+  const moonDecanNo = (moonDecanIdx % 3) + 1;
+  const moonDecanCard = GOLDEN_DAWN_36_DECANS[moonDecanIdx] || GOLDEN_DAWN_36_DECANS[0];
+  const moonSignTr = ZODIAC_TR_NAMES[Math.floor(moonLon / 30) % 12] || 'Koç';
 
   return {
     sunGate: sunGL.gate,
@@ -378,10 +473,20 @@ export function computeDailyUnifiedEsotericSealTr(dateStr: string, timeStr = '09
     earthLine: earthGL.line,
     sunGateTitle: sunMeta.title,
     sunGateGift: sunMeta.gift,
+    sunGateShadow: sunMeta.shadow,
+    earthGateTitle: earthMeta.title,
+    lineThemeName: lineInfo.name,
+    lineThemeTip: lineInfo.tip,
+    moonSignTr,
+    moonRuneIdx,
     moonRuneName: moonRune.name,
     moonRuneTag: moonRune.shortTag,
+    moonRuneLight: moonRune.lightLesson,
+    moonDecanNo,
     moonTarotName: moonDecanCard.cardName,
     moonTarotTag: moonDecanCard.shortTag,
+    moonTarotLight: moonDecanCard.lightLesson,
+    moonTarotIntention: moonDecanCard.dailyIntention,
   };
 }
 
@@ -423,7 +528,7 @@ export function buildInstagramCaptionForSkyOverview(
     topOpp ? `✅ Günün Fırsatı: ${topOpp}` : '',
     topCau ? `⚠️ Dikkat Noktası: ${topCau}` : '',
     '',
-    '👉 8 Boyutlu Yaşam Pusulası, fırsatlar ve dikkat açıları için görseli yana kaydırın.',
+    '👉 8 Boyutlu Yaşam Pusulası, Günün Birleşik Kadim Mührü (HD • Rune • Tarot), fırsatlar ve dikkat açıları için görseli yana kaydırın.',
     `⏳ Not: Element Dengesi paylaşım saati (${refTime} TR) kesitidir; gökyüzü hareketiyle gün boyu canlı değişir.`,
     '📲 Element Dengesinin gün içi canlı akışı, 13 gezegen kartları ve kişisel doğum haritanız için: 7layers.tr web sitemizi veya 7Layers Mobil Uygulamamızı ("Anlık Gökyüzü" bölümü • Profildeki bağlantıda) ziyaret edin.',
   ];
@@ -433,17 +538,17 @@ export function buildInstagramCaptionForSkyOverview(
 
 function buildBaseDefsAndFrame(
   dateStr: string,
-  slideNumber: 1 | 2 | 3 | 4,
+  slideNumber: 1 | 2 | 3 | 4 | 5,
   hasLogo: boolean
 ): { defs: string; frameStart: string; footer: string } {
   const dateLabel = escapeXml(formatTurkishDateUpper(dateStr));
   const slidePillText =
-    slideNumber < 4 ? `${slideNumber} / 4  •  KAYDIR ›` : `4 / 4  •  7LAYERS.TR`;
+    slideNumber < 5 ? `${slideNumber} / 5  •  KAYDIR ›` : `5 / 5  •  7LAYERS.TR`;
 
-  const dotsSvg = [1, 2, 3, 4]
+  const dotsSvg = [1, 2, 3, 4, 5]
     .map((n, idx) => {
       const active = n === slideNumber;
-      const cx = 504 + idx * 24;
+      const cx = 492 + idx * 24;
       return `<circle cx="${cx}" cy="1294" r="${active ? 6 : 4}" fill="${
         active ? '#D4AF37' : '#FFFFFF'
       }" fill-opacity="${active ? '1' : '0.28'}" />`;
@@ -454,8 +559,10 @@ function buildBaseDefsAndFrame(
     slideNumber === 1
       ? '8 Boyutlu Yaşam Pusulası için yana kaydırın ›'
       : slideNumber === 2
-      ? 'Bugünün Fırsatları &amp; Destekleri için yana kaydırın ›'
+      ? 'Günün Birleşik Kadim Mührü (HD • Rune • Tarot) için kaydırın ›'
       : slideNumber === 3
+      ? 'Bugünün Fırsatları &amp; Destekleri için yana kaydırın ›'
+      : slideNumber === 4
       ? 'Dikkat Edilmesi Gerekenler için yana kaydırın ›'
       : 'Canlı Element Akışı &amp; Haritanız: 7layers.tr • Mobil Uygulama';
 
@@ -839,10 +946,132 @@ function renderGuidanceCardsSlide(
   `;
 }
 
+function renderUnifiedSealSlide(dateStr: string, timeStr?: string): string {
+  const seal = computeDailyUnifiedEsotericSealTr(dateStr, timeStr || '09:00');
+
+  const hdLineFit = fitSocialTextBlock(
+    `${seal.lineThemeName}: ${seal.lineThemeTip}`,
+    [
+      { fontSize: 22.5, lineStep: 31, maxWidthPx: 880, fontWeight: 500, maxLines: 2 },
+      { fontSize: 21, lineStep: 29, maxWidthPx: 880, fontWeight: 500, maxLines: 3 },
+    ],
+    240
+  );
+
+  const runeFit = fitSocialTextBlock(
+    seal.moonRuneLight,
+    [
+      { fontSize: 23, lineStep: 32, maxWidthPx: 735, fontWeight: 500, maxLines: 3 },
+      { fontSize: 21, lineStep: 29, maxWidthPx: 735, fontWeight: 500, maxLines: 4 },
+    ],
+    260
+  );
+
+  const tarotFit = fitSocialTextBlock(
+    seal.moonTarotLight,
+    [
+      { fontSize: 23, lineStep: 32, maxWidthPx: 880, fontWeight: 500, maxLines: 2 },
+      { fontSize: 21, lineStep: 29, maxWidthPx: 880, fontWeight: 500, maxLines: 3 },
+    ],
+    250
+  );
+
+  const tarotIntentFit = fitSocialTextBlock(
+    `Günün Niyeti: ${seal.moonTarotIntention}`,
+    [
+      { fontSize: 20.5, lineStep: 27, maxWidthPx: 880, fontWeight: 700, maxLines: 2 },
+    ],
+    180
+  );
+
+  return `
+    <!-- Section Header -->
+    <rect x="68" y="160" width="944" height="108" rx="26" fill="#0B1020" fill-opacity="0.94" stroke="#D4AF37" stroke-opacity="0.48" stroke-width="1.6"/>
+    <text x="96" y="206" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF" letter-spacing="1.2">
+      GÜNÜN BİRLEŞİK KADİM MÜHRÜ (TSİ)
+    </text>
+    <text x="96" y="244" font-family="${FONT_SANS}" font-size="18.5" font-weight="600" fill="#FDE68A">
+      Human Design Günlük Çizgi  •  Ay Runesi  •  Hermetik Dekan Tarot Sentezi
+    </text>
+
+    <!-- 1. Human Design Aktif Kapı & Günlük Çizgi -->
+    <rect x="68" y="288" width="944" height="290" rx="26" fill="#071322" fill-opacity="0.93" stroke="#0EA5E9" stroke-opacity="0.48" stroke-width="1.6"/>
+    <text x="98" y="334" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#7DD3FC" letter-spacing="1.4">
+      1. HUMAN DESIGN AKTİF KAPI &amp; GÜNLÜK ÇİZGİ
+    </text>
+    <text x="982" y="334" font-family="${FONT_SANS}" font-size="17" font-weight="700" fill="#94A3B8" text-anchor="end">
+      Topraklanma (Dünya): Kapı ${seal.earthGate}.${seal.earthLine}
+    </text>
+    <text x="98" y="388" font-family="${FONT_SANS}" font-size="31" font-weight="900" fill="#FFFFFF">
+      Kapı ${seal.sunGate}.${seal.sunLine} — ${escapeXml(seal.sunGateTitle)}
+    </text>
+    <text x="98" y="432" font-family="${FONT_SANS}" font-size="21" font-weight="700" fill="#6EE7B7">
+      Armağan: ${escapeXml(seal.sunGateGift)}   •   Gölge Uyarısı: ${escapeXml(seal.sunGateShadow)}
+    </text>
+    <line x1="98" y1="456" x2="982" y2="456" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+    ${hdLineFit.lines
+      .map(
+        (line, idx) =>
+          `<text x="98" y="${498 + idx * hdLineFit.lineStep}" font-family="${FONT_SANS}" font-size="${hdLineFit.fontSize}" font-weight="500" fill="#E2E8F0">${escapeXml(
+            line
+          )}</text>`
+      )
+      .join('')}
+
+    <!-- 2. Günün Ay Runesi (Elder Futhark 15°) -->
+    <rect x="68" y="598" width="944" height="288" rx="26" fill="#120E07" fill-opacity="0.93" stroke="#F59E0B" stroke-opacity="0.48" stroke-width="1.6"/>
+    <circle cx="148" cy="742" r="56" fill="#F59E0B" fill-opacity="0.13" stroke="#D4AF37" stroke-opacity="0.65" stroke-width="1.8"/>
+    ${renderRuneSymbolSvg(seal.moonRuneIdx, 148, 742, 66, '#FDE68A', 5)}
+
+    <text x="232" y="646" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#FDE68A" letter-spacing="1.4">
+      2. GÜNÜN AY RUNESİ (15° FUTHARK • AY ${escapeXml(seal.moonSignTr.toLocaleUpperCase('tr-TR'))})
+    </text>
+    <text x="232" y="698" font-family="${FONT_SANS}" font-size="31" font-weight="900" fill="#FFFFFF">
+      ${escapeXml(seal.moonRuneName)} — ${escapeXml(seal.moonRuneTag)}
+    </text>
+    ${runeFit.lines
+      .map(
+        (line, idx) =>
+          `<text x="232" y="${748 + idx * runeFit.lineStep}" font-family="${FONT_SANS}" font-size="${runeFit.fontSize}" font-weight="500" fill="#E2E8F0">${escapeXml(
+            line
+          )}</text>`
+      )
+      .join('')}
+
+    <!-- 3. Günün Hermetik Dekan Tarot Kartı (Golden Dawn 10°) -->
+    <rect x="68" y="906" width="944" height="306" rx="26" fill="#110922" fill-opacity="0.93" stroke="#A855F7" stroke-opacity="0.5" stroke-width="1.6"/>
+    <text x="98" y="954" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#E9D5FF" letter-spacing="1.4">
+      3. HERMETİK DEKAN TAROT (10° GOLDEN DAWN • ${escapeXml(
+        seal.moonSignTr.toLocaleUpperCase('tr-TR')
+      )} ${seal.moonDecanNo}. DEKAN)
+    </text>
+    <text x="98" y="1006" font-family="${FONT_SANS}" font-size="31" font-weight="900" fill="#FFFFFF">
+      ${escapeXml(seal.moonTarotName)} — ${escapeXml(seal.moonTarotTag)}
+    </text>
+    ${tarotFit.lines
+      .map(
+        (line, idx) =>
+          `<text x="98" y="${1054 + idx * tarotFit.lineStep}" font-family="${FONT_SANS}" font-size="${tarotFit.fontSize}" font-weight="500" fill="#E2E8F0">${escapeXml(
+            line
+          )}</text>`
+      )
+      .join('')}
+    <line x1="98" y1="1132" x2="982" y2="1132" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+    ${tarotIntentFit.lines
+      .map(
+        (line, idx) =>
+          `<text x="98" y="${1168 + idx * tarotIntentFit.lineStep}" font-family="${FONT_SANS}" font-size="${tarotIntentFit.fontSize}" font-weight="700" fill="#FDE68A">${escapeXml(
+            line
+          )}</text>`
+      )
+      .join('')}
+  `;
+}
+
 export async function renderInstagramSkySlide(
   overview: CurrentSkyOverview,
   dateStr: string,
-  slideNumber: 1 | 2 | 3 | 4,
+  slideNumber: 1 | 2 | 3 | 4 | 5,
   timeStr?: string
 ): Promise<Buffer> {
   const logoPath = path.join(process.cwd(), 'public', 'gold-logo.png');
@@ -856,6 +1085,8 @@ export async function renderInstagramSkySlide(
   } else if (slideNumber === 2) {
     bodySvg = renderSlide2Content(overview);
   } else if (slideNumber === 3) {
+    bodySvg = renderUnifiedSealSlide(dateStr, timeStr);
+  } else if (slideNumber === 4) {
     bodySvg = renderGuidanceCardsSlide(overview.opportunities || [], 'OPPORTUNITIES');
   } else {
     bodySvg = renderGuidanceCardsSlide(overview.cautions || [], 'CAUTIONS');

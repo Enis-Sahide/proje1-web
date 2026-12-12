@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
       imageBuffer = await renderInstagramSkySlide(
         overview,
         dateStr,
-        slideNumber as 1 | 2 | 3 | 4,
+        slideNumber as 1 | 2 | 3 | 4 | 5,
         resolvedTimeStr
       );
     } else {

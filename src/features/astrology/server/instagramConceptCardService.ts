@@ -66,13 +66,14 @@ export const INSTAGRAM_CONCEPT_CATALOG: Record<
     id: 'DAILY_SKY',
     label: 'Günün Gökyüzü & Birleşik Mühür',
     shortBadge: 'Her Sabah 07:07',
-    slideCount: 4,
-    scheduleSummary: 'Her sabah 07:07 (TSİ) günlük gökyüzü + aktif HD çizgi, Rune & Tarot özeti',
+    slideCount: 5,
+    scheduleSummary: 'Her sabah 07:07 (TSİ) günlük gökyüzü + aktif HD çizgi, Rune & Tarot görsel mührü',
     slideTitles: [
       '1. Kapak: Hava Durumu, Element & Çakra',
       '2. 8 Boyutlu Yaşam Pusulası',
-      '3. Bugünün Fırsatları & Destekleri',
-      '4. Dikkat Edilmesi Gerekenler & Çağrı',
+      '3. Günün Birleşik Kadim Mührü (HD • Rune • Tarot)',
+      '4. Bugünün Fırsatları & Destekleri',
+      '5. Dikkat Edilmesi Gerekenler & Çağrı',
     ],
   },
   WEEKLY_RUNE: {

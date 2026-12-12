@@ -490,7 +490,12 @@ export async function publishConceptCarouselToInstagram(params: {
     for (let slideNum = 1; slideNum <= slideCount; slideNum++) {
       const slideBuffer =
         concept === 'DAILY_SKY' && dailyOverview
-          ? await renderInstagramSkySlide(dailyOverview, dateStr, slideNum as 1 | 2 | 3 | 4, timeStr)
+          ? await renderInstagramSkySlide(
+              dailyOverview,
+              dateStr,
+              slideNum as 1 | 2 | 3 | 4 | 5,
+              timeStr
+            )
           : await renderConceptSlide(
               concept as Exclude<InstagramConceptType, 'DAILY_SKY'>,
               dateStr,
@@ -721,7 +726,7 @@ export async function publishConceptStoryToInstagram(params: {
       rawSlideBuffer = await renderInstagramSkySlide(
         computed.overview,
         dateStr,
-        safeSlide as 1 | 2 | 3 | 4,
+        safeSlide as 1 | 2 | 3 | 4 | 5,
         timeStr
       );
     } else {
