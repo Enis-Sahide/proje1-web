@@ -154,6 +154,7 @@ export default function MeditationScreen() {
 
   const [guideOpen, setGuideOpen] = useState(false);
   const [freqDetailOpen, setFreqDetailOpen] = useState(false);
+  const [openInfoId, setOpenInfoId] = useState<string | null>(null);
   const [activeFreq, setActiveFreq] = useState<FreqItem | 'CUSTOM' | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [customHz, setCustomHz] = useState<number>(432);
@@ -445,16 +446,16 @@ export default function MeditationScreen() {
 
   const renderFrequencyCard = (freq: FreqItem, autoFifteenMin = false) => {
     const isActive = activeFreq !== 'CUSTOM' && activeFreq?.id === freq.id;
+    const isInfoOpen = openInfoId === freq.id;
     const cardGuidance = getNaturalSourceAndDigitalGuidance(freq.hz);
 
     return (
       <div
         key={freq.id}
-        onClick={() => togglePresetPlay(freq, autoFifteenMin)}
-        className={`group relative flex flex-col p-4 rounded-xl border cursor-pointer overflow-hidden transition-all duration-300 hover:-translate-y-0.5 ${
+        className={`group relative flex flex-col px-3.5 py-2.5 rounded-xl border overflow-hidden transition-all duration-200 ${
           isActive
             ? 'bg-white/[0.06] border-transparent'
-            : 'bg-black/45 border-white/10 hover:border-white/30'
+            : 'bg-black/45 border-white/10 hover:border-white/25'
         }`}
         style={{ borderColor: isActive ? freq.color : undefined }}
       >
@@ -467,30 +468,56 @@ export default function MeditationScreen() {
           }}
         />
 
-        <div className="flex items-start">
-          <div
-            className="w-12 h-12 rounded-full border-2 flex items-center justify-center shrink-0 mr-4 z-10 transition-colors"
-            style={{
-              borderColor: freq.color,
-              backgroundColor: isActive ? `${freq.color}22` : 'transparent',
-            }}
+        {/* Kompakt Tek Satır Başlık: Sol Oynat + Başlık | Sağ "Detay ▾" */}
+        <div className="flex items-center justify-between gap-2 z-10">
+          <button
+            type="button"
+            onClick={() => togglePresetPlay(freq, autoFifteenMin)}
+            className="flex items-center flex-1 min-w-0 text-left cursor-pointer py-0.5"
           >
-            {isActive && isPlaying ? (
-              <Square size={16} color={freq.color} />
-            ) : (
-              <Play size={20} color={freq.color} className="ml-0.5" />
-            )}
-          </div>
-
-          <div className="flex-1 z-10 min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
-              <span className="text-lg font-extrabold tabular-nums" style={{ color: freq.color }}>
-                {formatHz(freq.hz)} Hz
-              </span>
-              <span className="text-sm font-bold text-white">— {freq.name}</span>
+            <div
+              className="w-10 h-10 rounded-full border-2 flex items-center justify-center shrink-0 mr-3 transition-colors"
+              style={{
+                borderColor: freq.color,
+                backgroundColor: isActive ? `${freq.color}22` : 'transparent',
+              }}
+            >
+              {isActive && isPlaying ? (
+                <Square size={14} color={freq.color} />
+              ) : (
+                <Play size={17} color={freq.color} className="ml-0.5" />
+              )}
             </div>
 
-            <div className="mb-2">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 min-w-0">
+              <span className="text-base font-extrabold tabular-nums shrink-0" style={{ color: freq.color }}>
+                {formatHz(freq.hz)} Hz
+              </span>
+              <span className="text-sm font-bold text-white truncate">— {freq.name}</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpenInfoId((prev) => (prev === freq.id ? null : freq.id));
+            }}
+            className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
+              isInfoOpen
+                ? 'bg-white/15 border-white/30 text-white'
+                : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <span>{isInfoOpen ? 'Kapat' : 'Açıklama'}</span>
+            {isInfoOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+          </button>
+        </div>
+
+        {/* Yalnızca "Açıklama" Tıklanınca Açılan Detay Bölmesi */}
+        {isInfoOpen && (
+          <div className="mt-2.5 pt-2.5 border-t border-white/10 z-10 space-y-2 text-xs leading-relaxed">
+            <div>
               <span
                 className={`inline-block text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${cardGuidance.badgeClass}`}
               >
@@ -498,45 +525,37 @@ export default function MeditationScreen() {
               </span>
             </div>
 
-            <p className="text-xs text-mystic-text-muted leading-relaxed">{freq.desc}</p>
+            <p className="text-white/85">{freq.desc}</p>
 
-            {/* Her kartın altında kompakt "Gerçek / Doğal Kaynağı" satırı */}
-            <p className="text-[11px] text-emerald-200/80 mt-2 leading-relaxed">
-              <strong className="text-emerald-300">🌿 Doğal / Fiziksel Kaynağı:</strong>{' '}
-              {cardGuidance.naturalSource}
-            </p>
+            <div
+              className="p-2.5 rounded-lg border bg-black/55"
+              style={{ borderColor: `${freq.color}40` }}
+            >
+              <span
+                className="text-[10px] font-bold uppercase tracking-widest block mb-0.5"
+                style={{ color: freq.color }}
+              >
+                Odak Niyeti:
+              </span>
+              <span className="text-xs text-gray-200 italic">&ldquo;{freq.intent}&rdquo;</span>
+            </div>
 
-            {isActive && (
-              <div className="mt-3 space-y-2">
-                <div
-                  className="p-3 rounded-lg border bg-black/55"
-                  style={{ borderColor: `${freq.color}45` }}
-                >
-                  <span
-                    className="text-[10px] font-bold uppercase tracking-widest block mb-1"
-                    style={{ color: freq.color }}
-                  >
-                    Odak Niyeti:
-                  </span>
-                  <span className="text-xs sm:text-sm text-gray-200 italic">
-                    &ldquo;{freq.intent}&rdquo;
-                  </span>
-                </div>
-
-                <div className="p-2.5 rounded-lg border border-white/10 bg-white/[0.03] text-[11.5px] text-white/75 leading-relaxed space-y-1">
-                  <div>
-                    <strong className="text-amber-200">Dijital Dinleme Bilgisi:</strong>{' '}
-                    {cardGuidance.digitalStatus}
-                  </div>
-                  <div>
-                    <strong className="text-cyan-200">Titreşim Seviyesi Notu:</strong>{' '}
-                    {cardGuidance.vibrationNote}
-                  </div>
-                </div>
+            <div className="p-2.5 rounded-lg border border-white/10 bg-white/[0.03] text-[11.5px] text-white/75 space-y-1">
+              <div>
+                <strong className="text-emerald-300">🌿 Doğal / Fiziksel Kaynağı:</strong>{' '}
+                {cardGuidance.naturalSource}
               </div>
-            )}
+              <div>
+                <strong className="text-amber-200">Dijital Dinleme Bilgisi:</strong>{' '}
+                {cardGuidance.digitalStatus}
+              </div>
+              <div>
+                <strong className="text-cyan-200">Titreşim Notu:</strong>{' '}
+                {cardGuidance.vibrationNote}
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     );
   };
