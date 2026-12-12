@@ -1,33 +1,322 @@
 "use client";
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import { ArrowLeft, Construction } from 'lucide-react';
 
-export default function Page() {
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, Play, Pause, RotateCcw, Volume2, VolumeX, Droplet, ShieldAlert } from 'lucide-react';
+
+type MarrowPhase = 'IDLE' | 'ABSORB' | 'COMPRESS' | 'RELEASE';
+type TargetZone = 'spine' | 'femur' | 'cranial';
+
+const ZONES: Record<TargetZone, { label: string; hz: number; note: string }> = {
+  spine: {
+    label: 'Omurga & Merkez İlik',
+    hz: 285,
+    note: 'Kuyruk sokumundan boyun omurlarına kadar tüm omurga iliğine beyaz-altın yaşam ışığı çekin.',
+  },
+  femur: {
+    label: 'Uzun Kemikler (Bacak & Kol)',
+    hz: 396,
+    note: 'Ayak tabanları ve avuç içlerinden femur ve humerus kemiklerinin iliğine yoğun prana emilimi yapın.',
+  },
+  cranial: {
+    label: 'Kafatası & Kristal Saray',
+    hz: 528,
+    note: 'Nefesi kafatası kemikleri üzerinden epifiz ve hipofiz çevresindeki kristal odaya yönlendirin.',
+  },
+};
+
+export default function BoneMarrowLabPage() {
   const router = useRouter();
+  const [zone, setZone] = useState<TargetZone>('spine');
+  const [isActive, setIsActive] = useState(false);
+  const [phase, setPhase] = useState<MarrowPhase>('IDLE');
+  const [progress, setProgress] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(0);
+  const [cycles, setCycles] = useState(0);
+  const [densityScore, setDensityScore] = useState(12);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  const activeRef = useRef(isActive);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+
+  useEffect(() => {
+    activeRef.current = isActive;
+  }, [isActive]);
+
+  const playPulse = (freq: number) => {
+    if (!soundEnabled || typeof window === 'undefined') return;
+    try {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtxRef.current) audioCtxRef.current = new Ctx();
+      const ctx = audioCtxRef.current;
+      if (ctx.state === 'suspended') void ctx.resume();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.4);
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (!isActive) {
+      setPhase('IDLE');
+      setProgress(0);
+      setTimeLeft(0);
+      return;
+    }
+
+    const ABSORB_MS = 6000;
+    const COMPRESS_MS = 6000;
+    const RELEASE_MS = 6000;
+
+    let currentPhase: MarrowPhase = 'ABSORB';
+    let startTime = Date.now();
+    let duration = ABSORB_MS;
+    let rafId = 0;
+
+    setPhase('ABSORB');
+    playPulse(ZONES[zone].hz);
+
+    const tick = () => {
+      if (!activeRef.current) return;
+      const now = Date.now();
+      const elapsed = now - startTime;
+      const p = Math.min(1, elapsed / duration);
+
+      if (elapsed >= duration) {
+        startTime = now;
+        if (currentPhase === 'ABSORB') {
+          currentPhase = 'COMPRESS';
+          duration = COMPRESS_MS;
+          setPhase('COMPRESS');
+          playPulse(ZONES[zone].hz * 1.25);
+        } else if (currentPhase === 'COMPRESS') {
+          currentPhase = 'RELEASE';
+          duration = RELEASE_MS;
+          setPhase('RELEASE');
+          playPulse(ZONES[zone].hz * 0.9);
+        } else {
+          currentPhase = 'ABSORB';
+          duration = ABSORB_MS;
+          setPhase('ABSORB');
+          setCycles((c) => c + 1);
+          setDensityScore((d) => Math.min(100, d + 11));
+          playPulse(ZONES[zone].hz);
+        }
+        setProgress(0);
+      } else {
+        setProgress(p);
+        setTimeLeft(Math.max(1, Math.ceil((duration - elapsed) / 1000)));
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isActive, zone]);
+
+  const phaseText = (() => {
+    switch (phase) {
+      case 'IDLE':
+        return 'Bölge seçin ve Kemik İliği Yıkamasını başlatın';
+      case 'ABSORB':
+        return '1. Gözeneklerden Çekiş (6 sn) • Deriden kemiğe beyaz ışık emilimi';
+      case 'COMPRESS':
+        return '2. Chi Sıkıştırma / Packing (6 sn) • Kasları kemiğe sarıp iliği titreştirin';
+      case 'RELEASE':
+        return '3. Hücresel Arınma (6 sn) • Gevşeyin, durgun enerjiyi dışarı bırakın';
+    }
+  })();
+
   return (
-    <div className="min-h-screen pt-32 px-6 bg-transparent text-center selection:bg-[#D4AF37] selection:text-black">
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#110022] via-black to-black -z-60" />
-      
-      <div className="max-w-2xl mx-auto relative animate-in fade-in slide-in-from-bottom-8 duration-700">
-        <button onClick={() => router.back()} className="mb-12 flex items-center text-white/50 hover:text-white transition-colors mx-auto">
-          <ArrowLeft size={20} className="mr-2" /> Kadim Uygulamalara Dön
-        </button>
-        
-        <Construction size={64} className="text-red-500 mx-auto mb-6 animate-pulse" />
-        
-        <h1 className="text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-300 to-gray-500 mb-6 tracking-wider">
-          Kemik İliği Nefesi
-        </h1>
-        <p className="text-lg text-white/60 mb-12 leading-relaxed">
-          Kök hücre aktivasyonunu zihinsel ve nefes kombinasyonuyla yönlendirin.
-        </p>
-        
-        <div className="p-8 border border-[#D4AF37]/20 rounded-[2rem] bg-black/60 backdrop-blur-xl shadow-[0_0_50px_rgba(212,175,55,0.05)]">
-          <h2 className="text-2xl text-[#D4AF37] font-bold mb-4">Laboratuvar İnşa Halinde!</h2>
-          <p className="text-sm text-white/80 leading-relaxed">
-            Mikrokozmik yörüngedeki gibi bu devasa kadim teknoloji için de ilerleyen aşamalarda 3D interaktif animasyonlar, nefes asistanları ve laboratuvar araçları eklenecektir. Altyapı hazırlıkları tamamlanıyor.
+    <div className="min-h-screen pt-24 pb-24 px-6 relative bg-transparent selection:bg-rose-500 selection:text-white">
+      <div className="fixed inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-rose-950/30 via-black to-black -z-60" />
+
+      <div className="max-w-4xl mx-auto relative">
+        <div className="flex justify-between items-center mb-10">
+          <button
+            onClick={() => router.push('/vip-teknolojiler')}
+            className="flex items-center text-white/60 hover:text-rose-400 transition-colors cursor-pointer"
+          >
+            <ArrowLeft size={20} className="mr-2" /> Kadim Uygulamalara Dön
+          </button>
+
+          <button
+            onClick={() => setSoundEnabled((s) => !s)}
+            className="text-white/60 hover:text-white p-3 bg-white/5 rounded-full backdrop-blur-md cursor-pointer"
+          >
+            {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+          </button>
+        </div>
+
+        <div className="text-center mb-8">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/35 text-rose-300 text-xs font-bold uppercase tracking-wider mb-3">
+            <Droplet size={13} /> Usta Seviyesi • Taoist Nei Kung Simyası
+          </span>
+          <h1 className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-300 via-amber-100 to-rose-400 py-2 mb-3 tracking-wider uppercase">
+            Kemik İliği Nefesi
+          </h1>
+          <p className="text-rose-100/65 max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
+            Kan ve kök hücre üretiminin merkezi olan kemik iliğini nefes, zihinsel odak ve izometrik Chi sıkıştırmasıyla yıkayarak yaşam enerjisi yoğunluğunu artırın.
           </p>
+        </div>
+
+        <div className="bg-rose-950/25 border border-rose-500/30 p-4 rounded-2xl flex items-start gap-3.5 mb-6 backdrop-blur-md">
+          <ShieldAlert className="text-rose-400 shrink-0 mt-0.5" size={20} />
+          <div className="text-xs md:text-sm text-rose-100/80 leading-relaxed">
+            <strong className="text-rose-300">Odak Rehberi ({ZONES[zone].hz} Hz):</strong> {ZONES[zone].note}
+          </div>
+        </div>
+
+        {/* Target Zone Selector */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+          {(Object.keys(ZONES) as TargetZone[]).map((z) => (
+            <button
+              key={z}
+              type="button"
+              onClick={() => setZone(z)}
+              className={`px-4 py-2 rounded-full text-xs font-bold border transition-all cursor-pointer ${
+                zone === z
+                  ? 'bg-rose-500 text-white border-rose-300 shadow-[0_0_15px_rgba(244,63,94,0.4)]'
+                  : 'bg-white/5 text-white/70 border-white/10 hover:bg-white/10'
+              }`}
+            >
+              {ZONES[z].label}
+            </button>
+          ))}
+        </div>
+
+        <div className="bg-black/65 backdrop-blur-2xl border border-rose-500/25 rounded-[2.5rem] p-8 md:p-12 shadow-[0_0_90px_rgba(244,63,94,0.1)] flex flex-col items-center justify-center relative overflow-hidden min-h-[500px]">
+          <div className="absolute top-6 left-6 right-6 flex items-center justify-between text-xs font-bold">
+            <span className="px-3.5 py-1.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-200">
+              {cycles} Döngü
+            </span>
+            <span className="px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-200">
+              İlik Işık Yoğunluğu: %{densityScore}
+            </span>
+          </div>
+
+          <div className="text-center mt-8 mb-6 z-20">
+            <h2 className="text-lg md:text-2xl font-extrabold text-white">{phaseText}</h2>
+            {isActive && (
+              <div className="mt-3 flex flex-col items-center">
+                <div className="text-4xl font-black text-rose-300 mb-2">{timeLeft} sn</div>
+                <div className="w-56 h-2 bg-white/10 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-rose-500 via-amber-200 to-white transition-all duration-75"
+                    style={{ width: `${progress * 100}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Crystalline Bone Matrix SVG */}
+          <div className="my-4 relative">
+            <svg width="260" height="260" viewBox="0 0 260 260" className="overflow-visible">
+              {/* Outer Pore Rays during ABSORB */}
+              {Array.from({ length: 12 }).map((_, idx) => {
+                const ang = (idx * 30 * Math.PI) / 180;
+                const rOuter = phase === 'ABSORB' ? 118 - progress * 40 : 112;
+                const x1 = 130 + Math.cos(ang) * rOuter;
+                const y1 = 130 + Math.sin(ang) * rOuter;
+                const x2 = 130 + Math.cos(ang) * 52;
+                const y2 = 130 + Math.sin(ang) * 52;
+                return (
+                  <line
+                    key={idx}
+                    x1={x1}
+                    y1={y1}
+                    x2={x2}
+                    y2={y2}
+                    stroke={phase === 'COMPRESS' ? '#FDE68A' : '#FDA4AF'}
+                    strokeWidth={phase === 'COMPRESS' ? '2.5' : '1.3'}
+                    strokeDasharray="4 4"
+                    opacity={isActive ? 0.75 : 0.25}
+                  />
+                );
+              })}
+
+              {/* Cranial Halo */}
+              <circle
+                cx="130"
+                cy="48"
+                r="22"
+                fill={zone === 'cranial' ? 'rgba(253,230,138,0.35)' : 'rgba(255,255,255,0.06)'}
+                stroke={zone === 'cranial' ? '#FDE68A' : 'rgba(255,255,255,0.25)'}
+                strokeWidth="2.5"
+              />
+
+              {/* Spine Vertebrae Column */}
+              {Array.from({ length: 7 }).map((_, v) => (
+                <rect
+                  key={v}
+                  x="118"
+                  y={78 + v * 16}
+                  width="24"
+                  height="11"
+                  rx="5"
+                  fill={
+                    zone === 'spine' || phase === 'COMPRESS'
+                      ? `rgba(254, 240, 138, ${0.4 + (densityScore / 100) * 0.6})`
+                      : 'rgba(253,164,175,0.35)'
+                  }
+                  stroke="#FDA4AF"
+                  strokeWidth="1.2"
+                />
+              ))}
+
+              {/* Long Femur Bones Left & Right */}
+              <line
+                x1="115"
+                y1="194"
+                x2="86"
+                y2="244"
+                stroke={zone === 'femur' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+              <line
+                x1="145"
+                y1="194"
+                x2="174"
+                y2="244"
+                stroke={zone === 'femur' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+
+          <div className="flex items-center gap-5 mt-4 z-10">
+            <button
+              type="button"
+              onClick={() => setIsActive((a) => !a)}
+              className="p-5 bg-gradient-to-tr from-rose-600 to-amber-500 rounded-full flex items-center justify-center text-white hover:scale-110 transition-transform shadow-[0_0_30px_rgba(244,63,94,0.45)] cursor-pointer"
+            >
+              {isActive ? <Pause size={30} /> : <Play size={30} className="ml-1" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsActive(false);
+                setCycles(0);
+                setDensityScore(12);
+              }}
+              className="p-3.5 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center text-white transition-colors cursor-pointer"
+            >
+              <RotateCcw size={22} />
+            </button>
+          </div>
         </div>
       </div>
     </div>

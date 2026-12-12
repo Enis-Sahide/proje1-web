@@ -186,6 +186,7 @@ export default function Navigation() {
   ];
 
   const isMaster = role === 'master';
+  const isJourneymanOrAbove = isAdmin || isMaster || role === 'journeyman';
 
   const hidden =
     pathname?.startsWith('/admin') ||
@@ -198,7 +199,7 @@ export default function Navigation() {
 
   const navLinks: NavItem[] = [
     ...(isAdmin ? [{ name: 'Admin Paneli', href: '/admin/dashboard' }] : []),
-    ...((isAdmin || isMaster) ? [{ name: 'Kadim Uygulamalar', href: '/vip-teknolojiler' }] : []),
+    ...(isJourneymanOrAbove ? [{ name: 'Kadim Uygulamalar', href: '/vip-teknolojiler' }] : []),
     ...baseLinks
   ];
 
