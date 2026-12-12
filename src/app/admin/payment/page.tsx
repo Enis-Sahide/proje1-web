@@ -1097,6 +1097,7 @@ function GooglePlayTab() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [copiedSku, setCopiedSku] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
@@ -1161,6 +1162,40 @@ function GooglePlayTab() {
       setNotice({ kind: 'err', text: errText(e) });
     } finally {
       setTesting(false);
+    }
+  };
+
+  const syncCatalog = async () => {
+    setSyncing(true);
+    setNotice(null);
+    try {
+      const res = await apiFetch<{
+        data: {
+          syncedCount: number;
+          failedCount: number;
+          results: Array<{ sku: string; status: string; detail?: string }>;
+        };
+      }>('/api/admin/google-play-settings', { method: 'PATCH' });
+      const d = res?.data;
+      if (d && d.failedCount === 0) {
+        setNotice({
+          kind: 'ok',
+          text: `${d.syncedCount} ürün ve abonelik Google Play Console'a otomatik oluşturuldu ve ETKİN (ACTIVE) duruma getirildi!`,
+        });
+      } else {
+        const errs = (d?.results || [])
+          .filter((r) => r.status === 'error')
+          .map((r) => `${r.sku}: ${r.detail}`)
+          .join(' | ');
+        setNotice({
+          kind: 'err',
+          text: `Senkron tamamlanan: ${d?.syncedCount ?? 0}, hatalı: ${d?.failedCount ?? 0}. ${errs}`,
+        });
+      }
+    } catch (e) {
+      setNotice({ kind: 'err', text: errText(e) });
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -1256,6 +1291,14 @@ function GooglePlayTab() {
         >
           {testing ? <Loader2 className="animate-spin" size={14} /> : <Plug size={14} />}
           Play API Bağlantısını Test Et
+        </button>
+        <button
+          onClick={syncCatalog}
+          disabled={syncing}
+          className="flex items-center gap-2 rounded-xl border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-4 py-2.5 text-xs font-bold text-[#FDE68A] hover:bg-[#D4AF37]/25 disabled:opacity-50"
+        >
+          {syncing ? <Loader2 className="animate-spin" size={14} /> : <RefreshCw size={14} />}
+          13 Ürünü Play Store&apos;a Otomatik Oluştur &amp; Güncelle
         </button>
       </div>
 

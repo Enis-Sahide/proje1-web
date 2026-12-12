@@ -8,6 +8,7 @@ import {
   DEFAULT_ANDROID_PACKAGE_NAME,
   GOOGLE_PLAY_CATALOG,
   getGooglePlaySettingsRow,
+  syncGooglePlayCatalogToStore,
   testGooglePlayConnection,
 } from '@/lib/payment/googlePlay';
 
@@ -118,6 +119,17 @@ export async function POST(request: Request) {
     return json({ success: true, data: result });
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'Google Play bağlantı testi başarısız';
+    return errorJson(msg, 400);
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    if (!(await requireAdmin(request))) return errorJson('Yetkisiz', 403);
+    const result = await syncGooglePlayCatalogToStore();
+    return json({ success: true, data: result });
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? err.message : 'Google Play ürün senkronizasyonu başarısız';
     return errorJson(msg, 400);
   }
 }

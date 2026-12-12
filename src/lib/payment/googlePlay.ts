@@ -435,6 +435,458 @@ export async function testGooglePlayConnection(): Promise<{
   };
 }
 
+const ENGLISH_LISTING_META: Record<
+  string,
+  { title: string; description: string; benefits?: string[] }
+> = {
+  gp_daily_guide_1m: {
+    title: 'Daily Meditation Guide (30 Days)',
+    description:
+      '30-day personalized cosmic meditation, planetary hours, frequency & chakra alignment guide. One-time purchase.',
+  },
+  gp_daily_guide_3m: {
+    title: 'Daily Meditation Guide (90 Days)',
+    description:
+      '90-day seasonal personalized cosmic meditation, planetary hours & frequency guide. One-time purchase.',
+  },
+  gp_daily_guide_12m: {
+    title: 'Daily Meditation Guide (365 Days)',
+    description:
+      'Full-year 4 Worlds cosmic meditation, planetary hours & sacred calendar guide. One-time purchase.',
+  },
+  gp_analysis_astrology: {
+    title: 'Comprehensive Natal Chart Analysis',
+    description:
+      '24-hour unlimited natal chart & esoteric astrology deep-dive analysis. One-time purchase.',
+  },
+  gp_analysis_career: {
+    title: 'Career & Vocational Aptitude Analysis',
+    description:
+      '24-hour unlimited career, life purpose & vocational astrology analysis. One-time purchase.',
+  },
+  gp_analysis_numerology: {
+    title: 'Comprehensive Numerology & Chakra Analysis',
+    description:
+      '24-hour unlimited Pythagorean/Chaldean numerology & chakra balance analysis. One-time purchase.',
+  },
+  gp_analysis_human_design: {
+    title: 'Comprehensive Human Design Life Guide',
+    description:
+      '24-hour unlimited Human Design bodygraph, authority, profile & gates life guide. One-time purchase.',
+  },
+  gp_analysis_incarnation: {
+    title: 'Karmic & Incarnation Analysis',
+    description:
+      '24-hour unlimited karmic nodes, past-life themes & incarnation cross report. One-time purchase.',
+  },
+  gp_analysis_kabbalah: {
+    title: 'Kabbalistic 4 Worlds Chart Analysis',
+    description:
+      '24-hour unlimited Tree of Life 4 Worlds, Sephiroth & Tikkun soul correction analysis. One-time purchase.',
+  },
+  gp_analysis_cosmic_matrix: {
+    title: '7Layers Cosmic Matrix Synthesis',
+    description:
+      '24-hour unlimited master synthesis uniting Astrology, Human Design, Kabbalah & Numerology.',
+  },
+  gp_sub_apprentice_monthly: {
+    title: 'Apprentice Tier Membership',
+    description:
+      '1st Degree written & audio esoteric lessons, Apprentice initiation exams, breathwork & Apprentice Lodge.',
+    benefits: [
+      '1st Degree Esoteric Lessons & Audio',
+      'Apprentice Initiation Exams',
+      'Channel Cleansing Breathwork Labs',
+      'Apprentice Wisdom Lodge Access',
+    ],
+  },
+  gp_sub_journeyman_monthly: {
+    title: 'Journeyman Tier Membership',
+    description:
+      '1st & 2nd Degree lessons, Tummo & Microcosmic Orbit alchemy labs, Journeyman exams & Lodge.',
+    benefits: [
+      '1st & 2nd Degree Esoteric Lessons',
+      'Tummo & Microcosmic Orbit Labs',
+      'Journeyman Initiation Exams',
+      'Journeyman Wisdom Lodge Access',
+    ],
+  },
+  gp_sub_master_monthly: {
+    title: 'Master Tier (VIP) Membership',
+    description:
+      'Daily Meditation Guide, all comprehensive analyses, 3rd Degree lessons, 3D Merkaba labs & Master Lodge.',
+    benefits: [
+      'Daily Meditation Guide Included',
+      'All 7 Deep Analyses Unlocked',
+      '3D Merkaba & Golden Flower Labs',
+      '3rd Degree Master Lessons & Lodge',
+    ],
+  },
+};
+
+const TURKISH_SUB_BENEFITS: Record<string, string[]> = {
+  gp_sub_apprentice_monthly: [
+    '1. Derece yazılı ve sesli dersler',
+    'Çıraklık inisiyasyon sınavları',
+    'Kanal temizliği nefes pratikleri',
+    'Çıraklık Bilgelik Meydanı locası',
+  ],
+  gp_sub_journeyman_monthly: [
+    '1. ve 2. Derece tüm kadim dersler',
+    'Tummo ve Mikrokozmik Yörünge',
+    'Kalfalık inisiyasyon sınavları',
+    'Kalfalık Bilgelik Meydanı locası',
+  ],
+  gp_sub_master_monthly: [
+    'Günlük Meditasyon Rehberi dahil',
+    'Tüm 7 kapsamlı analiz sınırsız açık',
+    '3D Merkaba ve Altın Çiçek simyası',
+    '3. Derece dersler ve Ustalık locası',
+  ],
+};
+
+function toPlayMoney(currencyCode: string, amount: number): {
+  currencyCode: string;
+  units: string;
+  nanos: number;
+} {
+  const whole = Math.floor(amount);
+  const nanos = Math.round((amount - whole) * 1_000_000_000);
+  return {
+    currencyCode,
+    units: String(whole),
+    nanos,
+  };
+}
+
+export interface SyncPlayCatalogItemResult {
+  sku: string;
+  kind: GooglePlayProductKind;
+  priceTry: number;
+  status: 'activated' | 'error';
+  detail?: string;
+}
+
+/**
+ * GOOGLE_PLAY_CATALOG içindeki 3 aboneliği ve 10 tek seferlik ürünü
+ * Google Play Monetization Publishing API v3 üzerinden otomatik oluşturur/günceller,
+ * tüm dünya ülke fiyatlarını kur dönüşümüyle ayarlar (Türkiye için tam TL fiyatını sabitler)
+ * ve hepsini ACTIVE (Etkin) duruma getirir.
+ */
+export async function syncGooglePlayCatalogToStore(): Promise<{
+  packageName: string;
+  syncedCount: number;
+  failedCount: number;
+  results: SyncPlayCatalogItemResult[];
+}> {
+  await ensureGooglePlayTables();
+  const { packageName, credentials } = await resolveGooglePlayConfig();
+  const token = await getGooglePlayAccessToken(credentials);
+  const baseAppUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(
+    packageName
+  )}`;
+
+  // Aynı TL fiyatına sahip ürünler için kur dönüşümünü önbellekle
+  const priceConversionCache = new Map<
+    number,
+    {
+      regionsVersion: string;
+      convertedRegionPrices: Record<string, { regionCode: string; price: any }>;
+      usdPrice: any;
+      eurPrice: any;
+    }
+  >();
+
+  async function getConvertedPricing(retailPriceTry: number) {
+    const cached = priceConversionCache.get(retailPriceTry);
+    if (cached) return cached;
+
+    // Türkiye'de %20 KDV dahil nihai fiyat retailPriceTry olduğu için diğer ülkelere vergi hariç bazdan dönüştür
+    const taxExclusiveTry = Number((retailPriceTry / 1.2).toFixed(2));
+    const convRes = await fetch(`${baseAppUrl}/pricing:convertRegionPrices`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        price: toPlayMoney('TRY', taxExclusiveTry),
+      }),
+    });
+
+    const convData: any = await convRes.json().catch(() => ({}));
+    if (!convRes.ok) {
+      throw new Error(
+        `Fiyat dönüşümü alınamadı (${retailPriceTry} TL): ${
+          convData?.error?.message || convRes.status
+        }`
+      );
+    }
+
+    const parsed = {
+      regionsVersion: String(convData?.regionVersion?.version || '2026/01'),
+      convertedRegionPrices: convData?.convertedRegionPrices || {},
+      usdPrice:
+        convData?.convertedOtherRegionsPrice?.usdPrice ||
+        toPlayMoney('USD', Math.max(1, Math.round(retailPriceTry / 36))),
+      eurPrice:
+        convData?.convertedOtherRegionsPrice?.eurPrice ||
+        toPlayMoney('EUR', Math.max(1, Math.round(retailPriceTry / 39))),
+    };
+    priceConversionCache.set(retailPriceTry, parsed);
+    return parsed;
+  }
+
+  const results: SyncPlayCatalogItemResult[] = [];
+
+  for (const item of GOOGLE_PLAY_CATALOG) {
+    const retailPriceTry = Math.round(await resolveProductPriceTry(item));
+    const enMeta = ENGLISH_LISTING_META[item.sku] || {
+      title: item.title.slice(0, 55),
+      description: item.subtitle.slice(0, 200),
+    };
+
+    try {
+      const pricing = await getConvertedPricing(retailPriceTry);
+
+      if (item.kind === 'subs') {
+        const basePlanId = item.basePlanId || 'monthly';
+        const regionalConfigs = Object.values(pricing.convertedRegionPrices).map((rc: any) => ({
+          regionCode: rc.regionCode,
+          newSubscriberAvailability: true,
+          price: rc.regionCode === 'TR' ? toPlayMoney('TRY', retailPriceTry) : rc.price,
+        }));
+
+        if (!regionalConfigs.some((r) => r.regionCode === 'TR')) {
+          regionalConfigs.push({
+            regionCode: 'TR',
+            newSubscriberAvailability: true,
+            price: toPlayMoney('TRY', retailPriceTry),
+          });
+        }
+
+        const subPayload = {
+          packageName,
+          productId: item.sku,
+          listings: [
+            {
+              languageCode: 'tr-TR',
+              title: item.title.slice(0, 55),
+              description: item.subtitle.slice(0, 80),
+              benefits: (TURKISH_SUB_BENEFITS[item.sku] || [item.durationLabel]).map((b) =>
+                b.slice(0, 40)
+              ),
+            },
+            {
+              languageCode: 'en-US',
+              title: enMeta.title.slice(0, 55),
+              description: enMeta.description.slice(0, 80),
+              benefits: (enMeta.benefits || ['Monthly auto-renewing access']).map((b) =>
+                b.slice(0, 40)
+              ),
+            },
+          ],
+          basePlans: [
+            {
+              basePlanId,
+              autoRenewingBasePlanType: {
+                billingPeriodDuration: 'P1M',
+                gracePeriodDuration: 'P3D',
+                accountHoldDuration: 'P30D',
+                resubscribeState: 'RESUBSCRIBE_STATE_ACTIVE',
+                prorationMode: 'SUBSCRIPTION_PRORATION_MODE_CHARGE_FULL_PRICE_IMMEDIATELY',
+                legacyCompatible: true,
+              },
+              regionalConfigs,
+              otherRegionsConfig: {
+                newSubscriberAvailability: true,
+                usdPrice: pricing.usdPrice,
+                eurPrice: pricing.eurPrice,
+              },
+            },
+          ],
+        };
+
+        const patchUrl = `${baseAppUrl}/subscriptions/${encodeURIComponent(
+          item.sku
+        )}?allowMissing=true&regionsVersion.version=${encodeURIComponent(
+          pricing.regionsVersion
+        )}&updateMask=listings,basePlans`;
+
+        const patchRes = await fetch(patchUrl, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(subPayload),
+        });
+
+        const patchBody: any = await patchRes.json().catch(() => ({}));
+        if (!patchRes.ok) {
+          throw new Error(patchBody?.error?.message || `Subscription PATCH HTTP ${patchRes.status}`);
+        }
+
+        // Base plan'ı ETKİN (ACTIVE) duruma getir
+        const actUrl = `${baseAppUrl}/subscriptions/${encodeURIComponent(
+          item.sku
+        )}/basePlans/${encodeURIComponent(basePlanId)}:activate`;
+        const actRes = await fetch(actUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({}),
+        });
+        if (!actRes.ok) {
+          const actBody: any = await actRes.json().catch(() => ({}));
+          const actMsg = String(actBody?.error?.message || '');
+          // Zaten aktifse hata sayma
+          if (!actMsg.toLowerCase().includes('already active')) {
+            throw new Error(actMsg || `BasePlan activate HTTP ${actRes.status}`);
+          }
+        }
+
+        results.push({
+          sku: item.sku,
+          kind: 'subs',
+          priceTry: retailPriceTry,
+          status: 'activated',
+        });
+      } else {
+        // Tek Seferlik Ürün (OneTimeProduct)
+        const purchaseOptionId = 'buy';
+        const regionalPricingAndAvailabilityConfigs = Object.values(
+          pricing.convertedRegionPrices
+        ).map((rc: any) => ({
+          regionCode: rc.regionCode,
+          availability: 'AVAILABLE',
+          price: rc.regionCode === 'TR' ? toPlayMoney('TRY', retailPriceTry) : rc.price,
+        }));
+
+        if (!regionalPricingAndAvailabilityConfigs.some((r) => r.regionCode === 'TR')) {
+          regionalPricingAndAvailabilityConfigs.push({
+            regionCode: 'TR',
+            availability: 'AVAILABLE',
+            price: toPlayMoney('TRY', retailPriceTry),
+          });
+        }
+
+        const otpPayload = {
+          packageName,
+          productId: item.sku,
+          listings: [
+            {
+              languageCode: 'tr-TR',
+              title: item.title.slice(0, 55),
+              description: item.subtitle.slice(0, 200),
+            },
+            {
+              languageCode: 'en-US',
+              title: enMeta.title.slice(0, 55),
+              description: enMeta.description.slice(0, 200),
+            },
+          ],
+          purchaseOptions: [
+            {
+              purchaseOptionId,
+              buyOption: {
+                legacyCompatible: true,
+                multiQuantityEnabled: false,
+              },
+              regionalPricingAndAvailabilityConfigs,
+              newRegionsConfig: {
+                availability: 'AVAILABLE',
+                usdPrice: pricing.usdPrice,
+                eurPrice: pricing.eurPrice,
+              },
+            },
+          ],
+        };
+
+        // Not: Google Discovery şemasında patch yolu küçük harf 'onetimeproducts'
+        const otpPatchUrl = `${baseAppUrl}/onetimeproducts/${encodeURIComponent(
+          item.sku
+        )}?allowMissing=true&regionsVersion.version=${encodeURIComponent(
+          pricing.regionsVersion
+        )}&updateMask=listings,purchaseOptions`;
+
+        const otpRes = await fetch(otpPatchUrl, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(otpPayload),
+        });
+
+        const otpBody: any = await otpRes.json().catch(() => ({}));
+        if (!otpRes.ok) {
+          throw new Error(otpBody?.error?.message || `OneTimeProduct PATCH HTTP ${otpRes.status}`);
+        }
+
+        // Purchase option'ı ETKİN (ACTIVE) duruma getir
+        const stateUrl = `${baseAppUrl}/oneTimeProducts/${encodeURIComponent(
+          item.sku
+        )}/purchaseOptions:batchUpdateStates`;
+        const stateRes = await fetch(stateUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            requests: [
+              {
+                activatePurchaseOptionRequest: {
+                  packageName,
+                  productId: item.sku,
+                  purchaseOptionId,
+                },
+              },
+            ],
+          }),
+        });
+
+        if (!stateRes.ok) {
+          const stateBody: any = await stateRes.json().catch(() => ({}));
+          const stateMsg = String(stateBody?.error?.message || '');
+          if (!stateMsg.toLowerCase().includes('already active')) {
+            throw new Error(stateMsg || `PurchaseOption activate HTTP ${stateRes.status}`);
+          }
+        }
+
+        results.push({
+          sku: item.sku,
+          kind: 'inapp',
+          priceTry: retailPriceTry,
+          status: 'activated',
+        });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      results.push({
+        sku: item.sku,
+        kind: item.kind,
+        priceTry: retailPriceTry,
+        status: 'error',
+        detail: msg,
+      });
+    }
+  }
+
+  const syncedCount = results.filter((r) => r.status === 'activated').length;
+  const failedCount = results.length - syncedCount;
+
+  return {
+    packageName,
+    syncedCount,
+    failedCount,
+    results,
+  };
+}
+
 async function resolveProductPriceTry(item: GooglePlayCatalogItem): Promise<number> {
   if (item.kind === 'inapp' && item.analysisType) {
     try {
