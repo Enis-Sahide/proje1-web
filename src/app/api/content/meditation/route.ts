@@ -17,8 +17,10 @@ export async function GET() {
     color: r.color,
   });
   return json({
+    cosmic: rows.filter((r) => r.kind === 'cosmic').map(map),
     chakra: rows.filter((r) => r.kind === 'chakra').map(map),
     organ: rows.filter((r) => r.kind === 'organ').map(map),
+    planetary: rows.filter((r) => r.kind === 'planetary').map(map),
   });
 }
 
