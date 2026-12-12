@@ -7,20 +7,34 @@ export interface AncientBreathGuide {
 }
 
 export const ANCIENT_BREATH_GUIDES: Record<string, AncientBreathGuide> = {
-  nadishodhan: {
+  sama: {
     origin:
-      'Hatha Yoga Pradipika (2. Bölüm) & Gheranda Samhita. Sol kanal (İda • Ay • Dişil/Sakinleştirici) ile sağ kanalı (Pingala • Güneş • Eril/Canlandırıcı) eşitleyerek 72.000 enerji hattını (nadi) temizler.',
+      'Patanjali Yoga Sutraları — "Sama Vritti" (Eşit Dalga Nefesi) ve modern nörokardiyolojideki 0.1 Hz Kalp-Beyin Koheransı (dakikada 5 tam nefes).',
     postureAndMudra:
-      'Dik oturun. Sağ elinizle "Vishnu Mudra" yapın: İşaret ve orta parmağınızı avuç içine bükün (veya iki kaş arasına hafifçe koyun). Sağ başparmağınız sağ burun deliğini, sağ yüzük parmağınız ise sol burun deliğini kapatmak için kullanılır. Sol eliniz diz üzerinde avuç yukarı açık kalır.',
+      'Dik ve rahat oturun. Sağ elinizi kalp merkezinizin (göğüs ortası) üzerine koyun, dilinizin ucunu üst damağa hafifçe değdirin.',
     steps: [
-      '1. Sağ burun deliğini başparmağınızla nazikçe kapatın ve SOL burun deliğinden 4 saniye çiçek koklar gibi sessizce nefes alın.',
-      '2. Sol deliği yüzük parmağınızla kapatıp başparmağınızı kaldırın; SAĞ burun deliğinden 6 saniye boyunca yavaşça verin.',
-      '3. El pozisyonunu bozmadan hemen açık olan SAĞ delikten 4 saniye nefes alın.',
-      '4. Sağ deliği başparmakla kapatıp SOL delikten 6 saniye boyunca verin. (Bu 4 adım 1 tam turdur.)',
+      '1. Burnunuzdan 6 saniye boyunca kesintisiz, eşit hızda nefes alın.',
+      '2. Zirvede hiç tutmadan, bir sarkaç gibi yumuşakça dönüş yaparak burnunuzdan 6 saniye boyunca aynı hızda verin.',
+      '3. Nefes kalbinizden girip kalbinizden çıkıyormuş gibi hayal edin ve kalbinizde sakin bir şükür duygusu tutun.',
     ],
-    durationTip: 'Sabah veya meditasyon öncesi 9 ila 12 tam tur (yaklaşık 3–4 dakika) idealdir.',
+    durationTip: 'En az 3–5 dakika (15–25 tur) sürdürüldüğünde sağ-sol beyin lobları ve kalp ritim değişkenliği (HRV) tam uyuma girer.',
     caution:
-      'Grip veya ciddi burun tıkanıklığı varsa zorlamayın. Nefes sesi duyulmayacak kadar yumuşak ve pürüzsüz olmalıdır.',
+      'Hiçbir nefes tutma içermediği için her yaş ve seviyede günün her saati güvenle uygulanabilir.',
+  },
+  relax: {
+    origin:
+      'Yogik yavaş boşaltım ve solunum yolu pozitif basınç (Pursed-Lip) tekniği. Hava yollarını açık tutar, göğüs sıkışmasını çözer ve akut kaygıyı yatıştırır.',
+    postureAndMudra:
+      'Oturarak veya hafif arkaya yaslanarak omuzlarınızı kulaklarınızdan aşağı bırakın; bir elinizi karnınızın üzerine koyarak diyafram hareketini hissedin.',
+    steps: [
+      '1. Ağzınız kapalı, burnunuzdan 4 saniye derin diyafram nefesi alın.',
+      '2. Nefesi kasmadan 4 saniye yumuşakça tutun.',
+      '3. Dudaklarınızı 20 cm ötedeki bir mum alevini söndürmeden hafifçe titretecekmiş gibi büzün ve havayı 6 saniye boyunca yavaşça üfleyerek bırakın.',
+      '4. Yeni nefese geçmeden önce 2 saniye doğal dinginlikte dinlenin.',
+    ],
+    durationTip: 'Stres ve panik anlarında 5–10 tur uygulandığında kalp atış hızını belirgin biçimde düşürür.',
+    caution:
+      'Üflerken yanaklarınızı aşırı şişirmeyin veya havayı zorla itmeyin; dudak aralığından kendiliğinden süzülmesine izin verin.',
   },
   '448': {
     origin:
@@ -35,21 +49,6 @@ export const ANCIENT_BREATH_GUIDES: Record<string, AncientBreathGuide> = {
     durationTip: 'Gün içi gerginlikte 6–10 tur (yaklaşık 2–3 dakika) sinir sistemini dengelemek için yeterlidir.',
     caution:
       '8 saniyelik verişte son saniyelerde nefesiniz yetmiyorsa ilk saniyelerde havayı çok hızlı kaçırmamaya dikkat edin.',
-  },
-  '478': {
-    origin:
-      'Kadim Pranayama Kumbhaka (Nefes Tutma) oranlarından uyarlanan derin sinir sistemi mührü. Uykuya geçişi hızlandırır ve çarpıntı/kaygı dalgasını hızla düşürür.',
-    postureAndMudra:
-      'Oturarak veya uykuya geçecekseniz sırtüstü uzanarak uygulayın. Çalışma boyunca DİLİNİZİN UCUNU üst ön dişlerinizin hemen arkasındaki damağa hafifçe değdirin.',
-    steps: [
-      '1. Başlamadan önce akciğerlerinizdeki tüm havayı ağzınızdan tamamen boşaltın.',
-      '2. Ağzınızı kapatıp burnunuzdan sessizce 4 saniye diyafram nefesi alın.',
-      '3. Nefesinizi 7 saniye boyunca içeride sakin şekilde tutun (oksijenin dokulara tam geçiş süresi).',
-      '4. Diliniz damakta kalmaya devam ederken, havayı dilinizin iki yanından geçirip ağzınızdan duyulabilir bir "hıııış" sesiyle 8 saniyede tamamen verin.',
-    ],
-    durationTip: 'İlk bir ay boyunca tek oturuşta 4 tam turu geçmeyin; beden alıştıkça 8 tura çıkabilirsiniz.',
-    caution:
-      'Kandaki karbondioksit dengesini hızla değiştirdiği için ilk birkaç turda tatlı bir baş dönmesi yapabilir; ayakta uygulamayın.',
   },
   box: {
     origin:
@@ -66,34 +65,63 @@ export const ANCIENT_BREATH_GUIDES: Record<string, AncientBreathGuide> = {
     caution:
       'Hamileler veya tansiyon düşüklüğü yaşayanlar 4. aşamadaki "boş bekleme" kısmında zorlanırsa beklemeyi atlayıp Sama Vritti (6-6) tekniğini seçmelidir.',
   },
-  ujjayi: {
+  '478': {
     origin:
-      'Hatha Yoga Pradipika (2:59–65) — "Bhastrika Pranayama" (Demirci Körüğü / Ateş Nefesi). Göbek merkezindeki yaşam ateşini (Agni) harlar, lenf akışını hızlandırır ve zihinsel uyuşukluğu anında açar.',
+      'Kadim Pranayama Kumbhaka (Nefes Tutma) oranlarından uyarlanan derin sinir sistemi mührü. Uykuya geçişi hızlandırır ve çarpıntı/kaygı dalgasını hızla düşürür.',
     postureAndMudra:
-      'Mutlaka dik oturun, ellerinizi dizlerinize koyun. Göğüs kafesiniz ve omuzlarınız neredeyse hiç oynamamalı; yalnızca göbek bölgeniz bir körük gibi ileri-geri çalışmalıdır.',
+      'Oturarak veya uykuya geçecekseniz sırtüstü uzanarak uygulayın. Çalışma boyunca DİLİNİZİN UCUNU üst ön dişlerinizin hemen arkasındaki damağa hafifçe değdirin.',
     steps: [
-      '1. Burnunuzdan karnınızı dışarı doğru şişirerek 2 saniye güçlü ve canlı nefes alın.',
-      '2. Beklemeden karın kaslarınızı omurgaya doğru güçlüce içeri çekerek havayı burnunuzdan 2 saniyede dışarı pompalayın.',
-      '3. Ritmik olarak 10–15 tur tamamladıktan sonra durdurun, gözleriniz kapalı halde 30–60 saniye doğal nefesinizi ve avuçlarınızdaki enerji karıncalanmasını izleyin.',
+      '1. Başlamadan önce akciğerlerinizdeki tüm havayı ağzınızdan tamamen boşaltın.',
+      '2. Ağzınızı kapatıp burnunuzdan sessizce 4 saniye diyafram nefesi alın.',
+      '3. Nefesinizi 7 saniye boyunca içeride sakin şekilde tutun (oksijenin dokulara tam geçiş süresi).',
+      '4. Diliniz damakta kalmaya devam ederken, havayı dilinizin iki yanından geçirip ağzınızdan duyulabilir bir "hıııış" sesiyle 8 saniyede tamamen verin.',
     ],
-    durationTip: 'Sabahları aç karnına 10–15 nefeslik 1 ila 3 set yeterlidir; gece yatmadan önce yapılmaz (uyku açar).',
+    durationTip: 'İlk bir ay boyunca tek oturuşta 4 tam turu geçmeyin; beden alıştıkça 8 tura çıkabilirsiniz.',
     caution:
-      'Hamileler, yüksek tansiyon, kalp hastalığı, fıtık, mide ülseri, göz tansiyonu veya epilepsisi olanlar UYGULAMAMALIDIR. Baş dönmesi hissederseniz anında durup doğal nefese dönün.',
+      'Kandaki karbondioksit dengesini hızla değiştirdiği için ilk birkaç turda tatlı bir baş dönmesi yapabilir; ayakta uygulamayın.',
   },
-  relax: {
+  ujjayi_ocean: {
     origin:
-      'Yogik yavaş boşaltım ve solunum yolu pozitif basınç (Pursed-Lip) tekniği. Hava yollarını açık tutar, göğüs sıkışmasını çözer ve akut kaygıyı yatıştırır.',
+      'Hatha Yoga Pradipika (2:51–53) — "Ujjayi Pranayama" (Muzaffer / Okyanus Nefesi). Boğaz kapısının hafif daraltılmasıyla oluşan akustik sürtünme tiroid-boğaz çakrasını (5. Katman) ve şahdamarı üzerindeki Vagus reseptörlerini dengeler.',
     postureAndMudra:
-      'Oturarak veya hafif arkaya yaslanarak omuzlarınızı kulaklarınızdan aşağı bırakın; bir elinizi karnınızın üzerine koyarak diyafram hareketini hissedin.',
+      'Dik oturun, çenenizi çok hafif içeri alın, elleriniz Gyan Mudra (başparmak + işaret parmağı birleşik) halinde dizlerde olsun.',
     steps: [
-      '1. Ağzınız kapalı, burnunuzdan çiçek koklar gibi 4 saniye derin diyafram nefesi alın.',
-      '2. Nefesi kasmadan 4 saniye yumuşakça tutun.',
-      '3. Dudaklarınızı 20 cm ötedeki bir mum alevini söndürmeden hafifçe titretecekmiş gibi büzün ve havayı 6 saniye boyunca yavaşça üfleyerek bırakın.',
-      '4. Yeni nefese geçmeden önce 2 saniye doğal dinginlikte dinlenin.',
+      '1. Önce mantığını hissetmek için ağzınızı açıp bir gözlük camını buğulandırır gibi boğazınızdan "Haaaa" fısıltısı çıkarın; boğazınızın arkasındaki o hafif daralmayı fark edin.',
+      '2. Şimdi ağzınızı kapatın ama boğazınızdaki o hafif daralmayı koruyarak burnunuzdan 5 saniye boyunca derin nefes alın (kıyıya vuran yumuşak bir deniz dalgası sesi çıkmalıdır).',
+      '3. Aynı boğaz fısıltısını koruyarak burnunuzdan 5 saniye boyunca pürüzsüzce nefes verin.',
     ],
-    durationTip: 'Stres ve panik anlarında 5–10 tur uygulandığında kalp atış hızını belirgin biçimde düşürür.',
+    durationTip: '10–15 tur (yaklaşık 2–3 dakika) zihni meditasyon ve çakra çalışmalarına mükemmel şekilde kilitler.',
     caution:
-      'Üflerken yanaklarınızı aşırı şişirmeyin veya havayı zorla itmeyin; dudak aralığından kendiliğinden süzülmesine izin verin.',
+      'Boğazınızı aşırı sıkarak sert horlama sesi çıkarmayın; ses yalnızca sizin duyabileceğiniz kadar ipeksi bir okyanus fısıltısı olmalıdır.',
+  },
+  nadishodhan: {
+    origin:
+      'Hatha Yoga Pradipika (2. Bölüm, 7–10) & Gheranda Samhita. Sol kanal (İda • Ay • Dişil/Sakinleştirici) ile sağ kanalı (Pingala • Güneş • Eril/Canlandırıcı) eşitleyerek 72.000 enerji hattını (nadi) temizler.',
+    postureAndMudra:
+      'Dik oturun. Sağ elinizle "Vishnu Mudra" yapın: İşaret ve orta parmağınızı avuç içine bükün (veya iki kaş arasına hafifçe koyun). Sağ başparmağınız sağ burun deliğini, sağ yüzük parmağınız ise sol burun deliğini kapatmak için kullanılır. Sol eliniz diz üzerinde avuç yukarı açık kalır.',
+    steps: [
+      '1. Sağ burun deliğini başparmağınızla nazikçe kapatın ve SOL burun deliğinden 4 saniye tüyü bile kıpırdatmayacak kadar sessizce nefes alın.',
+      '2. Sol deliği yüzük parmağınızla kapatıp başparmağınızı kaldırın; SAĞ burun deliğinden 6 saniye boyunca yavaşça verin.',
+      '3. El pozisyonunu bozmadan hemen açık olan SAĞ delikten 4 saniye nefes alın.',
+      '4. Sağ deliği başparmakla kapatıp SOL delikten 6 saniye boyunca verin. (Bu 4 adım 1 tam turdur.)',
+    ],
+    durationTip: 'İleri enerji çalışmalarından önce 9 ila 12 tam tur (yaklaşık 3–4 dakika) zorunlu kanal hazırlığıdır.',
+    caution:
+      'Grip veya ciddi burun tıkanıklığı varsa zorlamayın. Nefes sesi duyulmayacak kadar yumuşak ve pürüzsüz olmalıdır.',
+  },
+  sitali: {
+    origin:
+      'Hatha Yoga Pradipika (2:57–58) — "Sitali / Sitkari Pranayama" (Serinletici Ay İksiri Nefesi). Kadim metinlerde aşırı içsel harareti, öfkeyi (karaciğer/safra ateşini), açlık-susuzluk stresini ve enerji yükselmesi yanmasını yatıştıran baş panzehirdir.',
+    postureAndMudra:
+      'Dik oturun. Dilinizi dudaklarınızın arasından hafifçe çıkarıp iki yanını yukarı kıvırarak bir "oluk / pipet" yapın. (Genetik olarak diliniz oluk şeklinde kıvrılmıyorsa dişlerinizi hafifçe birleştirip dudaklarınızı aralayarak "Sitkari" tutuşu yapın; etkisi birebir aynıdır.)',
+    steps: [
+      '1. Islak dil oluğunuzdan (veya dişlerinizin arasından) serin bir rüzgar çeker gibi 5 saniye boyunca ağızdan nefes alın; dilinizdeki ve boğazınızdaki serinliği hissedin.',
+      '2. Dilinizi içeri çekip ucunu üst damağa değdirin, ağzınızı kapatın ve serin prana iksirini 2 saniye tutun.',
+      '3. Her iki burun deliğinizden 7 saniye boyunca sakin ve uzun şekilde nefes verin.',
+    ],
+    durationTip: 'Sıcak havalarda, öfke/gerginlik anlarında veya ateşli pratiklerden sonra 9–12 tur uygulayın.',
+    caution:
+      'Çok soğuk/kirli dış ortam havasında, akut astım/bronşit krizinde veya kronik düşük tansiyonda uygulanmamalıdır.',
   },
   bhramari: {
     origin:
@@ -103,38 +131,39 @@ export const ANCIENT_BREATH_GUIDES: Record<string, AncientBreathGuide> = {
     steps: [
       '1. Her iki burun deliğinden 4 saniye derin ve sakin nefes alın.',
       '2. Ağzınız kapalı kalırken geniz ve burun boşluğunuzda tatlı bir arı vızıltısı gibi kesintisiz "Mmmmmmm..." sesi çıkararak 8 saniye boyunca verin.',
-      '3. Ses titreşiminin beyninizin ortasında, alnınızda ve kalbinizde yarattığı mikro masajı hissedin.',
+      '3. Ses titreşiminin beyninizin ortasında (epifiz merkezinde), alnınızda ve kalbinizde yarattığı mikro masajı hissedin.',
     ],
     durationTip: 'Gece yatmadan veya derin meditasyon öncesi 7 ila 11 tur harika sonuç verir.',
     caution:
       'Yatarak yapılmaz; mutlaka dik oturarak uygulayın. Akut kulak iltihabı varsa kulak kıkırdağına bastırmadan yalnızca gözler kapalı mırıldanın.',
   },
-  sama: {
+  surya_bhedana: {
     origin:
-      'Patanjali Yoga Sutraları — "Sama Vritti" (Eşit Dalga Nefesi) ve modern nörokardiyolojideki 0.1 Hz Kalp-Beyin Koheransı (dakikada 5 tam nefes).',
+      'Hatha Yoga Pradipika (2:48–50) — "Surya Bhedana Kumbhaka" (Güneş Delici Kanal Nefesi). Sağ burun kanalını (Pingala / Güneş / Sempatik Yaşam Gücü) seçici olarak ateşleyerek uyuşukluğu, zihinsel sisi, üşümeyi ve erteleme ataletini deler.',
     postureAndMudra:
-      'Dik ve rahat oturun. Sağ elinizi kalp merkezinizin (göğüs ortası) üzerine koyun, dilinizin ucunu üst damağa hafifçe değdirin.',
+      'Dik oturun, sağ elinizle Vishnu Mudra yapın (başparmak sağ delikte, yüzük parmağı sol delikte). Nadi Shodhana’dan farkı: Nefes HER TURDA SADECE SAĞDAN alınır ve SADECE SOLDAN verilir!',
     steps: [
-      '1. Burnunuzdan 6 saniye boyunca kesintisiz, eşit hızda nefes alın.',
-      '2. Zirvede hiç tutmadan, bir sarkaç gibi yumuşakça dönüş yaparak burnunuzdan 6 saniye boyunca aynı hızda verin.',
-      '3. Nefes kalbinizden girip kalbinizden çıkıyormuş gibi hayal edin ve kalbinizde sakin bir şükür duygusu tutun.',
+      '1. Sol burun deliğinizi yüzük parmağınızla kapatın ve yalnızca SAĞ (Güneş) delikten 4 saniye derin nefes alın.',
+      '2. Her iki burun deliğini kapatıp çenenizi hafifçe eğin ve güneş enerjisini 4 saniye içeride tutun.',
+      '3. Sağ deliği kapalı tutarak yalnızca SOL (Ay) delikten 6 saniye boyunca yavaşça boşaltın.',
+      '4. Tekrar solu kapatıp yine SAĞDAN alarak yeni tura başlayın.',
     ],
-    durationTip: 'En az 3–5 dakika (15–25 tur) sürdürüldüğünde sağ-sol beyin lobları ve kalp ritim değişkenliği (HRV) tam uyuma girer.',
+    durationTip: 'Sabah veya öğle saatlerinde düşük enerjide 7–10 tur önerilir; gece geç saatte yapılmaz (uyku kaçırır).',
     caution:
-      'Hiçbir nefes tutma içermediği için her yaş ve seviyede günün her saati güvenle uygulanabilir.',
+      'Yüksek tansiyon, ateşli hastalık, kalp ritim bozukluğu veya aşırı öfke/anksiyete anında uygulanmamalıdır (böyle anlarda Sitali veya Nadi Shodhana seçin).',
   },
-  tummo: {
+  bhastrika: {
     origin:
-      'Tibet Vajrayana "gtum-mo" (İçsel Ateş) öğretisinin Kalfa seviyesi temel günlük hazırlık formu. (15 körük + 45 sn Vazo Nefesli tam laboratuvar için Kadim Uygulamalar → Tummo ekranını kullanabilirsiniz.)',
+      'Hatha Yoga Pradipika (2:59–65) — "Bhastrika Pranayama" (Demirci Körüğü / Ateş Nefesi). Göbek merkezindeki yaşam ateşini (Agni) harlar, Tummo çalışmasına zemin hazırlar ve merkez kanalın girişindeki düğümleri çözer.',
     postureAndMudra:
-      'Omurga dik, omuzlar geride, eller dizlerin üzerinde. Odak noktanız göbek deliğinin 4 parmak altındaki ısı merkezidir (Alt Dantian).',
+      'Mutlaka dik oturun, ellerinizi dizlerinize koyun. Göğüs kafesiniz ve omuzlarınız sabit kalmalı; yalnızca göbek bölgeniz bir demirci körüğü gibi güçlüce ileri-geri çalışmalıdır.',
     steps: [
-      '1. Burnunuzdan karnınızın alt kısmına doğru 4 saniye derin nefes alın.',
-      '2. Nefesi 4 saniye içeride tutarken pelvik taban kaslarınızı yukarı çekin (Mula Bandha / Kök Kilidi) ve göbek altınızda kor bir ateş küresinin parladığını imgeleyin.',
-      '3. Kök kilidini yumuşakça gevşetin; 8 saniye boyunca burnunuzdan yavaşça nefes verirken bu sıcak altın ışığın tüm damarlarınıza yayıldığını hissedin.',
+      '1. Burnunuzdan karnınızı dışarı doğru şişirerek 2 saniye güçlü ve canlı nefes alın.',
+      '2. Beklemeden karın kaslarınızı omurgaya doğru güçlüce içeri çekerek havayı burnunuzdan 2 saniyede dışarı pompalayın.',
+      '3. Ritmik olarak 10–15 tur tamamladıktan sonra durdurun, gözleriniz kapalı halde 30–60 saniye doğal nefesinizi ve omurganızdaki sıcaklık yükselişini izleyin.',
     ],
-    durationTip: 'Soğuk havalarda, düşük enerjide veya sabah pratiklerinde 7–10 tur önerilir.',
+    durationTip: 'Sabahları aç karnına 10–15 nefeslik 1 ila 3 set yeterlidir; Tummo laboratuvarı öncesi mükemmel bir ısınmadır.',
     caution:
-      'Hamileler, yüksek tansiyon veya kalp-damar rahatsızlığı olanlar nefes tutma ve pelvik sıkıştırma uygulamamalıdır.',
+      'Hamileler, yüksek tansiyon, kalp hastalığı, fıtık, mide ülseri, göz tansiyonu veya epilepsisi olanlar UYGULAMAMALIDIR. Baş dönmesi hissederseniz anında durup doğal nefese dönün.',
   },
 };

@@ -145,10 +145,10 @@ export default function BoneMarrowLabPage() {
       <div className="max-w-4xl mx-auto relative">
         <div className="flex justify-between items-center mb-10">
           <button
-            onClick={() => router.push('/vip-teknolojiler')}
+            onClick={() => router.push('/breathwork')}
             className="flex items-center text-white/60 hover:text-rose-400 transition-colors cursor-pointer"
           >
-            <ArrowLeft size={20} className="mr-2" /> Kadim Uygulamalara Dön
+            <ArrowLeft size={20} className="mr-2" /> Nefes Çalışmalarına Dön
           </button>
 
           <button

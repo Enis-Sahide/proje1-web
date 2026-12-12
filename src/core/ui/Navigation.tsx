@@ -199,7 +199,6 @@ export default function Navigation() {
 
   const navLinks: NavItem[] = [
     ...(isAdmin ? [{ name: 'Admin Paneli', href: '/admin/dashboard' }] : []),
-    ...(isJourneymanOrAbove ? [{ name: 'Kadim Uygulamalar', href: '/vip-teknolojiler' }] : []),
     ...baseLinks
   ];
 

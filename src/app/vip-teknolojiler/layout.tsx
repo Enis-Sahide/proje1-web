@@ -6,6 +6,14 @@ import { usePathname } from 'next/navigation';
 import { Lock, Shield, Sparkles, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
+const ROLE_LEVELS: Record<string, number> = {
+  free: 0,
+  apprentice: 1,
+  journeyman: 2,
+  master: 3,
+  admin: 999,
+};
+
 export default function VipTechnologiesLayout({
   children,
 }: {
@@ -22,17 +30,33 @@ export default function VipTechnologiesLayout({
     );
   }
 
-  const isHubOrTummo =
-    pathname === '/vip-teknolojiler' || pathname?.startsWith('/vip-teknolojiler/tummo');
-
-  const isMasterOrAdmin = role === 'master' || role === 'admin';
-  const isJourneymanOrAbove = isMasterOrAdmin || role === 'journeyman';
-
-  const hasAccess = isHubOrTummo ? isJourneymanOrAbove : isMasterOrAdmin;
-
-  if (hasAccess) {
+  // Hub sayfası herkesi /breathwork sayfasına yönlendirir
+  if (pathname === '/vip-teknolojiler') {
     return <>{children}</>;
   }
+
+  const requiredRole: 'apprentice' | 'journeyman' | 'master' = pathname?.startsWith(
+    '/vip-teknolojiler/organ-sesleri'
+  )
+    ? 'apprentice'
+    : pathname?.startsWith('/vip-teknolojiler/tummo') ||
+      pathname?.startsWith('/vip-teknolojiler/mikrokozmik')
+    ? 'journeyman'
+    : 'master';
+
+  const userLevel = ROLE_LEVELS[role] ?? 0;
+  const reqLevel = ROLE_LEVELS[requiredRole] ?? 3;
+
+  if (user && userLevel >= reqLevel) {
+    return <>{children}</>;
+  }
+
+  const tierLabel =
+    requiredRole === 'apprentice'
+      ? 'Çırak Seviyesi (1. Derece)'
+      : requiredRole === 'journeyman'
+      ? 'Kalfa Seviyesi (2. Derece)'
+      : 'Usta Seviyesi (3. Derece)';
 
   return (
     <div className="min-h-screen pt-28 pb-20 px-6 flex items-center justify-center relative">
@@ -43,48 +67,38 @@ export default function VipTechnologiesLayout({
         </div>
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/30 text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-3">
           <Sparkles size={12} />
-          <span>{isHubOrTummo ? 'Kalfa & Usta Seviyesi' : 'Usta Seviyesi (3. Derece)'}</span>
+          <span>{tierLabel}</span>
         </span>
         <h1 className="text-2xl font-extrabold text-white mb-3">
-          {!user
-            ? 'Kadim Uygulamalar Giriş Gerektirir'
-            : isHubOrTummo
-            ? 'Kalfa veya Usta Derecesi Gerekiyor'
-            : 'Ustalık Mührü (3. Derece) Gerekiyor'}
+          {!user ? 'Giriş Gerekiyor' : `${tierLabel} Mührü Gerekiyor`}
         </h1>
         <p className="text-sm text-white/65 leading-relaxed mb-7">
           {!user
-            ? 'İçsel Simya Laboratuvarına erişmek için lütfen hesabınıza giriş yapın.'
-            : isHubOrTummo
-            ? 'Tummo (İçsel Ateş) laboratuvarı Kalfa (2. Derece) ve Usta (3. Derece) üyelerine; diğer 5 ileri simya uygulaması ise Usta Seviyesi üyelerine açıktır.'
-            : 'Kalfa derecesiyle Tummo (İçsel Ateş) laboratuvarını kullanabilirsiniz. Mikrokozmik Yörünge, Kemik İliği Nefesi, Silva Teta Ekranı, Merkaba Uyanışı ve Kimatik Zikir laboratuvarları Usta Seviyesi (3. Derece) üyelerine özeldir.'}
+            ? 'Bu ileri nefes ve içsel simya laboratuvarına erişmek için lütfen hesabınıza giriş yapın.'
+            : `Bu interaktif simya laboratuvarı ${tierLabel} ve üzeri inisiyelere açıktır.`}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/breathwork"
+            className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all"
+          >
+            <ArrowLeft size={16} />
+            <span>Nefes Çalışmalarına Dön</span>
+          </Link>
           {!user ? (
             <Link
-              href="/auth/login?redirect=/vip-teknolojiler"
+              href="/auth/login?redirect=/breathwork"
               className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-bold text-sm hover:brightness-110 transition-all"
             >
               Giriş Yap
             </Link>
           ) : (
-            <>
-              {role === 'journeyman' && !isHubOrTummo && (
-                <Link
-                  href="/vip-teknolojiler"
-                  className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all"
-                >
-                  <ArrowLeft size={16} />
-                  <span>Kadim Uygulamalara Dön</span>
-                </Link>
-              )}
-              <Link
-                href="/membership"
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-bold text-sm hover:brightness-110 transition-all"
-              >
-                Seviyeleri İncele
-              </Link>
-            </>
+            <Link
+              href="/membership"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-bold text-sm hover:brightness-110 transition-all"
+            >
+              Seviyeleri İncele
+            </Link>
           )}
         </div>
       </div>

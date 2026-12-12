@@ -52,13 +52,13 @@ const INITIAL_TIERS: Tier[] = [
     level: 1,
     title: 'Çırak Seviyesi',
     price: '396 TL / Ay',
-    description: 'Ezoterik akademiye ilk adımınızı atın. 1. Derece kadim dersler, sesli anlatımlar ve Çıraklık locası.',
+    description: 'Ezoterik akademiye ilk adımınızı atın. 1. Derece kadim dersler, kanal arındırıcı Pranayamalar ve 6 Şifalı Organ Sesi Laboratuvarı.',
     benefits: [
       'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri',
       '1. Derece Çıraklık sınavlarına giriş hakkı',
+      '1. Derece Nefes & Simya: Ujjayi, Nadi Shodhana, Sitali, Arı Nefesi ve 6 Şifalı Organ Sesi Laboratuvarı',
       'Bilgelik Meydanı — Çıraklık Özel Kitap & Tefekkür Locası',
-      'Çıraklık derecesine özel kadim kitap ve kaynak önerileri',
-      'Arayış derecesindeki tüm temel araç ve pratiklere erişim'
+      'Çıraklık derecesine özel kadim kitap ve kaynak önerileri'
     ],
     color: 'from-red-500/20 to-rose-500/20',
     borderColor: 'border-red-500/30',
@@ -70,11 +70,11 @@ const INITIAL_TIERS: Tier[] = [
     level: 2,
     title: 'Kalfa Seviyesi',
     price: '639 TL / Ay',
-    description: 'İlmî derinliğinizi artırın. 2. Derece ileri dersler, Tummo nefes pratiği ve Kalfalık locası.',
+    description: 'İlmî derinliğinizi artırın. 2. Derece ileri dersler, Tummo İçsel Ateş & Mikrokozmik Yörünge laboratuvarları ve Kalfalık locası.',
     benefits: [
       'Tüm kadim derslerin 1. ve 2. Derece (Çıraklık & Kalfalık) yazılı ve sesli içerikleri',
       '2. Derece Kalfalık sınavlarına giriş hakkı',
-      'İleri seviye nefes pratiği: Tummo (İçsel Ateş) Nefes Tekniği',
+      '2. Derece Nefes & Simya: Tummo (Vazo Nefesi) & Mikrokozmik Yörünge Laboratuvarları + Surya Bhedana ve Ateş (Bhastrika) Nefesi',
       'Bilgelik Meydanı — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
       'Kalfalık derecesine özel ileri kaynak ve eser önerileri'
     ],
@@ -88,11 +88,11 @@ const INITIAL_TIERS: Tier[] = [
     level: 3,
     title: 'Usta Seviyesi',
     price: '999 TL / Ay',
-    description: 'Üstatlık mührüne ulaşın. Günlük Meditasyon Rehberi, tüm kapsamlı analizler, 3. Derece dersler ve Kadim Uygulamalar dahil.',
+    description: 'Üstatlık mührüne ulaşın. Günlük Meditasyon Rehberi, tüm kapsamlı analizler, 3. Derece dersler ve tüm Usta Simya Laboratuvarları dahil.',
     benefits: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
       'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
-      'Kadim Uygulamalar (Mikrokozmik Yörünge ve ileri inisiyasyon pratikleri)',
+      'Usta Simya Laboratuvarları: 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir (tüm alt kademeler dahil)',
       'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
       '3. Derece Ustalık sınavlarına giriş hakkı',
       'Bilgelik Meydanı — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',
@@ -134,9 +134,9 @@ export default function MembershipPage() {
   const [tiers, setTiers] = useState<Tier[]>(() => {
     if (typeof window !== 'undefined') {
       const version = localStorage.getItem('membership_tiers_version');
-      if (version !== 'v5') {
+      if (version !== 'v6') {
         localStorage.removeItem('membership_tiers');
-        localStorage.setItem('membership_tiers_version', 'v5');
+        localStorage.setItem('membership_tiers_version', 'v6');
         return INITIAL_TIERS;
       }
       const saved = localStorage.getItem('membership_tiers');
