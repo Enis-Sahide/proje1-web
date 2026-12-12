@@ -115,6 +115,7 @@ export default function MeditationScreen() {
   );
 
   const [guideOpen, setGuideOpen] = useState(false);
+  const [freqDetailOpen, setFreqDetailOpen] = useState(false);
   const [activeFreq, setActiveFreq] = useState<FreqItem | 'CUSTOM' | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [customHz, setCustomHz] = useState<number>(432);
@@ -667,37 +668,60 @@ export default function MeditationScreen() {
             <span className="text-2xl font-bold text-mystic-primary ml-2">Hz</span>
           </div>
 
-          {/* Live Meaning of 432 Hz or Currently Matched Frequency */}
-          {matchedPreset ? (
-            <div className="text-center max-w-lg mb-3 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/10">
-              <div className="text-xs sm:text-sm font-extrabold" style={{ color: matchedPreset.color }}>
-                ✦ {matchedPreset.name}
-              </div>
-              <p className="text-[11.5px] text-white/70 mt-0.5 leading-relaxed">
-                {matchedPreset.desc}
-              </p>
-            </div>
-          ) : (
-            <div className="text-xs text-white/55 mb-3">
-              Serbest Özel Frekans • Çıkış: <strong className="text-amber-200">{effectiveDisplayHz}</strong>
-            </div>
-          )}
-
-          {/* Live Hardware Quality Badge & Explanation */}
-          <div className="w-full max-w-lg mb-5 p-3 rounded-xl bg-white/[0.03] border border-white/10 text-center space-y-1">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <span
-                className={`text-[11px] font-bold px-3 py-0.5 rounded-full border ${currentGuidance.badgeClass}`}
-              >
-                {currentGuidance.badge}
-              </span>
-              {(octaveShift !== 0 || customHz <= 35) && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/10 text-amber-200">
-                  Aktif Çıkış: {effectiveDisplayHz}
+          {/* Compact Click-to-Expand Frequency Meaning & Hardware Quality Accordion */}
+          <div className="w-full max-w-lg mb-5 rounded-xl bg-white/[0.04] border border-white/10 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setFreqDetailOpen((o) => !o)}
+              className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 text-left hover:bg-white/[0.04] transition cursor-pointer"
+            >
+              <div className="flex flex-wrap items-center gap-2 min-w-0">
+                {matchedPreset ? (
+                  <span
+                    className="text-xs font-extrabold truncate"
+                    style={{ color: matchedPreset.color }}
+                  >
+                    ✦ {matchedPreset.name}
+                  </span>
+                ) : (
+                  <span className="text-xs font-bold text-white/75">
+                    Serbest Frekans ({effectiveDisplayHz})
+                  </span>
+                )}
+                <span
+                  className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${currentGuidance.badgeClass}`}
+                >
+                  {currentGuidance.badge}
                 </span>
-              )}
-            </div>
-            <p className="text-[11.5px] text-white/70 leading-relaxed">{currentGuidance.shortNote}</p>
+              </div>
+              <div className="text-white/60 shrink-0 flex items-center gap-1 text-[10px] font-bold uppercase">
+                <span className="hidden sm:inline">{freqDetailOpen ? 'Kapat' : 'Detay'}</span>
+                {freqDetailOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </div>
+            </button>
+
+            {freqDetailOpen && (
+              <div className="px-3.5 pb-3 pt-2 border-t border-white/10 text-[11.5px] text-white/75 leading-relaxed space-y-1.5">
+                {matchedPreset && (
+                  <p>
+                    <strong className="text-white">Anlamı:</strong> {matchedPreset.desc}
+                  </p>
+                )}
+                {(octaveShift !== 0 || customHz <= 35) && (
+                  <p className="text-amber-200 font-semibold">
+                    Aktif Ses Çıkışı: {effectiveDisplayHz}
+                  </p>
+                )}
+                <p>
+                  <strong className="text-amber-200">Dinleme Kalitesi:</strong>{' '}
+                  {currentGuidance.shortNote}
+                </p>
+                <p>
+                  <strong className="text-cyan-200">Titreşim Notu:</strong>{' '}
+                  {currentGuidance.vibrationNote}
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Octave & Timbre Selectors */}
