@@ -199,7 +199,7 @@ export default function TummoLabPage() {
               </div>
               <div>
                 <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hiç Bilmeyenler İçin Tummo (Vazo Nefesi) Rehberi</span>
+                  <span>Tummo (Vazo Nefesi) Uygulama Protokolü &amp; Kilitler</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-400/20 text-orange-200 border border-orange-400/30">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>

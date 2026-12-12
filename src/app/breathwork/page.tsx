@@ -288,7 +288,7 @@ export default function BreathworkPage() {
                   >
                     <span className="flex items-center gap-1.5">
                       <BookOpen size={15} />
-                      Hiç Bilmeyenler İçin Adım Adım Uygulama &amp; Kadim Notlar
+                      Adım Adım Uygulama Protokolü &amp; Kadim Notlar
                     </span>
                     <ChevronDown
                       size={16}
@@ -414,7 +414,7 @@ export default function BreathworkPage() {
                           </p>
                           <div className="space-y-1 bg-white/[0.03] p-2.5 rounded-lg border border-white/5">
                             <strong className="text-amber-300 block mb-1">
-                              🌬️ Hiç Bilmeyenler İçin Adım Adım:
+                              🌬️ Adım Adım Uygulama Protokolü:
                             </strong>
                             {ANCIENT_BREATH_GUIDES[tech.id].steps.map((st, sIdx) => (
                               <p key={sIdx} className="text-white/85">

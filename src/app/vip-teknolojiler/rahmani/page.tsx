@@ -241,7 +241,7 @@ export default function CymaticDhikrPage() {
               </div>
               <div>
                 <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hiç Bilmeyenler İçin Kimatik Zikir &amp; Sufi Nefes Rehberi</span>
+                  <span>Kimatik Zikir &amp; Sufi Nefes Uygulama Protokolü</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4AF37]/20 text-[#FDE68A] border border-[#D4AF37]/35">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>

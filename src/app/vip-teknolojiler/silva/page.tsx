@@ -160,7 +160,7 @@ export default function SilvaThetaScreenPage() {
               </div>
               <div>
                 <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hiç Bilmeyenler İçin Silva Teta Ekranı Rehberi</span>
+                  <span>Silva Teta Ekranı Uygulama Protokolü &amp; Zihin Aynası</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/30">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>

@@ -364,7 +364,7 @@ export default function MerkabaAwakeningPage() {
               </div>
               <div>
                 <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hiç Bilmeyenler İçin Adım Adım Merkaba Uygulama Rehberi</span>
+                  <span>Merkaba Uygulama Protokolü &amp; Adım Adım Rehber</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>

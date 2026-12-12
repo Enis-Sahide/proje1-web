@@ -190,7 +190,7 @@ export default function MicrocosmicOrbitPage() {
               </div>
               <div>
                 <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hiç Bilmeyenler İçin Mikrokozmik Yörünge Rehberi</span>
+                  <span>Mikrokozmik Yörünge Uygulama Protokolü &amp; Püf Noktaları</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-400/20 text-blue-200 border border-blue-400/30">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>

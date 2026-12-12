@@ -184,7 +184,7 @@ export default function BoneMarrowLabPage() {
               </div>
               <div>
                 <div className="text-sm md:text-base font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hiç Bilmeyenler İçin Kemik İliği Nefesi Rehberi</span>
+                  <span>Kemik İliği Nefesi Uygulama Protokolü &amp; Püf Noktaları</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-400/20 text-rose-200 border border-rose-400/30">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>
