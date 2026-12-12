@@ -134,24 +134,49 @@ export default function MicrocosmicOrbitPage() {
     }
   };
 
-  let cx = 150;
-  let cy = 250;
-  
+  const cubicPt = (
+    t: number,
+    p0: { x: number; y: number },
+    p1: { x: number; y: number },
+    p2: { x: number; y: number },
+    p3: { x: number; y: number }
+  ) => {
+    const u = 1 - t;
+    return {
+      x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+      y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+    };
+  };
+
+  const DANTIAN_PT = { x: 140, y: 204 };
+  const ROOT_PT = { x: 158, y: 242 };
+  const CROWN_PT = { x: 154, y: 40 };
+
+  let orbPt = DANTIAN_PT;
   if (phase === 'INHALE') {
-    const angle = progress * Math.PI; 
-    cx = 150 + Math.sin(angle) * 80;
-    cy = 250 - progress * 200; 
+    if (progress < 0.14) {
+      const subT = progress / 0.14;
+      orbPt = cubicPt(subT, DANTIAN_PT, { x: 142, y: 224 }, { x: 148, y: 238 }, ROOT_PT);
+    } else {
+      const subT = (progress - 0.14) / 0.86;
+      orbPt = cubicPt(subT, ROOT_PT, { x: 194, y: 222 }, { x: 194, y: 72 }, CROWN_PT);
+    }
   } else if (phase === 'HOLD_TOP') {
-    cx = 150;
-    cy = 50;
+    orbPt = CROWN_PT;
   } else if (phase === 'EXHALE') {
-    const angle = progress * Math.PI;
-    cx = 150 - Math.sin(angle) * 80;
-    cy = 50 + progress * 200; 
-  } else if (phase === 'HOLD_BOTTOM' || phase === 'IDLE') {
-    cx = 150;
-    cy = 250;
+    orbPt = cubicPt(progress, CROWN_PT, { x: 114, y: 62 }, { x: 114, y: 168 }, DANTIAN_PT);
+  } else {
+    orbPt = DANTIAN_PT;
   }
+
+  const orbColor =
+    phase === 'INHALE'
+      ? '#FB7185'
+      : phase === 'HOLD_TOP'
+      ? '#C084FC'
+      : phase === 'EXHALE'
+      ? '#38BDF8'
+      : '#FBBF24';
 
   return (
     <div className="min-h-screen pt-24 pb-24 px-6 relative bg-transparent selection:bg-blue-500 selection:text-white">
@@ -282,27 +307,168 @@ export default function MicrocosmicOrbitPage() {
             )}
           </div>
 
-          {/* SVG Orbit Visualizer */}
+          {/* Side-Profile Meditator & Du Mai / Ren Mai Meridian Circuit SVG */}
           <div className="my-4 relative">
-            <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/20 blur-[100px] rounded-full transition-all duration-1000 ${isActive ? 'opacity-100 scale-150' : 'opacity-0 scale-50'}`} />
-            
-            <svg width="300" height="300" viewBox="0 0 300 300" className="relative z-10 overflow-visible">
-              {/* The Orbit Path */}
-              <path d="M 150 250 A 80 100 0 0 0 150 50" fill="none" stroke="rgba(239, 68, 68, 0.3)" strokeWidth="4" strokeDasharray="6,6" />
-              <path d="M 150 50 A 80 100 0 0 0 150 250" fill="none" stroke="rgba(59, 130, 246, 0.3)" strokeWidth="4" strokeDasharray="6,6" />
+            <div
+              className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full blur-[95px] transition-all duration-700 ${
+                phase === 'INHALE'
+                  ? 'bg-rose-500/25 scale-125'
+                  : phase === 'EXHALE'
+                  ? 'bg-sky-500/25 scale-125'
+                  : isActive
+                  ? 'bg-purple-500/25 scale-110'
+                  : 'bg-blue-500/10 scale-90'
+              }`}
+            />
 
-              {/* Chakras / Energy Centers */}
-              <circle cx="150" cy="250" r="10" fill="#EF4444" className="animate-pulse" /> {/* Root */}
-              <circle cx="150" cy="50" r="10" fill="#A855F7" className="animate-pulse" />  {/* Crown */}
-              <circle cx="150" cy="180" r="8" fill="#F59E0B" opacity="0.6" /> {/* Navel / Dantian */}
-              <circle cx="150" cy="120" r="8" fill="#10B981" opacity="0.6" /> {/* Heart */}
-              <circle cx="150" cy="80" r="8" fill="#3B82F6" opacity="0.6" />  {/* Throat */}
+            <svg width="320" height="295" viewBox="0 0 320 285" className="relative z-10 overflow-visible">
+              {/* Side-Profile Seated Meditator Silhouette (Facing Left) */}
+              <path
+                d="M 154 38 C 139 38 130 45 128 55 L 119 67 L 125 72 L 123 79 L 129 86 C 134 90 138 95 138 102 C 126 114 120 128 121 146 C 122 166 120 184 123 202 C 104 212 84 224 84 238 C 84 249 112 252 156 250 C 179 250 189 241 187 224 C 185 204 181 185 184 162 C 188 136 185 110 171 92 C 178 82 182 68 179 54 C 175 43 166 38 154 38 Z"
+                fill="rgba(255,255,255,0.035)"
+                stroke="rgba(255,255,255,0.22)"
+                strokeWidth="1.6"
+              />
+              {/* Subtle Resting Arm & Hand on Lap */}
+              <path
+                d="M 156 114 C 156 146 145 176 112 216"
+                fill="none"
+                stroke="rgba(255,255,255,0.14)"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
 
-              {/* The Moving Energy Orb */}
-              <g style={{ transform: `translate(${cx - 150}px, ${cy - 150}px)` }}>
-                <circle cx="150" cy="150" r="14" fill={phase === 'INHALE' ? '#EF4444' : phase === 'EXHALE' ? '#3B82F6' : '#A855F7'} />
-                <circle cx="150" cy="150" r="28" fill={phase === 'INHALE' ? '#EF4444' : phase === 'EXHALE' ? '#3B82F6' : '#A855F7'} opacity="0.4" className="animate-ping" />
-              </g>
+              {/* Lower Dantian to Huiyin Pelvic Reservoir Bridge */}
+              <path
+                d="M 140 204 C 142 224, 148 238, 158 242"
+                fill="none"
+                stroke={phase === 'INHALE' ? 'rgba(251,113,133,0.75)' : 'rgba(251,191,36,0.35)'}
+                strokeWidth="2.4"
+                strokeDasharray="3 4"
+              />
+
+              {/* YANG ASCENDING CHANNEL: Du Mai (Back / Spine • Inhale ↑) */}
+              <path
+                d="M 158 242 C 194 222, 194 72, 154 40"
+                fill="none"
+                stroke={phase === 'INHALE' ? '#FB7185' : 'rgba(251,113,133,0.32)'}
+                strokeWidth={phase === 'INHALE' ? '4.2' : '2.6'}
+                strokeDasharray={phase === 'INHALE' ? undefined : '5 5'}
+              />
+
+              {/* YIN DESCENDING CHANNEL: Ren Mai (Front / Palate-Chest • Exhale ↓) */}
+              <path
+                d="M 154 40 C 114 62, 114 168, 140 204"
+                fill="none"
+                stroke={phase === 'EXHALE' ? '#38BDF8' : 'rgba(56,189,248,0.32)'}
+                strokeWidth={phase === 'EXHALE' ? '4.2' : '2.6'}
+                strokeDasharray={phase === 'EXHALE' ? undefined : '5 5'}
+              />
+
+              {/* Magpie Bridge (Dil Köprüsü) Spark at Upper Palate */}
+              <path
+                d="M 124 78 Q 134 74 139 83"
+                fill="none"
+                stroke="#FDE047"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+
+              {/* Direction Arrows & Channel Titles */}
+              <text
+                x="202"
+                y="130"
+                fill={phase === 'INHALE' ? '#FDA4AF' : 'rgba(253,164,175,0.65)'}
+                fontSize="9.5"
+                fontWeight="800"
+              >
+                ↑ OMURGA (Du Mai)
+              </text>
+              <text
+                x="202"
+                y="142"
+                fill={phase === 'INHALE' ? '#FFF' : 'rgba(255,255,255,0.45)'}
+                fontSize="8.5"
+                fontWeight="700"
+              >
+                Nefes Al • Yang
+              </text>
+
+              <text
+                x="110"
+                y="130"
+                textAnchor="end"
+                fill={phase === 'EXHALE' ? '#7DD3FC' : 'rgba(125,211,252,0.65)'}
+                fontSize="9.5"
+                fontWeight="800"
+              >
+                ÖN HAT (Ren Mai) ↓
+              </text>
+              <text
+                x="110"
+                y="142"
+                textAnchor="end"
+                fill={phase === 'EXHALE' ? '#FFF' : 'rgba(255,255,255,0.45)'}
+                fontSize="8.5"
+                fontWeight="700"
+              >
+                Nefes Ver • Yin
+              </text>
+
+              {/* Key Acupoint / Chakra Stations & Labels */}
+              {/* 1. Baihui (Crown) */}
+              <circle cx="154" cy="40" r="6" fill="#C084FC" stroke="#FFF" strokeWidth="1.2" />
+              <text x="154" y="25" textAnchor="middle" fill="#E9D5FF" fontSize="9.5" fontWeight="800">
+                Tepe (Baihui • Tut)
+              </text>
+
+              {/* 2. Dil Köprüsü */}
+              <circle cx="130" cy="79" r="3.8" fill="#FDE047" />
+              <text x="112" y="81" textAnchor="end" fill="#FEF08A" fontSize="8.5" fontWeight="700">
+                Dil Köprüsü
+              </text>
+
+              {/* 3. Shanzhong (Heart) */}
+              <circle cx="122" cy="141" r="4.8" fill="#34D399" />
+
+              {/* 4. Alt Dantian (Lower Belly Battery) */}
+              <circle
+                cx="140"
+                cy="204"
+                r="7"
+                fill="#F59E0B"
+                stroke="#FEF08A"
+                strokeWidth="1.5"
+              />
+              <text x="118" y="202" textAnchor="end" fill="#FDE68A" fontSize="9" fontWeight="800">
+                Alt Dantian
+              </text>
+              <text x="118" y="213" textAnchor="end" fill="rgba(253,230,138,0.75)" fontSize="8" fontWeight="700">
+                (Göbek Altı Mühür)
+              </text>
+
+              {/* 5. Huiyin (Root) */}
+              <circle cx="158" cy="242" r="5.5" fill="#EF4444" />
+              <text x="174" y="262" fill="#FCA5A5" fontSize="8.5" fontWeight="700">
+                Kök (Huiyin)
+              </text>
+
+              {/* 6. Mingmen (Lower Back Gate of Life) */}
+              <circle cx="183" cy="180" r="4.8" fill="#FB7185" />
+              <text x="196" y="183" fill="rgba(253,164,175,0.8)" fontSize="8.5" fontWeight="700">
+                Bel (Mingmen)
+              </text>
+
+              {/* 7. Yu Zhen (Jade Pillow / Nape) */}
+              <circle cx="178" cy="74" r="4.2" fill="#F472B6" />
+              <text x="191" y="77" fill="rgba(244,114,182,0.8)" fontSize="8.5" fontWeight="700">
+                Ense
+              </text>
+
+              {/* Glowing Chi Energy Orb (Pure SVG Coordinates — Zero Drift!) */}
+              <circle cx={orbPt.x} cy={orbPt.y} r="17" fill={orbColor} opacity="0.26" />
+              <circle cx={orbPt.x} cy={orbPt.y} r="10.5" fill={orbColor} stroke="#FFFFFF" strokeWidth="1.6" />
+              <circle cx={orbPt.x} cy={orbPt.y} r="4" fill="#FFFFFF" />
             </svg>
           </div>
 
