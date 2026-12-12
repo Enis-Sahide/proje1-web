@@ -401,11 +401,11 @@ export async function testGooglePlayConnection(): Promise<{
   const { packageName, credentials } = await resolveGooglePlayConfig();
   const token = await getGooglePlayAccessToken(credentials);
 
-  // Basit yetki kontrolü: uygulama içi ürün listesini sorgula
-  const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(
+  // Yetki kontrolü: yeni Google Play Monetization Publishing API (oneTimeProducts + subscriptions)
+  const baseAppUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(
     packageName
-  )}/inappproducts?maxResults=1`;
-  const res = await fetch(url, {
+  )}`;
+  const res = await fetch(`${baseAppUrl}/oneTimeProducts?pageSize=1`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 
@@ -768,36 +768,88 @@ async function verifyOneTimeProduct(ctx: {
     };
   }
 
-  const verifyUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(
+  const baseAppUrl = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(
     packageName
-  )}/purchases/products/${encodeURIComponent(item.sku)}/tokens/${encodeURIComponent(cleanToken)}`;
+  )}`;
+  const legacyProductUrl = `${baseAppUrl}/purchases/products/${encodeURIComponent(
+    item.sku
+  )}/tokens/${encodeURIComponent(cleanToken)}`;
+  const v2ProductUrl = `${baseAppUrl}/purchases/productsv2/tokens/${encodeURIComponent(
+    cleanToken
+  )}`;
 
-  const verifyRes = await fetch(verifyUrl, {
+  let verifyBody: any = {};
+  let usedV2 = false;
+
+  const v2Res = await fetch(v2ProductUrl, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  const verifyBody: any = await verifyRes.json().catch(() => ({}));
 
-  if (!verifyRes.ok) {
-    const errMsg = verifyBody?.error?.message || `HTTP ${verifyRes.status}`;
-    throw new Error(`Google Play ürün doğrulaması başarısız: ${errMsg}`);
+  if (v2Res.ok) {
+    verifyBody = await v2Res.json().catch(() => ({}));
+    usedV2 = true;
+  } else {
+    const verifyRes = await fetch(legacyProductUrl, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+    verifyBody = await verifyRes.json().catch(() => ({}));
+    if (!verifyRes.ok) {
+      const errMsg = verifyBody?.error?.message || `HTTP ${verifyRes.status}`;
+      throw new Error(`Google Play ürün doğrulaması başarısız: ${errMsg}`);
+    }
   }
 
-  // purchaseState: 0 = Purchased, 1 = Canceled, 2 = Pending
-  const purchaseState = Number(verifyBody?.purchaseState ?? -1);
-  if (purchaseState === 2) {
-    throw new Error(
-      'Ödemeniz Google Play tarafından henüz işleniyor (Pending). Onaylandığında erişiminiz otomatik açılacaktır.'
-    );
-  }
-  if (purchaseState !== 0) {
-    throw new Error('Google Play satın alma işlemi iptal edilmiş veya geçersiz.');
+  if (usedV2) {
+    // ProductPurchaseV2: purchaseStateContext.purchaseState = 'PURCHASED' | 'PENDING' | 'CANCELLED'
+    const rawState = String(
+      verifyBody?.purchaseStateContext?.purchaseState ?? verifyBody?.purchaseState ?? ''
+    ).toUpperCase();
+
+    if (rawState.includes('PENDING') || rawState === '2') {
+      throw new Error(
+        'Ödemeniz Google Play tarafından henüz işleniyor (Pending). Onaylandığında erişiminiz otomatik açılacaktır.'
+      );
+    }
+    if (rawState && !rawState.includes('PURCHASED') && rawState !== '0') {
+      throw new Error('Google Play satın alma işlemi iptal edilmiş veya geçersiz.');
+    }
+
+    // SKU uyuşma kontrolü (varsa)
+    const lineItems = Array.isArray(verifyBody?.productLineItem)
+      ? verifyBody.productLineItem
+      : [];
+    if (lineItems.length > 0) {
+      const matched = lineItems.some(
+        (li: any) => String(li?.productId || '').trim().toLowerCase() === item.sku
+      );
+      if (!matched) {
+        throw new Error(`Google Play ürün kimliği uyuşmuyor (${item.sku}).`);
+      }
+    }
+  } else {
+    // Legacy ProductPurchase: purchaseState: 0 = Purchased, 1 = Canceled, 2 = Pending
+    const purchaseState = Number(verifyBody?.purchaseState ?? -1);
+    if (purchaseState === 2) {
+      throw new Error(
+        'Ödemeniz Google Play tarafından henüz işleniyor (Pending). Onaylandığında erişiminiz otomatik açılacaktır.'
+      );
+    }
+    if (purchaseState !== 0) {
+      throw new Error('Google Play satın alma işlemi iptal edilmiş veya geçersiz.');
+    }
   }
 
   // Sunucu tarafında consume çağrısı (hem 3 gün iade kuralını onaylar hem de süre bitince tekrar alıma izin verir)
-  let consumed = Number(verifyBody?.consumptionState ?? 0) === 1;
+  const lineConsumed =
+    Array.isArray(verifyBody?.productLineItem) &&
+    verifyBody.productLineItem.some(
+      (li: any) =>
+        String(li?.consumptionState || '').toUpperCase().includes('CONSUMED') ||
+        Number(li?.consumptionState) === 1
+    );
+  let consumed = lineConsumed || Number(verifyBody?.consumptionState ?? 0) === 1;
   if (!consumed) {
-    const consumeUrl = `${verifyUrl}:consume`;
-    const consumeRes = await fetch(consumeUrl, {
+    const consumeRes = await fetch(`${legacyProductUrl}:consume`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
@@ -808,7 +860,7 @@ async function verifyOneTimeProduct(ctx: {
       consumed = true;
     } else {
       // Fallback: en azından acknowledge et
-      const ackRes = await fetch(`${verifyUrl}:acknowledge`, {
+      const ackRes = await fetch(`${legacyProductUrl}:acknowledge`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
