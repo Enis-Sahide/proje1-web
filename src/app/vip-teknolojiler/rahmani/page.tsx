@@ -29,42 +29,42 @@ const CYMATIC_MODES: CymaticMode[] = [
   {
     id: 'hayy',
     dhikr: 'YÂ HAYY',
-    title: 'Hücresel Canlılık & Hayat',
+    title: '3. Katman (Solar Pleksus) • Hücresel Canlılık',
     hz: 528,
     petals: 8,
     harmonic: 4,
-    color: '#EAB308',
-    desc: 'Hücre içi su moleküllerini sekizgen yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
+    color: '#FACC15',
+    desc: 'Solar Pleksus merkezini ve hücre içi su moleküllerini sekizgen altın-sarı yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
   },
   {
     id: 'nur',
     dhikr: 'YÂ NÛR',
-    title: 'Kalp & Epifiz Aydınlanması',
+    title: '4. Katman (Kalp Çakrası) • Gönül Aydınlanması',
     hz: 639,
     petals: 9,
     harmonic: 5,
-    color: '#FDE68A',
-    desc: 'Kalp merkezinden tüm auraya yayılan dokuz yapraklı altın ışık mandalası rezonansı.',
+    color: '#34D399',
+    desc: 'Kalp çakrasından tüm auraya yayılan dokuz yapraklı zümrüt yeşili şifa ve ışık mandalası rezonansı.',
   },
   {
     id: 'hakk',
     dhikr: 'YÂ HAKK',
-    title: 'Saf Hakikat & İrade Mührü',
+    title: '5. Katman (Boğaz Çakrası) • Saf Hakikat & İrade',
     hz: 741,
     petals: 12,
     harmonic: 6,
-    color: '#F59E0B',
-    desc: 'Boğaz ve alın merkezlerindeki yanılsama perdelerini arındıran on iki köşeli kristal ses geometrisi.',
+    color: '#38BDF8',
+    desc: 'Boğaz çakrasındaki ifade tıkanıklıklarını ve yanılsama perdelerini arındıran on iki köşeli gök mavisi ses geometrisi.',
   },
   {
     id: 'kuddus',
     dhikr: 'YÂ KUDDÛS',
-    title: 'Arınma & Saf Frekans',
+    title: '6. Katman (Üçüncü Göz) • Saf Frekans & Arınma',
     hz: 852,
     petals: 16,
     harmonic: 8,
-    color: '#FBBF24',
-    desc: 'Ağır duygusal tortuları hücresel hafızadan temizleyen on altı taç yapraklı yüksek kimatik rezonans.',
+    color: '#A78BFA',
+    desc: 'Üçüncü göz merkezini açan ve ağır duygusal tortuları hücresel hafızadan temizleyen on altı yapraklı indigo-mor rezonans.',
   },
 ];
 
@@ -273,12 +273,12 @@ export default function CymaticDhikrPage() {
                 </ul>
               </div>
               <div className="p-3.5 rounded-xl bg-white/[0.04] border border-[#D4AF37]/20 text-xs space-y-1.5 text-white/80">
-                <div className="font-extrabold text-[#D4AF37] mb-1 text-sm">3. Hangi İhtiyaç İçin Hangi Frekans Seçilmeli?</div>
-                <p>• <strong className="text-[#FDE68A]">HÛ (432 Hz):</strong> Zihni susturma, merkezlenme ve derin tevhid dinginliği.</p>
-                <p>• <strong className="text-[#FDE68A]">YÂ HAYY (528 Hz):</strong> Yorgunluk giderme, hücresel canlılık ve yaşam enerjisi.</p>
-                <p>• <strong className="text-[#FDE68A]">YÂ NÛR (639 Hz):</strong> Kalp ferahlığı, sezgi açıklığı ve gönül aydınlanması.</p>
-                <p>• <strong className="text-[#FDE68A]">YÂ HAKK (741 Hz):</strong> Kararsızlık ve illüzyonları dağıtma, net irade.</p>
-                <p>• <strong className="text-[#FDE68A]">YÂ KUDDÛS (852 Hz):</strong> Ağır duygusal yüklerden ve negatif enerjiden arınma.</p>
+                <div className="font-extrabold text-[#FDE68A] mb-1 text-sm">3. Hangi İhtiyaç İçin Hangi Çakra Frekansı Seçilmeli?</div>
+                <p>• <strong className="text-[#FDE68A]">HÛ (432 Hz • Evrensel Öz):</strong> Zihni susturma, merkezlenme ve derin tevhid dinginliği.</p>
+                <p>• <strong className="text-yellow-300">YÂ HAYY (528 Hz • 3. Çakra Solar Pleksus):</strong> Yorgunluk giderme, hücresel canlılık ve yaşam enerjisi.</p>
+                <p>• <strong className="text-emerald-400">YÂ NÛR (639 Hz • 4. Çakra Kalp):</strong> Kalp ferahlığı, sevgi uyumu ve gönül aydınlanması.</p>
+                <p>• <strong className="text-sky-400">YÂ HAKK (741 Hz • 5. Çakra Boğaz):</strong> Kararsızlık ve illüzyonları dağıtma, saf hakikat ve net irade.</p>
+                <p>• <strong className="text-violet-400">YÂ KUDDÛS (852 Hz • 6. Çakra Üçüncü Göz):</strong> Ağır duygusal yüklerden arınma ve üst sezgi açıklığı.</p>
               </div>
             </div>
           )}
