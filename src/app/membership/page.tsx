@@ -56,7 +56,7 @@ const INITIAL_TIERS: Tier[] = [
     benefits: [
       'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri',
       '1. Derece Çıraklık sınavlarına giriş hakkı',
-      '1. Derece Nefes & Simya: Ujjayi, Nadi Shodhana, Sitali, Arı Nefesi ve 6 Şifalı Organ Sesi Laboratuvarı',
+      '1. Derece Nefes & Simya: Ujjayi, Nadi Shodhana, Sitali, Kapalabhati, Arı Nefesi ve 6 Şifalı Organ Sesi Laboratuvarı',
       'Bilgelik Meydanı — Çıraklık Özel Kitap & Tefekkür Locası',
       'Çıraklık derecesine özel kadim kitap ve kaynak önerileri'
     ],
@@ -74,7 +74,7 @@ const INITIAL_TIERS: Tier[] = [
     benefits: [
       'Tüm kadim derslerin 1. ve 2. Derece (Çıraklık & Kalfalık) yazılı ve sesli içerikleri',
       '2. Derece Kalfalık sınavlarına giriş hakkı',
-      '2. Derece Nefes & Simya: Tummo (Vazo Nefesi) & Mikrokozmik Yörünge Laboratuvarları + Surya Bhedana ve Ateş (Bhastrika) Nefesi',
+      '2. Derece Nefes & Simya: Tummo & Mikrokozmik Yörünge Laboratuvarları + Surya/Chandra Bhedana, Ateş Nefesi, Taoist Ters Nefes, Tibet 9 Arındırıcı Nefes ve Kriya Omurga Nefesi',
       'Bilgelik Meydanı — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
       'Kalfalık derecesine özel ileri kaynak ve eser önerileri'
     ],
@@ -92,7 +92,7 @@ const INITIAL_TIERS: Tier[] = [
     benefits: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
       'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
-      'Usta Simya Laboratuvarları: 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir (tüm alt kademeler dahil)',
+      'Usta Simya Laboratuvarları: Göz Kanalı Nefesi (Altın Çiçek), 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir (tüm alt kademeler dahil)',
       'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
       '3. Derece Ustalık sınavlarına giriş hakkı',
       'Bilgelik Meydanı — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',
@@ -134,9 +134,9 @@ export default function MembershipPage() {
   const [tiers, setTiers] = useState<Tier[]>(() => {
     if (typeof window !== 'undefined') {
       const version = localStorage.getItem('membership_tiers_version');
-      if (version !== 'v6') {
+      if (version !== 'v7') {
         localStorage.removeItem('membership_tiers');
-        localStorage.setItem('membership_tiers_version', 'v6');
+        localStorage.setItem('membership_tiers_version', 'v7');
         return INITIAL_TIERS;
       }
       const saved = localStorage.getItem('membership_tiers');

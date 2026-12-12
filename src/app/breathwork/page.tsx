@@ -24,6 +24,7 @@ import {
   Brain,
   Fingerprint,
   Hexagon,
+  Eye,
   ArrowRight,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
@@ -87,6 +88,18 @@ const INTERACTIVE_LABS: InteractiveLabMeta[] = [
     bgGlowClass: 'from-blue-500/15 to-purple-500/10',
     Icon: Activity,
     badgeText: 'İnteraktif Meridyen Laboratuvarı',
+  },
+  {
+    id: 'goz-kanali',
+    title: 'Göz Kanalı Nefesi (Altın Çiçek)',
+    subtitle: 'İnteraktif Optik Prana, Kiyazma & Kristal Saray Simyası',
+    requiredRole: 'master',
+    path: '/vip-teknolojiler/goz-kanali',
+    accentText: 'text-amber-300',
+    borderClass: 'border-amber-400/45 hover:border-amber-300',
+    bgGlowClass: 'from-amber-500/15 to-cyan-500/10',
+    Icon: Eye,
+    badgeText: 'İnteraktif Optik Prana Laboratuvarı',
   },
   {
     id: 'bone-marrow',
@@ -174,8 +187,8 @@ const TIER_SECTIONS: Array<{
     key: 'apprentice',
     minLevel: 1,
     badge: '1. Derece • Çırak Seviyesi ve Üstü',
-    title: '2. Kademe: Kanal Temizliği, Soğutma & Organ Arınması',
-    subtitle: 'İda-Pingala enerji hatlarını temizleyen klasik Pranayama teknikleri ve organlardaki duygusal blokajları çözen Taoist ses laboratuvarı.',
+    title: '2. Kademe: Kanal Temizliği, Ön Beyin & Organ Arınması',
+    subtitle: 'İda-Pingala enerji hatlarını ve ön beyni temizleyen klasik Pranayamalar (Ujjayi, Nadi Shodhana, Sitali, Kapalabhati, Bhramari) ve 6 Şifalı Organ Sesi laboratuvarı.',
     lockText: 'Çırak Seviyesi (1. Derece) Mührü Gerekmektedir',
     accentBorder: 'border-rose-500/30',
     accentPill: 'bg-rose-500/15 text-rose-200 border-rose-400/35',
@@ -184,8 +197,8 @@ const TIER_SECTIONS: Array<{
     key: 'journeyman',
     minLevel: 2,
     badge: '2. Derece • Kalfa Seviyesi ve Üstü',
-    title: '3. Kademe: Güneş Kanalı, İçsel Ateş & Meridyen Döngüsü',
-    subtitle: 'Kanalları temizlenmiş inisiyenin içsel ateşi (Agni & Tummo) uyandırıp Mikrokozmik Yörünge ile ana meridyenlerde güvenle dolaştırdığı aşama.',
+    title: '3. Kademe: Güneş-Ay Kutupları, İçsel Ateş & Omurga Döngüsü',
+    subtitle: 'Surya/Chandra Bhedana, Taoist Ters Nefes, Tibet 9 Arındırıcı Nefes, Kriya Sushumna Omurga çekişi ile Tummo ve Mikrokozmik Yörünge laboratuvarları.',
     lockText: 'Kalfa Seviyesi (2. Derece) Mührü Gerekmektedir',
     accentBorder: 'border-emerald-500/30',
     accentPill: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35',
@@ -194,17 +207,46 @@ const TIER_SECTIONS: Array<{
     key: 'master',
     minLevel: 3,
     badge: '3. Derece • Usta Seviyesi',
-    title: '4. Kademe: Yüksek İnisiyasyon, Üçlü Kilit & 3D Işık Bedeni',
-    subtitle: 'Kemik iliği Chi presleme, Epifiz kristal pompası, 6 Hz Teta zihin kodlaması, Kimatik su geometrisi ve 3D Merkaba simya laboratuvarları.',
+    title: '4. Kademe: Kristal Saray, Üçlü Kilit & 3D Işık Bedeni',
+    subtitle: 'Göz Kanalı (Altın Çiçek), Kemik İliği Chi presleme, Epifiz Kristal Pompa, 6 Hz Silva Teta ekranı, Kimatik Zikir ve 3D Merkaba simya laboratuvarları.',
     lockText: 'Usta Seviyesi (3. Derece) Mührü Gerekmektedir',
     accentBorder: 'border-purple-500/35',
     accentPill: 'bg-purple-500/15 text-purple-200 border-purple-400/40',
   },
 ];
 
+function classifyBreathPhase(name: string): 'inhale' | 'hold' | 'exhale' | 'rest' {
+  if (
+    name.includes('AL') ||
+    name.includes('DOLUM') ||
+    name.includes('IŞIK ÇEK') ||
+    name.includes('YUKARI')
+  ) {
+    return 'inhale';
+  }
+  if (
+    name.includes('TUT') ||
+    name.includes('PRES') ||
+    name.includes('KİLİDİ') ||
+    name.includes('ODAK')
+  ) {
+    return 'hold';
+  }
+  if (
+    name.includes('VER') ||
+    name.includes('İÇ ÇEK') ||
+    name.includes('YAY') ||
+    name.includes('AT') ||
+    name.includes('AŞAĞI')
+  ) {
+    return 'exhale';
+  }
+  return 'rest';
+}
+
 export default function BreathworkPage() {
   const { user, role } = useAuth();
-  const { data: techData } = useContent<any[]>('/api/content/breathwork?v=2');
+  const { data: techData } = useContent<any[]>('/api/content/breathwork?v=3');
   const TECHNIQUES = techData ?? [];
 
   const [activeTech, setActiveTech] = useState<any>(null);
@@ -242,13 +284,9 @@ export default function BreathworkPage() {
       if (!audioCtxRef.current) audioCtxRef.current = new Ctx();
       const ctx = audioCtxRef.current;
       if (ctx.state === 'suspended') void ctx.resume();
-      const freq = phaseName.includes('AL')
-        ? 432
-        : phaseName.includes('TUT')
-        ? 528
-        : phaseName.includes('VER')
-        ? 396
-        : 285;
+      const kind = classifyBreathPhase(phaseName);
+      const freq =
+        kind === 'inhale' ? 432 : kind === 'hold' ? 528 : kind === 'exhale' ? 396 : 285;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
@@ -343,16 +381,16 @@ export default function BreathworkPage() {
   // Kompakt ve zarif nefes ölçeği (taşma yapmayan 1.0 -> 1.24 aralığı)
   const getCompactScale = () => {
     if (!activeTech || !isPlaying) return 1;
-    const currentName = activeTech.phases[phaseIndex].name;
-    if (currentName.includes('AL')) {
+    const currentKind = classifyBreathPhase(activeTech.phases[phaseIndex].name);
+    if (currentKind === 'inhale') {
       return 1.0 + progress * 0.24;
     }
-    if (currentName.includes('VER')) {
+    if (currentKind === 'exhale') {
       return 1.24 - progress * 0.24;
     }
     const prevIndex = (phaseIndex - 1 + activeTech.phases.length) % activeTech.phases.length;
-    const prevName = activeTech.phases[prevIndex].name;
-    return prevName.includes('AL') ? 1.24 : 1.0;
+    const prevKind = classifyBreathPhase(activeTech.phases[prevIndex].name);
+    return prevKind === 'inhale' ? 1.24 : 1.0;
   };
 
   const currentPhase = activeTech ? activeTech.phases[phaseIndex] : null;
@@ -362,11 +400,13 @@ export default function BreathworkPage() {
   // ── ODAKLANMIŞ AYRI PRANAYAMA UYGULAMA EKRANI ───────────────────────
   if (activeTech) {
     const guide = ANCIENT_BREATH_GUIDES[activeTech.id];
-    const phaseAccent = currentPhase?.name.includes('AL')
-      ? '#FDE047'
-      : currentPhase?.name.includes('TUT')
-      ? '#C084FC'
-      : '#38BDF8';
+    const currentKind = currentPhase ? classifyBreathPhase(currentPhase.name) : 'rest';
+    const phaseAccent =
+      currentKind === 'inhale'
+        ? '#FDE047'
+        : currentKind === 'hold'
+        ? '#C084FC'
+        : '#38BDF8';
 
     return (
       <div className="min-h-screen pt-24 pb-24 px-6 relative bg-transparent">
