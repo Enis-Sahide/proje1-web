@@ -230,7 +230,7 @@ export default function TummoLabPage() {
                     <br />• <em>Üst Kilit:</em> Hafifçe yutkunun, diyaframınızı aşağı doğru bastırın ve çenenizi çok hafif göğse yaklaştırın.
                     <br />• <em>Alt Kilit (Mula Bandha):</em> Pelvik taban kaslarınızı nazikçe yukarı doğru çekin.
                     <br />Üstten inen ve alttan çıkan iki rüzgarın göbek altınızda bir <strong className="text-orange-200">vazo (küp)</strong> gibi sıkıştığını ve içindeki kor alev sütununun omurganızdan başınızın tepesine yükseldiğini imgeleyin.</li>
-                  <li><strong className="text-emerald-300">3. Aşama – İlahi Yayılım (8 sn • Burundan Yumuşak Veriş):</strong> Önce pelvik kilidi gevşetin, ardından burnunuzdan çok sakin ve uzun bir nefes verirken tepeden eriyen altın sıcak ışığın tüm organlarınıza ve hücrelerinize yayıldığını hissedin. (3 tur idealdir.)</li>
+                  <li><strong className="text-orange-200">3. Aşama – İlahi Yayılım (8 sn • Burundan Yumuşak Veriş):</strong> Önce pelvik kilidi gevşetin, ardından burnunuzdan çok sakin ve uzun bir nefes verirken tepeden eriyen altın sıcak ışığın tüm organlarınıza ve hücrelerinize yayıldığını hissedin. (3 tur idealdir.)</li>
                 </ul>
               </div>
               <div className="p-3 rounded-xl bg-red-500/10 border border-red-400/35 flex items-start gap-2.5 text-xs text-red-100/90">

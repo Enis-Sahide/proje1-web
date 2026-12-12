@@ -33,7 +33,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 528,
     petals: 8,
     harmonic: 4,
-    color: '#34D399',
+    color: '#EAB308',
     desc: 'Hücre içi su moleküllerini sekizgen yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
   },
   {
@@ -43,7 +43,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 639,
     petals: 9,
     harmonic: 5,
-    color: '#FDE047',
+    color: '#FDE68A',
     desc: 'Kalp merkezinden tüm auraya yayılan dokuz yapraklı altın ışık mandalası rezonansı.',
   },
   {
@@ -53,7 +53,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 741,
     petals: 12,
     harmonic: 6,
-    color: '#38BDF8',
+    color: '#F59E0B',
     desc: 'Boğaz ve alın merkezlerindeki yanılsama perdelerini arındıran on iki köşeli kristal ses geometrisi.',
   },
   {
@@ -63,7 +63,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 852,
     petals: 16,
     harmonic: 8,
-    color: '#C084FC',
+    color: '#FBBF24',
     desc: 'Ağır duygusal tortuları hücresel hafızadan temizleyen on altı taç yapraklı yüksek kimatik rezonans.',
   },
 ];
@@ -258,27 +258,27 @@ export default function CymaticDhikrPage() {
 
           {guideOpen && (
             <div className="px-5 pb-6 pt-3 border-t border-white/10 space-y-3.5 text-xs md:text-sm text-white/80 leading-relaxed">
-              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
-                <h3 className="font-extrabold text-[#FDE68A] mb-1">1. Kimatik (Cymatics) Zikir Nedir?</h3>
-                <p>
-                  Fizik biliminde <em>Kimatik (Chladni Plakaları)</em> deneyleri, saf ses frekanslarının su ve kum taneciklerini kusursuz geometrik mandalalara dönüştürdüğünü kanıtlar. İnsan bedeninin yaklaşık %70&apos;i sudur. Kadim Tasavvuf geleneğindeki <strong className="text-white">sesli/titreşimli esma nefesi</strong>, göğüs kafesi ve kafatası boşluklarını birer akustik rezonans odası gibi kullanarak hücresel sıvıyı uyumlu bir geometriye hizalar.
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-[#D4AF37]/20">
+                <h3 className="font-extrabold text-[#D4AF37] mb-1">1. Kimatik (Cymatics) Zikir Nedir?</h3>
+                <p className="text-white/80">
+                  Fizik biliminde <em>Kimatik (Chladni Plakaları)</em> deneyleri, saf ses frekanslarının su ve kum taneciklerini kusursuz geometrik mandalalara dönüştürdüğünü kanıtlar. İnsan bedeninin yaklaşık %70&apos;i sudur. Kadim Tasavvuf geleneğindeki <strong className="text-[#FDE68A]">sesli/titreşimli esma nefesi</strong>, göğüs kafesi ve kafatası boşluklarını birer akustik rezonans odası gibi kullanarak hücresel sıvıyı uyumlu bir geometriye hizalar.
                 </p>
               </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10">
-                <h3 className="font-extrabold text-amber-300 mb-1">2. 4-4-8 Sufi Kalp Nefesi (Habs-i Dem) Nasıl Uygulanır?</h3>
-                <ul className="list-disc pl-5 space-y-1.5">
-                  <li><strong className="text-amber-200">1. Nefes Al (4 sn • Burundan Diyaframa):</strong> Omurganız dik, sağ eliniz isteğe bağlı kalbinizin üzerinde olsun. Burnunuzdan sessizce derin nefes alırken saf nurun kalp merkezinize (<em>Letaif-i Kalb</em>) dolduğunu hayal edin.</li>
-                  <li><strong className="text-amber-200">2. Kalpte Tut – Habs-i Dem (4 sn):</strong> Nefesi boğazınızı sıkmadan kalp merkezinde tutun; seçtiğiniz esmanın anlamına kalbinizle odaklanın.</li>
-                  <li><strong className="text-white">3. Sesli Titreştirerek Ver (8 sn):</strong> Nefesinizi verirken seçtiğiniz esmayı (<strong className="text-[#FDE68A]">Hûûû... / Yâ Hayyyy... / Yâ Nûûûr...</strong>) derin, tok ve kesintisiz bir ses tonuyla (veya hafif fısıltılı göğüs titreşimiyle) 8 saniye boyunca uzatarak okuyun. Ses titreşiminin göğüs kemiğinizden tüm hücrelerinize yayıldığını hissedin. (33 devir tam bir tesbih halkasıdır.)</li>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-[#D4AF37]/20">
+                <h3 className="font-extrabold text-[#D4AF37] mb-1.5">2. 4-4-8 Sufi Kalp Nefesi (Habs-i Dem) Nasıl Uygulanır?</h3>
+                <ul className="list-disc pl-5 space-y-1.5 text-white/80">
+                  <li><strong className="text-[#FDE68A]">1. Nefes Al (4 sn • Burundan Diyaframa):</strong> Omurganız dik, sağ eliniz isteğe bağlı kalbinizin üzerinde olsun. Burnunuzdan sessizce derin nefes alırken saf nurun kalp merkezinize (<em>Letaif-i Kalb</em>) dolduğunu hayal edin.</li>
+                  <li><strong className="text-[#FDE68A]">2. Kalpte Tut – Habs-i Dem (4 sn):</strong> Nefesi boğazınızı sıkmadan kalp merkezinde tutun; seçtiğiniz esmanın anlamına kalbinizle odaklanın.</li>
+                  <li><strong className="text-[#FDE68A]">3. Sesli Titreştirerek Ver (8 sn):</strong> Nefesinizi verirken seçtiğiniz esmayı (<strong>Hûûû... / Yâ Hayyyy... / Yâ Nûûûr...</strong>) derin, tok ve kesintisiz bir ses tonuyla (veya hafif fısıltılı göğüs titreşimiyle) 8 saniye boyunca uzatarak okuyun. Ses titreşiminin göğüs kemiğinizden tüm hücrelerinize yayıldığını hissedin. (33 devir tam bir tesbih halkasıdır.)</li>
                 </ul>
               </div>
-              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs space-y-1">
-                <div className="font-extrabold text-[#FDE68A] mb-1">3. Hangi İhtiyaç İçin Hangi Frekans Seçilmeli?</div>
-                <p>• <strong className="text-white">HÛ (432 Hz):</strong> Zihni susturma, merkezlenme ve derin tevhid dinginliği.</p>
-                <p>• <strong className="text-emerald-300">YÂ HAYY (528 Hz):</strong> Yorgunluk giderme, hücresel canlılık ve yaşam enerjisi.</p>
-                <p>• <strong className="text-yellow-300">YÂ NÛR (639 Hz):</strong> Kalp ferahlığı, sezgi açıklığı ve gönül aydınlanması.</p>
-                <p>• <strong className="text-sky-300">YÂ HAKK (741 Hz):</strong> Kararsızlık ve illüzyonları dağıtma, net irade.</p>
-                <p>• <strong className="text-purple-300">YÂ KUDDÛS (852 Hz):</strong> Ağır duygusal yüklerden ve negatif enerjiden arınma.</p>
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-[#D4AF37]/20 text-xs space-y-1.5 text-white/80">
+                <div className="font-extrabold text-[#D4AF37] mb-1 text-sm">3. Hangi İhtiyaç İçin Hangi Frekans Seçilmeli?</div>
+                <p>• <strong className="text-[#FDE68A]">HÛ (432 Hz):</strong> Zihni susturma, merkezlenme ve derin tevhid dinginliği.</p>
+                <p>• <strong className="text-[#FDE68A]">YÂ HAYY (528 Hz):</strong> Yorgunluk giderme, hücresel canlılık ve yaşam enerjisi.</p>
+                <p>• <strong className="text-[#FDE68A]">YÂ NÛR (639 Hz):</strong> Kalp ferahlığı, sezgi açıklığı ve gönül aydınlanması.</p>
+                <p>• <strong className="text-[#FDE68A]">YÂ HAKK (741 Hz):</strong> Kararsızlık ve illüzyonları dağıtma, net irade.</p>
+                <p>• <strong className="text-[#FDE68A]">YÂ KUDDÛS (852 Hz):</strong> Ağır duygusal yüklerden ve negatif enerjiden arınma.</p>
               </div>
             </div>
           )}

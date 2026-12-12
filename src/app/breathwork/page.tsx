@@ -298,15 +298,15 @@ export default function BreathworkPage() {
                   {playerDetailOpen && (
                     <div className="mt-3 space-y-2.5 text-xs text-white/80 leading-relaxed">
                       <p>
-                        <strong className="text-amber-200">📜 Kadim Köken:</strong>{' '}
+                        <strong className="text-amber-300">📜 Kadim Köken:</strong>{' '}
                         {ANCIENT_BREATH_GUIDES[activeTech.id].origin}
                       </p>
                       <p>
-                        <strong className="text-cyan-200">🧘 Oturuş &amp; El/Dil Duruşu:</strong>{' '}
+                        <strong className="text-amber-300">🧘 Oturuş &amp; El/Dil Duruşu:</strong>{' '}
                         {ANCIENT_BREATH_GUIDES[activeTech.id].postureAndMudra}
                       </p>
                       <div className="space-y-1">
-                        <strong className="text-emerald-200 block">🌬️ Adım Adım Uygulama:</strong>
+                        <strong className="text-amber-300 block">🌬️ Adım Adım Uygulama:</strong>
                         {ANCIENT_BREATH_GUIDES[activeTech.id].steps.map((st, idx) => (
                           <p key={idx} className="pl-2 text-white/85">
                             {st}
@@ -314,7 +314,7 @@ export default function BreathworkPage() {
                         ))}
                       </div>
                       <p>
-                        <strong className="text-purple-200">⏱️ Önerilen Süre:</strong>{' '}
+                        <strong className="text-amber-300">⏱️ Önerilen Süre:</strong>{' '}
                         {ANCIENT_BREATH_GUIDES[activeTech.id].durationTip}
                       </p>
                       <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 flex items-start gap-2 text-amber-100/90">
@@ -409,11 +409,11 @@ export default function BreathworkPage() {
                             {ANCIENT_BREATH_GUIDES[tech.id].origin}
                           </p>
                           <p>
-                            <strong className="text-cyan-300">🧘 Oturuş &amp; Tutuş:</strong>{' '}
+                            <strong className="text-amber-300">🧘 Oturuş &amp; Tutuş:</strong>{' '}
                             {ANCIENT_BREATH_GUIDES[tech.id].postureAndMudra}
                           </p>
                           <div className="space-y-1 bg-white/[0.03] p-2.5 rounded-lg border border-white/5">
-                            <strong className="text-emerald-300 block mb-1">
+                            <strong className="text-amber-300 block mb-1">
                               🌬️ Hiç Bilmeyenler İçin Adım Adım:
                             </strong>
                             {ANCIENT_BREATH_GUIDES[tech.id].steps.map((st, sIdx) => (
@@ -423,7 +423,7 @@ export default function BreathworkPage() {
                             ))}
                           </div>
                           <p>
-                            <strong className="text-purple-300">⏱️ Önerilen Süre:</strong>{' '}
+                            <strong className="text-amber-300">⏱️ Önerilen Süre:</strong>{' '}
                             {ANCIENT_BREATH_GUIDES[tech.id].durationTip}
                           </p>
                           <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-400/30 flex items-start gap-2 text-amber-100/90">
