@@ -8,8 +8,7 @@ import {
   Minus,
   ChevronDown,
   ChevronUp,
-  Headphones,
-  Volume2,
+  Leaf,
   BookOpen,
   AlertTriangle,
   Sparkles,
@@ -32,59 +31,98 @@ interface MeditationApiData {
   planetary?: FreqItem[];
 }
 
-type OctaveShift = -1 | 0 | 1;
-type ToneMode = 'bowl' | 'pure';
-
 function formatHz(val: number): string {
   if (Number.isInteger(val)) return String(val);
   return Number(val.toFixed(2)).toString();
 }
 
-function getHardwareAndVibrationGuidance(baseHz: number, octaveShift: OctaveShift) {
-  if (baseHz <= 35) {
-    const rightEar = formatHz(432 + baseHz);
+function getNaturalSourceAndDigitalGuidance(hz: number) {
+  if (hz <= 35) {
+    const rightEar = formatHz(432 + hz);
     return {
-      mode: 'binaural' as const,
-      badge: '🎧 Stereo Kulaklık Zorunlu (Binaural)',
+      badge: '⚠️ Hoparlörden Üretilemez • Kulaklık veya Doğal Topraklanma',
       badgeClass: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35',
-      shortNote: `Telefon hoparlörü ${formatHz(baseHz)} Hz tekil ses üretemez. Sağ-sol kulaklıkla dinleyin (Sol: 432 Hz • Sağ: ${rightEar} Hz → Beyinde gerçek ${formatHz(baseHz)} Hz fark dalgası).`,
+      digitalStatus: `Telefon hoparlörü 20 Hz altını tekil ses olarak üretemez. Dijitalde yalnızca sağ-sol kulaklıkla (Sol: 432 Hz • Sağ: ${rightEar} Hz) beyinde fark dalgası olarak simüle edilir.`,
+      naturalSource:
+        'Çıplak ayakla doğrudan toprağa, çimene, kayaya veya deniz suyuna 20–30 dakika temas etmek (Topraklanma / Earthing) ve sentetik tabanlardan uzaklaşıp doğada vakit geçirmek.',
       vibrationNote:
-        'Derin Beyin Dalgası Alanı: Yalnızca oturarak veya uzanarak dinleyin; araç kullanırken veya dikkat gerektiren işlerde dinlemeyin.',
+        'Derin Alfa-Teta alanı • Araç kullanırken kulaklıkla dinlemeyin; oturarak veya uzanarak uygulayın.',
     };
   }
 
-  const effectiveHz = baseHz * Math.pow(2, octaveShift);
-
-  if (effectiveHz < 195) {
+  if (Math.abs(hz - 128) < 0.5) {
     return {
-      mode: 'subbass' as const,
-      badge: '🎧 Kulaklık / Hoparlör veya +1 Oktav Önerilir',
+      badge: '🎧 Dijitalde Kulaklık • Asıl Kaynak Fiziksel Kemik İletimi',
       badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
-      shortNote: `${formatHz(effectiveHz)} Hz derin bas bandındadır; telefonun küçük hoparlörü zayıf iletebilir. Tam kalite için kulaklık takın veya üst panelden "+1 Oktav (×2)" seçin.`,
+      digitalStatus:
+        'Telefon hoparlörü iskelete mekanik kemik iletimi yapamaz; telefonda yalnızca kulaklıkla işitsel referans tonu olarak dinlenebilir.',
+      naturalSource:
+        'Göğüs kemiğine (sternum) ve eklemlere temas ettirilen "128 Hz Ağırlıklı Metal Diyapazon Çatalı (Otto Tuning Fork)", kendi sesinizle göğüsten derin "MMMM / HÛ" tonlaması ve doğal kedi mırıltısı.',
       vibrationNote:
-        'Topraklama & Fiziksel Beden Bandı: Kaygı, stres, bedensel gerginlik ve köklenme ihtiyacı olan her seviye için güvenlidir.',
+        'Fiziksel Beden, İskelet & Vagus Bandı • Her seviye için tamamen güvenlidir.',
     };
   }
 
-  if (effectiveHz > 680) {
+  if (Math.abs(hz - 111) < 0.5) {
     return {
-      mode: 'high' as const,
-      badge: '🔊 Hoparlöre Uygun • Kısık Ses (%30) Önerilir',
-      badgeClass: 'bg-violet-500/15 text-violet-200 border-violet-400/35',
-      shortNote: `Telefon hoparlöründen %100 gerçek kalitede üretilir. Tiz frekans olduğu için kulağı yormamak adına orta-kısık seste (%25–40) ve "Kadim Çanak" tınısında dinleyin.`,
+      badge: '🎧 Dijitalde Kulaklık • Asıl Kaynak Akustik Kubbe & Vokal Ses',
+      badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
+      digitalStatus:
+        'Telefonun küçük hoparlörü 111 Hz göğüs ve kafatası rezonansını havaya tam iletemez; dijitalde kulaklıkla dinlenmesi önerilir.',
+      naturalSource:
+        'Taş/kubbeli doğal akustik mekanlarda kendi göğüs sesinizle pes perdeden "HÛ / AUM" tonlamak, deri bendir/şaman davulu ve akustik çello/kontrbas rezonansı.',
       vibrationNote:
-        'Üst Çakra & Epifiz Bandı Uyarısı: Uzun süreli yüksek ses baş basıncı veya topraklanamama yapabilir; bitişte 2 dk 432 Hz veya 174 Hz ile topraklanın.',
+        'Sağ-Beyin & Derin Sezgi Bandı • Analitik zihin yorgunluğunu susturmak için idealdir.',
+    };
+  }
+
+  if (Math.abs(hz - 136.1) < 0.3) {
+    return {
+      badge: '🎧 Dijitalde Kulaklık • Asıl Kaynak Canlı "OM" Tonlaması',
+      badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
+      digitalStatus:
+        '136.1 Hz alt-bas sınırındadır; telefon hoparlörü yerine kulaklıkla dinlendiğinde doğru işitsel akort referansı verir.',
+      naturalSource:
+        'Kendi nefesinizle göğüs kafesini içeriden titreterek sesli "Oooo-mmmm" veya "HÛ" zikri yapmak, kalp üstüne değdirilen 136.1 Hz OM diyapazon çatalı, el dövmesi Tibet çanağı ve Hint tanpura/sitar akordu.',
+      vibrationNote:
+        'Kalp & Dünya Yılı Uyum Bandı • Her seviyede derin kalp sükûneti sağlar.',
+    };
+  }
+
+  if (hz < 195) {
+    return {
+      badge: '🎧 Kulaklık Önerilir • Derin Bas & Vokal Kaynak Bandı',
+      badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
+      digitalStatus: `${formatHz(hz)} Hz derin bas bandındadır; telefonun küçük hoparlörü zayıf kalır. Dijitalde kulaklık veya harici hoparlör kullanın.`,
+      naturalSource:
+        'Kendi ses tellerinizle karın ve göğüs boşluğunu titreterek derin vokal tonlama (Arı Nefesi "MMMM" / 6 Şifalı Organ Sesi), deri bendir davulu, el dövmesi bronz çanak ve doğa/toprak teması.',
+      vibrationNote:
+        'Topraklama & Fiziksel Organ Bandı • Stres, kaygı ve bedensel gerginlikte her seviye için güvenlidir.',
+    };
+  }
+
+  if (hz > 680) {
+    return {
+      badge: '🔊 Hoparlöre Uygun • Kısık Ses (%30) Referans Tonu',
+      badgeClass: 'bg-violet-500/15 text-violet-200 border-violet-400/35',
+      digitalStatus:
+        'Telefon hoparlöründen saf matematiksel referans tonu olarak doğru üretilir. Tiz frekans olduğu için kulağı yormamak adına %25–35 kısık seste dinleyin.',
+      naturalSource:
+        'Saf kuvars kristal çanaklar, Tibet tingsha zilleri, kamış ney’in üst oktav nefes armonikleri, sabah güneş ışığı ve sessiz karanlıkta içsel tefekkür.',
+      vibrationNote:
+        '⚠️ Üst Çakra & Epifiz Bandı • Uzun süre yüksek seste dinlemek baş basıncı veya topraklanamama yapabilir; bitişte 2 dk 432 Hz veya çıplak ayak toprak temasıyla dengeleyin.',
     };
   }
 
   return {
-    mode: 'optimal' as const,
-    badge: '🔊 Telefon Hoparlöründe %100 Gerçek Kalite',
+    badge: '🔊 Telefon Hoparlöründe Doğru Referans Tonu',
     badgeClass: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/35',
-    shortNote:
-      'Telefonun dahili hoparlörü veya kulaklıkla kayıpsız, tam temel frekansında dinlenebilir (ses seviyesini %40–60 aralığında tutun).',
+    digitalStatus:
+      'Telefonun dahili hoparlöründen veya kulaklıktan saf matematiksel akort referansı olarak doğru üretilir (orta ses seviyesi %40–50 yeterlidir).',
+    naturalSource:
+      '432 Hz doğal akortlu akustik nefesli ve telli sazlar (kamış ney, ud, tambur, arp), gerçek 7 metalli el dövmesi Tibet çanağı, doğal akan kaynak suyu/orman akustiği ve dinlerken kendi nefesinizle eşlik etmek.',
     vibrationNote:
-      'Kalp, Duygu & Organ Denge Bandı: Hücresel su uyumu ve duygusal regülasyon için tüm seviyelerde güvenle uygulanabilir.',
+      'Kalp, Duygu & Organ Denge Bandı • Günlük uyumlanma için tüm seviyelere uygundur.',
   };
 }
 
@@ -98,7 +136,7 @@ const DEFAULT_432_INFO: FreqItem = {
 };
 
 export default function MeditationScreen() {
-  const { data: medData } = useContent<MeditationApiData>('/api/content/meditation?v=2');
+  const { data: medData } = useContent<MeditationApiData>('/api/content/meditation?v=3');
   const COSMIC_FREQUENCIES = medData?.cosmic ?? [DEFAULT_432_INFO];
   const CHAKRA_FREQUENCIES = medData?.chakra ?? [];
   const ORGAN_FREQUENCIES = medData?.organ ?? [];
@@ -119,8 +157,6 @@ export default function MeditationScreen() {
   const [activeFreq, setActiveFreq] = useState<FreqItem | 'CUSTOM' | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [customHz, setCustomHz] = useState<number>(432);
-  const [octaveShift, setOctaveShift] = useState<OctaveShift>(0);
-  const [toneMode, setToneMode] = useState<ToneMode>('bowl');
 
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
   const [timeRemaining, setTimeRemaining] = useState<number>(0);
@@ -177,137 +213,90 @@ export default function MeditationScreen() {
     activeNodesRef.current = { oscs: [], gains: [], master: null };
   }, []);
 
-  const startAudio = useCallback(
-    (baseHz: number, oct: OctaveShift, mode: ToneMode) => {
-      if (typeof window === 'undefined') return;
-      const AudioContextClass =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioContextClass) return;
+  // Yapay efektsiz, %100 saf matematiksel frekans üretici (35 Hz altında stereo kulaklık binaural)
+  const startAudio = useCallback((baseHz: number) => {
+    if (typeof window === 'undefined') return;
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
 
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioContextClass();
+    if (!audioCtxRef.current) {
+      audioCtxRef.current = new AudioContextClass();
+    }
+    const ctx = audioCtxRef.current;
+    if (ctx.state === 'suspended') {
+      void ctx.resume();
+    }
+
+    const prev = activeNodesRef.current;
+    prev.oscs.forEach((o) => {
+      try {
+        o.stop();
+        o.disconnect();
+      } catch {
+        // ignore
       }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        void ctx.resume();
+    });
+    prev.gains.forEach((g) => {
+      try {
+        g.disconnect();
+      } catch {
+        // ignore
       }
+    });
 
-      // Immediately clean previous oscillators
-      const prev = activeNodesRef.current;
-      prev.oscs.forEach((o) => {
-        try {
-          o.stop();
-          o.disconnect();
-        } catch {
-          // ignore
-        }
-      });
-      prev.gains.forEach((g) => {
-        try {
-          g.disconnect();
-        } catch {
-          // ignore
-        }
-      });
+    const oscs: OscillatorNode[] = [];
+    const gains: GainNode[] = [];
 
-      const oscs: OscillatorNode[] = [];
-      const gains: GainNode[] = [];
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, ctx.currentTime);
+    master.connect(ctx.destination);
+    gains.push(master);
 
-      const master = ctx.createGain();
-      master.gain.setValueAtTime(0.0001, ctx.currentTime);
-      master.connect(ctx.destination);
-      gains.push(master);
+    if (baseHz <= 35) {
+      const merger = ctx.createChannelMerger(2);
+      const leftOsc = ctx.createOscillator();
+      const rightOsc = ctx.createOscillator();
+      const leftGain = ctx.createGain();
+      const rightGain = ctx.createGain();
 
-      if (baseHz <= 35) {
-        // Stereo Binaural Fark Dalgası: Sol 432 Hz, Sağ (432 + baseHz) Hz
-        const merger = ctx.createChannelMerger(2);
-        const leftOsc = ctx.createOscillator();
-        const rightOsc = ctx.createOscillator();
-        const leftGain = ctx.createGain();
-        const rightGain = ctx.createGain();
+      leftOsc.type = 'sine';
+      rightOsc.type = 'sine';
+      leftOsc.frequency.setValueAtTime(432, ctx.currentTime);
+      rightOsc.frequency.setValueAtTime(432 + baseHz, ctx.currentTime);
 
-        leftOsc.type = 'sine';
-        rightOsc.type = 'sine';
-        leftOsc.frequency.setValueAtTime(432, ctx.currentTime);
-        rightOsc.frequency.setValueAtTime(432 + baseHz, ctx.currentTime);
+      leftGain.gain.setValueAtTime(0.45, ctx.currentTime);
+      rightGain.gain.setValueAtTime(0.45, ctx.currentTime);
 
-        leftGain.gain.setValueAtTime(0.45, ctx.currentTime);
-        rightGain.gain.setValueAtTime(0.45, ctx.currentTime);
+      leftOsc.connect(leftGain);
+      rightOsc.connect(rightGain);
+      leftGain.connect(merger, 0, 0);
+      rightGain.connect(merger, 0, 1);
+      merger.connect(master);
 
-        leftOsc.connect(leftGain);
-        rightOsc.connect(rightGain);
-        leftGain.connect(merger, 0, 0);
-        rightGain.connect(merger, 0, 1);
-        merger.connect(master);
+      leftOsc.start();
+      rightOsc.start();
+      oscs.push(leftOsc, rightOsc);
+      gains.push(leftGain, rightGain);
 
-        leftOsc.start();
-        rightOsc.start();
-        oscs.push(leftOsc, rightOsc);
-        gains.push(leftGain, rightGain);
+      master.gain.linearRampToValueAtTime(0.42, ctx.currentTime + 0.12);
+    } else {
+      const safeHz = Math.min(4000, Math.max(20, baseHz));
+      const peakGain = safeHz > 680 ? 0.28 : 0.42;
 
-        master.gain.linearRampToValueAtTime(0.42, ctx.currentTime + 0.14);
-      } else {
-        const effHz = Math.min(4000, Math.max(20, baseHz * Math.pow(2, oct)));
-        const peakGain = effHz > 680 ? 0.28 : 0.42;
+      const mainOsc = ctx.createOscillator();
+      mainOsc.type = 'sine';
+      mainOsc.frequency.setValueAtTime(safeHz, ctx.currentTime);
+      mainOsc.connect(master);
+      mainOsc.start();
+      oscs.push(mainOsc);
 
-        // Fundamental oscillator
-        const mainOsc = ctx.createOscillator();
-        const mainGain = ctx.createGain();
-        mainOsc.type = 'sine';
-        mainOsc.frequency.setValueAtTime(effHz, ctx.currentTime);
-        mainGain.gain.setValueAtTime(1.0, ctx.currentTime);
-        mainOsc.connect(mainGain);
-        mainGain.connect(master);
-        mainOsc.start();
-        oscs.push(mainOsc);
-        gains.push(mainGain);
+      master.gain.linearRampToValueAtTime(peakGain, ctx.currentTime + 0.12);
+    }
 
-        if (mode === 'bowl') {
-          // Kadim Çanak Tınısı: Düşük basa +1 oktav duyulabilirlik, tizlere -1 oktav kadife gövde + hafif çanak nefesi
-          if (effHz < 195) {
-            const upperOsc = ctx.createOscillator();
-            const upperGain = ctx.createGain();
-            upperOsc.type = 'sine';
-            upperOsc.frequency.setValueAtTime(effHz * 2, ctx.currentTime);
-            upperGain.gain.setValueAtTime(0.24, ctx.currentTime);
-            upperOsc.connect(upperGain);
-            upperGain.connect(master);
-            upperOsc.start();
-            oscs.push(upperOsc);
-            gains.push(upperGain);
-          } else if (effHz > 680) {
-            const subOsc = ctx.createOscillator();
-            const subGain = ctx.createGain();
-            subOsc.type = 'sine';
-            subOsc.frequency.setValueAtTime(effHz * 0.5, ctx.currentTime);
-            subGain.gain.setValueAtTime(0.22, ctx.currentTime);
-            subOsc.connect(subGain);
-            subGain.connect(master);
-            subOsc.start();
-            oscs.push(subOsc);
-            gains.push(subGain);
-          }
-
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          lfo.type = 'sine';
-          lfo.frequency.setValueAtTime(0.35, ctx.currentTime);
-          lfoGain.gain.setValueAtTime(0.06, ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(master.gain);
-          lfo.start();
-          oscs.push(lfo);
-          gains.push(lfoGain);
-        }
-
-        master.gain.linearRampToValueAtTime(peakGain, ctx.currentTime + 0.14);
-      }
-
-      activeNodesRef.current = { oscs, gains, master };
-    },
-    []
-  );
+    activeNodesRef.current = { oscs, gains, master };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -318,7 +307,6 @@ export default function MeditationScreen() {
     };
   }, [stopAudio]);
 
-  // Support incoming ?hz=528&autoPlay=1 links from Chakra pages
   useEffect(() => {
     if (typeof window === 'undefined' || allPresets.length === 0) return;
     const sp = new URLSearchParams(window.location.search);
@@ -332,7 +320,6 @@ export default function MeditationScreen() {
     }
   }, [allPresets]);
 
-  // Timer countdown
   useEffect(() => {
     let interval: ReturnType<typeof setInterval> | undefined;
     if (isPlaying && selectedDuration !== null && timeRemaining > 0) {
@@ -361,14 +348,9 @@ export default function MeditationScreen() {
   }, [activeFreq, allPresets, customHz]);
 
   const currentGuidance = useMemo(
-    () => getHardwareAndVibrationGuidance(customHz, octaveShift),
-    [customHz, octaveShift]
+    () => getNaturalSourceAndDigitalGuidance(customHz),
+    [customHz]
   );
-
-  const effectiveDisplayHz =
-    customHz <= 35
-      ? `Sol 432 Hz • Sağ ${formatHz(432 + customHz)} Hz`
-      : `${formatHz(customHz * Math.pow(2, octaveShift))} Hz`;
 
   const togglePlay = () => {
     if (isPlaying) {
@@ -378,7 +360,7 @@ export default function MeditationScreen() {
       if (!activeFreq) {
         setActiveFreq(matchedPreset ?? 'CUSTOM');
       }
-      startAudio(customHz, octaveShift, toneMode);
+      startAudio(customHz);
       setIsPlaying(true);
       if (selectedDuration !== null && timeRemaining <= 0) {
         setTimeRemaining(Math.round(selectedDuration * 60));
@@ -396,9 +378,6 @@ export default function MeditationScreen() {
 
     setActiveFreq(freq);
     setCustomHz(freq.hz);
-    // Reset octave shift if binaural
-    const nextOct: OctaveShift = freq.hz <= 35 ? 0 : octaveShift;
-    if (freq.hz <= 35 && octaveShift !== 0) setOctaveShift(0);
 
     if (autoFifteenMin) {
       setSelectedDuration(15);
@@ -408,7 +387,7 @@ export default function MeditationScreen() {
       setTimeRemaining(Math.round(selectedDuration * 60));
     }
 
-    startAudio(freq.hz, nextOct, toneMode);
+    startAudio(freq.hz);
     setIsPlaying(true);
   };
 
@@ -417,7 +396,7 @@ export default function MeditationScreen() {
     setCustomHz(val);
     setActiveFreq('CUSTOM');
     if (isPlaying) {
-      startAudio(val, octaveShift, toneMode);
+      startAudio(val);
     }
   };
 
@@ -427,21 +406,7 @@ export default function MeditationScreen() {
     setCustomHz(newHz);
     setActiveFreq('CUSTOM');
     if (isPlaying) {
-      startAudio(newHz, octaveShift, toneMode);
-    }
-  };
-
-  const handleOctaveChange = (nextOct: OctaveShift) => {
-    setOctaveShift(nextOct);
-    if (isPlaying) {
-      startAudio(customHz, nextOct, toneMode);
-    }
-  };
-
-  const handleToneModeChange = (nextMode: ToneMode) => {
-    setToneMode(nextMode);
-    if (isPlaying) {
-      startAudio(customHz, octaveShift, nextMode);
+      startAudio(newHz);
     }
   };
 
@@ -480,10 +445,7 @@ export default function MeditationScreen() {
 
   const renderFrequencyCard = (freq: FreqItem, autoFifteenMin = false) => {
     const isActive = activeFreq !== 'CUSTOM' && activeFreq?.id === freq.id;
-    const cardGuidance = getHardwareAndVibrationGuidance(
-      freq.hz,
-      freq.hz <= 35 ? 0 : octaveShift
-    );
+    const cardGuidance = getNaturalSourceAndDigitalGuidance(freq.hz);
 
     return (
       <div
@@ -538,6 +500,12 @@ export default function MeditationScreen() {
 
             <p className="text-xs text-mystic-text-muted leading-relaxed">{freq.desc}</p>
 
+            {/* Her kartın altında kompakt "Gerçek / Doğal Kaynağı" satırı */}
+            <p className="text-[11px] text-emerald-200/80 mt-2 leading-relaxed">
+              <strong className="text-emerald-300">🌿 Doğal / Fiziksel Kaynağı:</strong>{' '}
+              {cardGuidance.naturalSource}
+            </p>
+
             {isActive && (
               <div className="mt-3 space-y-2">
                 <div
@@ -557,8 +525,8 @@ export default function MeditationScreen() {
 
                 <div className="p-2.5 rounded-lg border border-white/10 bg-white/[0.03] text-[11.5px] text-white/75 leading-relaxed space-y-1">
                   <div>
-                    <strong className="text-amber-200">Dinleme Kalitesi:</strong>{' '}
-                    {cardGuidance.shortNote}
+                    <strong className="text-amber-200">Dijital Dinleme Bilgisi:</strong>{' '}
+                    {cardGuidance.digitalStatus}
                   </div>
                   <div>
                     <strong className="text-cyan-200">Titreşim Seviyesi Notu:</strong>{' '}
@@ -581,11 +549,11 @@ export default function MeditationScreen() {
             Kadim Frekans &amp; Rezonans Odası
           </h1>
           <p className="text-xs sm:text-sm text-mystic-text-muted max-w-xl mx-auto">
-            Pisagor doğal akordu, 9&apos;lu tam Solfeggio çakra dizisi, Barbara Hero organ biyorezonansları ve Hans Cousto gezegen oktavları.
+            Saf matematiksel referans frekansları ve dijitalin ötesindeki gerçek doğal/akustik kaynak rehberi.
           </p>
         </div>
 
-        {/* Tıklanınca Açılır Akustik Donanım & Titreşim Seviyesi Rehberi */}
+        {/* Tıklanınca Açılır Dijital Sınırlar, Doğal Kaynaklar & Titreşim Seviyesi Rehberi */}
         <div className="rounded-2xl border border-amber-400/35 bg-gradient-to-br from-amber-950/35 via-black/80 to-black backdrop-blur-xl overflow-hidden">
           <button
             type="button"
@@ -598,13 +566,13 @@ export default function MeditationScreen() {
               </div>
               <div>
                 <div className="text-sm font-extrabold text-white flex flex-wrap items-center gap-2">
-                  <span>Hoparlör / Kulaklık Kalitesi &amp; Titreşim Seviyesi Rehberi</span>
+                  <span>Dijital Sesin Sınırı, Doğal Kaynaklar &amp; Titreşim Rehberi</span>
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-400/30">
                     {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
                   </span>
                 </div>
                 <p className="text-xs text-amber-100/65 mt-0.5">
-                  Hangi frekans telefondan doğrudan dinlenir, hangisi kulaklık veya +1 Oktav ister?
+                  Hangi frekans telefondan dinlenir, hangisi doğadan, kendi sesinizden veya akustik çalgıdan alınır?
                 </p>
               </div>
             </div>
@@ -616,17 +584,17 @@ export default function MeditationScreen() {
           {guideOpen && (
             <div className="px-5 pb-5 pt-3 border-t border-white/10 space-y-3 text-xs sm:text-sm text-white/80 leading-relaxed">
               <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/10 space-y-1.5">
-                <h3 className="font-extrabold text-amber-300 flex items-center gap-1.5">
-                  <Headphones size={15} /> 1. Telefon Donanımı Gerçeği: Nasıl Dinlemelisiniz?
+                <h3 className="font-extrabold text-emerald-300 flex items-center gap-1.5">
+                  <Leaf size={15} /> 1. Dijitalde Tam Üretilemeyen Frekanslar &amp; Doğal Kaynakları
                 </h3>
                 <p>
-                  • <strong className="text-cyan-200">195 Hz – 1.000 Hz (432 Hz, Çakralar ve Çoğu Organ):</strong> Telefonun kendi hoparlöründen bile <strong>%100 gerçek ve kayıpsız</strong> üretilir.
+                  • <strong className="text-emerald-200">7.83 Hz Schumann &amp; 1–35 Hz Alanı:</strong> Dünya&apos;nın elektromanyetik kalp atışıdır; hiçbir hoparlör bunu tekil ses olarak üretemez (telefonda yalnız sağ-sol kulaklıkla beyinde fark frekansı olarak simüle edilir). <strong>Gerçek kaynağı çıplak ayakla toprağa, çimene veya deniz suyuna basmaktır.</strong>
                 </p>
                 <p>
-                  • <strong className="text-amber-200">100 Hz – 190 Hz (Derin Bas Organ, Tapınak &amp; Gezegen Oktavları):</strong> Telefonun ses çipi bu frekansı tam üretir ancak küçük telefon hoparlörü bas dalgasını zayıf iletir. <strong>Kulaklık / Bluetooth hoparlör</strong> takın veya kulaklığınız yoksa üst paneldeki <strong>&ldquo;+1 Oktav (×2 • Hoparlör)&rdquo;</strong> tuşuna basarak aynı matematiksel notayı telefon hoparlörüne tam uygun oktavında dinleyin.
+                  • <strong className="text-amber-200">110 Hz – 190 Hz (128 Hz Kemik/Vagus, 136.1 Hz OM, 111 Hz Tapınak &amp; Alt Organlar):</strong> Telefon hoparlörü iskelete mekanik kemik iletimi yapamaz (dijitalde kulaklık takılmalıdır). <strong>Gerçek fiziksel kaynağı; kendi ses tellerinizle göğüs kafesini titreterek derin &ldquo;HÛ / OM / MMMM&rdquo; tonlamak, vücuda değdirilen metal diyapazon çatalı, bendir davulu ve gerçek dövme Tibet çanağıdır.</strong>
                 </p>
                 <p>
-                  • <strong className="text-emerald-200">1 Hz – 35 Hz (7.83 Hz Schumann &amp; Beyin Dalgaları):</strong> İnsan kulağı 20 Hz altını duyamaz ve hiçbir hoparlör tek başına üretemez. Sistem bu aralıkta otomatik olarak <strong>Stereo Binaural Mod</strong> çalıştırır (Sol kulağa 432 Hz, sağ kulağa 432 + hedef Hz gönderir); gerçek etki için <strong>sağ-sol kulaklık zorunludur</strong>.
+                  • <strong className="text-cyan-200">200 Hz – 963 Hz (432 Hz, Çakralar ve Orta/Üst Organlar):</strong> Telefon hoparlöründen <strong>saf matematiksel akort referansı</strong> olarak doğru üretilir. Canlı karşılığı kamış ney, 432 Hz akortlu ud/tambur, kristal/bronz çanaklar ve akan kaynak suyudur.
                 </p>
               </div>
 
@@ -635,40 +603,40 @@ export default function MeditationScreen() {
                   <Sparkles size={15} /> 2. Hangi Titreşim Bandını Kimler Seçmeli?
                 </h3>
                 <p>
-                  • <strong className="text-white">Düşük / Topraklayıcı Band (110–396 Hz):</strong> Stres, kaygı, aşırı düşünme ve bedensel ağrılarda en güvenli başlangıç alanıdır.
+                  • <strong className="text-white">Düşük / Topraklayıcı Band (110–396 Hz):</strong> Stres, kaygı, aşırı düşünme ve bedensel gerginlikte her seviye için en güvenli başlangıç alanıdır.
                 </p>
                 <p>
-                  • <strong className="text-white">Orta / Kalp &amp; Organ Bandı (417–639 Hz ve 432 Hz):</strong> Duygusal denge, kalp koheransı ve iç organ şifası için her seviyeye uygundur.
+                  • <strong className="text-white">Orta / Kalp &amp; Organ Bandı (417–639 Hz ve 432 Hz):</strong> Duygusal denge, kalp koheransı ve iç organ şifası için tüm seviyelere uygundur.
                 </p>
                 <p>
-                  • <strong className="text-violet-200">Yüksek / Epifiz &amp; Taç Bandı (741–963 Hz):</strong> Üst psişik merkezleri uyarır. Yüksek seste uzun dinlemek baş basıncı veya &ldquo;topraklanamama&rdquo; yapabilir; kısık seste (%30) dinleyin ve bitişte 2 dakika <strong>432 Hz</strong> veya <strong>174 Hz</strong> ile topraklanın.
+                  • <strong className="text-violet-200">Yüksek / Epifiz &amp; Taç Bandı (741–963 Hz):</strong> Üst merkezleri uyarır. Yüksek seste uzun dinlemek baş basıncı veya topraklanamama yapabilir; kısık seste (%30) dinleyin ve bitişte 2 dk <strong>432 Hz</strong> veya toprak temasıyla dengeleyin.
                 </p>
               </div>
 
               <div className="p-3 rounded-xl bg-red-500/10 border border-red-400/35 flex items-start gap-2.5 text-xs text-red-100/90">
                 <AlertTriangle className="text-red-300 shrink-0 mt-0.5" size={16} />
                 <div>
-                  <strong className="text-red-200">Sağlık &amp; Güvenlik Uyarısı:</strong> Frekans çalışmaları tıbbi tedavinin yerine geçmez. Epilepsi (sara), kalp pili veya şiddetli kulak çınlaması (tinnitus) olanlar Binaural ve yüksek tiz frekansları hekim onayı olmadan dinlememelidir. Araç kullanırken göz kapatan/trans frekansları dinlemeyin.
+                  <strong className="text-red-200">Sağlık &amp; Güvenlik Uyarısı:</strong> Frekans çalışmaları tıbbi tedavinin yerine geçmez. Epilepsi, kalp pili veya şiddetli kulak çınlaması (tinnitus) olanlar Binaural ve yüksek tiz frekansları hekim onayı olmadan dinlememelidir. Araç kullanırken göz kapatan/trans frekansları dinlemeyin.
                 </div>
               </div>
             </div>
           )}
         </div>
 
-        {/* Custom Frequency & Octave Generator Panel */}
+        {/* Sadeleştirilmiş Saf Frekans Üretici Paneli */}
         <div className="bg-black/50 backdrop-blur-md border border-mystic-primary/35 rounded-2xl p-6 flex flex-col items-center shadow-lg">
           <h2 className="text-mystic-text-muted uppercase tracking-widest text-xs font-bold mb-2">
-            Frekans &amp; Oktav Sentezleyici
+            Saf Frekans Üretici
           </h2>
 
-          <div className="flex items-baseline mb-2">
+          <div className="flex items-baseline mb-3">
             <span className="text-5xl sm:text-6xl font-bold text-white tabular-nums">
               {formatHz(customHz)}
             </span>
             <span className="text-2xl font-bold text-mystic-primary ml-2">Hz</span>
           </div>
 
-          {/* Compact Click-to-Expand Frequency Meaning & Hardware Quality Accordion */}
+          {/* Tıklanınca Açılır Kompakt Frekans Anlamı & Doğal Kaynak Rozeti */}
           <div className="w-full max-w-lg mb-5 rounded-xl bg-white/[0.04] border border-white/10 overflow-hidden">
             <button
               type="button"
@@ -685,7 +653,7 @@ export default function MeditationScreen() {
                   </span>
                 ) : (
                   <span className="text-xs font-bold text-white/75">
-                    Serbest Frekans ({effectiveDisplayHz})
+                    Özel Frekans ({formatHz(customHz)} Hz)
                   </span>
                 )}
                 <span
@@ -701,20 +669,19 @@ export default function MeditationScreen() {
             </button>
 
             {freqDetailOpen && (
-              <div className="px-3.5 pb-3 pt-2 border-t border-white/10 text-[11.5px] text-white/75 leading-relaxed space-y-1.5">
+              <div className="px-3.5 pb-3.5 pt-2.5 border-t border-white/10 text-[11.5px] text-white/75 leading-relaxed space-y-1.5">
                 {matchedPreset && (
                   <p>
                     <strong className="text-white">Anlamı:</strong> {matchedPreset.desc}
                   </p>
                 )}
-                {(octaveShift !== 0 || customHz <= 35) && (
-                  <p className="text-amber-200 font-semibold">
-                    Aktif Ses Çıkışı: {effectiveDisplayHz}
-                  </p>
-                )}
                 <p>
-                  <strong className="text-amber-200">Dinleme Kalitesi:</strong>{' '}
-                  {currentGuidance.shortNote}
+                  <strong className="text-amber-200">Dijital Kapasite:</strong>{' '}
+                  {currentGuidance.digitalStatus}
+                </p>
+                <p>
+                  <strong className="text-emerald-300">🌿 Doğal / Fiziksel Kaynağı:</strong>{' '}
+                  {currentGuidance.naturalSource}
                 </p>
                 <p>
                   <strong className="text-cyan-200">Titreşim Notu:</strong>{' '}
@@ -722,59 +689,6 @@ export default function MeditationScreen() {
                 </p>
               </div>
             )}
-          </div>
-
-          {/* Octave & Timbre Selectors */}
-          <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-3 mb-5">
-            <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-full border border-white/10">
-              {([
-                { label: '-1 Oktav (÷2)', val: -1 as OctaveShift },
-                { label: 'Doğal (1×)', val: 0 as OctaveShift },
-                { label: '+1 Oktav (×2 • Hoparlör)', val: 1 as OctaveShift },
-              ]).map((opt) => (
-                <button
-                  key={opt.val}
-                  type="button"
-                  disabled={customHz <= 35}
-                  onClick={() => handleOctaveChange(opt.val)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer disabled:opacity-35 ${
-                    octaveShift === opt.val && customHz > 35
-                      ? 'bg-mystic-primary text-black'
-                      : 'text-white/75 hover:text-white'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-1.5 bg-white/5 p-1 rounded-full border border-white/10">
-              <button
-                type="button"
-                disabled={customHz <= 35}
-                onClick={() => handleToneModeChange('bowl')}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer disabled:opacity-35 ${
-                  toneMode === 'bowl' && customHz > 35
-                    ? 'bg-amber-400 text-black'
-                    : 'text-white/75 hover:text-white'
-                }`}
-              >
-                <Volume2 size={12} className="inline mr-1" />
-                Kadim Çanak
-              </button>
-              <button
-                type="button"
-                disabled={customHz <= 35}
-                onClick={() => handleToneModeChange('pure')}
-                className={`px-3 py-1 rounded-full text-[11px] font-bold transition cursor-pointer disabled:opacity-35 ${
-                  toneMode === 'pure' && customHz > 35
-                    ? 'bg-cyan-400 text-black'
-                    : 'text-white/75 hover:text-white'
-                }`}
-              >
-                Saf Sinüs
-              </button>
-            </div>
           </div>
 
           <div className="flex items-center w-full gap-4 mb-6">
@@ -875,7 +789,7 @@ export default function MeditationScreen() {
           )}
         </div>
 
-        {/* 1. Kadim & Evrensel Anahtar Frekanslar (432 Hz dahil) */}
+        {/* 1. Kadim & Evrensel Anahtar Frekanslar */}
         <div>
           <button
             type="button"
