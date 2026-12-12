@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import {
   computeDailySkyOverviewForDate,
+  computeDailyUnifiedEsotericSealTr,
   renderInstagramSkySlide,
   buildInstagramCaptionForSkyOverview,
   formatTurkishDateUpper,
@@ -271,13 +272,14 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
       `${buildInstagramCaptionForSkyOverview(dateStr, overview, null, timeStr)}\n\n#Shorts #YouTubeShorts`
     );
 
+    const seal = computeDailyUnifiedEsotericSealTr(dateStr, timeStr);
     const slideNarrations = [
       `${dateUpper}. Günün kozmik gökyüzü rehberi: ${overview.headline}. Bugün ${cr.chakraName} ve ${
         cr.sephirahName.split('(')[0]
       } frekansı ön planda.`,
       `Sekiz boyutlu yaşam pusulasında bugün en güçlü alanınız ${
         topAttr ? `${topAttr.title}, 10 üzerinden ${topAttr.score}` : 'ruhsal denge'
-      }. Element dengesinde ateş yüzde ${eb.firePct}, su yüzde ${eb.waterPct}.`,
+      }. Bugünün birleşik mühründe Human Design ${seal.sunGate}. kapı ${seal.sunLine}. çizgi ve ${seal.moonRuneName} Ay Runesi çalışıyor.`,
       `Bugünün en önemli gökyüzü fırsatı: ${opp}`,
       `Dikkat edilmesi gereken gölge hassasiyet ise şu: ${cau} Kişisel doğum haritanız için 7layers.tr adresini ziyaret edin.`,
     ];
@@ -305,7 +307,12 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
 
   if (concept === 'WEEKLY_RUNE') {
     const d = await computeWeeklyRuneData(targetDate);
-    const rawTitle = `Haftalık Kadim Rune Takvimi: ${d.solarRune.name} (${d.rangeLabel})`;
+    const rawTitle = `${
+      d.isTomorrowIngress ? 'Yeni Güneş Runesi Dönemi:' : 'Kadim Rune Dönemi:'
+    } ${d.solarRune.name} (${d.rangeLabel})`;
+    const leadSpeech = d.isTomorrowIngress
+      ? `Yarın Türkiye saatiyle ${d.startTimeStrTr} itibarıyla yeni 15 derecelik Güneş Runesi dönemi başlıyor:`
+      : `${d.rangeLabel} döneminde aktif ana Güneş Runesi:`;
     return {
       concept,
       dateStr: targetDate,
@@ -315,27 +322,32 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
       ),
       description: sanitizeYoutubeText(`${capMeta.caption}\n\n#Shorts #Rune #ElderFuthark`),
       tags: [...tagList, 'rune', 'runiktakvim', 'elderfuthark', 'shorts'],
-      conceptBadge: 'HAFTALIK KADİM RUNE TAKVİMİ',
+      conceptBadge: '15° GÜNEŞ RUNESİ GEÇİŞİ',
       dateBadge: d.rangeLabel,
       ambientHz: 432,
       slideNarrations: [
-        `${d.rangeLabel} haftalık kadim Rune rehberi. Dönemin ana Güneş Runesi: ${d.solarRune.name}, yani ${d.solarRune.shortTag}. ${d.solarRune.lightLesson}`,
-        `Haftanın ilk dört gününde Ay sırasıyla ${d.days
+        `${leadSpeech} ${d.solarRune.name}, yani ${d.solarRune.shortTag}. ${d.solarRune.lightLesson}`,
+        `Dönemin ilk dört gününde Ay sırasıyla ${d.days
           .slice(0, 4)
           .map((x) => `${x.dayLabel.split(' ')[2]} günü ${x.rune.name}`)
           .join(', ')} Runelerini çalıştırıyor.`,
-        `Haftanın devamında ise ${d.days
+        `Devam eden üç günde ise ${d.days
           .slice(4, 7)
           .map((x) => `${x.dayLabel.split(' ')[2]} günü ${x.rune.name}`)
           .join(', ')} enerjileri devrede olacak.`,
-        `Haftanın gölge uyarısı: ${d.solarRune.shadowAlert} Runik niyet mührümüz: ${d.solarRune.dailyIntention}`,
+        `Dönemin gölge uyarısı: ${d.solarRune.shadowAlert} Runik niyet mührümüz: ${d.solarRune.dailyIntention}`,
       ],
     };
   }
 
   if (concept === 'WEEKLY_TAROT') {
     const d = computeWeeklyTarotData(targetDate);
-    const rawTitle = `Haftalık Hermetik Tarot Takvimi: ${d.sunCard.cardName} (${d.rangeLabel})`;
+    const rawTitle = `${
+      d.isTomorrowIngress ? 'Yeni Hermetik Tarot Dekanı:' : 'Hermetik Tarot Dekanı:'
+    } ${d.sunCard.cardName} (${d.rangeLabel})`;
+    const leadSpeech = d.isTomorrowIngress
+      ? `Yarın Türkiye saatiyle ${d.startTimeStrTr} itibarıyla Güneş yeni 10 derecelik Hermetik Tarot Dekanına geçiyor:`
+      : `${d.rangeLabel} döneminde aktif ana Güneş Dekan kartı:`;
     return {
       concept,
       dateStr: targetDate,
@@ -344,28 +356,33 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
         rawTitle.length > 88 ? `${rawTitle.slice(0, 85)}... #Shorts` : `${rawTitle} #Shorts`
       ),
       description: sanitizeYoutubeText(`${capMeta.caption}\n\n#Shorts #Tarot #HermetikTarot`),
-      tags: [...tagList, 'tarot', 'hermetiktarot', 'haftalıktarot', 'shorts'],
-      conceptBadge: 'HERMETİK DEKAN TAROT TAKVİMİ',
+      tags: [...tagList, 'tarot', 'hermetiktarot', 'dekantarot', 'shorts'],
+      conceptBadge: '10° HERMETİK DEKAN GEÇİŞİ',
       dateBadge: d.rangeLabel,
       ambientHz: 528,
       slideNarrations: [
-        `${d.rangeLabel} Hermetik Dekan Tarot takvimi. Haftanın ana Güneş kartı: ${d.sunCard.cardName}. ${d.sunCard.lightLesson}`,
-        `İlk dört günde Ay geçişleriyle sırasıyla ${d.days
+        `${leadSpeech} ${d.sunCard.cardName}. ${d.sunCard.lightLesson}`,
+        `Dönemin ilk dört gününde Ay geçişleriyle sırasıyla ${d.days
           .slice(0, 4)
           .map((x) => `${x.dayLabel.split(' ')[2]} ${x.card.cardName}`)
           .join(', ')} kartları aktifleşiyor.`,
-        `Haftanın son üç gününde ise ${d.days
+        `Takip eden üç günde ise ${d.days
           .slice(4, 7)
           .map((x) => `${x.dayLabel.split(' ')[2]} ${x.card.cardName}`)
           .join(', ')} enerjileri öne çıkıyor.`,
-        `Haftanın Hermetik niyet mührü: ${d.sunCard.dailyIntention} Kişisel doğum dekanınız için 7layers.tr adresine bekleriz.`,
+        `Dönemin Hermetik niyet mührü: ${d.sunCard.dailyIntention} Kişisel doğum dekanınız için 7layers.tr adresine bekleriz.`,
       ],
     };
   }
 
   if (concept === 'WEEKLY_HD') {
     const d = await computeWeeklyHumanDesignData(targetDate);
-    const rawTitle = `Human Design ${d.sunGate}. Kapı: ${d.sunMeta.title} (${d.rangeLabel})`;
+    const rawTitle = `${
+      d.isTomorrowIngress ? 'Yarın Açılan' : 'Aktif'
+    } Human Design ${d.sunGate}. Kapı: ${d.sunMeta.title}`;
+    const leadSpeech = d.isTomorrowIngress
+      ? `Yarın Türkiye saatiyle ${d.startTimeStrTr} itibarıyla Güneş, Human Design ${d.sunGate}. Kapısına, yani ${d.sunMeta.title} temasına geçiyor.`
+      : `${d.rangeLabel} arasında Güneş, Human Design ${d.sunGate}. Kapısını, yani ${d.sunMeta.title} temasını aktive ediyor.`;
     return {
       concept,
       dateStr: targetDate,
@@ -375,12 +392,12 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
       ),
       description: sanitizeYoutubeText(`${capMeta.caption}\n\n#Shorts #HumanDesign`),
       tags: [...tagList, 'humandesign', 'insantasarımı', 'iching', 'shorts'],
-      conceptBadge: 'HUMAN DESIGN GÖKYÜZÜ KAPISI',
+      conceptBadge: 'HUMAN DESIGN KAPI GEÇİŞİ',
       dateBadge: d.rangeLabel,
       ambientHz: 639,
       slideNarrations: [
-        `${d.rangeLabel} haftasında Güneş, Human Design ${d.sunGate}. Kapısını, yani ${d.sunMeta.title} temasını aktive ediyor. Dengeleyici Dünya ise ${d.earthGate}. Kapıda.`,
-        `Bu haftanın frekans dönüşümü çok net: Zihinsel tepkisellikle ${d.sunMeta.shadow} gölgesine düşmek yerine, farkındalıkla ${d.sunMeta.gift} armağanına yükselebilirsiniz.`,
+        `${leadSpeech} Dengeleyici Dünya ekseni ise ${d.earthGate}. Kapıda konumlanıyor.`,
+        `Bu yeni geçiş döneminin frekans dönüşümü çok net: Zihinsel tepkisellikle ${d.sunMeta.shadow} gölgesine düşmek yerine, farkındalıkla ${d.sunMeta.gift} armağanına yükselebilirsiniz.`,
         `Kararlarınızı zihinsel aceleyle değil kendi içsel otoritenizi dinleyerek alın. Kişisel Human Design haritanız için 7layers.tr adresini ziyaret edin.`,
       ],
     };

@@ -3,12 +3,16 @@ import path from 'path';
 import { SOCIAL_FONT_SANS, renderSocialSvgToPng } from '@/lib/social/serverFontConfig';
 import sharp from 'sharp';
 import moment from 'moment-timezone';
+import { Body, Ecliptic, GeoMoon, GeoVector, MakeTime } from 'astronomy-engine';
 import { generateAstrologyChart, ASTRO_CITIES } from '../engine/AstrologyEngine';
 import { getSkyAspectInterpretation } from '../engine/SkyAspectInterpretations';
 import {
   generateCurrentSkyOverview,
   CurrentSkyOverview,
 } from '../engine/TransitSynthesisEngine';
+import { GOLDEN_DAWN_36_DECANS, ELDER_FUTHARK_24 } from '../engine/HermeticDailySealEngine';
+import { GATE_TITLES } from '../engine/AstroHumanDesignSynthesis';
+import { getGateAndLine } from '@/utils/HumanDesignEngine';
 
 const CARD_W = 1080;
 const CARD_H = 1350;
@@ -342,6 +346,45 @@ export async function computeDailySkyOverviewForDate(
   return { dateStr: targetDate, timeStr: targetTime, overview };
 }
 
+export function computeDailyUnifiedEsotericSealTr(dateStr: string, timeStr = '09:00') {
+  const norm = (deg: number) => {
+    const n = deg % 360;
+    return n < 0 ? n + 360 : n;
+  };
+  const cleanTime = /^\d{2}:\d{2}$/.test((timeStr || '').trim()) ? timeStr.trim() : '09:00';
+  const dt = moment
+    .tz(`${dateStr} ${cleanTime}:00`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul')
+    .toDate();
+  const t = MakeTime(dt);
+  const sunLon = norm(Ecliptic(GeoVector(Body.Sun, t, true)).elon);
+  const moonLon = norm(Ecliptic(GeoMoon(t)).elon);
+
+  const sunGL = getGateAndLine(sunLon);
+  const earthGL = getGateAndLine(norm(sunLon + 180));
+  const sunMeta = GATE_TITLES[sunGL.gate] || {
+    title: `${sunGL.gate}. Kapı`,
+    gift: 'Farkındalık',
+    shadow: 'Tepkisellik',
+  };
+  const moonRune =
+    ELDER_FUTHARK_24[Math.floor(norm(moonLon - 90) / 15) % 24] || ELDER_FUTHARK_24[0];
+  const moonDecanCard =
+    GOLDEN_DAWN_36_DECANS[Math.floor(moonLon / 10) % 36] || GOLDEN_DAWN_36_DECANS[0];
+
+  return {
+    sunGate: sunGL.gate,
+    sunLine: sunGL.line,
+    earthGate: earthGL.gate,
+    earthLine: earthGL.line,
+    sunGateTitle: sunMeta.title,
+    sunGateGift: sunMeta.gift,
+    moonRuneName: moonRune.name,
+    moonRuneTag: moonRune.shortTag,
+    moonTarotName: moonDecanCard.cardName,
+    moonTarotTag: moonDecanCard.shortTag,
+  };
+}
+
 export function buildInstagramCaptionForSkyOverview(
   dateStr: string,
   overview: CurrentSkyOverview,
@@ -352,14 +395,15 @@ export function buildInstagramCaptionForSkyOverview(
   const refTime = timeStr && /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : '07:07';
   const eb = overview.barometer.esotericSignature.elementBalance;
   const cr = overview.barometer.esotericSignature.chakraResonance;
+  const seal = computeDailyUnifiedEsotericSealTr(dateStr, refTime);
   const topAttrs = [...overview.barometer.attributes]
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map((a) => `• ${a.title}: ${a.score}/10`)
     .join('\n');
 
-  const topOpp = condenseForSocialCard(overview.opportunities[0]?.text || '', 260);
-  const topCau = condenseForSocialCard(overview.cautions[0]?.text || '', 260);
+  const topOpp = condenseForSocialCard(overview.opportunities[0]?.text || '', 240);
+  const topCau = condenseForSocialCard(overview.cautions[0]?.text || '', 240);
   const tags = (customHashtags && customHashtags.trim()) || DEFAULT_INSTAGRAM_HASHTAGS;
 
   const bodyLines = [
@@ -368,8 +412,9 @@ export function buildInstagramCaptionForSkyOverview(
     `🌌 ${overview.headline}`,
     `🌙 ${overview.subHeadline}`,
     '',
-    `🔥 Kozmik Element Dengesi (${refTime} TR): Ateş %${eb.firePct} • Toprak %${eb.earthPct} • Hava %${eb.airPct} • Su %${eb.waterPct}`,
+    `🔥 Kozmik Element Dengesi (${refTime} TSİ): Ateş %${eb.firePct} • Toprak %${eb.earthPct} • Hava %${eb.airPct} • Su %${eb.waterPct}`,
     `🔮 Aktif Çakra & Hayat Ağacı: ${cr.chakraName} — ${cr.sephirahName}`,
+    `🧬 Bugünün Birleşik Kadim Mührü (TSİ): HD Kapı ${seal.sunGate}.${seal.sunLine} (${seal.sunGateTitle}) • Ay Runesi: ${seal.moonRuneName} • Ay Dekan Tarot: ${seal.moonTarotName}`,
     `💡 Niyet Mührü: "${cr.guidance}"`,
     '',
     '📊 Bugünün En Güçlü Yaşam Frekansları:',

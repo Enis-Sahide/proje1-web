@@ -64,10 +64,10 @@ export const INSTAGRAM_CONCEPT_CATALOG: Record<
 > = {
   DAILY_SKY: {
     id: 'DAILY_SKY',
-    label: 'Günün Gökyüzü (Günlük)',
+    label: 'Günün Gökyüzü & Birleşik Mühür',
     shortBadge: 'Her Sabah 07:07',
     slideCount: 4,
-    scheduleSummary: 'Her sabah 07:07 otomatik paylaşılır',
+    scheduleSummary: 'Her sabah 07:07 (TSİ) günlük gökyüzü + aktif HD çizgi, Rune & Tarot özeti',
     slideTitles: [
       '1. Kapak: Hava Durumu, Element & Çakra',
       '2. 8 Boyutlu Yaşam Pusulası',
@@ -77,40 +77,40 @@ export const INSTAGRAM_CONCEPT_CATALOG: Record<
   },
   WEEKLY_RUNE: {
     id: 'WEEKLY_RUNE',
-    label: 'Haftalık Rune Takvimi',
-    shortBadge: 'Salı 19:07',
+    label: 'Yeni Güneş Runesi Dönemi (15° Geçişi)',
+    shortBadge: 'Geçişten 1 Akşam Önce',
     slideCount: 4,
-    scheduleSummary: 'Her Salı akşamı o günden başlayan 7 günlük Runik akış',
+    scheduleSummary: 'Güneş yeni 15° Elder Futhark Runesine geçmeden 1 akşam önce (TSİ • ~15 günde bir)',
     slideTitles: [
-      '1. Kapak: Dönemin Ana Güneş Runesi',
-      '2. 7 Günlük Ay Runeleri (1–4. Gün)',
-      '3. 7 Günlük Ay Runeleri (5–7. Gün) & Aett',
-      '4. Runik Gölge Uyarısı & Koruma Mührü',
+      '1. Kapak: Açılan 15 Günlük Ana Güneş Runesi',
+      '2. İlk 4 Günlük Ay Runeleri Akışı',
+      '3. 5–7. Gün Ay Runeleri & Aett Dengesi',
+      '4. Dönemin Gölge Uyarısı & Koruma Mührü',
     ],
   },
   WEEKLY_TAROT: {
     id: 'WEEKLY_TAROT',
-    label: 'Haftalık Hermetik Tarot',
-    shortBadge: 'Çarşamba 19:07',
+    label: 'Yeni Hermetik Tarot Dekanı (10° Geçişi)',
+    shortBadge: 'Geçişten 1 Akşam Önce',
     slideCount: 4,
-    scheduleSummary: 'Her Çarşamba akşamı o günden başlayan 7 günlük Dekan Tarot akışı',
+    scheduleSummary: 'Güneş yeni 10° Golden Dawn Dekanına geçmeden 1 akşam önce (TSİ • ~10 günde bir)',
     slideTitles: [
-      '1. Kapak: Dönemin Ana Güneş Dekan Kartı',
-      '2. 7 Günlük Ay Tarot Takvimi (1–4. Gün)',
-      '3. 7 Günlük Ay Tarot Takvimi (5–7. Gün)',
-      '4. Hermetik Gölge Uyarısı & Niyet Mührü',
+      '1. Kapak: Açılan 10 Günlük Ana Güneş Dekan Kartı',
+      '2. İlk 4 Günlük Ay Tarot Akışı',
+      '3. 5–7. Gün Ay Tarot Akışı',
+      '4. Dönemin Hermetik Gölge Uyarısı & Niyet Mührü',
     ],
   },
   WEEKLY_HD: {
     id: 'WEEKLY_HD',
-    label: 'Haftalık Human Design Kapısı',
-    shortBadge: 'Cuma 19:07',
+    label: 'Human Design Yeni Kapı Geçişi',
+    shortBadge: 'Geçişten 1 Akşam Önce',
     slideCount: 3,
-    scheduleSummary: 'Her Cuma akşamı Güneş & Dünya aktif I-Ching kapısı',
+    scheduleSummary: 'Güneş yeni I-Ching Kapısına (5.625°) geçmeden 1 akşam önce (TSİ • ~5.7 günde bir)',
     slideTitles: [
-      '1. Kapak: Aktif Güneş & Dünya Kapısı',
+      '1. Kapak: Açılan Güneş & Dünya Kapısı (Gerçek TSİ Süresi)',
       '2. Gölge Frekansı → Armağan Dönüşümü',
-      '3. Haftalık Karar Stratejisi & Pratik Rehber',
+      '3. Dönemin Karar Stratejisi & 4 Tip Rehberi',
     ],
   },
   WEEKLY_CALENDAR: {
@@ -255,6 +255,10 @@ function formatRangeHeader(startDateStr: string, endDateStr: string): string {
   ].toLocaleUpperCase('tr-TR')} ${y2}`;
 }
 
+function getSunLonAtDate(dt: Date): number {
+  return normalizeDeg(Ecliptic(GeoVector(Body.Sun, MakeTime(dt), true)).elon);
+}
+
 function getSunAndMoonLonAtNoonTr(dateStr: string): {
   sunLon: number;
   moonLon: number;
@@ -268,6 +272,163 @@ function getSunAndMoonLonAtNoonTr(dateStr: string): {
   const sunSignTr = ZODIAC_SIGNS_TR[Math.floor(sunLon / 30) % 12];
   const moonSignTr = ZODIAC_SIGNS_TR[Math.floor(moonLon / 30) % 12];
   return { sunLon, moonLon, sunSignTr, moonSignTr };
+}
+
+type SolarBucketKind = 'HD_GATE' | 'TAROT_DECAN' | 'SOLAR_RUNE';
+
+function getSolarBucketIndex(kind: SolarBucketKind, dt: Date): number {
+  const sunLon = getSunLonAtDate(dt);
+  if (kind === 'HD_GATE') {
+    return getGateAndLine(sunLon).gate;
+  }
+  if (kind === 'TAROT_DECAN') {
+    return Math.floor(sunLon / 10) % 36;
+  }
+  return Math.floor(normalizeDeg(sunLon - 90) / 15) % 24;
+}
+
+function binarySearchTransitionMs(
+  kind: SolarBucketKind,
+  lowMs: number,
+  highMs: number,
+  beforeIdx: number
+): number {
+  let lo = lowMs;
+  let hi = highMs;
+  for (let i = 0; i < 20; i++) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (getSolarBucketIndex(kind, new Date(mid)) === beforeIdx) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return hi;
+}
+
+export interface SolarPeriodWindowTr {
+  bucketIndex: number;
+  isTomorrowIngress: boolean;
+  startDateStrTr: string;
+  startTimeStrTr: string;
+  endDateStrTr: string;
+  endTimeStrTr: string;
+  rangeLabel: string;
+  sampleMidDate: Date;
+}
+
+/**
+ * Verilen referans gününe (Europe/Istanbul / TSİ) göre:
+ * - Eğer YARIN (00:00..23:59 TSİ) yeni bir HD Kapısı / 10° Tarot Dekanı / 15° Güneş Runesi başlıyorsa
+ *   doğrudan YARIN açılacak yeni dönemi (1 akşam önceden ön hazırlık olarak),
+ * - Aksi halde (manuel önizlemede) şu an aktif olan dönemi
+ * dakika hassasiyetinde gerçek TSİ başlangıç ve bitiş tarih/saatiyle hesaplar.
+ */
+export function resolveSolarPeriodWindowTr(
+  kind: SolarBucketKind,
+  referenceDateStr: string
+): SolarPeriodWindowTr {
+  const tomorrowStr = addDaysIso(referenceDateStr, 1);
+  const tomStartMs = moment
+    .tz(`${tomorrowStr} 00:00:00`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul')
+    .valueOf();
+  const tomEndMs = moment
+    .tz(`${tomorrowStr} 23:59:59`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul')
+    .valueOf();
+
+  const idxTomStart = getSolarBucketIndex(kind, new Date(tomStartMs));
+  const idxTomEnd = getSolarBucketIndex(kind, new Date(tomEndMs));
+  const isTomorrowIngress = idxTomStart !== idxTomEnd;
+
+  const STEP_MS = 12 * 3600 * 1000;
+  const MAX_STEPS = 42; // 21 güne kadar güvenli tarama (en uzun dönem ~15.5 gün)
+
+  let entryMs: number;
+  let targetIdx: number;
+
+  if (isTomorrowIngress) {
+    targetIdx = idxTomEnd;
+    entryMs = binarySearchTransitionMs(kind, tomStartMs, tomEndMs, idxTomStart);
+  } else {
+    const refNoonMs = moment
+      .tz(`${referenceDateStr} 12:00:00`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul')
+      .valueOf();
+    targetIdx = getSolarBucketIndex(kind, new Date(refNoonMs));
+    let cursor = refNoonMs;
+    let prevBoundary = refNoonMs;
+    for (let s = 0; s < MAX_STEPS; s++) {
+      const next = cursor - STEP_MS;
+      if (getSolarBucketIndex(kind, new Date(next)) !== targetIdx) {
+        prevBoundary = binarySearchTransitionMs(
+          kind,
+          next,
+          cursor,
+          getSolarBucketIndex(kind, new Date(next))
+        );
+        break;
+      }
+      cursor = next;
+    }
+    entryMs = prevBoundary;
+  }
+
+  // Bitiş anını ileri doğru 12 saatlik adımlarla bulup 20 adımlı ikili aramayla dakikasına sabitle
+  let exitMs = entryMs + 5 * 24 * 3600 * 1000;
+  let fwdCursor = entryMs + 3600 * 1000;
+  for (let s = 0; s < MAX_STEPS; s++) {
+    const next = fwdCursor + STEP_MS;
+    if (getSolarBucketIndex(kind, new Date(next)) !== targetIdx) {
+      exitMs = binarySearchTransitionMs(kind, fwdCursor, next, targetIdx);
+      break;
+    }
+    fwdCursor = next;
+  }
+
+  const startM = moment(entryMs).tz('Europe/Istanbul');
+  const endM = moment(exitMs).tz('Europe/Istanbul');
+  const startDateStrTr = startM.format('YYYY-MM-DD');
+  const startTimeStrTr = startM.format('HH:mm');
+  const endDateStrTr = endM.format('YYYY-MM-DD');
+  const endTimeStrTr = endM.format('HH:mm');
+
+  return {
+    bucketIndex: targetIdx,
+    isTomorrowIngress,
+    startDateStrTr,
+    startTimeStrTr,
+    endDateStrTr,
+    endTimeStrTr,
+    rangeLabel: formatRangeHeader(startDateStrTr, endDateStrTr),
+    sampleMidDate: new Date(entryMs + 2 * 3600 * 1000),
+  };
+}
+
+/**
+ * Verilen akşam tarihinde (Europe/Istanbul / TSİ) YARIN yeni bir
+ * Human Design Kapısı (5.625°), Hermetik Tarot Dekanı (10°) veya Güneş Runesi (15°)
+ * başlayıp başlamadığını tek çağrıda kontrol eder.
+ */
+export function findSolarIngressesHappeningTomorrowTr(todayIstDateStr: string): {
+  hdGateTomorrow: boolean;
+  tarotDecanTomorrow: boolean;
+  solarRuneTomorrow: boolean;
+} {
+  const tomorrowStr = addDaysIso(todayIstDateStr, 1);
+  const tomStart = moment
+    .tz(`${tomorrowStr} 00:00:00`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul')
+    .toDate();
+  const tomEnd = moment
+    .tz(`${tomorrowStr} 23:59:59`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul')
+    .toDate();
+
+  return {
+    hdGateTomorrow:
+      getSolarBucketIndex('HD_GATE', tomStart) !== getSolarBucketIndex('HD_GATE', tomEnd),
+    tarotDecanTomorrow:
+      getSolarBucketIndex('TAROT_DECAN', tomStart) !== getSolarBucketIndex('TAROT_DECAN', tomEnd),
+    solarRuneTomorrow:
+      getSolarBucketIndex('SOLAR_RUNE', tomStart) !== getSolarBucketIndex('SOLAR_RUNE', tomEnd),
+  };
 }
 
 /**
@@ -430,10 +591,11 @@ interface WeeklyRuneDayItem {
   aettName: string;
 }
 
-export async function computeWeeklyRuneData(startDateStr: string) {
-  const endDateStr = addDaysIso(startDateStr, 6);
-  const { sunLon, sunSignTr } = getSunAndMoonLonAtNoonTr(startDateStr);
-  const solarRuneIdx = Math.floor(normalizeDeg(sunLon - 90) / 15) % 24;
+export async function computeWeeklyRuneData(referenceDateStr: string) {
+  const win = resolveSolarPeriodWindowTr('SOLAR_RUNE', referenceDateStr);
+  const sunLon = getSunLonAtDate(win.sampleMidDate);
+  const sunSignTr = ZODIAC_SIGNS_TR[Math.floor(sunLon / 30) % 12];
+  const solarRuneIdx = win.bucketIndex;
   const solarRune = ELDER_FUTHARK_24[solarRuneIdx] || ELDER_FUTHARK_24[0];
   const solarAett = getRuneAettInfo(solarRuneIdx);
 
@@ -451,9 +613,10 @@ export async function computeWeeklyRuneData(startDateStr: string) {
     // fallback to engine copy
   }
 
+  const daysStartStr = win.isTomorrowIngress ? win.startDateStrTr : referenceDateStr;
   const days: WeeklyRuneDayItem[] = [];
   for (let i = 0; i < 7; i++) {
-    const dStr = addDaysIso(startDateStr, i);
+    const dStr = addDaysIso(daysStartStr, i);
     const { moonLon, moonSignTr } = getSunAndMoonLonAtNoonTr(dStr);
     const mIdx = Math.floor(normalizeDeg(moonLon - 90) / 15) % 24;
     days.push({
@@ -467,9 +630,12 @@ export async function computeWeeklyRuneData(startDateStr: string) {
   }
 
   return {
-    startDateStr,
-    endDateStr,
-    rangeLabel: formatRangeHeader(startDateStr, endDateStr),
+    startDateStr: win.startDateStrTr,
+    endDateStr: win.endDateStrTr,
+    startTimeStrTr: win.startTimeStrTr,
+    endTimeStrTr: win.endTimeStrTr,
+    isTomorrowIngress: win.isTomorrowIngress,
+    rangeLabel: win.rangeLabel,
     sunSignTr,
     solarRuneIdx,
     solarRune,
@@ -480,7 +646,7 @@ export async function computeWeeklyRuneData(startDateStr: string) {
 }
 
 // ============================================================================
-// 2) HAFTALIK HERMETİK TAROT TAKVİMİ (ÇARŞAMBA 19:07 — 4 SLAYT)
+// 2) YENİ HERMETİK TAROT DEKAN GEÇİŞİ (10° GEÇİŞİNDEN 1 AKŞAM ÖNCE — 4 SLAYT)
 // ============================================================================
 interface WeeklyTarotDayItem {
   dateStr: string;
@@ -491,16 +657,18 @@ interface WeeklyTarotDayItem {
   card: DecanCatalogItem;
 }
 
-export function computeWeeklyTarotData(startDateStr: string) {
-  const endDateStr = addDaysIso(startDateStr, 6);
-  const { sunLon, sunSignTr } = getSunAndMoonLonAtNoonTr(startDateStr);
-  const sunDecanIdx = Math.floor(sunLon / 10) % 36;
+export function computeWeeklyTarotData(referenceDateStr: string) {
+  const win = resolveSolarPeriodWindowTr('TAROT_DECAN', referenceDateStr);
+  const sunLon = getSunLonAtDate(win.sampleMidDate);
+  const sunSignTr = ZODIAC_SIGNS_TR[Math.floor(sunLon / 30) % 12];
+  const sunDecanIdx = win.bucketIndex;
   const sunDecanNo = (sunDecanIdx % 3) + 1;
   const sunCard = GOLDEN_DAWN_36_DECANS[sunDecanIdx] || GOLDEN_DAWN_36_DECANS[0];
 
+  const daysStartStr = win.isTomorrowIngress ? win.startDateStrTr : referenceDateStr;
   const days: WeeklyTarotDayItem[] = [];
   for (let i = 0; i < 7; i++) {
-    const dStr = addDaysIso(startDateStr, i);
+    const dStr = addDaysIso(daysStartStr, i);
     const { moonLon, moonSignTr } = getSunAndMoonLonAtNoonTr(dStr);
     const mIdx = Math.floor(moonLon / 10) % 36;
     days.push({
@@ -514,9 +682,12 @@ export function computeWeeklyTarotData(startDateStr: string) {
   }
 
   return {
-    startDateStr,
-    endDateStr,
-    rangeLabel: formatRangeHeader(startDateStr, endDateStr),
+    startDateStr: win.startDateStrTr,
+    endDateStr: win.endDateStrTr,
+    startTimeStrTr: win.startTimeStrTr,
+    endTimeStrTr: win.endTimeStrTr,
+    isTomorrowIngress: win.isTomorrowIngress,
+    rangeLabel: win.rangeLabel,
     sunSignTr,
     sunDecanNo,
     sunCard,
@@ -525,11 +696,12 @@ export function computeWeeklyTarotData(startDateStr: string) {
 }
 
 // ============================================================================
-// 4) HAFTALIK HUMAN DESIGN AKTİF KAPI REHBERİ (CUMA 19:07 — 3 SLAYT)
+// 4) HUMAN DESIGN YENİ KAPI GEÇİŞİ (5.625° GEÇİŞİNDEN 1 AKŞAM ÖNCE — 3 SLAYT)
 // ============================================================================
-export async function computeWeeklyHumanDesignData(startDateStr: string) {
-  const endDateStr = addDaysIso(startDateStr, 6);
-  const { sunLon, sunSignTr } = getSunAndMoonLonAtNoonTr(startDateStr);
+export async function computeWeeklyHumanDesignData(referenceDateStr: string) {
+  const win = resolveSolarPeriodWindowTr('HD_GATE', referenceDateStr);
+  const sunLon = getSunLonAtDate(win.sampleMidDate);
+  const sunSignTr = ZODIAC_SIGNS_TR[Math.floor(sunLon / 30) % 12];
   const earthLon = normalizeDeg(sunLon + 180);
   const earthSignTr = ZODIAC_SIGNS_TR[Math.floor(earthLon / 30) % 12];
 
@@ -563,9 +735,12 @@ export async function computeWeeklyHumanDesignData(startDateStr: string) {
   }
 
   return {
-    startDateStr,
-    endDateStr,
-    rangeLabel: formatRangeHeader(startDateStr, endDateStr),
+    startDateStr: win.startDateStrTr,
+    endDateStr: win.endDateStrTr,
+    startTimeStrTr: win.startTimeStrTr,
+    endTimeStrTr: win.endTimeStrTr,
+    isTomorrowIngress: win.isTomorrowIngress,
+    rangeLabel: win.rangeLabel,
     sunSignTr,
     earthSignTr,
     sunGate: sunGL.gate,
@@ -938,23 +1113,27 @@ export async function buildConceptCaption(
     const dayLines = d.days
       .map((it) => `• ${it.dayLabel}: ${it.rune.name} (${it.rune.shortTag})`)
       .join('\n');
+    const whenBanner = d.isTomorrowIngress
+      ? `YARIN (${formatDayShortLabel(d.startDateStr)} • Saat ${d.startTimeStrTr} TSİ) YENİ 15° RUNE DÖNEMİ AÇILIYOR!`
+      : `${d.rangeLabel} (${d.startTimeStrTr} – ${d.endTimeStrTr} TSİ) | AKTİF 15° GÜNEŞ RUNESİ DÖNEMİ`;
     return {
-      headline: `Haftalık Rune Rehberi: ${d.solarRune.name} (${d.solarRune.shortTag})`,
-      subHeadline: `${d.rangeLabel} • ${d.solarAett.name}`,
+      headline: `${d.isTomorrowIngress ? 'Yarın Yeni Rune Dönemi:' : 'Aktif Güneş Runesi:'} ${d.solarRune.name} (${d.solarRune.shortTag})`,
+      subHeadline: `${d.rangeLabel} • Başlangıç: ${d.startTimeStrTr} TSİ • ${d.solarAett.name}`,
       caption: enforceInstagramCaptionLimit(
         [
-          `ᚱ ${d.rangeLabel} | HAFTALIK KADİM RUNE TAKVİMİ`,
+          `ᚱ ${whenBanner}`,
+          `⏳ Gerçek Astronomik Süre (TSİ): ${formatDayShortLabel(d.startDateStr)} ${d.startTimeStrTr} – ${formatDayShortLabel(d.endDateStr)} ${d.endTimeStrTr}`,
           '',
           `🔥 Dönemin Ana Güneş Runesi: ${d.solarRune.name} (${d.solarAett.name} — ${d.solarAett.theme})`,
           `✨ Işık Bilgeliği: ${d.solarRune.lightLesson}`,
           `⚠️ Gölge Uyarısı: ${d.solarRune.shadowAlert}`,
           '',
-          '🌙 Önümüzdeki 7 Günün Ay Runeleri Akışı:',
+          '🌙 Dönemin İlk 7 Günlük Ay Runeleri Akışı:',
           dayLines,
           '',
-          `🕯️ Haftanın Runik Niyet Mührü: ${d.solarRune.dailyIntention}`,
+          `🕯️ Dönemin Runik Niyet Mührü: ${d.solarRune.dailyIntention}`,
           '',
-          '📌 Hafta boyunca her gün dönüp bakmak için gönderiyi KAYDEDİN ve sevdiklerinizle paylaşın.',
+          '📌 Dönem boyunca dönüp bakmak için gönderiyi KAYDEDİN ve sevdiklerinizle paylaşın.',
           '📲 Kişisel Doğum Runeniz ve günlük Hermetik mührünüz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
         ],
         `${tags} #rune #elderfuthark #runiktakvim #kadimbilgelik`,
@@ -968,23 +1147,27 @@ export async function buildConceptCaption(
     const dayLines = d.days
       .map((it) => `• ${it.dayLabel}: ${it.card.cardName} (${it.card.shortTag})`)
       .join('\n');
+    const whenBanner = d.isTomorrowIngress
+      ? `YARIN (${formatDayShortLabel(d.startDateStr)} • Saat ${d.startTimeStrTr} TSİ) YENİ 10° DEKAN DÖNEMİ BAŞLIYOR!`
+      : `${d.rangeLabel} (${d.startTimeStrTr} – ${d.endTimeStrTr} TSİ) | AKTİF 10° HERMETİK DEKAN DÖNEMİ`;
     return {
-      headline: `Haftalık Hermetik Tarot: ${d.sunCard.cardName} (${d.sunCard.shortTag})`,
-      subHeadline: `${d.rangeLabel} • Güneş ${d.sunSignTr} ${d.sunDecanNo}. Dekan`,
+      headline: `${d.isTomorrowIngress ? 'Yarın Yeni Tarot Dekanı:' : 'Hermetik Tarot Dekanı:'} ${d.sunCard.cardName} (${d.sunCard.shortTag})`,
+      subHeadline: `${d.rangeLabel} • Güneş ${d.sunSignTr} ${d.sunDecanNo}. Dekan (${d.startTimeStrTr} TSİ)`,
       caption: enforceInstagramCaptionLimit(
         [
-          `🔮 ${d.rangeLabel} | HAFTALIK HERMETİK DEKAN TAROT TAKVİMİ`,
+          `🔮 ${whenBanner}`,
+          `⏳ Gerçek Astronomik Süre (TSİ): ${formatDayShortLabel(d.startDateStr)} ${d.startTimeStrTr} – ${formatDayShortLabel(d.endDateStr)} ${d.endTimeStrTr}`,
           '',
-          `☉ Haftanın Ana Güneş Dekan Kartı: ${d.sunCard.cardName} (${d.sunSignTr} ${d.sunDecanNo}. Dekan)`,
+          `☉ Dönemin Ana Güneş Dekan Kartı: ${d.sunCard.cardName} (${d.sunSignTr} ${d.sunDecanNo}. Dekan)`,
           `✨ Işık Dersi: ${d.sunCard.lightLesson}`,
           `⚠️ Gölge Uyarısı: ${d.sunCard.shadowAlert}`,
           '',
-          '🌙 Gün Gün 7 Günlük Ay Tarot Kartları:',
+          '🌙 Dönemin İlk 7 Günlük Ay Tarot Kartları:',
           dayLines,
           '',
-          `🗝️ Haftanın Niyet Mührü: ${d.sunCard.dailyIntention}`,
+          `🗝️ Dönemin Niyet Mührü: ${d.sunCard.dailyIntention}`,
           '',
-          '📌 Rastgele çekim değil, gerçek astronomik 10° Golden Dawn Dekan sistemidir. Tüm hafta bakmak için KAYDEDİN!',
+          '📌 Rastgele çekim değil, gerçek astronomik 10° Golden Dawn Dekan geçişidir. Dönem boyu bakmak için KAYDEDİN!',
           '📲 Kişisel doğum dekanınız ve günlük çakra/meditasyon rehberiniz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
         ],
         `${tags} #tarot #hermetiktarot #dekantarot #farkındalık`,
@@ -995,15 +1178,19 @@ export async function buildConceptCaption(
 
   if (concept === 'WEEKLY_HD') {
     const d = await computeWeeklyHumanDesignData(dateStr);
+    const whenBanner = d.isTomorrowIngress
+      ? `YARIN (${formatDayShortLabel(d.startDateStr)} • Saat ${d.startTimeStrTr} TSİ) GÜNEŞ ${d.sunGate}. KAPIYA GEÇİYOR!`
+      : `${d.rangeLabel} | AKTİF HUMAN DESIGN GÖKYÜZÜ KAPISI (${d.sunGate}. KAPI)`;
     return {
-      headline: `Human Design ${d.sunGate}. Kapı: ${d.sunMeta.title}`,
-      subHeadline: `${d.rangeLabel} • Dengeleyici Dünya: ${d.earthGate}. Kapı`,
+      headline: `${d.isTomorrowIngress ? 'Yarın Açılan HD Kapısı' : 'Human Design'} ${d.sunGate}. Kapı: ${d.sunMeta.title}`,
+      subHeadline: `${d.rangeLabel} (${d.startTimeStrTr} TSİ) • Dengeleyici Dünya: ${d.earthGate}. Kapı`,
       caption: enforceInstagramCaptionLimit(
         [
-          `🧬 ${d.rangeLabel} | HAFTALIK HUMAN DESIGN GÖKYÜZÜ KAPISI`,
+          `🧬 ${whenBanner}`,
+          `⏳ Gerçek Kapı Süresi (TSİ): ${formatDayShortLabel(d.startDateStr)} ${d.startTimeStrTr} – ${formatDayShortLabel(d.endDateStr)} ${d.endTimeStrTr}`,
           '',
-          `☉ Aktif Güneş Kapısı: ${d.sunGate}.${d.sunLine} — ${d.sunMeta.title} (${d.sunSignTr})`,
-          `⊕ Dengeleyici Dünya Kapısı: ${d.earthGate}.${d.earthLine} — ${d.earthMeta.title} (${d.earthSignTr})`,
+          `☉ Açılan Güneş Kapısı: ${d.sunGate}. Kapı — ${d.sunMeta.title} (${d.sunSignTr})`,
+          `⊕ Dengeleyici Dünya Kapısı: ${d.earthGate}. Kapı — ${d.earthMeta.title} (${d.earthSignTr})`,
           '',
           `⚠️ Gölge Frekansı (Düşük Bilinç): ${d.sunMeta.shadow}`,
           `✨ Armağan Frekansı (Yüksek Bilinç): ${d.sunMeta.gift}`,
@@ -1095,19 +1282,19 @@ export async function renderConceptSlide(
   const meta = INSTAGRAM_CONCEPT_CATALOG[concept];
   const safeSlide = Math.max(1, Math.min(meta.slideCount, slideNumber));
 
-  // ── 1) HAFTALIK RUNE (4 SLAYT) ─────────────────────────────────────────────
+  // ── 1) YENİ 15° GÜNEŞ RUNESİ DÖNEMİ (4 SLAYT) ─────────────────────────────
   if (concept === 'WEEKLY_RUNE') {
     const d = await computeWeeklyRuneData(dateStr);
     const accent = '#F59E0B';
     const { defs, frameStart, footer } = buildConceptFrame({
-      subtitleLeft: `HAFTALIK RUNE TAKVİMİ • ${d.rangeLabel}`,
+      subtitleLeft: `15° GÜNEŞ RUNESİ DÖNEMİ • ${d.rangeLabel}`,
       slideNumber: safeSlide,
       totalSlides: 4,
       accentHex: accent,
       hasLogo,
       footerCallout:
         safeSlide < 4
-          ? '7 Günlük Ay Runeleri Takvimi için kaydırın ›'
+          ? 'Günlük Ay Runeleri Akışı için kaydırın ›'
           : 'Kişisel Doğum Runeniz için: 7layers.tr',
     });
 
@@ -1136,12 +1323,12 @@ export async function renderConceptSlide(
           ${escapeXml(d.solarRune.shortTag)}  •  Fonetik: "${escapeXml(d.solarRune.phonetic)}"
         </text>
         <text x="540" y="650" font-family="${FONT_SANS}" font-size="20" font-weight="600" fill="#94A3B8" text-anchor="middle">
-          Aett Teması: ${escapeXml(d.solarAett.theme)}  •  7 Günlük Runik Rehber
+          ${d.isTomorrowIngress ? `Yarın ${d.startTimeStrTr} (TSİ) Başlıyor` : `TSİ Dönem: ${d.rangeLabel}`}  •  ${escapeXml(d.solarAett.theme)}
         </text>
 
         <rect x="68" y="716" width="944" height="496" rx="28" fill="#080C16" fill-opacity="0.92" stroke="#10B981" stroke-opacity="0.38" stroke-width="1.5"/>
         <text x="100" y="768" font-family="${FONT_SANS}" font-size="21" font-weight="800" fill="#34D399" letter-spacing="1.6">
-          HAFTANIN IŞIK BİLGELİĞİ &amp; ANA ENERJİSİ
+          YENİ DÖNEMİN IŞIK BİLGELİĞİ &amp; ANA ENERJİSİ
         </text>
         ${lightLines
           .map(
@@ -1225,7 +1412,7 @@ export async function renderConceptSlide(
       body = `
         <rect x="68" y="160" width="944" height="440" rx="28" fill="#1B0912" fill-opacity="0.86" stroke="#FB7185" stroke-opacity="0.45" stroke-width="1.6"/>
         <text x="100" y="220" font-family="${FONT_SANS}" font-size="22" font-weight="800" fill="#FDA4AF" letter-spacing="1.6">
-          ! HAFTANIN RUNİK GÖLGE UYARISI (${escapeXml(d.solarRune.name.toLocaleUpperCase('tr-TR'))})
+          ! DÖNEMİN RUNİK GÖLGE UYARISI (${escapeXml(d.solarRune.name.toLocaleUpperCase('tr-TR'))})
         </text>
         ${shadowLines
           .map(
@@ -1241,7 +1428,7 @@ export async function renderConceptSlide(
 
         <rect x="68" y="628" width="944" height="410" rx="28" fill="#0B1324" fill-opacity="0.94" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.8"/>
         <text x="540" y="692" font-family="${FONT_SANS}" font-size="22" font-weight="800" fill="#FDE68A" text-anchor="middle" letter-spacing="2">
-          HAFTANIN RUNİK KORUMA &amp; NİYET MÜHRÜ
+          DÖNEMİN RUNİK KORUMA &amp; NİYET MÜHRÜ
         </text>
         ${intentLines
           .map(
@@ -1290,7 +1477,7 @@ export async function renderConceptSlide(
       body = `
         <rect x="68" y="160" width="944" height="500" rx="30" fill="#110922" fill-opacity="0.94" stroke="#C084FC" stroke-opacity="0.5" stroke-width="1.8"/>
         <text x="540" y="218" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#E9D5FF" text-anchor="middle" letter-spacing="2">
-          GOLDEN DAWN 36 DEKAN SİSTEMİ • HAFTANIN ANA GÜNEŞ KARTI
+          GOLDEN DAWN 36 DEKAN SİSTEMİ • ${d.isTomorrowIngress ? `YARIN ${d.startTimeStrTr} (TSİ) BAŞLIYOR` : '10° ANA GÜNEŞ KARTI'}
         </text>
 
         <rect x="390" y="254" width="300" height="156" rx="24" fill="${d.sunCard.colorHex}" fill-opacity="0.14" stroke="#D4AF37" stroke-opacity="0.7" stroke-width="2"/>
@@ -1396,7 +1583,7 @@ export async function renderConceptSlide(
       body = `
         <rect x="68" y="180" width="944" height="470" rx="30" fill="#120A24" fill-opacity="0.94" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.8"/>
         <text x="540" y="250" font-family="${FONT_SANS}" font-size="22" font-weight="800" fill="#FDE68A" text-anchor="middle" letter-spacing="2">
-          HAFTANIN HERMETİK TAROT NİYET MÜHRÜ
+          DÖNEMİN HERMETİK TAROT NİYET MÜHRÜ
         </text>
         <text x="540" y="302" font-family="${FONT_SANS}" font-size="24" font-weight="700" fill="#C084FC" text-anchor="middle">
           ${escapeXml(d.sunCard.cardName)} • ${escapeXml(d.sunCard.shortTag)}
@@ -1412,10 +1599,10 @@ export async function renderConceptSlide(
 
         <rect x="68" y="684" width="944" height="330" rx="28" fill="#090E1A" stroke="#38BDF8" stroke-opacity="0.4" stroke-width="1.5"/>
         <text x="100" y="746" font-family="${FONT_SANS}" font-size="22" font-weight="800" fill="#7DD3FC" letter-spacing="1.5">
-          HAFTANIN İÇSEL TEFEKKÜR SORUSU
+          YENİ 10° DEKAN DÖNEMİ TEFEKKÜR SORUSU
         </text>
         <text x="100" y="810" font-family="${FONT_SANS}" font-size="25" font-weight="600" fill="#FFFFFF">
-          &quot;Bu hafta hayatımda hangi noktada eski alışkanlıkla tepki vermek
+          &quot;Bu yeni 10 günlük dönemde hangi noktada eski alışkanlıkla tepki vermek
         </text>
         <text x="100" y="852" font-family="${FONT_SANS}" font-size="25" font-weight="600" fill="#FFFFFF">
           yerine ${escapeXml(d.sunCard.cardName)} kartının berrak duruşunu seçebilirim?&quot;
@@ -1469,19 +1656,19 @@ export async function renderConceptSlide(
       body = `
         <rect x="68" y="160" width="944" height="470" rx="30" fill="#071322" fill-opacity="0.94" stroke="#0EA5E9" stroke-opacity="0.5" stroke-width="1.8"/>
         <text x="540" y="216" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#7DD3FC" text-anchor="middle" letter-spacing="2">
-          BU HAFTA KOLEKTİF BİLİNCİ YÖNETEN HUMAN DESIGN KAPISI
+          ${d.isTomorrowIngress ? `YARIN SAAT ${d.startTimeStrTr} (TSİ) AÇILAN YENİ KAPI` : 'KOLEKTİF BİLİNCİ YÖNETEN AKTİF HUMAN DESIGN KAPISI'}
         </text>
 
         <rect x="380" y="252" width="320" height="120" rx="26" fill="#0EA5E9" fill-opacity="0.16" stroke="#D4AF37" stroke-opacity="0.7" stroke-width="2"/>
         <text x="540" y="330" font-family="${FONT_SANS}" font-size="56" font-weight="900" fill="#FFFFFF" text-anchor="middle">
-          KAPI ${d.sunGate}.${d.sunLine}
+          ${d.sunGate}. KAPI
         </text>
 
         <text x="540" y="444" font-family="${FONT_SANS}" font-size="38" font-weight="900" fill="#FDE68A" text-anchor="middle">
           ${escapeXml(d.sunMeta.title)}
         </text>
         <text x="540" y="496" font-family="${FONT_SANS}" font-size="22" font-weight="600" fill="#CBD5E1" text-anchor="middle">
-          Güneş ${escapeXml(d.sunSignTr)} Burcunda  •  I-Ching: ${escapeXml(d.ichingName)}
+          Güneş ${escapeXml(d.sunSignTr)} Burcunda  •  ${escapeXml(d.rangeLabel)} (TSİ)
         </text>
         <text x="540" y="542" font-family="${FONT_SANS}" font-size="20" font-weight="600" fill="#38BDF8" text-anchor="middle">
           Biyolojik Rezonans: ${escapeXml(d.biologyName)}
@@ -1492,7 +1679,7 @@ export async function renderConceptSlide(
           DENGELEYİCİ DÜNYA KAPISI (TOPRAKLANMA EKSENİ)
         </text>
         <text x="100" y="766" font-family="${FONT_SANS}" font-size="30" font-weight="900" fill="#FFFFFF">
-          Kapı ${d.earthGate}.${d.earthLine} — ${escapeXml(d.earthMeta.title)} (${escapeXml(
+          ${d.earthGate}. Kapı — ${escapeXml(d.earthMeta.title)} (${escapeXml(
         d.earthSignTr
       )})
         </text>
@@ -1504,7 +1691,7 @@ export async function renderConceptSlide(
 
         <rect x="68" y="892" width="944" height="318" rx="26" fill="#080D18" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.4"/>
         <text x="100" y="948" font-family="${FONT_SANS}" font-size="20" font-weight="800" fill="#38BDF8" letter-spacing="1.5">
-          BU HAFTA HEPİMİZİ NASIL ETKİLİYOR?
+          BU KAPI GEÇİŞİ HEPİMİZİ NASIL ETKİLİYOR?
         </text>
         ${descFit.lines
           .map(
@@ -1565,7 +1752,7 @@ export async function renderConceptSlide(
       body = `
         <rect x="68" y="160" width="944" height="850" rx="28" fill="#090F1D" fill-opacity="0.94" stroke="#0EA5E9" stroke-opacity="0.42" stroke-width="1.6"/>
         <text x="100" y="224" font-family="${FONT_SANS}" font-size="26" font-weight="900" fill="#FFFFFF">
-          BU HAFTA HUMAN DESIGN TİPİNİZE GÖRE PRATİK REHBER
+          ${d.sunGate}. KAPI DÖNEMİNDE 4 TİP İÇİN PRATİK REHBER
         </text>
 
         <text x="100" y="304" font-family="${FONT_SANS}" font-size="23" font-weight="800" fill="#FDE68A">
@@ -1598,7 +1785,7 @@ export async function renderConceptSlide(
 
         <line x1="100" y1="766" x2="980" y2="766" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
         <text x="100" y="822" font-family="${FONT_SANS}" font-size="22" font-weight="700" fill="#6EE7B7">
-          İpucu: Doğum haritanızda karşıt kapı aktifse bu hafta geçici tam kanal çalışır!
+          İpucu: Doğum haritanızda karşıt kapı aktifse bu geçiş boyunca tam kanal çalışır!
         </text>
         <text x="100" y="864" font-family="${FONT_SANS}" font-size="20" font-weight="500" fill="#94A3B8">
           Haritanızda ${d.sunGate}. veya ${d.earthGate}. Kapı tanımlı mı? Yorumlarda paylaşın!

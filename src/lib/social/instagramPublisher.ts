@@ -17,6 +17,7 @@ import {
   buildConceptCaption,
   renderConceptSlide,
   findLunationHappeningTomorrow,
+  findSolarIngressesHappeningTomorrowTr,
 } from '@/features/astrology/server/instagramConceptCardService';
 
 export const IG_MASKED = '••••••••••••';
@@ -905,6 +906,15 @@ async function hasConceptAlreadyRunToday(
   return false;
 }
 
+function offsetHHmmClamped(baseHHmm: string, addMinutes: number): string {
+  const [h, m] = baseHHmm.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return baseHHmm;
+  const clamped = Math.min(23 * 60 + 40, Math.max(0, h * 60 + m + addMinutes));
+  const outH = String(Math.floor(clamped / 60)).padStart(2, '0');
+  const outM = String(clamped % 60).padStart(2, '0');
+  return `${outH}:${outM}`;
+}
+
 function isWithinScheduleWindow(
   nowHHmm: string,
   targetHHmm: string,
@@ -981,34 +991,44 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
         }
       }
 
-      // 2) AKŞAM HAFTALIK KONSEPT & YENİAY/DOLUNAY 1 GÜN ÖNCESİ KUŞAĞI (örn. 19:07 / 20:07)
+      // 2) AKŞAM "YARIN BAŞLAYACAK GERÇEK GÖKSEL GEÇİŞLER" KUŞAĞI (TSİ • 19:07 / 20:07)
       if (settings.isConceptsEnabled) {
         const eveningTime = (settings.conceptScheduleTime || '19:07').trim();
         const conflictTime = (settings.lunationConflictTime || '20:07').trim();
 
-        let todayWeeklyConcept: InstagramConceptType | null = null;
-        if (weekday === 2 && settings.enableWeeklyRune) todayWeeklyConcept = 'WEEKLY_RUNE';
-        else if (weekday === 3 && settings.enableWeeklyTarot) todayWeeklyConcept = 'WEEKLY_TAROT';
-        else if (weekday === 5 && settings.enableWeeklyHd) todayWeeklyConcept = 'WEEKLY_HD';
-        else if (weekday === 0 && settings.enableWeeklyCalendar) todayWeeklyConcept = 'WEEKLY_CALENDAR';
+        const eveningCandidates: InstagramConceptType[] = [];
 
-        if (todayWeeklyConcept && isWithinScheduleWindow(nowIst.timeStr, eveningTime, 180)) {
-          const done = await hasConceptAlreadyRunToday(nowIst.dateStr, todayWeeklyConcept);
-          if (!done) {
-            dueConcepts.push({ concept: todayWeeklyConcept, targetTime: eveningTime });
-          }
+        if (settings.enableLunationSpecial && findLunationHappeningTomorrow(nowIst.dateStr)) {
+          eveningCandidates.push('LUNATION_SPECIAL');
         }
 
-        // Yarın Yeniay / Dolunay / Tutulma varsa 1 gün önceki akşam otomatik paylaş!
-        if (settings.enableLunationSpecial) {
-          const tomorrowLunation = findLunationHappeningTomorrow(nowIst.dateStr);
-          if (tomorrowLunation) {
-            const lunationTime = todayWeeklyConcept ? conflictTime : eveningTime;
-            if (isWithinScheduleWindow(nowIst.timeStr, lunationTime, 180)) {
-              const done = await hasConceptAlreadyRunToday(nowIst.dateStr, 'LUNATION_SPECIAL');
-              if (!done) {
-                dueConcepts.push({ concept: 'LUNATION_SPECIAL', targetTime: lunationTime });
-              }
+        const ingresses = findSolarIngressesHappeningTomorrowTr(nowIst.dateStr);
+        if (settings.enableWeeklyHd && ingresses.hdGateTomorrow) {
+          eveningCandidates.push('WEEKLY_HD');
+        }
+        if (settings.enableWeeklyTarot && ingresses.tarotDecanTomorrow) {
+          eveningCandidates.push('WEEKLY_TAROT');
+        }
+        if (settings.enableWeeklyRune && ingresses.solarRuneTomorrow) {
+          eveningCandidates.push('WEEKLY_RUNE');
+        }
+        if (weekday === 0 && settings.enableWeeklyCalendar) {
+          eveningCandidates.push('WEEKLY_CALENDAR');
+        }
+
+        for (let idx = 0; idx < eveningCandidates.length; idx++) {
+          const concept = eveningCandidates[idx];
+          const slotTime =
+            idx === 0
+              ? eveningTime
+              : idx === 1
+              ? conflictTime
+              : offsetHHmmClamped(conflictTime, (idx - 1) * 45);
+
+          if (isWithinScheduleWindow(nowIst.timeStr, slotTime, 180)) {
+            const done = await hasConceptAlreadyRunToday(nowIst.dateStr, concept);
+            if (!done) {
+              dueConcepts.push({ concept, targetTime: slotTime });
             }
           }
         }

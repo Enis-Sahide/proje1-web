@@ -51,10 +51,10 @@ const CONCEPT_TABS: Array<{
   },
   {
     id: 'WEEKLY_RUNE',
-    title: 'ᚱ Haftalık Rune',
-    scheduleBadge: 'Salı Akşamı',
+    title: 'ᚱ 15° Güneş Runesi Geçişi',
+    scheduleBadge: 'Geçişten 1 Akşam Önce',
     defaultSlides: [
-      '1. Ana Güneş Runesi',
+      '1. Açılan Ana Güneş Runesi',
       '2. Ay Runeleri (1–4. Gün)',
       '3. Ay Runeleri (5–7. Gün)',
       '4. Gölge Uyarısı & Mühür',
@@ -62,21 +62,21 @@ const CONCEPT_TABS: Array<{
   },
   {
     id: 'WEEKLY_TAROT',
-    title: '🔮 Haftalık Tarot',
-    scheduleBadge: 'Çarşamba Akşamı',
+    title: '🔮 10° Tarot Dekan Geçişi',
+    scheduleBadge: 'Geçişten 1 Akşam Önce',
     defaultSlides: [
-      '1. Ana Güneş Dekan Kartı',
-      '2. Ay Tarot Takvimi (1–4. Gün)',
-      '3. Ay Tarot Takvimi (5–7. Gün)',
+      '1. Açılan Ana Güneş Dekan Kartı',
+      '2. Ay Tarot Akışı (1–4. Gün)',
+      '3. Ay Tarot Akışı (5–7. Gün)',
       '4. Hermetik Niyet Mührü',
     ],
   },
   {
     id: 'WEEKLY_HD',
-    title: '🧬 Human Design Kapısı',
-    scheduleBadge: 'Cuma Akşamı',
+    title: '🧬 Human Design Kapı Geçişi',
+    scheduleBadge: 'Geçişten 1 Akşam Önce',
     defaultSlides: [
-      '1. Aktif Güneş & Dünya Kapısı',
+      '1. Açılan Güneş & Dünya Kapısı (TSİ)',
       '2. Gölge → Armağan Dönüşümü',
       '3. 4 Tip İçin Karar Rehberi',
     ],
@@ -107,15 +107,15 @@ const CONCEPT_TABS: Array<{
 
 const CONCEPT_LABELS: Record<string, string> = {
   DAILY_SKY: '🌌 Günün Gökyüzü',
-  WEEKLY_RUNE: 'ᚱ Haftalık Rune',
-  WEEKLY_TAROT: '🔮 Haftalık Tarot',
-  WEEKLY_HD: '🧬 Human Design Kapısı',
+  WEEKLY_RUNE: 'ᚱ 15° Güneş Runesi Geçişi',
+  WEEKLY_TAROT: '🔮 10° Tarot Dekan Geçişi',
+  WEEKLY_HD: '🧬 Human Design Kapı Geçişi',
   WEEKLY_CALENDAR: '🗓️ Haftalık Takvim',
   LUNATION_SPECIAL: '🌕 Yeniay/Dolunay Özel',
   DAILY_SKY_STORY: '📸 Hikaye: Günün Gökyüzü',
-  WEEKLY_RUNE_STORY: '📸 Hikaye: Haftalık Rune',
-  WEEKLY_TAROT_STORY: '📸 Hikaye: Haftalık Tarot',
-  WEEKLY_HD_STORY: '📸 Hikaye: Human Design',
+  WEEKLY_RUNE_STORY: '📸 Hikaye: Güneş Runesi Geçişi',
+  WEEKLY_TAROT_STORY: '📸 Hikaye: Tarot Dekan Geçişi',
+  WEEKLY_HD_STORY: '📸 Hikaye: Human Design Geçişi',
   WEEKLY_CALENDAR_STORY: '📸 Hikaye: Haftalık Takvim',
   LUNATION_SPECIAL_STORY: '📸 Hikaye: Yeniay/Dolunay',
 };
@@ -1011,10 +1011,10 @@ export default function AdminInstagramStudioPage() {
               />
               <div>
                 <span className="text-sm font-extrabold text-white block">
-                  2. Kuşak (Akşam): Haftalık Kadim Konseptler &amp; Yeniay/Dolunay Özel
+                  2. Kuşak (Akşam • TSİ): Gerçek Astronomik Geçiş Arifeleri &amp; Pazar Takvimi
                 </span>
                 <span className="text-xs text-mystic-text-muted">
-                  Salı Rune • Çarşamba Tarot • Cuma Human Design • Pazar Haftalık Takvim • Yeniay/Dolunaydan 1 gün önceki akşam.
+                  Sabit yapay gün yok! HD Kapısı (~5.7 gün), 10° Tarot Dekanı (~10 gün), 15° Güneş Runesi (~15 gün) ve Yeniay/Dolunay başlamadan 1 akşam önce + Pazar Haftalık Takvim.
                 </span>
               </div>
             </label>
@@ -1035,7 +1035,7 @@ export default function AdminInstagramStudioPage() {
 
             <div>
               <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-                Çakışma Anında Dolunay Saati
+                Çakışmada 2. Geçiş Saati (TSİ)
               </label>
               <input
                 type="time"
@@ -1059,8 +1059,8 @@ export default function AdminInstagramStudioPage() {
                 className="w-4 h-4 accent-[#F59E0B]"
               />
               <div className="text-xs">
-                <div className="font-bold text-white">ᚱ Salı: Rune</div>
-                <div className="text-[10px] text-white/50">7 Günlük Rune</div>
+                <div className="font-bold text-white">ᚱ 15° Rune Geçişi</div>
+                <div className="text-[10px] text-white/50">1 Akşam Önce (~15g)</div>
               </div>
             </label>
 
@@ -1074,8 +1074,8 @@ export default function AdminInstagramStudioPage() {
                 className="w-4 h-4 accent-[#A855F7]"
               />
               <div className="text-xs">
-                <div className="font-bold text-white">🔮 Çarşamba: Tarot</div>
-                <div className="text-[10px] text-white/50">7 Günlük Dekan</div>
+                <div className="font-bold text-white">🔮 10° Tarot Geçişi</div>
+                <div className="text-[10px] text-white/50">1 Akşam Önce (~10g)</div>
               </div>
             </label>
 
@@ -1089,8 +1089,8 @@ export default function AdminInstagramStudioPage() {
                 className="w-4 h-4 accent-[#0EA5E9]"
               />
               <div className="text-xs">
-                <div className="font-bold text-white">🧬 Cuma: H. Design</div>
-                <div className="text-[10px] text-white/50">Aktif Gökyüzü Kapısı</div>
+                <div className="font-bold text-white">🧬 HD Kapı Geçişi</div>
+                <div className="text-[10px] text-white/50">1 Akşam Önce (~5.7g)</div>
               </div>
             </label>
 

@@ -38,18 +38,18 @@ const CONCEPT_TABS: Array<{
   scheduleBadge: string;
 }> = [
   { id: 'DAILY_SKY', title: '🌌 Günün Gökyüzü', scheduleBadge: 'Her Sabah' },
-  { id: 'WEEKLY_RUNE', title: 'ᚱ Haftalık Rune', scheduleBadge: 'Salı Akşamı' },
-  { id: 'WEEKLY_TAROT', title: '🔮 Haftalık Tarot', scheduleBadge: 'Çarşamba Akşamı' },
-  { id: 'WEEKLY_HD', title: '🧬 Human Design Kapısı', scheduleBadge: 'Cuma Akşamı' },
+  { id: 'WEEKLY_RUNE', title: 'ᚱ 15° Güneş Runesi Geçişi', scheduleBadge: 'Geçişten 1 Akşam Önce' },
+  { id: 'WEEKLY_TAROT', title: '🔮 10° Tarot Dekan Geçişi', scheduleBadge: 'Geçişten 1 Akşam Önce' },
+  { id: 'WEEKLY_HD', title: '🧬 Human Design Kapı Geçişi', scheduleBadge: 'Geçişten 1 Akşam Önce' },
   { id: 'WEEKLY_CALENDAR', title: '🗓️ Haftalık Takvim', scheduleBadge: 'Pazar Akşamı' },
   { id: 'LUNATION_SPECIAL', title: '🌕 Yeniay / Dolunay Özel', scheduleBadge: '1 Gün Önceki Akşam' },
 ];
 
 const CONCEPT_LABELS: Record<string, string> = {
   DAILY_SKY: '🌌 Günün Gökyüzü',
-  WEEKLY_RUNE: 'ᚱ Haftalık Rune',
-  WEEKLY_TAROT: '🔮 Haftalık Tarot',
-  WEEKLY_HD: '🧬 Human Design Kapısı',
+  WEEKLY_RUNE: 'ᚱ 15° Güneş Runesi Geçişi',
+  WEEKLY_TAROT: '🔮 10° Tarot Dekan Geçişi',
+  WEEKLY_HD: '🧬 Human Design Kapı Geçişi',
   WEEKLY_CALENDAR: '🗓️ Haftalık Takvim',
   LUNATION_SPECIAL: '🌕 Yeniay/Dolunay Özel',
 };
@@ -843,10 +843,10 @@ export default function AdminYoutubeShortsStudioPage() {
               />
               <div>
                 <span className="text-sm font-extrabold text-white block">
-                  2. Kuşak (Akşam): Haftalık Kadim Konseptler &amp; Yeniay/Dolunay Shorts
+                  2. Kuşak (Akşam • TSİ): Gerçek Astronomik Geçiş Arifeleri &amp; Pazar Takvimi Shorts
                 </span>
                 <span className="text-xs text-mystic-text-muted">
-                  Salı Rune • Çarşamba Tarot • Cuma Human Design • Pazar Haftalık Takvim • 1 Gün Önce Yeniay/Dolunay.
+                  HD Kapısı (~5.7g) • 10° Tarot Dekanı (~10g) • 15° Güneş Runesi (~15g) • Yeniay/Dolunay (1 Akşam Önce) • Pazar Haftalık Takvim.
                 </span>
               </div>
             </label>
@@ -867,7 +867,7 @@ export default function AdminYoutubeShortsStudioPage() {
 
             <div>
               <label className="block text-xs text-mystic-text-muted mb-1 font-semibold">
-                Çakışmada Dolunay Saati
+                Çakışmada 2. Geçiş Saati (TSİ)
               </label>
               <input
                 type="time"
@@ -888,7 +888,7 @@ export default function AdminYoutubeShortsStudioPage() {
                 onChange={(e) => setSettings((s) => ({ ...s, enableWeeklyRune: e.target.checked }))}
                 className="w-4 h-4 accent-[#F59E0B]"
               />
-              <span className="text-xs font-bold text-white">ᚱ Salı: Rune</span>
+              <span className="text-xs font-bold text-white">ᚱ 15° Rune Geçişi (1 Gün Önce)</span>
             </label>
 
             <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
@@ -900,7 +900,7 @@ export default function AdminYoutubeShortsStudioPage() {
                 }
                 className="w-4 h-4 accent-[#A855F7]"
               />
-              <span className="text-xs font-bold text-white">🔮 Çarşamba: Tarot</span>
+              <span className="text-xs font-bold text-white">🔮 10° Tarot Geçişi (1 Gün Önce)</span>
             </label>
 
             <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">
@@ -910,7 +910,7 @@ export default function AdminYoutubeShortsStudioPage() {
                 onChange={(e) => setSettings((s) => ({ ...s, enableWeeklyHd: e.target.checked }))}
                 className="w-4 h-4 accent-[#0EA5E9]"
               />
-              <span className="text-xs font-bold text-white">🧬 Cuma: H. Design</span>
+              <span className="text-xs font-bold text-white">🧬 HD Kapı Geçişi (1 Gün Önce)</span>
             </label>
 
             <label className="flex items-center gap-2.5 bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 cursor-pointer">

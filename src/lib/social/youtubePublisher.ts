@@ -6,6 +6,7 @@ import { getIstanbulNowStrings } from '@/features/astrology/server/instagramSkyC
 import {
   InstagramConceptType,
   findLunationHappeningTomorrow,
+  findSolarIngressesHappeningTomorrowTr,
 } from '@/features/astrology/server/instagramConceptCardService';
 import { parseConceptType } from '@/lib/social/instagramPublisher';
 import {
@@ -520,6 +521,15 @@ export async function deleteYoutubePostLog(logId: string): Promise<{ ok: boolean
   return { ok: true };
 }
 
+function offsetYtHHmmClamped(baseHHmm: string, addMinutes: number): string {
+  const [h, m] = baseHHmm.split(':').map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return baseHHmm;
+  const clamped = Math.min(23 * 60 + 45, Math.max(0, h * 60 + m + addMinutes));
+  const outH = String(Math.floor(clamped / 60)).padStart(2, '0');
+  const outM = String(clamped % 60).padStart(2, '0');
+  return `${outH}:${outM}`;
+}
+
 function isWithinWindow(nowHHmm: string, targetHHmm: string, graceMinutes = 180): boolean {
   const [nH, nM] = nowHHmm.split(':').map(Number);
   const [tH, tM] = targetHHmm.split(':').map(Number);
@@ -618,26 +628,38 @@ export async function checkAndRunDailyYoutubeAutoPost(options?: {
         const eTime = (settings.conceptScheduleTime || '19:17').trim();
         const cTime = (settings.lunationConflictTime || '20:17').trim();
 
-        let weeklyConcept: InstagramConceptType | null = null;
-        if (weekday === 2 && settings.enableWeeklyRune) weeklyConcept = 'WEEKLY_RUNE';
-        else if (weekday === 3 && settings.enableWeeklyTarot) weeklyConcept = 'WEEKLY_TAROT';
-        else if (weekday === 5 && settings.enableWeeklyHd) weeklyConcept = 'WEEKLY_HD';
-        else if (weekday === 0 && settings.enableWeeklyCalendar) weeklyConcept = 'WEEKLY_CALENDAR';
+        const eveningCandidates: InstagramConceptType[] = [];
 
-        if (weeklyConcept && isWithinWindow(nowIst.timeStr, eTime, 180)) {
-          if (!(await hasYtConceptRunToday(nowIst.dateStr, weeklyConcept))) {
-            due.push({ concept: weeklyConcept, targetTime: eTime });
-          }
+        if (settings.enableLunationSpecial && findLunationHappeningTomorrow(nowIst.dateStr)) {
+          eveningCandidates.push('LUNATION_SPECIAL');
         }
 
-        if (settings.enableLunationSpecial) {
-          const tomorrowLun = findLunationHappeningTomorrow(nowIst.dateStr);
-          if (tomorrowLun) {
-            const lunTime = weeklyConcept ? cTime : eTime;
-            if (isWithinWindow(nowIst.timeStr, lunTime, 180)) {
-              if (!(await hasYtConceptRunToday(nowIst.dateStr, 'LUNATION_SPECIAL'))) {
-                due.push({ concept: 'LUNATION_SPECIAL', targetTime: lunTime });
-              }
+        const ingresses = findSolarIngressesHappeningTomorrowTr(nowIst.dateStr);
+        if (settings.enableWeeklyHd && ingresses.hdGateTomorrow) {
+          eveningCandidates.push('WEEKLY_HD');
+        }
+        if (settings.enableWeeklyTarot && ingresses.tarotDecanTomorrow) {
+          eveningCandidates.push('WEEKLY_TAROT');
+        }
+        if (settings.enableWeeklyRune && ingresses.solarRuneTomorrow) {
+          eveningCandidates.push('WEEKLY_RUNE');
+        }
+        if (weekday === 0 && settings.enableWeeklyCalendar) {
+          eveningCandidates.push('WEEKLY_CALENDAR');
+        }
+
+        for (let idx = 0; idx < eveningCandidates.length; idx++) {
+          const concept = eveningCandidates[idx];
+          const slotTime =
+            idx === 0
+              ? eTime
+              : idx === 1
+              ? cTime
+              : offsetYtHHmmClamped(cTime, (idx - 1) * 45);
+
+          if (isWithinWindow(nowIst.timeStr, slotTime, 180)) {
+            if (!(await hasYtConceptRunToday(nowIst.dateStr, concept))) {
+              due.push({ concept, targetTime: slotTime });
             }
           }
         }
