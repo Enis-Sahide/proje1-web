@@ -8,8 +8,6 @@ import {
   Sparkles,
   Radio,
   Compass,
-  Share,
-  PlusSquare,
   Globe,
   MessageSquare,
   BookOpen,
@@ -156,17 +154,12 @@ function renderBioIcon(iconKey: string, isHighlighted: boolean) {
 
 export default function IndirPage() {
   const [isAndroid, setIsAndroid] = useState(false);
-  const [showIosSteps, setShowIosSteps] = useState(false);
   const [links, setLinks] = useState<BioLinkItem[]>(FALLBACK_BIO_LINKS);
 
   useEffect(() => {
     const ua = navigator.userAgent || navigator.vendor || (window as unknown as { opera?: string }).opera || '';
     const isAndroidDevice = /android/i.test(ua);
-    const isIOSDevice = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     setIsAndroid(isAndroidDevice);
-    if (isIOSDevice) {
-      setShowIosSteps(true);
-    }
 
     fetch('/api/bio-links', { cache: 'no-store' })
       .then((r) => r.json())
@@ -323,64 +316,14 @@ export default function IndirPage() {
 
             if (isIosSpecial) {
               return (
-                <React.Fragment key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowIosSteps((prev) => !prev);
-                      openPwaInstallModal();
-                    }}
-                    className={`${cardClass} cursor-pointer`}
-                  >
-                    {innerContent}
-                  </button>
-                  {showIosSteps && (
-                    <div className="w-full rounded-2xl bg-[#0F121C] border border-[#D4AF37]/35 p-4 text-left shadow-xl">
-                      <div className="flex items-center justify-between mb-2.5">
-                        <span className="text-xs font-extrabold text-[#FDE68A]">
-                          🍎 iPhone Ana Ekranına Ekleme (3 Adım)
-                        </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
-                          Tam Ekran Modu
-                        </span>
-                      </div>
-                      <div className="space-y-2 text-xs text-white/85">
-                        <div className="flex items-start gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#D4AF37] text-black font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                            1
-                          </span>
-                          <div>
-                            iPhone <strong className="text-white">Safari</strong> tarayıcısında alt barda yer alan{' '}
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 text-[#FDE68A] font-bold">
-                              <Share size={11} /> Paylaş
-                            </span>{' '}
-                            ikonuna dokunun.
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#D4AF37] text-black font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                            2
-                          </span>
-                          <div>
-                            Menüyü aşağı kaydırıp{' '}
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/10 text-[#FDE68A] font-bold">
-                              <PlusSquare size={11} /> Ana Ekrana Ekle
-                            </span>{' '}
-                            seçeneğine basın.
-                          </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                          <span className="w-5 h-5 rounded-full bg-[#D4AF37] text-black font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                            3
-                          </span>
-                          <div>
-                            Sağ üstten <strong className="text-[#FDE68A]">&ldquo;Ekle&rdquo;</strong>ye dokunun. 7Layers artık adres çubuksuz tam ekran uygulama olarak açılır!
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </React.Fragment>
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => openPwaInstallModal()}
+                  className={`${cardClass} cursor-pointer`}
+                >
+                  {innerContent}
+                </button>
               );
             }
 
