@@ -1315,7 +1315,9 @@ export default function TransitsPage() {
                                             ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
                                             : dailySkyHighlights.category === 'VIBRATION'
                                             ? 'bg-purple-500/15 border-purple-400/45 text-purple-200'
-                                            : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                            : dailySkyHighlights.category === 'CAUTION'
+                                            ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                            : 'bg-sky-500/15 border-sky-400/40 text-sky-300'
                                         }`}
                                       >
                                         {dailySkyHighlights.categoryBadge}

@@ -745,13 +745,17 @@ function renderSlide1Content(overview: CurrentSkyOverview, dateStr: string, time
       ? '#10B981'
       : hl.category === 'VIBRATION'
       ? '#C084FC'
-      : '#FB7185';
+      : hl.category === 'CAUTION'
+      ? '#FB7185'
+      : '#38BDF8';
   const hlLabel =
     hl.category === 'FAVORABLE'
       ? 'DESTEKLEYİCİ AKIŞ'
       : hl.category === 'VIBRATION'
       ? 'TİTREŞİME GÖRE (ÇİFT YÖNLÜ)'
-      : 'SABIR & TEDBİR GÜNÜ';
+      : hl.category === 'CAUTION'
+      ? 'SABIR & TEDBİR GÜNÜ'
+      : 'NORMAL AKIŞ';
   const stripSummary = `${hlLabel}  •  ${hl.bottomAstroLine}${
     hl.voidOfCourseText ? `  •  ${hl.voidOfCourseText}` : ''
   }`;

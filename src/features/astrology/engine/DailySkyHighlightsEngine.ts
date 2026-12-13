@@ -1,7 +1,7 @@
 import moment from 'moment-timezone';
 import { Body, Ecliptic, GeoMoon, GeoVector, MakeTime } from 'astronomy-engine';
 
-export type SkyDayCategory = 'FAVORABLE' | 'VIBRATION' | 'CAUTION';
+export type SkyDayCategory = 'FAVORABLE' | 'VIBRATION' | 'CAUTION' | 'NORMAL';
 
 export interface SkyHighlightBullet {
   kind: 'STATION' | 'INGRESS' | 'LUNATION' | 'ASPECT' | 'VOC' | 'RETRO_LIST';
@@ -933,29 +933,27 @@ export function computeDailySkyHighlights(
   } else if (
     hasRetroStation ||
     (exactMajorHard.length > 0 && exactMajorHarm.length === 0) ||
-    (majorPlanetHard.length > 0 && majorPlanetHarm.length === 0 && score <= 5.3) ||
+    (majorPlanetHard.length > 0 && majorPlanetHarm.length === 0 && score <= 4.6) ||
     lunarPhaseHit?.kind === 'FULL_MOON' ||
     lunarPhaseHit?.kind === 'QUARTER' ||
-    score <= 5.25
+    (wakingMoonHard.length >= 2 && wakingMoonHarm.length === 0) ||
+    score <= 4.85
   ) {
     category = 'CAUTION';
   } else if (
     exactMajorHarm.length > 0 ||
     planetIngressesToday.some((g) => Boolean(g.specialLabel)) ||
-    (dignityObj && dignityObj.scoreDelta > 0 && wakingVocHours < 4 && exactMajorHard.length === 0) ||
-    score >= 6.45
+    (dignityObj &&
+      dignityObj.scoreDelta > 0 &&
+      wakingMoonHarm.length > 0 &&
+      wakingVocHours < 4 &&
+      exactMajorHard.length === 0) ||
+    score >= 6.85
   ) {
     category = 'FAVORABLE';
   } else {
-    if (wakingMoonHard.length > wakingMoonHarm.length || wakingVocHours >= 6) {
-      category = 'CAUTION';
-    } else if (semiSquareHits.length > 0 && sunHitsToday.some((s) => s.isHarmonious)) {
-      category = 'FAVORABLE';
-    } else if (wakingMoonHard.length > 0 && wakingMoonHarm.length > 0) {
-      category = 'VIBRATION';
-    } else {
-      category = 'FAVORABLE';
-    }
+    // Ana gezegen piki, yön değişimi, faz krizi veya çift sert Ay çarpışması olmayan hafif/olağan günler
+    category = 'NORMAL';
   }
 
   const categoryBadge =
@@ -963,14 +961,18 @@ export function computeDailySkyHighlights(
       ? '★ DESTEKLEYİCİ AKIŞ'
       : category === 'VIBRATION'
       ? '⚡ TİTREŞİME GÖRE • ÇİFT YÖNLÜ EŞİK'
-      : '! SABIR & TEDBİR GÜNÜ';
+      : category === 'CAUTION'
+      ? '! SABIR & TEDBİR GÜNÜ'
+      : '• NORMAL AKIŞ';
 
   const categoryShortBadge =
     category === 'FAVORABLE'
       ? 'Destekleyici Akış'
       : category === 'VIBRATION'
       ? 'Titreşime Göre'
-      : 'Sabır & Tedbir';
+      : category === 'CAUTION'
+      ? 'Sabır & Tedbir'
+      : 'Normal Akış';
 
   // 6) Titreşim Çift Kutup Pusulası (Yüksek vs Düşük Titreşim)
   let vibrationGuide: SkyVibrationGuide | null = null;

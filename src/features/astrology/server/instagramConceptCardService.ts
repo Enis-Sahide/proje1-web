@@ -816,6 +816,7 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
   const favorableDays = days.filter((d) => d.tone === 'FAVORABLE').map((d) => d.dayShort);
   const vibrationDays = days.filter((d) => d.tone === 'VIBRATION').map((d) => d.dayShort);
   const cautionDays = days.filter((d) => d.tone === 'CAUTION').map((d) => d.dayShort);
+  const normalDays = days.filter((d) => d.tone === 'NORMAL').map((d) => d.dayShort);
 
   return {
     startDateStr,
@@ -825,6 +826,7 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
     favorableDays,
     vibrationDays,
     cautionDays,
+    normalDays,
   };
 }
 
@@ -1073,7 +1075,9 @@ export async function buildConceptCaption(
               ? '🌟 Destekleyici Akış'
               : it.tone === 'VIBRATION'
               ? '⚡ Titreşime Göre (Çift Yönlü)'
-              : '⚠️ Sabır & Tedbir'
+              : it.tone === 'CAUTION'
+              ? '⚠️ Sabır & Tedbir'
+              : '🔹 Normal Akış'
           } — ${it.miniSummary}`
       )
       .join('\n');
@@ -1098,6 +1102,9 @@ export async function buildConceptCaption(
             d.vibrationDays.join(', ') || 'Bu hafta çift kutuplu sert eşik yok'
           }`,
           `⚠️ Sabır & Dikkat İsteyen Günler: ${d.cautionDays.join(', ') || 'Yumuşak geçişli hafta'}`,
+          ...(d.normalDays.length > 0
+            ? [`🔹 Normal Akış Günleri: ${d.normalDays.join(', ')}`]
+            : []),
           '',
           '📊 Gün Gün Haftalık Gökyüzü Gündemi (Burç Geçişleri • Retro/İleri • Tam Pik Açılar • Ay Boşlukta):',
           dayLines,
@@ -1759,13 +1766,17 @@ export async function renderConceptSlide(
           ? '#10B981'
           : item.tone === 'VIBRATION'
           ? '#C084FC'
-          : '#FB7185';
+          : item.tone === 'CAUTION'
+          ? '#FB7185'
+          : '#38BDF8';
       const badge =
         item.tone === 'FAVORABLE'
           ? '• DESTEKLEYİCİ AKIŞ'
           : item.tone === 'VIBRATION'
           ? '• TİTREŞİME GÖRE (ÇİFT YÖNLÜ)'
-          : '! SABIR &amp; TEDBİR GÜNÜ';
+          : item.tone === 'CAUTION'
+          ? '! SABIR &amp; TEDBİR GÜNÜ'
+          : '• NORMAL AKIŞ';
 
       const isCompact = height < 380;
       const isTall = height >= 460;
@@ -1813,6 +1824,14 @@ export async function renderConceptSlide(
             stroke: '#10B981',
             labelColor: '#6EE7B7',
             label: '✓ GÜNÜN ANAHTARI (NASIL DEĞERLENDİRİLMELİ):',
+            body: item.keyActionLine,
+          }
+        : item.tone === 'NORMAL'
+        ? {
+            bg: '#081728',
+            stroke: '#38BDF8',
+            labelColor: '#7DD3FC',
+            label: '• GÜNÜN RİTMİ (OLAĞAN AKIŞ ÖNERİSİ):',
             body: item.keyActionLine,
           }
         : {
@@ -1987,13 +2006,17 @@ export async function renderConceptSlide(
               ? '#10B981'
               : it.tone === 'VIBRATION'
               ? '#C084FC'
-              : '#FB7185';
+              : it.tone === 'CAUTION'
+              ? '#FB7185'
+              : '#38BDF8';
           const rightLabel =
             it.tone === 'FAVORABLE'
               ? 'Destekleyici'
               : it.tone === 'VIBRATION'
               ? 'Titreşime Göre'
-              : 'Sabır & Tedbir';
+              : it.tone === 'CAUTION'
+              ? 'Sabır & Tedbir'
+              : 'Normal Akış';
           const summarySize = fitSingleLineSize(it.miniSummary, 444, [18.5, 17, 15.5, 14], 600);
           return `
             <rect x="68" y="${y}" width="944" height="70" rx="18" fill="#090E1A" stroke="${c}" stroke-opacity="0.35" stroke-width="1.2"/>
