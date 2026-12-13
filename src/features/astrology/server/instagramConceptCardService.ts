@@ -1109,9 +1109,10 @@ export async function buildConceptCaption(
           '📊 Gün Gün Haftalık Gökyüzü Gündemi (Burç Geçişleri • Retro/İleri • Tam Pik Açılar • Ay Boşlukta):',
           dayLines,
           '',
+          '🔎 Detaylı Günlük Açı Takvimi: Bu özette her günün en belirleyici ana gökyüzü teması paylaşılmıştır. O gün kesinleşen diğer tüm önemli gezegen ve Ay açılarını, saatlik gökyüzü zaman çizelgesini ve doğum haritanıza özel etkilerini 7layers.tr ("Anlık Gökyüzü Analizi" sayfası) ve 7Layers Mobil Uygulamamız üzerinden detaylıca inceleyebilirsiniz.',
           '💡 "Titreşime Göre" günlerinde üst oktav veya çift kutuplu açılar çalışır: merkezde ve şahit bilinçte kalırsanız kuantum sıçrama, tepkisel egoya düşerseniz gerilim üretir.',
           '👉 Her günün yüksek/düşük titreşim rehberi ve saat notları için görseli yana kaydırın; tüm hafta bakmak için gönderiyi KAYDEDİN!',
-          '📲 Gün içi canlı Gökyüzü Gündemi ve kişisel doğum haritanız için: 7layers.tr & 7Layers Mobil Uygulaması ("Anlık Gökyüzü" • Profildeki bağlantıda)',
+          '📲 Canlı Gökyüzü Zaman Çizelgesi ve kişisel doğum haritanız için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
         ],
         `${tags} #haftalıkburç #haftalıkgökyüzü #astrolojitakvimi #bilinçsıçraması`,
         2150

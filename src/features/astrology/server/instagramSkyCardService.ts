@@ -625,8 +625,8 @@ export function buildInstagramCaptionForSkyOverview(
     topCau ? `⚠️ Dikkat Noktası: ${topCau}` : '',
     '',
     '👉 8 Boyutlu Yaşam Pusulası, Günün Birleşik Kadim Mührü (HD • Rune • Tarot), fırsatlar ve dikkat açıları için görseli yana kaydırın.',
-    `⏳ Not: Element Dengesi paylaşım saati (${refTime} TR) kesitidir; gökyüzü hareketiyle gün boyu canlı değişir.`,
-    '📲 Element Dengesinin gün içi canlı akışı, 13 gezegen kartları ve kişisel doğum haritanız için: 7layers.tr web sitemizi veya 7Layers Mobil Uygulamamızı ("Anlık Gökyüzü" bölümü • Profildeki bağlantıda) ziyaret edin.',
+    '🔎 Detaylı Günlük Açı Takvimi: Gönderimizde günün öne çıkan ana gökyüzü teması özetlenmiştir. Bugün kesinleşen diğer tüm önemli gezegen ve Ay açılarını, saatlik gökyüzü zaman çizelgesini, 13 gezegen yerleşimini ve doğum haritanıza özel etkilerini 7layers.tr ("Anlık Gökyüzü Analizi" sayfası) ve 7Layers Mobil Uygulamamız üzerinden detaylıca inceleyebilirsiniz.',
+    `⏳ Not: Element Dengesi paylaşım saati (${refTime} TSİ) kesitidir; gökyüzü hareketiyle gün boyu canlı değişir (Profildeki bağlantıda).`,
   ];
 
   return enforceInstagramCaptionLimit(bodyLines, tags, 2150);

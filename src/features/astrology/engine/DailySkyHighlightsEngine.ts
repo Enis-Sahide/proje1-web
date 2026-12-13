@@ -155,7 +155,80 @@ function getPlanetSpeedDegPerDay(body: Body, utcMs: number): number {
 }
 
 function formatLocalHM(utcMs: number, tz: string): string {
-  return moment(utcMs).tz(tz).format('HH:mm');
+  return moment(Math.round(utcMs / 60000) * 60000)
+    .tz(tz)
+    .format('HH:mm');
+}
+
+function formatLocalHMWithAtTr(utcMs: number, tz: string): string {
+  const hm = formatLocalHM(utcMs, tz);
+  const [hStr, mStr] = hm.split(':');
+  const h = Number(hStr) || 0;
+  const m = Number(mStr) || 0;
+  const numSuffix = (n: number): string => {
+    const unitMap: Record<number, string> = {
+      1: "'de",
+      2: "'de",
+      3: "'te",
+      4: "'te",
+      5: "'te",
+      6: "'da",
+      7: "'de",
+      8: "'de",
+      9: "'da",
+    };
+    if (n === 0) return "'da";
+    const u = n % 10;
+    if (u !== 0) return unitMap[u] || "'de";
+    const tensMap: Record<number, string> = {
+      10: "'da",
+      20: "'de",
+      30: "'da",
+      40: "'ta",
+      50: "'de",
+    };
+    return tensMap[n] || "'da";
+  };
+  return `${hm}${m === 0 ? numSuffix(h) : numSuffix(m)}`;
+}
+
+function refineExactAspectMs(
+  bodyA: Body | 'Moon',
+  bodyB: Body,
+  targetDeg: number,
+  loMs: number,
+  hiMs: number,
+  eLo: number
+): number {
+  let lo = loMs;
+  let hi = hiMs;
+  for (let it = 0; it < 10; it++) {
+    const mid = 0.5 * (lo + hi);
+    const em = signedAngleDiff(getBodyLonMs(bodyA, mid) - getBodyLonMs(bodyB, mid), targetDeg);
+    if ((eLo <= 0 && em <= 0) || (eLo >= 0 && em >= 0)) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return Math.round(0.5 * (lo + hi));
+}
+
+function refineExactIngressMs(
+  body: Body | 'Moon',
+  fromSignIdx: number,
+  loMs: number,
+  hiMs: number
+): number {
+  let lo = loMs;
+  let hi = hiMs;
+  for (let it = 0; it < 10; it++) {
+    const mid = 0.5 * (lo + hi);
+    const sm = Math.floor(getBodyLonMs(body, mid) / 30) % 12;
+    if (sm === fromSignIdx) lo = mid;
+    else hi = mid;
+  }
+  return Math.round(hi);
 }
 
 function isBeneficConjunction(p1: string, p2: string): boolean {
@@ -531,8 +604,8 @@ export function computeDailySkyHighlights(
         timeStr: formatLocalHM(hi, tz),
         specialLabel,
         summary: specialLabel
-          ? `${p.name} saat ${formatLocalHM(hi, tz)}'te ${toSign} burcuna geçiyor (${specialLabel} Kapısı).`
-          : `${p.name} saat ${formatLocalHM(hi, tz)}'te ${toSign} burcuna geçerek kolektif odağı yeniliyor.`,
+          ? `${p.name} saat ${formatLocalHMWithAtTr(hi, tz)} ${toSign} burcuna geçiyor (${specialLabel} Kapısı).`
+          : `${p.name} saat ${formatLocalHMWithAtTr(hi, tz)} ${toSign} burcuna geçerek kolektif odağı yeniliyor.`,
       });
     }
   }
@@ -576,9 +649,15 @@ export function computeDailySkyHighlights(
     const s1 = Math.floor(moonTrack[i] / 30) % 12;
     const s2 = Math.floor(moonTrack[i + 1] / 30) % 12;
     if (s1 !== s2) {
+      const exactIngMs = refineExactIngressMs(
+        'Moon',
+        s1,
+        scanOriginMs + i * STEP_MS,
+        scanOriginMs + (i + 1) * STEP_MS
+      );
       moonIngressesScan.push({
         step: i + 1,
-        utcMs: scanOriginMs + (i + 1) * STEP_MS,
+        utcMs: exactIngMs,
         toSign: ZODIAC_TR[s2],
       });
     }
@@ -590,8 +669,14 @@ export function computeDailySkyHighlights(
           const e1 = signedAngleDiff(moonTrack[i] - planetTracks[p.name][i], target);
           const e2 = signedAngleDiff(moonTrack[i + 1] - planetTracks[p.name][i + 1], target);
           if (Math.abs(e1) < 9 && Math.abs(e2) < 9 && ((e1 <= 0 && e2 > 0) || (e1 >= 0 && e2 < 0))) {
-            const frac = Math.abs(e1) / (Math.abs(e1) + Math.abs(e2) || 1);
-            const hitMs = scanOriginMs + (i + frac) * STEP_MS;
+            const hitMs = refineExactAspectMs(
+              'Moon',
+              p.body,
+              target,
+              scanOriginMs + i * STEP_MS,
+              scanOriginMs + (i + 1) * STEP_MS,
+              e1
+            );
             moonExactScan.push({
               step: i,
               utcMs: hitMs,
@@ -652,7 +737,7 @@ export function computeDailySkyHighlights(
   );
   const moonIngressText =
     moonIngressesToday.length > 0
-      ? `Ay saat ${formatLocalHM(moonIngressesToday[0].utcMs, tz)}'te ${moonIngressesToday[0].toSign} burcuna geçiyor`
+      ? `Ay saat ${formatLocalHMWithAtTr(moonIngressesToday[0].utcMs, tz)} ${moonIngressesToday[0].toSign} burcuna geçiyor`
       : null;
 
   const moonSignTr = ZODIAC_TR[Math.floor(getBodyLonMs('Moon', noonMs) / 30) % 12];
@@ -734,8 +819,14 @@ export function computeDailySkyHighlights(
             const e2 = signedAngleDiff(tr1[s + 1] - tr2[s + 1], target);
             minOrb = Math.min(minOrb, Math.abs(e1), Math.abs(e2));
             if (Math.abs(e1) < 6 && Math.abs(e2) < 6 && ((e1 <= 0 && e2 > 0) || (e1 >= 0 && e2 < 0))) {
-              const frac = Math.abs(e1) / (Math.abs(e1) + Math.abs(e2) || 1);
-              exactMs = scanOriginMs + (s + frac) * STEP_MS;
+              exactMs = refineExactAspectMs(
+                b1.body,
+                b2.body,
+                target,
+                scanOriginMs + s * STEP_MS,
+                scanOriginMs + (s + 1) * STEP_MS,
+                e1
+              );
             }
           }
         }
@@ -773,8 +864,14 @@ export function computeDailySkyHighlights(
             const e1 = signedAngleDiff(tr1[s] - tr2[s], target);
             const e2 = signedAngleDiff(tr1[s + 1] - tr2[s + 1], target);
             if (Math.abs(e1) < 4 && Math.abs(e2) < 4 && ((e1 <= 0 && e2 > 0) || (e1 >= 0 && e2 < 0))) {
-              const frac = Math.abs(e1) / (Math.abs(e1) + Math.abs(e2) || 1);
-              const exactMs = scanOriginMs + (s + frac) * STEP_MS;
+              const exactMs = refineExactAspectMs(
+                b1.body,
+                b2.body,
+                target,
+                scanOriginMs + s * STEP_MS,
+                scanOriginMs + (s + 1) * STEP_MS,
+                e1
+              );
               planetHits.push({
                 p1: b1.name,
                 p2: b2.name,
