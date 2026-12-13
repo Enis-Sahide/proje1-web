@@ -1303,7 +1303,7 @@ export default function TransitsPage() {
                                     <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
                                       <div>
                                         <span className="text-[11px] font-black uppercase tracking-widest text-[#FDE68A] block">
-                                          Günün Önemli Gökyüzü Gündemi (Derli Toplu Özet)
+                                          Günün Önemli Gökyüzü Gündemi
                                         </span>
                                         <span className="text-xs text-stone-400">
                                           {dailySkyHighlights.dayFullTr} • Burç Geçişleri, Retro/İleri Hareketler, Ay Boşlukta &amp; Frekans Eşiği

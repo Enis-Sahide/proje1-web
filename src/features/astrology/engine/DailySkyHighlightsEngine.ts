@@ -916,6 +916,9 @@ export function computeDailySkyHighlights(
   let category: SkyDayCategory;
   if (hasDirectStation && exactMajorHard.length === 0 && !hasRetroStation) {
     category = 'FAVORABLE';
+  } else if (hasRetroStation && (hasDirectStation || score >= 5.8)) {
+    // 13 Aralık gibi aynı gün hem İleri hem Retro dönüşü olan veya destekli durağanlık günleri çift yönlü eşiktir
+    category = 'VIBRATION';
   } else if (hasDoubleUnmitigatedHard && score <= 4.3) {
     // 4 Aralık gibi çift sert kare (Mars □ Uranüs + Merkür □ Jüpiter): Öncelikli uyarı CAUTION, ama Uranüs olduğu için vibrationGuide da dolu döner!
     category = 'CAUTION';
@@ -957,17 +960,17 @@ export function computeDailySkyHighlights(
 
   const categoryBadge =
     category === 'FAVORABLE'
-      ? `★ DESTEKLEYİCİ AKIŞ • ${score}/10`
+      ? '★ DESTEKLEYİCİ AKIŞ'
       : category === 'VIBRATION'
-      ? `⚡ TİTREŞİME GÖRE • ${score}/10`
-      : `! SABIR & DİKKAT • ${score}/10`;
+      ? '⚡ TİTREŞİME GÖRE • ÇİFT YÖNLÜ EŞİK'
+      : '! SABIR & TEDBİR GÜNÜ';
 
   const categoryShortBadge =
     category === 'FAVORABLE'
-      ? 'Destekleyici'
+      ? 'Destekleyici Akış'
       : category === 'VIBRATION'
       ? 'Titreşime Göre'
-      : 'Sabır & Dikkat';
+      : 'Sabır & Tedbir';
 
   // 6) Titreşim Çift Kutup Pusulası (Yüksek vs Düşük Titreşim)
   let vibrationGuide: SkyVibrationGuide | null = null;
@@ -997,6 +1000,19 @@ export function computeDailySkyHighlights(
       lowVibration:
         tpl.lowVib ||
         'Sinirsel gerginlik, sabırsız kontrol çabası ve ani fevri tepkilerle enerjiyi dağıtma tuzağı.',
+    };
+  } else if (category === 'VIBRATION' && hasRetroStation) {
+    const rSt = stationsToday.find((s) => s.direction === 'RETROGRADE')!;
+    const dSt = stationsToday.find((s) => s.direction === 'DIRECT');
+    vibrationGuide = {
+      triggerLabel: dSt
+        ? `℞ ${rSt.planet} Retro Başlangıcı & ↻ ${dSt.planet} İleri Hareket Eşiği`
+        : `℞ ${rSt.planet} Durağan & Retroya Dönüş Eşiği`,
+      highVibration: dSt
+        ? `${dSt.planet} ileri hareketiyle berraklaşan sezgiyi, ${rSt.planet} retrosunun içsel muhasebe ve bütçe/plan olgunlaştırma bilgeliğiyle birleştirme.`
+        : `${rSt.planet} retrosunu acele dışsal büyüme yerine geçmiş fırsatları tamamlama ve içsel ustalık için kullanma.`,
+      lowVibration:
+        'Aşırı risk alma, abartılı söz/harcama yapma veya işlerin hızı değişti diye sabırsızlıkla şartları zorlama.',
     };
   } else if (category === 'VIBRATION') {
     const topP = planetHits[0];
@@ -1323,7 +1339,12 @@ export function computeDailySkyHighlights(
       icon: '☽',
       label: `Gün İçi Kesinleşen Ay Açıları (${moonSignTr})`,
       detail: moonSummaryLine,
-      tone: category === 'CAUTION' ? 'rose' : 'sky',
+      tone:
+        wakingMoonHard.length > wakingMoonHarm.length
+          ? 'rose'
+          : wakingMoonHarm.length > 0 && wakingMoonHard.length === 0
+          ? 'emerald'
+          : 'sky',
     });
   }
 

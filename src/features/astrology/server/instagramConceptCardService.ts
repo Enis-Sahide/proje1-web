@@ -1070,11 +1070,11 @@ export async function buildConceptCaption(
         (it) =>
           `• ${it.dayLabel}: ${
             it.tone === 'FAVORABLE'
-              ? '🌟 Destekleyici'
+              ? '🌟 Destekleyici Akış'
               : it.tone === 'VIBRATION'
-              ? '⚡ Titreşime Göre (Sıçrama)'
-              : '⚠️ Sabır & Dikkat'
-          } (${it.avgScore}/10) — ${it.miniSummary}`
+              ? '⚡ Titreşime Göre (Çift Yönlü)'
+              : '⚠️ Sabır & Tedbir'
+          } — ${it.miniSummary}`
       )
       .join('\n');
     const dynamicSlides = [
@@ -1762,10 +1762,10 @@ export async function renderConceptSlide(
           : '#FB7185';
       const badge =
         item.tone === 'FAVORABLE'
-          ? `• DESTEKLEYİCİ • ${item.avgScore}/10`
+          ? '• DESTEKLEYİCİ AKIŞ'
           : item.tone === 'VIBRATION'
-          ? `• TİTREŞİME GÖRE • ${item.avgScore}/10`
-          : `! SABIR &amp; DİKKAT • ${item.avgScore}/10`;
+          ? '• TİTREŞİME GÖRE (ÇİFT YÖNLÜ)'
+          : '! SABIR &amp; TEDBİR GÜNÜ';
 
       const isCompact = height < 380;
       const isTall = height >= 460;
@@ -1988,7 +1988,13 @@ export async function renderConceptSlide(
               : it.tone === 'VIBRATION'
               ? '#C084FC'
               : '#FB7185';
-          const summarySize = fitSingleLineSize(it.miniSummary, 488, [18.5, 17, 15.5, 14], 600);
+          const rightLabel =
+            it.tone === 'FAVORABLE'
+              ? 'Destekleyici'
+              : it.tone === 'VIBRATION'
+              ? 'Titreşime Göre'
+              : 'Sabır & Tedbir';
+          const summarySize = fitSingleLineSize(it.miniSummary, 444, [18.5, 17, 15.5, 14], 600);
           return `
             <rect x="68" y="${y}" width="944" height="70" rx="18" fill="#090E1A" stroke="${c}" stroke-opacity="0.35" stroke-width="1.2"/>
             <text x="96" y="${y + 44}" font-family="${FONT_SANS}" font-size="21.5" font-weight="800" fill="#FFFFFF">
@@ -1997,8 +2003,8 @@ export async function renderConceptSlide(
             <text x="386" y="${y + 44}" font-family="${FONT_SANS}" font-size="${summarySize}" font-weight="600" fill="#CBD5E1">
               ${escapeXml(it.miniSummary)}
             </text>
-            <text x="982" y="${y + 44}" font-family="${FONT_SANS}" font-size="20.5" font-weight="900" fill="${c}" text-anchor="end">
-              ${it.avgScore}/10
+            <text x="982" y="${y + 44}" font-family="${FONT_SANS}" font-size="17.5" font-weight="800" fill="${c}" text-anchor="end">
+              ${escapeXml(rightLabel)}
             </text>
           `;
         })

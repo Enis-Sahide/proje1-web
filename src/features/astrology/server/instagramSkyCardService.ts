@@ -570,7 +570,7 @@ export function buildInstagramCaptionForSkyOverview(
   const hl = computeDailySkyHighlights(dateStr, 'Europe/Istanbul');
 
   const agendaLines: string[] = [
-    `• Günün Frekans Sınıfı: ${hl.categoryShortBadge} (${hl.score}/10) — ${hl.primaryTag}`,
+    `• Günün Niteliği: ${hl.categoryShortBadge} — ${hl.primaryTag}`,
   ];
   for (const st of hl.stationsToday) {
     agendaLines.push(
@@ -609,7 +609,7 @@ export function buildInstagramCaptionForSkyOverview(
     `🌌 ${overview.headline}`,
     `🌙 ${overview.subHeadline}`,
     '',
-    '📌 Bugünün Önemli Gökyüzü Gündemi (Derli Toplu):',
+    '📌 Bugünün Önemli Gökyüzü Gündemi:',
     ...agendaLines,
     ...vibrationLines,
     '',
@@ -748,10 +748,10 @@ function renderSlide1Content(overview: CurrentSkyOverview, dateStr: string, time
       : '#FB7185';
   const hlLabel =
     hl.category === 'FAVORABLE'
-      ? `DESTEKLEYİCİ (${hl.score}/10)`
+      ? 'DESTEKLEYİCİ AKIŞ'
       : hl.category === 'VIBRATION'
-      ? `TİTREŞİME GÖRE (${hl.score}/10)`
-      : `SABIR & DİKKAT (${hl.score}/10)`;
+      ? 'TİTREŞİME GÖRE (ÇİFT YÖNLÜ)'
+      : 'SABIR & TEDBİR GÜNÜ';
   const stripSummary = `${hlLabel}  •  ${hl.bottomAstroLine}${
     hl.voidOfCourseText ? `  •  ${hl.voidOfCourseText}` : ''
   }`;
