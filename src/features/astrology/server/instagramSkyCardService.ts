@@ -13,6 +13,7 @@ import {
 import { GOLDEN_DAWN_36_DECANS, ELDER_FUTHARK_24 } from '../engine/HermeticDailySealEngine';
 import { GATE_TITLES } from '../engine/AstroHumanDesignSynthesis';
 import { getGateAndLine } from '@/utils/HumanDesignEngine';
+import { computeDailySkyHighlights } from '../engine/DailySkyHighlightsEngine';
 
 const CARD_W = 1080;
 const CARD_H = 1350;
@@ -343,6 +344,62 @@ export async function computeDailySkyOverviewForDate(
   if (!overview) {
     throw new Error('Günün kozmik gökyüzü özeti hesaplanamadı.');
   }
+
+  // Dünya geneli önemli gökyüzü olaylarını (Burç geçişi, Retro/İleri hareket, Ay boşlukta, Titreşime göre çift kutup) günlük kartlara ekle
+  try {
+    const hl = computeDailySkyHighlights(targetDate, city.tz || 'Europe/Istanbul');
+    const extraOpps: { text: string; astroTag?: string }[] = [];
+    const extraCautions: { text: string; astroTag?: string }[] = [];
+
+    for (const st of hl.stationsToday) {
+      if (st.direction === 'DIRECT') {
+        extraOpps.push({
+          text: st.summary,
+          astroTag: `↻ İleri Hareket Başlangıcı: ${st.planet} (${st.sign} • ${st.timeStr} TSİ)`,
+        });
+      } else {
+        extraCautions.push({
+          text: st.summary,
+          astroTag: `℞ Retro Başlangıcı: ${st.planet} (${st.sign} • ${st.timeStr} TSİ)`,
+        });
+      }
+    }
+
+    for (const ing of hl.planetIngressesToday) {
+      extraOpps.push({
+        text: ing.summary,
+        astroTag: `⚡ Burç Geçişi: ${ing.planet} → ${ing.toSign} (${ing.timeStr} TSİ)`,
+      });
+    }
+
+    if (hl.vibrationGuide) {
+      extraOpps.push({
+        text: `Yüksek Titreşimde (Bilinç Sıçraması): ${hl.vibrationGuide.highVibration}`,
+        astroTag: `⚡ ${hl.vibrationGuide.triggerLabel}`,
+      });
+      extraCautions.push({
+        text: `Düşük Titreşimde (Tepkisel Gölge): ${hl.vibrationGuide.lowVibration}`,
+        astroTag: `⚡ ${hl.vibrationGuide.triggerLabel}`,
+      });
+    }
+
+    if (hl.voidOfCourseText && hl.wakingVocHours >= 2.5) {
+      extraCautions.push({
+        text: `${hl.voidOfCourseText}: Bu saatlerde sıfırdan resmi imza veya büyük başlangıç yerine rutin işleri tamamlamak ve dinlenmek verimi korur.`,
+        astroTag: `☽ Ay Boşlukta Takvimi • Ay ${hl.moonSignTr}`,
+      });
+    }
+
+    if (extraOpps.length > 0) {
+      overview.opportunities = [...extraOpps, ...(overview.opportunities || [])].slice(0, 4);
+    }
+    if (extraCautions.length > 0) {
+      overview.cautions = [...extraCautions, ...(overview.cautions || [])].slice(0, 4);
+    }
+  } catch {
+    // fallback to base overview
+  }
+
   return { dateStr: targetDate, timeStr: targetTime, overview };
 }
 
@@ -510,12 +567,51 @@ export function buildInstagramCaptionForSkyOverview(
   const topOpp = condenseForSocialCard(overview.opportunities[0]?.text || '', 240);
   const topCau = condenseForSocialCard(overview.cautions[0]?.text || '', 240);
   const tags = (customHashtags && customHashtags.trim()) || DEFAULT_INSTAGRAM_HASHTAGS;
+  const hl = computeDailySkyHighlights(dateStr, 'Europe/Istanbul');
+
+  const agendaLines: string[] = [
+    `• Günün Frekans Sınıfı: ${hl.categoryShortBadge} (${hl.score}/10) — ${hl.primaryTag}`,
+  ];
+  for (const st of hl.stationsToday) {
+    agendaLines.push(
+      `• ${st.direction === 'DIRECT' ? '↻ İleri Hareket:' : '℞ Retro Başlangıcı:'} ${st.planet} (${st.sign} • ${st.timeStr} TSİ)`
+    );
+  }
+  for (const ing of hl.planetIngressesToday) {
+    agendaLines.push(
+      `• ⚡ Burç Geçişi: ${ing.planet} → ${ing.toSign} (${ing.timeStr} TSİ${
+        ing.specialLabel ? ` • ${ing.specialLabel}` : ''
+      })`
+    );
+  }
+  if (hl.moonIngressText) {
+    agendaLines.push(`• ☽ ${hl.moonIngressText}`);
+  }
+  agendaLines.push(
+    `• ☽ Ay Akışı: ${hl.voidOfCourseText ? hl.voidOfCourseText : `Ay ${hl.moonSignTr} (Gündüz boşlukta değil)`}`
+  );
+  if (hl.activeRetrogrades.length > 0) {
+    agendaLines.push(`• ℞ Aktif Retrolar: ${hl.activeRetrogrades.join(', ')}`);
+  }
+
+  const vibrationLines: string[] = hl.vibrationGuide
+    ? [
+        '',
+        `⚡ Titreşime Göre Çift Kutup Eşiği (${hl.vibrationGuide.triggerLabel}):`,
+        `▲ Yüksek Titreşimde: ${hl.vibrationGuide.highVibration}`,
+        `▼ Düşük Titreşimde: ${hl.vibrationGuide.lowVibration}`,
+      ]
+    : [];
 
   const bodyLines = [
     `✨ ${formattedDate} | GÜNÜN KOZMİK FREKANS REHBERİ`,
     '',
     `🌌 ${overview.headline}`,
     `🌙 ${overview.subHeadline}`,
+    '',
+    '📌 Bugünün Önemli Gökyüzü Gündemi (Derli Toplu):',
+    ...agendaLines,
+    ...vibrationLines,
     '',
     `🔥 Kozmik Element Dengesi (${refTime} TSİ): Ateş %${eb.firePct} • Toprak %${eb.earthPct} • Hava %${eb.airPct} • Su %${eb.waterPct}`,
     `🔮 Aktif Çakra & Hayat Ağacı: ${cr.chakraName} — ${cr.sephirahName}`,
@@ -639,26 +735,48 @@ function buildBaseDefsAndFrame(
   return { defs, frameStart, footer };
 }
 
-function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): string {
+function renderSlide1Content(overview: CurrentSkyOverview, dateStr: string, timeStr?: string): string {
   const refTime = timeStr && /^\d{2}:\d{2}$/.test(timeStr.trim()) ? timeStr.trim() : '07:07';
   const eb = overview.barometer.esotericSignature.elementBalance;
   const cr = overview.barometer.esotericSignature.chakraResonance;
+  const hl = computeDailySkyHighlights(dateStr, 'Europe/Istanbul');
+  const hlColor =
+    hl.category === 'FAVORABLE'
+      ? '#10B981'
+      : hl.category === 'VIBRATION'
+      ? '#C084FC'
+      : '#FB7185';
+  const hlLabel =
+    hl.category === 'FAVORABLE'
+      ? `DESTEKLEYİCİ (${hl.score}/10)`
+      : hl.category === 'VIBRATION'
+      ? `TİTREŞİME GÖRE (${hl.score}/10)`
+      : `SABIR & DİKKAT (${hl.score}/10)`;
+  const stripSummary = `${hlLabel}  •  ${hl.bottomAstroLine}${
+    hl.voidOfCourseText ? `  •  ${hl.voidOfCourseText}` : ''
+  }`;
+  const stripSize =
+    measureSvgTextWidthPx(stripSummary, 17.5, 700) <= 856
+      ? 17.5
+      : measureSvgTextWidthPx(stripSummary, 16, 700) <= 856
+      ? 16
+      : 14.5;
 
   const subHeadline = escapeXml(overview.subHeadline || `Ay ${overview.moonSign} Burcunda`);
   const headlineFit = fitSocialTextBlock(overview.headline, [
-    { fontSize: 33, lineStep: 41, maxWidthPx: 884, fontWeight: 900, maxLines: 2 },
-    { fontSize: 29.5, lineStep: 37, maxWidthPx: 884, fontWeight: 900, maxLines: 3 },
+    { fontSize: 32, lineStep: 39, maxWidthPx: 884, fontWeight: 900, maxLines: 2 },
+    { fontSize: 28.5, lineStep: 35, maxWidthPx: 884, fontWeight: 900, maxLines: 3 },
   ]);
-  const narrativeStartY = 256 + headlineFit.lines.length * headlineFit.lineStep + 16;
-  const narrativeAvailPx = 524 - narrativeStartY;
+  const narrativeStartY = 252 + headlineFit.lines.length * headlineFit.lineStep + 14;
+  const narrativeAvailPx = 474 - narrativeStartY;
   const narrativeFit = fitSocialTextBlock(
     overview.vibeNarrative,
     [
-      { fontSize: 24.5, lineStep: 34, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(3, Math.floor(narrativeAvailPx / 34)) },
-      { fontSize: 22.5, lineStep: 31, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(4, Math.floor(narrativeAvailPx / 31)) },
-      { fontSize: 20.5, lineStep: 28, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(5, Math.floor(narrativeAvailPx / 28)) },
+      { fontSize: 23.5, lineStep: 32, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(2, Math.floor(narrativeAvailPx / 32)) },
+      { fontSize: 21.5, lineStep: 29, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(3, Math.floor(narrativeAvailPx / 29)) },
+      { fontSize: 19.5, lineStep: 26, maxWidthPx: 884, fontWeight: 500, maxLines: Math.max(4, Math.floor(narrativeAvailPx / 26)) },
     ],
-    470
+    410
   );
 
   const dominantTitle = (eb.dominantLabel || 'Element Dengesi').split(':')[0];
@@ -718,7 +836,7 @@ function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): st
     ${headlineFit.lines
       .map(
         (line, idx) => `
-      <text x="96" y="${256 + idx * headlineFit.lineStep}" font-family="${FONT_SANS}" font-size="${headlineFit.fontSize}" font-weight="900" fill="#FFFFFF">
+      <text x="96" y="${252 + idx * headlineFit.lineStep}" font-family="${FONT_SANS}" font-size="${headlineFit.fontSize}" font-weight="900" fill="#FFFFFF">
         ${escapeXml(line)}
       </text>`
       )
@@ -732,6 +850,11 @@ function renderSlide1Content(overview: CurrentSkyOverview, timeStr?: string): st
       </text>`
       )
       .join('')}
+
+    <rect x="96" y="486" width="888" height="40" rx="12" fill="${hlColor}" fill-opacity="0.14" stroke="${hlColor}" stroke-opacity="0.45" stroke-width="1.1"/>
+    <text x="114" y="512" font-family="${FONT_SANS}" font-size="${stripSize}" font-weight="700" fill="#F8FAFC">
+      ${escapeXml(stripSummary)}
+    </text>
 
     <!-- Card 2: Kozmik Element Dengesi -->
     <rect x="68" y="558" width="944" height="286" rx="28" fill="#080D18" fill-opacity="0.92" stroke="#0EA5E9" stroke-opacity="0.35" stroke-width="1.5"/>
@@ -1081,7 +1204,7 @@ export async function renderInstagramSkySlide(
 
   let bodySvg = '';
   if (slideNumber === 1) {
-    bodySvg = renderSlide1Content(overview, timeStr);
+    bodySvg = renderSlide1Content(overview, dateStr, timeStr);
   } else if (slideNumber === 2) {
     bodySvg = renderSlide2Content(overview);
   } else if (slideNumber === 3) {

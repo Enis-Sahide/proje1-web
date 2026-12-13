@@ -41,7 +41,13 @@ import {
   enforceInstagramCaptionLimit,
   condenseForSocialCard,
   fitSocialTextBlock,
+  measureSvgTextWidthPx,
 } from './instagramSkyCardService';
+import {
+  computeDailySkyHighlights,
+  SkyDayCategory,
+  SkyVibrationGuide,
+} from '../engine/DailySkyHighlightsEngine';
 
 export type InstagramConceptType =
   | 'DAILY_SKY'
@@ -770,196 +776,46 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
   const startMoment = baseMoment.clone().add(daysUntilMonday, 'days');
   const startDateStr = startMoment.format('YYYY-MM-DD');
   const endDateStr = startMoment.clone().add(6, 'days').format('YYYY-MM-DD');
-  const city = ASTRO_CITIES.find((c) => c.name === 'İstanbul') || ASTRO_CITIES[0];
 
   const days: Array<{
     dateStr: string;
     dayLabel: string;
+    dayShort: string;
     weekdayName: string;
     moonSign: string;
-    headline: string;
     avgScore: number;
-    tone: 'FAVORABLE' | 'CAUTION' | 'BALANCED';
-    keyNote: string;
+    tone: SkyDayCategory;
+    eventSummary: string;
+    keyActionLine: string;
+    timingLine: string;
+    vibrationGuide: SkyVibrationGuide | null;
     topTag: string;
     miniSummary: string;
   }> = [];
 
-  const usedNotes = new Set<string>();
-  const usedTags = new Set<string>();
-
-  const NON_COLLECTIVE_POINTS = new Set([
-    'Yükselen (ASC)',
-    'Tepe Noktası (MC)',
-    'Vertex (Vx)',
-    'Şans Noktası (POF)',
-  ]);
-
   for (let i = 0; i < 7; i++) {
     const dStr = addDaysIso(startDateStr, i);
-    const dt = moment.tz(`${dStr} 10:00:00`, 'YYYY-MM-DD HH:mm:ss', 'Europe/Istanbul').toDate();
-    const chart = await generateAstrologyChart(dt, city, false);
-    const aspects = (chart.aspects || [])
-      .filter((asp) => {
-        if (NON_COLLECTIVE_POINTS.has(asp.planet1) || NON_COLLECTIVE_POINTS.has(asp.planet2)) {
-          return false;
-        }
-        const hasMoon = asp.planet1 === 'Ay' || asp.planet2 === 'Ay';
-        if (asp.type === 'Görmeyen') return asp.orb <= 2.0;
-        return asp.orb <= (hasMoon ? 4.5 : 3.5);
-      })
-      .sort((a, b) => a.orb - b.orb)
-      .map((asp) => ({
-        ...asp,
-        interpretation: getSkyAspectInterpretation(asp.planet1, asp.planet2, asp.type),
-      }));
-
-    const ov = generateCurrentSkyOverview(chart.planets, aspects);
-    const moonSign = ov?.moonSign || 'Koç';
-    const moonDeg = ov?.moonDegree ?? 0;
-    const attrs = ov?.barometer?.attributes || [];
-    const avgScore =
-      attrs.length > 0
-        ? Math.round((attrs.reduce((acc, a) => acc + a.score, 0) / attrs.length) * 10) / 10
-        : 6.0;
-
-    const hasHardExact = aspects.some(
-      (a) => (a.type === 'Kare' || a.type === 'Karşıt') && a.orb <= 1.2
-    );
-    const hasSoftExact = aspects.some(
-      (a) => (a.type === 'Üçgen' || a.type === 'Sekstil' || a.type === 'Kavuşum') && a.orb <= 1.4
-    );
-
-    const tone: 'FAVORABLE' | 'CAUTION' | 'BALANCED' =
-      avgScore >= 6.4 || (hasSoftExact && !hasHardExact)
-        ? 'FAVORABLE'
-        : avgScore <= 4.9 || hasHardExact
-        ? 'CAUTION'
-        : 'BALANCED';
-
-    // Önce sabit "Ay X Burcunda" cümlesi dışındaki gerçek gezegen açısı maddelerini topla
-    const primaryList = tone === 'CAUTION' ? ov?.cautions || [] : ov?.opportunities || [];
-    const secondaryList = tone === 'CAUTION' ? ov?.opportunities || [] : ov?.cautions || [];
-
-    const isGenericMoonItem = (tag?: string) =>
-      !tag || /^Ay\s+\S+\s+Burcunda/i.test(tag.trim());
-
-    const candidatePool: Array<{ text: string; tag: string; shortPair?: string }> = [];
-
-    for (const it of primaryList) {
-      if (!isGenericMoonItem(it.astroTag) && it.text) {
-        candidatePool.push({
-          text: it.text,
-          tag: (it.astroTag || '').replace(/^Gökyüzü:\s*/i, '').trim(),
-        });
-      }
-    }
-    for (const it of secondaryList) {
-      if (!isGenericMoonItem(it.astroTag) && it.text) {
-        candidatePool.push({
-          text: it.text,
-          tag: (it.astroTag || '').replace(/^Gökyüzü:\s*/i, '').trim(),
-        });
-      }
-    }
-
-    // Doğrudan o günün bireysel gökyüzü açılarından da benzersiz adaylar ekle
-    for (const asp of aspects) {
-      const interpObj = asp.interpretation as
-        | { summary?: string; general?: string; advice?: string; headline?: string }
-        | string
-        | undefined;
-      const aspText =
-        typeof interpObj === 'string'
-          ? interpObj
-          : interpObj?.advice || interpObj?.summary || interpObj?.general || '';
-      const pairTag = `${asp.planet1} • ${asp.type} • ${asp.planet2} (${asp.orb.toFixed(1)}°)`;
-      if (aspText) {
-        candidatePool.push({
-          text: aspText,
-          tag: pairTag,
-          shortPair: `${asp.planet1} ${asp.type} ${asp.planet2}`,
-        });
-      }
-    }
-
-    // Eğer hiç açı kalmadıysa genel Ay maddesini (daha önce kullanılmadıysa) en sona ekle
-    for (const it of [...primaryList, ...secondaryList]) {
-      if (it.text) {
-        candidatePool.push({
-          text: it.text,
-          tag: (it.astroTag || `Ay ${moonSign} (${moonDeg}°)`).replace(/^Gökyüzü:\s*/i, '').trim(),
-        });
-      }
-    }
-
-    // Daha önceki günlerde kullanılmamış ilk cümle ve etiketi seç
-    let chosen = candidatePool.find(
-      (c) => !usedNotes.has(c.text) && !usedTags.has(c.tag)
-    );
-    if (!chosen) {
-      chosen = candidatePool.find((c) => !usedNotes.has(c.text)) || candidatePool[0];
-    }
-
-    // Yine de boş veya tekrar ise o günün 10° Dekan bilgisinden özgün mesaj üret
-    const moonLon =
-      chart.planets.find((p) => p.name === 'Ay')?.longitude ?? i * 13;
-    const decanCard =
-      GOLDEN_DAWN_36_DECANS[Math.floor(normalizeDeg(moonLon) / 10) % 36] ||
-      GOLDEN_DAWN_36_DECANS[0];
-
-    let keyNote = chosen?.text || decanCard.lightLesson;
-    let cleanTag = chosen?.tag || `${decanCard.cardName} (${decanCard.shortTag})`;
-
-    if (usedNotes.has(keyNote)) {
-      keyNote = `${decanCard.lightLesson} ${decanCard.dailyIntention.replace(/[“”"]/g, '')}`;
-      cleanTag = `${decanCard.cardName} Dekanı`;
-    }
-
-    usedNotes.add(keyNote);
-    usedTags.add(cleanTag);
-
-    // Alt satırda "Ay Kova" zaten geçmiyorsa tek seferlik kısa "Ay Kova 14°" bilgisini ekle
-    const alreadyMentionsMoon = /\bAy\b/i.test(cleanTag);
-    const topTag = alreadyMentionsMoon
-      ? cleanTag
-      : `${cleanTag}  •  Ay ${moonSign} (${moonDeg}°)`;
-
-    // 1. Slayttaki özet satırı için kısa ve tekrarsız etiket
-    const firstUnusedAspect = aspects.find(
-      (a) => !days.some((prev) => prev.miniSummary.startsWith(`${a.planet1} ${a.type} ${a.planet2}`))
-    ) || aspects[0];
-    const miniSummary = firstUnusedAspect
-      ? `${firstUnusedAspect.planet1} ${firstUnusedAspect.type} ${firstUnusedAspect.planet2}${
-          firstUnusedAspect.planet1 === 'Ay' || firstUnusedAspect.planet2 === 'Ay'
-            ? ` (${moonSign})`
-            : ` • Ay ${moonSign}`
-        }`
-      : `Ay ${moonSign} ${moonDeg}° • ${decanCard.shortTag}`;
-
-    const fullDayLabel = formatDayShortLabel(dStr);
-    const weekdayName = fullDayLabel.split(' ').slice(2).join(' ') || fullDayLabel;
-
+    const hl = computeDailySkyHighlights(dStr, 'Europe/Istanbul');
     days.push({
       dateStr: dStr,
-      dayLabel: fullDayLabel,
-      weekdayName,
-      moonSign,
-      headline: ov?.headline || 'Kozmik Denge Günü',
-      avgScore,
-      tone,
-      keyNote,
-      topTag,
-      miniSummary,
+      dayLabel: hl.dayFullTr,
+      dayShort: hl.dayShortTr,
+      weekdayName: hl.weekdayTr,
+      moonSign: hl.moonSignTr,
+      avgScore: hl.score,
+      tone: hl.category,
+      eventSummary: hl.eventSummary,
+      keyActionLine: hl.keyActionLine,
+      timingLine: hl.timingLine,
+      vibrationGuide: hl.vibrationGuide,
+      topTag: hl.bottomAstroLine,
+      miniSummary: hl.primaryTag,
     });
   }
 
-  const favorableDays = days
-    .filter((d) => d.tone === 'FAVORABLE')
-    .map((d) => d.dayLabel.split(' ').slice(0, 2).join(' '));
-  const cautionDays = days
-    .filter((d) => d.tone === 'CAUTION')
-    .map((d) => d.dayLabel.split(' ').slice(0, 2).join(' '));
+  const favorableDays = days.filter((d) => d.tone === 'FAVORABLE').map((d) => d.dayShort);
+  const vibrationDays = days.filter((d) => d.tone === 'VIBRATION').map((d) => d.dayShort);
+  const cautionDays = days.filter((d) => d.tone === 'CAUTION').map((d) => d.dayShort);
 
   return {
     startDateStr,
@@ -967,6 +823,7 @@ export async function computeWeeklySkyCalendarData(baseDateStr: string) {
     rangeLabel: formatRangeHeader(startDateStr, endDateStr),
     days,
     favorableDays,
+    vibrationDays,
     cautionDays,
   };
 }
@@ -1212,34 +1069,44 @@ export async function buildConceptCaption(
       .map(
         (it) =>
           `• ${it.dayLabel}: ${
-            it.tone === 'FAVORABLE' ? '🌟 Destekleyici' : it.tone === 'CAUTION' ? '⚠️ Dikkat' : '⚖️ Dengeli'
+            it.tone === 'FAVORABLE'
+              ? '🌟 Destekleyici'
+              : it.tone === 'VIBRATION'
+              ? '⚡ Titreşime Göre (Sıçrama)'
+              : '⚠️ Sabır & Dikkat'
           } (${it.avgScore}/10) — ${it.miniSummary}`
       )
       .join('\n');
     const dynamicSlides = [
-      '1. Kapak: Haftanın Şanslı & Dikkat Günleri',
+      '1. Kapak: Destekleyici • Titreşime Göre • Dikkat Günleri',
       `2. ${d.days.slice(0, 3).map((x) => x.weekdayName).join(' • ')}`,
       `3. ${d.days.slice(3, 5).map((x) => x.weekdayName).join(' • ')}`,
       `4. ${d.days.slice(5, 7).map((x) => x.weekdayName).join(' • ')} & Çağrı`,
     ];
     return {
       headline: `Yeni Haftanın Kozmik Gökyüzü Takvimi (${d.rangeLabel})`,
-      subHeadline: `Şanslı Günler: ${d.favorableDays.join(', ') || 'Dengeli Akış'}`,
+      subHeadline: `Destekleyici: ${d.favorableDays.join(', ') || 'Dengeli'} • Titreşime Göre: ${
+        d.vibrationDays.join(', ') || 'Akıcı'
+      }`,
       slideTitles: dynamicSlides,
       caption: enforceInstagramCaptionLimit(
         [
-          `🗓️ ${d.rangeLabel} | YENİ HAFTANIN 7 GÜNLÜK KOZMİK TAKVİMİ`,
+          `🗓️ ${d.rangeLabel} | YENİ HAFTANIN 7 GÜNLÜK KOZMİK YOL HARİTASI`,
           '',
-          `🌟 Haftanın En Destekleyici Günleri: ${d.favorableDays.join(', ') || 'Uyumlu ve dengeli günler'}`,
-          `⚠️ Sabır & Farkındalık İsteyen Günler: ${d.cautionDays.join(', ') || 'Yumuşak geçişli hafta'}`,
+          `🌟 Destekleyici & Akıcı Günler: ${d.favorableDays.join(', ') || 'Sakin ve dengeli akış'}`,
+          `⚡ Titreşime Göre (Bilinç Sıçraması) Günleri: ${
+            d.vibrationDays.join(', ') || 'Bu hafta çift kutuplu sert eşik yok'
+          }`,
+          `⚠️ Sabır & Dikkat İsteyen Günler: ${d.cautionDays.join(', ') || 'Yumuşak geçişli hafta'}`,
           '',
-          '📊 Gün Gün Haftalık Gökyüzü Özeti:',
+          '📊 Gün Gün Haftalık Gökyüzü Gündemi (Burç Geçişleri • Retro/İleri • Tam Pik Açılar • Ay Boşlukta):',
           dayLines,
           '',
-          '👉 Her günün detaylı fırsat ve dikkat açıları için görseli yana kaydırın ve tüm hafta elinizin altında olması için gönderiyi KAYDEDİN!',
-          '📲 Gün içi canlı Element Dengesi akışı ve doğum haritanıza özel kişisel transitler için: 7layers.tr & 7Layers Mobil Uygulaması ("Anlık Gökyüzü" • Profildeki bağlantıda)',
+          '💡 "Titreşime Göre" günlerinde üst oktav veya çift kutuplu açılar çalışır: merkezde ve şahit bilinçte kalırsanız kuantum sıçrama, tepkisel egoya düşerseniz gerilim üretir.',
+          '👉 Her günün yüksek/düşük titreşim rehberi ve saat notları için görseli yana kaydırın; tüm hafta bakmak için gönderiyi KAYDEDİN!',
+          '📲 Gün içi canlı Gökyüzü Gündemi ve kişisel doğum haritanız için: 7layers.tr & 7Layers Mobil Uygulaması ("Anlık Gökyüzü" • Profildeki bağlantıda)',
         ],
-        `${tags} #haftalıkburç #haftalıkgökyüzü #astrolojitakvimi`,
+        `${tags} #haftalıkburç #haftalıkgökyüzü #astrolojitakvimi #bilinçsıçraması`,
         2150
       ),
     };
@@ -1819,9 +1686,68 @@ export async function renderConceptSlide(
       hasLogo,
       footerCallout:
         safeSlide < 4
-          ? 'Gün Gün Detaylı Haftalık Takvim için kaydırın ›'
+          ? 'Gün Gün Titreşim &amp; Saat Rehberi için kaydırın ›'
           : 'Tüm hafta bakmak için gönderiyi KAYDEDİN',
     });
+
+    // Tarih-ay bütünlüğünü ("18 Aralık" tek parça kalacak şekilde) bozmadan kutu genişliğine sığdıran yardımcı
+    const fitDateItemsToBox = (
+      items: string[],
+      fallbackText: string,
+      maxWidthPx: number
+    ): { lines: string[]; fontSize: number; lineStep: number } => {
+      if (!items || items.length === 0) {
+        return { lines: [fallbackText], fontSize: 19.5, lineStep: 26 };
+      }
+      const tiers = [
+        { fontSize: 22.5, lineStep: 29, maxLines: 1 },
+        { fontSize: 20.5, lineStep: 27, maxLines: 2 },
+        { fontSize: 18.5, lineStep: 24, maxLines: 3 },
+        { fontSize: 16.5, lineStep: 22, maxLines: 3 },
+      ];
+      for (const tier of tiers) {
+        const lines: string[] = [];
+        let cur = '';
+        for (const item of items) {
+          const cand = cur ? `${cur} • ${item}` : item;
+          if (measureSvgTextWidthPx(cand, tier.fontSize, 800) <= maxWidthPx) {
+            cur = cand;
+          } else {
+            if (cur) lines.push(cur);
+            cur = item;
+          }
+        }
+        if (cur) lines.push(cur);
+        if (lines.length <= tier.maxLines) {
+          return { lines, fontSize: tier.fontSize, lineStep: tier.lineStep };
+        }
+      }
+      const fallbackLines: string[] = [];
+      let c = '';
+      for (const item of items) {
+        const cand = c ? `${c} • ${item}` : item;
+        if (measureSvgTextWidthPx(cand, 15.5, 800) <= maxWidthPx) {
+          c = cand;
+        } else {
+          if (c) fallbackLines.push(c);
+          c = item;
+        }
+      }
+      if (c) fallbackLines.push(c);
+      return { lines: fallbackLines.slice(0, 3), fontSize: 15.5, lineStep: 21 };
+    };
+
+    const fitSingleLineSize = (
+      txt: string,
+      maxWidthPx: number,
+      sizes: number[],
+      weight = 700
+    ): number => {
+      for (const sz of sizes) {
+        if (measureSvgTextWidthPx(txt, sz, weight) <= maxWidthPx) return sz;
+      }
+      return sizes[sizes.length - 1];
+    };
 
     const renderDayCard = (
       item: (typeof d.days)[number],
@@ -1831,66 +1757,174 @@ export async function renderConceptSlide(
       const c =
         item.tone === 'FAVORABLE'
           ? '#10B981'
-          : item.tone === 'CAUTION'
-          ? '#FB7185'
-          : '#0EA5E9';
+          : item.tone === 'VIBRATION'
+          ? '#C084FC'
+          : '#FB7185';
       const badge =
         item.tone === 'FAVORABLE'
-          ? `★ DESTEKLEYİCİ • ${item.avgScore}/10`
-          : item.tone === 'CAUTION'
-          ? `! DİKKAT &amp; DENGE • ${item.avgScore}/10`
-          : `• DENGELİ AKIŞ • ${item.avgScore}/10`;
-      const fit = fitSocialTextBlock(
-        item.keyNote,
-        height >= 460
+          ? `• DESTEKLEYİCİ • ${item.avgScore}/10`
+          : item.tone === 'VIBRATION'
+          ? `• TİTREŞİME GÖRE • ${item.avgScore}/10`
+          : `! SABIR &amp; DİKKAT • ${item.avgScore}/10`;
+
+      const isCompact = height < 380;
+      const isTall = height >= 460;
+
+      // 1) Günün özgün gökyüzü gündemi (kalıp tekrarı olmayan 2-3 satır)
+      const eventFit = fitSocialTextBlock(
+        item.eventSummary,
+        isCompact
           ? [
-              { fontSize: 30, lineStep: 43, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
-              { fontSize: 27.5, lineStep: 39, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
-              { fontSize: 25.5, lineStep: 36, maxWidthPx: 880, fontWeight: 500, maxLines: 7 },
+              { fontSize: 21, lineStep: 27, maxWidthPx: 884, fontWeight: 600, maxLines: 2 },
+              { fontSize: 19, lineStep: 24.5, maxWidthPx: 884, fontWeight: 600, maxLines: 2 },
             ]
-          : height >= 390
+          : isTall
           ? [
-              { fontSize: 28, lineStep: 39.5, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
-              { fontSize: 25.5, lineStep: 36, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
-              { fontSize: 24, lineStep: 33.5, maxWidthPx: 880, fontWeight: 500, maxLines: 7 },
+              { fontSize: 23.5, lineStep: 31, maxWidthPx: 884, fontWeight: 600, maxLines: 3 },
+              { fontSize: 21.5, lineStep: 28, maxWidthPx: 884, fontWeight: 600, maxLines: 3 },
             ]
           : [
-              { fontSize: 26.5, lineStep: 36.5, maxWidthPx: 880, fontWeight: 500, maxLines: 4 },
-              { fontSize: 24.5, lineStep: 33.5, maxWidthPx: 880, fontWeight: 500, maxLines: 5 },
-              { fontSize: 23, lineStep: 31, maxWidthPx: 880, fontWeight: 500, maxLines: 6 },
+              { fontSize: 22, lineStep: 29, maxWidthPx: 884, fontWeight: 600, maxLines: 2 },
+              { fontSize: 20, lineStep: 26.5, maxWidthPx: 884, fontWeight: 600, maxLines: 3 },
             ],
-        height >= 390 ? 500 : 460
+        isCompact ? 185 : 250
       );
 
-      const textZoneTop = y + 76;
-      const textZoneBottom = y + height - 56;
-      const blockHeight = (fit.lines.length - 1) * fit.lineStep + fit.fontSize;
-      const firstLineY =
-        textZoneTop +
-        fit.fontSize * 0.85 +
-        Math.max(0, Math.floor((textZoneBottom - textZoneTop - blockHeight) * 0.35));
+      const eventStartY = y + (isCompact ? 86 : 92);
+      const afterEventY =
+        eventStartY + (eventFit.lines.length - 1) * eventFit.lineStep + (isCompact ? 18 : 24);
+      const bottomStripLineY = y + height - 48;
+      const availSubZone = Math.max(120, bottomStripLineY - afterEventY - 10);
+      const subGap = isCompact ? 8 : 12;
+      const subBoxH = Math.floor((availSubZone - subGap) / 2);
+
+      const showVibrationDual = Boolean(item.vibrationGuide);
+      const row1Meta = showVibrationDual
+        ? {
+            bg: '#062019',
+            stroke: '#10B981',
+            labelColor: '#6EE7B7',
+            label: '▲ YÜKSEK TİTREŞİMDE (BİLİNÇ SIÇRAMASI):',
+            body: item.vibrationGuide!.highVibration,
+          }
+        : item.tone === 'FAVORABLE'
+        ? {
+            bg: '#062019',
+            stroke: '#10B981',
+            labelColor: '#6EE7B7',
+            label: '✓ GÜNÜN ANAHTARI (NASIL DEĞERLENDİRİLMELİ):',
+            body: item.keyActionLine,
+          }
+        : {
+            bg: '#200913',
+            stroke: '#FB7185',
+            labelColor: '#FDA4AF',
+            label: '! DİKKAT ANAHTARI (KORUNACAK DENGE):',
+            body: item.keyActionLine,
+          };
+
+      const row2Meta = showVibrationDual
+        ? {
+            bg: '#200913',
+            stroke: '#FB7185',
+            labelColor: '#FDA4AF',
+            label: '▼ DÜŞÜK TİTREŞİMDE (TEPKİSEL GÖLGE):',
+            body: item.vibrationGuide!.lowVibration,
+          }
+        : {
+            bg: '#0B1426',
+            stroke: '#38BDF8',
+            labelColor: '#7DD3FC',
+            label: '• ZAMANLAMA & AY AKIŞI:',
+            body: item.timingLine,
+          };
+
+      const renderStructuredSubBox = (
+        meta: typeof row1Meta,
+        boxY: number,
+        boxH: number
+      ): string => {
+        if (isCompact) {
+          // Kompakt (342px) kartta başlık + açıklama tek akıcı 2 satırlık blok olarak kutu içinde
+          const combinedFit = fitSocialTextBlock(
+            meta.body,
+            [
+              { fontSize: 18, lineStep: 22.5, maxWidthPx: 848, fontWeight: 500, maxLines: 1 },
+              { fontSize: 16.5, lineStep: 20.5, maxWidthPx: 848, fontWeight: 500, maxLines: 2 },
+            ],
+            145
+          );
+          return `
+            <rect x="94" y="${boxY}" width="892" height="${boxH}" rx="14" fill="${meta.bg}" fill-opacity="0.82" stroke="${meta.stroke}" stroke-opacity="0.38" stroke-width="1.2"/>
+            <text x="114" y="${boxY + 23}" font-family="${FONT_SANS}" font-size="14.5" font-weight="800" fill="${meta.labelColor}" letter-spacing="0.6">
+              ${escapeXml(meta.label)}
+            </text>
+            ${combinedFit.lines
+              .map(
+                (ln, idx) =>
+                  `<text x="114" y="${boxY + 45 + idx * combinedFit.lineStep}" font-family="${FONT_SANS}" font-size="${combinedFit.fontSize}" font-weight="500" fill="#F1F5F9">${escapeXml(
+                    ln
+                  )}</text>`
+              )
+              .join('')}
+          `;
+        }
+
+        const bodyFit = fitSocialTextBlock(
+          meta.body,
+          isTall
+            ? [
+                { fontSize: 20.5, lineStep: 26, maxWidthPx: 848, fontWeight: 500, maxLines: 2 },
+                { fontSize: 18.5, lineStep: 23.5, maxWidthPx: 848, fontWeight: 500, maxLines: 3 },
+              ]
+            : [
+                { fontSize: 19, lineStep: 24, maxWidthPx: 848, fontWeight: 500, maxLines: 2 },
+                { fontSize: 17.5, lineStep: 22, maxWidthPx: 848, fontWeight: 500, maxLines: 2 },
+              ],
+          190
+        );
+        return `
+          <rect x="94" y="${boxY}" width="892" height="${boxH}" rx="16" fill="${meta.bg}" fill-opacity="0.82" stroke="${meta.stroke}" stroke-opacity="0.4" stroke-width="1.2"/>
+          <text x="116" y="${boxY + 27}" font-family="${FONT_SANS}" font-size="15.5" font-weight="800" fill="${meta.labelColor}" letter-spacing="0.7">
+            ${escapeXml(meta.label)}
+          </text>
+          ${bodyFit.lines
+            .map(
+              (ln, idx) =>
+                `<text x="116" y="${boxY + 54 + idx * bodyFit.lineStep}" font-family="${FONT_SANS}" font-size="${bodyFit.fontSize}" font-weight="500" fill="#F1F5F9">${escapeXml(
+                  ln
+                )}</text>`
+            )
+            .join('')}
+        `;
+      };
+
+      const tagFontSize = fitSingleLineSize(item.topTag, 884, [18, 16.5, 15, 13.5], 700);
 
       return `
-        <rect x="68" y="${y}" width="944" height="${height}" rx="26" fill="#090E1A" fill-opacity="0.93" stroke="${c}" stroke-opacity="0.45" stroke-width="1.6"/>
-        <text x="96" y="${y + 52}" font-family="${FONT_SANS}" font-size="28" font-weight="900" fill="#FFFFFF">
+        <rect x="68" y="${y}" width="944" height="${height}" rx="26" fill="#090E1A" fill-opacity="0.94" stroke="${c}" stroke-opacity="0.48" stroke-width="1.6"/>
+        <text x="96" y="${y + 49}" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
           ${escapeXml(item.dayLabel)}
         </text>
-        <rect x="676" y="${y + 20}" width="308" height="42" rx="21" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
-        <text x="830" y="${y + 48}" font-family="${FONT_SANS}" font-size="16.5" font-weight="800" fill="${c}" text-anchor="middle">
+        <rect x="642" y="${y + 17}" width="342" height="40" rx="20" fill="${c}" fill-opacity="0.18" stroke="${c}" stroke-opacity="0.55" stroke-width="1.2"/>
+        <text x="813" y="${y + 43}" font-family="${FONT_SANS}" font-size="16" font-weight="800" fill="${c}" text-anchor="middle">
           ${badge}
         </text>
 
-        ${fit.lines
+        ${eventFit.lines
           .map(
             (l, lIdx) =>
-              `<text x="96" y="${firstLineY + lIdx * fit.lineStep}" font-family="${FONT_SANS}" font-size="${fit.fontSize}" font-weight="500" fill="#F1F5F9">${escapeXml(
+              `<text x="96" y="${eventStartY + lIdx * eventFit.lineStep}" font-family="${FONT_SANS}" font-size="${eventFit.fontSize}" font-weight="600" fill="#F8FAFC">${escapeXml(
                 l
               )}</text>`
           )
           .join('')}
 
-        <line x1="96" y1="${y + height - 50}" x2="984" y2="${y + height - 50}" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
-        <text x="96" y="${y + height - 20}" font-family="${FONT_SANS}" font-size="${item.topTag.length > 84 ? '16' : '18'}" font-weight="700" fill="${c}">
+        ${renderStructuredSubBox(row1Meta, afterEventY, subBoxH)}
+        ${renderStructuredSubBox(row2Meta, afterEventY + subBoxH + subGap, subBoxH)}
+
+        <line x1="96" y1="${bottomStripLineY}" x2="984" y2="${bottomStripLineY}" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1"/>
+        <text x="96" y="${y + height - 18}" font-family="${FONT_SANS}" font-size="${tagFontSize}" font-weight="700" fill="${c}">
           ${escapeXml(item.topTag)}
         </text>
       `;
@@ -1898,24 +1932,72 @@ export async function renderConceptSlide(
 
     let body = '';
     if (safeSlide === 1) {
+      const favFit = fitDateItemsToBox(d.favorableDays, 'Sakin & Dengeli', 260);
+      const vibFit = fitDateItemsToBox(d.vibrationDays, 'Yumuşak Geçiş', 260);
+      const cauFit = fitDateItemsToBox(d.cautionDays, 'Sert Engel Yok', 260);
+
+      const renderSummaryBox = (opts: {
+        clipId: string;
+        x: number;
+        bg: string;
+        stroke: string;
+        titleColor: string;
+        subColor: string;
+        title: string;
+        sub: string;
+        fit: { lines: string[]; fontSize: number; lineStep: number };
+      }) => {
+        const zoneTop = 434;
+        const zoneBottom = 548;
+        const blockH = (opts.fit.lines.length - 1) * opts.fit.lineStep + opts.fit.fontSize;
+        const firstY =
+          zoneTop +
+          opts.fit.fontSize * 0.85 +
+          Math.max(0, Math.floor((zoneBottom - zoneTop - blockH) * 0.45));
+
+        return `
+          <clipPath id="${opts.clipId}">
+            <rect x="${opts.x}" y="370" width="302" height="224" rx="22"/>
+          </clipPath>
+          <rect x="${opts.x}" y="370" width="302" height="224" rx="22" fill="${opts.bg}" stroke="${opts.stroke}" stroke-opacity="0.48" stroke-width="1.5"/>
+          <g clip-path="url(#${opts.clipId})">
+            <text x="${opts.x + 20}" y="410" font-family="${FONT_SANS}" font-size="15.5" font-weight="800" fill="${opts.titleColor}">
+              ${escapeXml(opts.title)}
+            </text>
+            ${opts.fit.lines
+              .map(
+                (ln, idx) =>
+                  `<text x="${opts.x + 20}" y="${firstY + idx * opts.fit.lineStep}" font-family="${FONT_SANS}" font-size="${opts.fit.fontSize}" font-weight="900" fill="#FFFFFF">${escapeXml(
+                    ln
+                  )}</text>`
+              )
+              .join('')}
+            <text x="${opts.x + 20}" y="572" font-family="${FONT_SANS}" font-size="14.5" font-weight="500" fill="${opts.subColor}">
+              ${escapeXml(opts.sub)}
+            </text>
+          </g>
+        `;
+      };
+
       const miniRows = d.days
         .map((it, idx) => {
-          const y = 630 + idx * 80;
+          const y = 616 + idx * 84;
           const c =
             it.tone === 'FAVORABLE'
               ? '#10B981'
-              : it.tone === 'CAUTION'
-              ? '#FB7185'
-              : '#38BDF8';
+              : it.tone === 'VIBRATION'
+              ? '#C084FC'
+              : '#FB7185';
+          const summarySize = fitSingleLineSize(it.miniSummary, 488, [18.5, 17, 15.5, 14], 600);
           return `
-            <rect x="68" y="${y}" width="944" height="68" rx="18" fill="#090E1A" stroke="${c}" stroke-opacity="0.32" stroke-width="1.2"/>
-            <text x="98" y="${y + 43}" font-family="${FONT_SANS}" font-size="22" font-weight="800" fill="#FFFFFF">
+            <rect x="68" y="${y}" width="944" height="70" rx="18" fill="#090E1A" stroke="${c}" stroke-opacity="0.35" stroke-width="1.2"/>
+            <text x="96" y="${y + 44}" font-family="${FONT_SANS}" font-size="21.5" font-weight="800" fill="#FFFFFF">
               ${escapeXml(it.dayLabel)}
             </text>
-            <text x="395" y="${y + 43}" font-family="${FONT_SANS}" font-size="19" font-weight="600" fill="#94A3B8">
+            <text x="386" y="${y + 44}" font-family="${FONT_SANS}" font-size="${summarySize}" font-weight="600" fill="#CBD5E1">
               ${escapeXml(it.miniSummary)}
             </text>
-            <text x="980" y="${y + 43}" font-family="${FONT_SANS}" font-size="21" font-weight="900" fill="${c}" text-anchor="end">
+            <text x="982" y="${y + 44}" font-family="${FONT_SANS}" font-size="20.5" font-weight="900" fill="${c}" text-anchor="end">
               ${it.avgScore}/10
             </text>
           `;
@@ -1923,56 +2005,70 @@ export async function renderConceptSlide(
         .join('');
 
       body = `
-        <rect x="68" y="160" width="944" height="220" rx="28" fill="#0B1020" stroke="#D4AF37" stroke-opacity="0.5" stroke-width="1.8"/>
-        <text x="540" y="218" font-family="${FONT_SANS}" font-size="18" font-weight="800" fill="#FDE68A" text-anchor="middle" letter-spacing="2">
+        <rect x="68" y="156" width="944" height="196" rx="28" fill="#0B1020" stroke="#D4AF37" stroke-opacity="0.5" stroke-width="1.8"/>
+        <text x="540" y="206" font-family="${FONT_SANS}" font-size="17.5" font-weight="800" fill="#FDE68A" text-anchor="middle" letter-spacing="2">
           YENİ HAFTANIN 7 GÜNLÜK KOZMİK YOL HARİTASI
         </text>
-        <text x="540" y="282" font-family="${FONT_SANS}" font-size="42" font-weight="900" fill="#FFFFFF" text-anchor="middle">
+        <text x="540" y="268" font-family="${FONT_SANS}" font-size="41" font-weight="900" fill="#FFFFFF" text-anchor="middle">
           ${escapeXml(d.rangeLabel)}
         </text>
-        <text x="540" y="336" font-family="${FONT_SANS}" font-size="21" font-weight="600" fill="#94A3B8" text-anchor="middle">
-          Önemli görüşme, başlangıç ve dinlenme günlerinizi gökyüzüyle planlayın
+        <text x="540" y="318" font-family="${FONT_SANS}" font-size="19.5" font-weight="600" fill="#94A3B8" text-anchor="middle">
+          Destekleyici Akış, Titreşime Göre Sıçrama ve Sabır Günlerinizi Gökyüzüyle Planlayın
         </text>
 
-        <rect x="68" y="402" width="458" height="196" rx="24" fill="#051D16" stroke="#10B981" stroke-opacity="0.45" stroke-width="1.5"/>
-        <text x="96" y="452" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#6EE7B7">
-          ★ DESTEKLEYİCİ &amp; AKICI GÜNLER
-        </text>
-        <text x="96" y="512" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
-          ${escapeXml(d.favorableDays.slice(0, 4).join(' • ') || 'Dengeli Akış Haftası')}
-        </text>
-        <text x="96" y="562" font-family="${FONT_SANS}" font-size="18" font-weight="500" fill="#A7F3D0">
-          Adım atmak ve görüşmeler için uygun
-        </text>
+        ${renderSummaryBox({
+          clipId: 'wkFavClip',
+          x: 68,
+          bg: '#051D16',
+          stroke: '#10B981',
+          titleColor: '#6EE7B7',
+          subColor: '#A7F3D0',
+          title: '• DESTEKLEYİCİ GÜNLER',
+          sub: 'Girişim ve görüşmeler için açık',
+          fit: favFit,
+        })}
 
-        <rect x="554" y="402" width="458" height="196" rx="24" fill="#1D0912" stroke="#FB7185" stroke-opacity="0.45" stroke-width="1.5"/>
-        <text x="582" y="452" font-family="${FONT_SANS}" font-size="19" font-weight="800" fill="#FDA4AF">
-          ! SABIR &amp; DİKKAT İSTEYEN GÜNLER
-        </text>
-        <text x="582" y="512" font-family="${FONT_SANS}" font-size="27" font-weight="900" fill="#FFFFFF">
-          ${escapeXml(d.cautionDays.slice(0, 4).join(' • ') || 'Sert Açı Bulunmuyor')}
-        </text>
-        <text x="582" y="562" font-family="${FONT_SANS}" font-size="18" font-weight="500" fill="#FECDD3">
-          Acele kararlardan ve gerilimden kaçının
-        </text>
+        ${renderSummaryBox({
+          clipId: 'wkVibClip',
+          x: 389,
+          bg: '#160B28',
+          stroke: '#C084FC',
+          titleColor: '#E9D5FF',
+          subColor: '#DDD6FE',
+          title: '• TİTREŞİME GÖRE (SIÇRAMA)',
+          sub: 'Yüksek bilinçte kuantum fırsat',
+          fit: vibFit,
+        })}
+
+        ${renderSummaryBox({
+          clipId: 'wkCauClip',
+          x: 710,
+          bg: '#1D0912',
+          stroke: '#FB7185',
+          titleColor: '#FDA4AF',
+          subColor: '#FECDD3',
+          title: '! SABIR & DİKKAT GÜNLERİ',
+          sub: 'Acele karar ve gerilimden kaçının',
+          fit: cauFit,
+        })}
 
         ${miniRows}
       `;
     } else if (safeSlide === 2) {
       body = d.days
         .slice(0, 3)
-        .map((it, idx) => renderDayCard(it, 162 + idx * 356, 338))
+        .map((it, idx) => renderDayCard(it, 160 + idx * 356, 342))
         .join('');
     } else if (safeSlide === 3) {
       body = d.days
         .slice(3, 5)
-        .map((it, idx) => renderDayCard(it, 172 + idx * 512, 482))
+        .map((it, idx) => renderDayCard(it, 170 + idx * 514, 486))
         .join('');
     } else {
       body = `
         ${d.days
           .slice(5, 7)
-          .map((it, idx) => renderDayCard(it, 164 + idx * 434, 414))
+          .map((it, idx) => renderDayCard(it, 162 + idx * 436, 416))
           .join('')}
         <rect x="68" y="1040" width="944" height="170" rx="24" fill="#120E05" stroke="#D4AF37" stroke-opacity="0.55" stroke-width="1.6"/>
         <text x="540" y="1102" font-family="${FONT_SANS}" font-size="21" font-weight="700" fill="#FDE68A" text-anchor="middle">

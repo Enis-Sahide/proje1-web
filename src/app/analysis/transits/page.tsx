@@ -52,6 +52,7 @@ import TransitTimelineChart from '@/features/astrology/components/TransitTimelin
 import MundaneSkyWheel from '@/features/astrology/components/MundaneSkyWheel';
 import LunationDisplayCard from '@/features/astrology/components/LunationDisplayCard';
 import { getActiveOrNextLunation } from '@/features/astrology/engine/LunationEngine';
+import { computeDailySkyHighlights } from '@/features/astrology/engine/DailySkyHighlightsEngine';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
 
 const ZODIAC_ORDER = ['Koç', 'Boğa', 'İkizler', 'Yengeç', 'Aslan', 'Başak', 'Terazi', 'Akrep', 'Yay', 'Oğlak', 'Kova', 'Balık'];
@@ -442,6 +443,16 @@ export default function TransitsPage() {
     if (!skyChartData?.planets || !skyChartData?.aspects) return null;
     return generateCurrentSkyOverview(skyChartData.planets, skyChartData.aspects);
   }, [skyChartData]);
+
+  const dailySkyHighlights = useMemo(() => {
+    const targetD = skyChartData?.date || skyDateStr;
+    if (!targetD || !/^\d{4}-\d{2}-\d{2}$/.test(targetD)) return null;
+    try {
+      return computeDailySkyHighlights(targetD, userTz || 'Europe/Istanbul');
+    } catch {
+      return null;
+    }
+  }, [skyChartData?.date, skyDateStr, userTz]);
 
   const unifiedSkyPlanets = useMemo(() => {
     if (!skyChartData?.planets || !skyChartData?.aspects) return [];
@@ -1285,6 +1296,93 @@ export default function TransitsPage() {
                                     {currentSkyOverview.vibeNarrative}
                                   </p>
                                 </div>
+
+                                {/* Derli Toplu Günün Önemli Gökyüzü Gündemi & Titreşim Pusulası */}
+                                {dailySkyHighlights && (
+                                  <div className="rounded-2xl border border-[#D4AF37]/30 bg-black/50 p-4 sm:p-5 space-y-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 pb-3">
+                                      <div>
+                                        <span className="text-[11px] font-black uppercase tracking-widest text-[#FDE68A] block">
+                                          Günün Önemli Gökyüzü Gündemi (Derli Toplu Özet)
+                                        </span>
+                                        <span className="text-xs text-stone-400">
+                                          {dailySkyHighlights.dayFullTr} • Burç Geçişleri, Retro/İleri Hareketler, Ay Boşlukta &amp; Frekans Eşiği
+                                        </span>
+                                      </div>
+                                      <span
+                                        className={`px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide border ${
+                                          dailySkyHighlights.category === 'FAVORABLE'
+                                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                            : dailySkyHighlights.category === 'VIBRATION'
+                                            ? 'bg-purple-500/15 border-purple-400/45 text-purple-200'
+                                            : 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+                                        }`}
+                                      >
+                                        {dailySkyHighlights.categoryBadge}
+                                      </span>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                      {dailySkyHighlights.bullets.map((b, bIdx) => {
+                                        const toneClasses =
+                                          b.tone === 'emerald'
+                                            ? 'border-emerald-500/25 bg-emerald-500/5 text-emerald-300'
+                                            : b.tone === 'purple'
+                                            ? 'border-purple-500/25 bg-purple-500/5 text-purple-300'
+                                            : b.tone === 'rose'
+                                            ? 'border-rose-500/25 bg-rose-500/5 text-rose-300'
+                                            : b.tone === 'amber'
+                                            ? 'border-amber-500/25 bg-amber-500/5 text-amber-300'
+                                            : 'border-sky-500/25 bg-sky-500/5 text-sky-300';
+                                        return (
+                                          <div
+                                            key={`dsh-${bIdx}`}
+                                            className={`rounded-xl border p-3 flex items-start gap-2.5 ${toneClasses}`}
+                                          >
+                                            <span className="text-sm font-black shrink-0 mt-0.5">{b.icon}</span>
+                                            <div className="space-y-0.5 min-w-0">
+                                              <span className="text-xs font-extrabold block leading-snug">
+                                                {b.label}
+                                              </span>
+                                              <p className="text-[11.5px] text-gray-300 leading-relaxed">
+                                                {b.detail}
+                                              </p>
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+
+                                    {dailySkyHighlights.vibrationGuide && (
+                                      <div className="rounded-xl border border-purple-400/35 bg-gradient-to-r from-purple-950/45 via-black/60 to-amber-950/30 p-3.5 sm:p-4 space-y-2.5">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <span className="text-[11px] font-black uppercase tracking-wider text-purple-200 flex items-center gap-1.5">
+                                            <Zap size={13} className="text-[#FDE68A]" />
+                                            Titreşime Göre Çift Kutup Eşiği • {dailySkyHighlights.vibrationGuide.triggerLabel}
+                                          </span>
+                                        </div>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                                          <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/25 p-2.5">
+                                            <span className="text-[11px] font-extrabold text-emerald-300 block mb-0.5">
+                                              ▲ Yüksek Titreşimde (Bilinç Sıçraması)
+                                            </span>
+                                            <p className="text-xs text-gray-200 leading-relaxed">
+                                              {dailySkyHighlights.vibrationGuide.highVibration}
+                                            </p>
+                                          </div>
+                                          <div className="rounded-lg bg-rose-500/10 border border-rose-500/25 p-2.5">
+                                            <span className="text-[11px] font-extrabold text-rose-300 block mb-0.5">
+                                              ▼ Düşük Titreşimde (Tepkisel Gölge)
+                                            </span>
+                                            <p className="text-xs text-gray-200 leading-relaxed">
+                                              {dailySkyHighlights.vibrationGuide.lowVibration}
+                                            </p>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
 
                                 {/* Kozmik Frekans & Yetkinlik Barometresi */}
                                 {renderDetailedCosmicBarometer(currentSkyOverview.barometer, 'Kozmik Frekans & Yetkinlik Barometresi')}
