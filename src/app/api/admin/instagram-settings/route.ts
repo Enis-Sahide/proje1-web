@@ -14,6 +14,7 @@ import {
   IG_MASKED,
 } from '@/lib/social/instagramPublisher';
 import { DEFAULT_INSTAGRAM_HASHTAGS } from '@/features/astrology/server/instagramSkyCardService';
+import { normalizeMusicPreset } from '@/lib/social/carouselMusicService';
 
 export const dynamic = 'force-dynamic';
 
@@ -122,6 +123,18 @@ export async function POST(request: NextRequest) {
         body.enableAutoStory === undefined
           ? existing?.enableAutoStory ?? true
           : Boolean(body.enableAutoStory),
+      enableCarouselMusic:
+        body.enableCarouselMusic === undefined
+          ? existing?.enableCarouselMusic ?? true
+          : Boolean(body.enableCarouselMusic),
+      carouselMusicPreset:
+        body.carouselMusicPreset === undefined
+          ? normalizeMusicPreset(existing?.carouselMusicPreset)
+          : normalizeMusicPreset(String(body.carouselMusicPreset)),
+      customCarouselMusicUrl:
+        body.customCarouselMusicUrl === ''
+          ? null
+          : cleanStr(body.customCarouselMusicUrl, existing?.customCarouselMusicUrl ?? null),
       igUserId: keepStr(body.igUserId, existing?.igUserId ?? null),
       accessToken: newToken,
       appId: cleanStr(body.appId, null),

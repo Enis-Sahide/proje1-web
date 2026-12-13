@@ -10,6 +10,7 @@ import {
   publishConceptCarouselToInstagram,
   publishConceptStoryToInstagram,
 } from '@/lib/social/instagramPublisher';
+import { normalizeMusicPreset } from '@/lib/social/carouselMusicService';
 
 export const dynamic = 'force-dynamic';
 
@@ -99,6 +100,9 @@ export async function POST(request: NextRequest) {
       dateStr: typeof body.dateStr === 'string' ? body.dateStr : undefined,
       timeStr: typeof body.timeStr === 'string' ? body.timeStr : undefined,
       customCaption: typeof body.caption === 'string' ? body.caption : undefined,
+      withMusic: typeof body.withMusic === 'boolean' ? body.withMusic : undefined,
+      musicPreset:
+        typeof body.musicPreset === 'string' ? normalizeMusicPreset(body.musicPreset) : undefined,
       triggerType: 'manual',
     });
 

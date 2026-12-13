@@ -12,10 +12,13 @@ function onRefreshed(success: boolean) {
 
 // Aynı-origin API çağrıları (httpOnly cookie tabanlı auth ile).
 export async function apiFetch<T = any>(path: string, opts: RequestInit = {}): Promise<T> {
+  const isFormData = typeof FormData !== 'undefined' && opts.body instanceof FormData;
   const makeRequest = () => fetch(path, {
     ...opts,
     credentials: 'include',
-    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    headers: isFormData
+      ? { ...(opts.headers || {}) }
+      : { 'Content-Type': 'application/json', ...(opts.headers || {}) },
   });
 
   let res = await makeRequest();

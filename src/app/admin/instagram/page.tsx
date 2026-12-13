@@ -22,7 +22,49 @@ import {
   Share2,
   Smartphone,
   Trash2,
+  Music,
+  Upload,
+  Volume2,
 } from 'lucide-react';
+
+type MusicPresetId =
+  | 'auto_chakra'
+  | 'cosmic_432'
+  | 'heart_528'
+  | 'intuition_852'
+  | 'custom_mp3';
+
+const MUSIC_PRESET_OPTIONS: Array<{
+  id: MusicPresetId;
+  label: string;
+  desc: string;
+}> = [
+  {
+    id: 'auto_chakra',
+    label: '🌌 Otomatik Kozmik & Çakra Uyumu (7Layers Özel)',
+    desc: 'Konsepte ve günün çakra frekansına uyumlu çok katmanlı pad + kristal arp',
+  },
+  {
+    id: 'cosmic_432',
+    label: '✨ 432 Hz Derin Uzay & Kristal Arp',
+    desc: 'Evrensel 432 Hz akordunda dingin kozmik akorlar ve yıldız tınıları',
+  },
+  {
+    id: 'heart_528',
+    label: '💚 528 Hz Kalp Frekansı & Tibet Çanağı',
+    desc: 'Şifa ve uyum odaklı sıcak harmonik pad ve yumuşak çanak rezonansı',
+  },
+  {
+    id: 'intuition_852',
+    label: '🔮 852 Hz Üçüncü Göz & Mistik Tapınak',
+    desc: 'Sezgi, tarot, rune ve dolunay paylaşımlarına uygun derin mistik ambiyans',
+  },
+  {
+    id: 'custom_mp3',
+    label: '🎵 Kendi Yüklediğim Özel MP3 Müziğim',
+    desc: 'Yüklediğiniz özel MP3 dosyasını tüm kaydırmalı gönderi slaytlarına gömer',
+  },
+];
 
 type ConceptId =
   | 'DAILY_SKY'
@@ -133,6 +175,9 @@ interface MaskedIgSettings {
   enableWeeklyCalendar: boolean;
   enableLunationSpecial: boolean;
   enableAutoStory: boolean;
+  enableCarouselMusic: boolean;
+  carouselMusicPreset: MusicPresetId;
+  customCarouselMusicUrl: string;
   igUserId: string;
   accessToken: string;
   hasAccessToken: boolean;
@@ -214,6 +259,9 @@ export default function AdminInstagramStudioPage() {
     enableWeeklyCalendar: true,
     enableLunationSpecial: true,
     enableAutoStory: true,
+    enableCarouselMusic: true,
+    carouselMusicPreset: 'auto_chakra',
+    customCarouselMusicUrl: '',
     igUserId: '',
     accessToken: '',
     hasAccessToken: false,
@@ -241,6 +289,8 @@ export default function AdminInstagramStudioPage() {
   const [refreshingToken, setRefreshingToken] = useState<boolean>(false);
   const [deletingLogId, setDeletingLogId] = useState<string | null>(null);
   const [showSetupGuide, setShowSetupGuide] = useState<boolean>(false);
+  const [uploadingMusic, setUploadingMusic] = useState<boolean>(false);
+  const [musicPreviewNonce, setMusicPreviewNonce] = useState<number>(1);
 
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
@@ -463,6 +513,42 @@ export default function AdminInstagramStudioPage() {
     }
   };
 
+  const handleUploadCustomMusic = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingMusic(true);
+    setFeedback(null);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const json = await apiFetch<any>('/api/admin/instagram-music-upload', {
+        method: 'POST',
+        body: fd,
+      });
+      if (json?.success && json.data) {
+        setSettings(json.data);
+        setMusicPreviewNonce((n) => n + 1);
+        setFeedback({
+          type: 'success',
+          text: `"${file.name}" özel kaydırmalı gönderi müziği olarak yüklendi ve aktif edildi!`,
+        });
+      } else {
+        setFeedback({
+          type: 'error',
+          text: json?.error || 'Özel MP3 dosyası yüklenemedi.',
+        });
+      }
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        text: err?.message || 'MP3 yüklenirken hata oluştu.',
+      });
+    } finally {
+      setUploadingMusic(false);
+    }
+  };
+
   const handlePublishNow = async () => {
     setPublishing(true);
     setFeedback(null);
@@ -474,6 +560,8 @@ export default function AdminInstagramStudioPage() {
           dateStr: targetDate,
           timeStr: targetTime,
           caption,
+          withMusic: settings.enableCarouselMusic,
+          musicPreset: settings.carouselMusicPreset,
         }),
       });
       if (!json?.success) {
@@ -484,7 +572,9 @@ export default function AdminInstagramStudioPage() {
       } else {
         setFeedback({
           type: 'success',
-          text: `${CONCEPT_LABELS[activeConcept] || activeConcept} (${targetDate}) kaydırmalı gönderisi Instagram hesabınızda başarıyla yayınlandı!`,
+          text: json.data?.isMusicCarousel
+            ? `${CONCEPT_LABELS[activeConcept] || activeConcept} (${targetDate}) özel 7Layers müzikli kaydırmalı gönderisi Instagram hesabınızda başarıyla yayınlandı!`
+            : `${CONCEPT_LABELS[activeConcept] || activeConcept} (${targetDate}) kaydırmalı gönderisi Instagram hesabınızda başarıyla yayınlandı!`,
           permalink: json.data?.permalink,
         });
         void loadStudioData(activeConcept, targetDate, targetTime, false);
@@ -838,6 +928,111 @@ export default function AdminInstagramStudioPage() {
             className="w-full bg-black/60 border border-white/15 rounded-2xl p-4 text-xs sm:text-sm text-gray-200 leading-relaxed focus:outline-none focus:border-[#D4AF37]"
           />
 
+          {/* Kaydırmalı Gönderi 7Layers Özel Müzik Seçici & Canlı Ses Önizleme Kutusu */}
+          <div className="bg-gradient-to-br from-[#D4AF37]/10 via-black/60 to-[#0EA5E9]/10 border border-[#D4AF37]/35 rounded-2xl p-4 space-y-3.5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <label className="flex items-start sm:items-center gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={settings.enableCarouselMusic}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, enableCarouselMusic: e.target.checked }))
+                  }
+                  className="w-5 h-5 accent-[#D4AF37] rounded cursor-pointer mt-0.5 sm:mt-0"
+                />
+                <div>
+                  <span className="text-xs sm:text-sm font-extrabold text-white flex items-center gap-2">
+                    <Music size={15} className="text-[#D4AF37]" />
+                    Kaydırmalı Gönderilere 7Layers Özel Müziği Göm (Müzikli Video Carousel)
+                  </span>
+                  <span className="text-[11px] text-mystic-text-muted block mt-0.5">
+                    Açık olduğunda her 1080×1350 slayt 12 sn müzikli video slayt olarak yüklenir; hem tek tuş hem otomatik (cron) paylaşımlarda telifsiz çalar.
+                  </span>
+                </div>
+              </label>
+
+              <label className="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] flex items-center gap-2 cursor-pointer self-start md:self-auto shrink-0">
+                {uploadingMusic ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Upload size={14} />
+                )}
+                <span>{uploadingMusic ? 'MP3 Yükleniyor...' : 'Özel MP3 Yükle'}</span>
+                <input
+                  type="file"
+                  accept="audio/mpeg,audio/mp3,.mp3"
+                  onChange={handleUploadCustomMusic}
+                  disabled={uploadingMusic}
+                  className="hidden"
+                />
+              </label>
+            </div>
+
+            {settings.enableCarouselMusic && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1 items-center">
+                <div>
+                  <label className="block text-[11px] font-bold text-white/75 mb-1">
+                    Aktif Gönderi Müzik Teması (Kaydettiğinizde Otomatik Paylaşımlarda da Kullanılır)
+                  </label>
+                  <select
+                    value={settings.carouselMusicPreset}
+                    onChange={(e) =>
+                      setSettings((s) => ({
+                        ...s,
+                        carouselMusicPreset: e.target.value as MusicPresetId,
+                      }))
+                    }
+                    className="w-full bg-black/75 border border-white/15 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-[#D4AF37]"
+                  >
+                    {MUSIC_PRESET_OPTIONS.map((opt) => (
+                      <option key={opt.id} value={opt.id} className="bg-[#0A0E17] text-white">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-white/55 mt-1">
+                    {
+                      MUSIC_PRESET_OPTIONS.find((o) => o.id === settings.carouselMusicPreset)
+                        ?.desc
+                    }
+                    {settings.carouselMusicPreset === 'custom_mp3' &&
+                      !settings.customCarouselMusicUrl &&
+                      ' (Henüz özel MP3 yüklenmedi; yüklenene kadar otomatik çakra ambiyansı çalar.)'}
+                  </p>
+                </div>
+
+                <div className="bg-black/60 border border-white/10 rounded-xl p-2.5 space-y-1.5">
+                  <div className="flex items-center justify-between px-1">
+                    <span className="text-[11px] font-bold text-[#FDE68A] flex items-center gap-1.5">
+                      <Volume2 size={13} /> Seçili Konsept Müziğini Dinle (Ön İzleme)
+                    </span>
+                    <a
+                      href={`/api/social/instagram-music?concept=${encodeURIComponent(
+                        activeConcept
+                      )}&date=${encodeURIComponent(targetDate)}&preset=${encodeURIComponent(
+                        settings.carouselMusicPreset
+                      )}&download=1`}
+                      className="text-[11px] font-bold text-sky-400 hover:underline"
+                    >
+                      MP3 İndir
+                    </a>
+                  </div>
+                  <audio
+                    key={`${activeConcept}-${targetDate}-${settings.carouselMusicPreset}-${musicPreviewNonce}`}
+                    controls
+                    preload="none"
+                    className="w-full h-9"
+                    src={`/api/social/instagram-music?concept=${encodeURIComponent(
+                      activeConcept
+                    )}&date=${encodeURIComponent(targetDate)}&preset=${encodeURIComponent(
+                      settings.carouselMusicPreset
+                    )}&v=${musicPreviewNonce}`}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
             <button
               type="button"
@@ -849,14 +1044,17 @@ export default function AdminInstagramStudioPage() {
                 <>
                   <Loader2 size={18} className="animate-spin" />
                   <span>
-                    {slideTitles.length} Slayt Instagram&apos;a Yüklenip Yayınlanıyor...
+                    {settings.enableCarouselMusic
+                      ? `${slideTitles.length} Müzikli Video Slayt Hazırlanıp Instagram'a Yayınlanıyor (~25-40 sn)...`
+                      : `${slideTitles.length} Slayt Instagram'a Yüklenip Yayınlanıyor...`}
                   </span>
                 </>
               ) : (
                 <>
                   <Send size={18} />
                   <span>
-                    🚀 Seçili Konsepti ({CONCEPT_LABELS[activeConcept]}) Tek Tuşla Yayınla
+                    🚀 Seçili Konsepti ({CONCEPT_LABELS[activeConcept]}){' '}
+                    {settings.enableCarouselMusic ? '🎵 Müzikli ' : ''}Tek Tuşla Yayınla
                   </span>
                 </>
               )}

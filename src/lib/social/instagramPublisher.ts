@@ -23,6 +23,11 @@ import {
   generateYoutubeShortsMp4,
   ShortsVoiceGender,
 } from '@/features/astrology/server/youtubeShortsService';
+import {
+  CarouselMusicPreset,
+  normalizeMusicPreset,
+  renderCarouselSlidesWithMusicMp4,
+} from '@/lib/social/carouselMusicService';
 
 export const IG_MASKED = '••••••••••••';
 const PROVIDER_KEY = 'meta_graph';
@@ -102,6 +107,82 @@ async function uploadVideoToSupabaseCdn(
   }
 }
 
+async function uploadCarouselSlideVideoToSupabaseCdn(
+  mp4Buffer: Buffer,
+  concept: InstagramConceptType,
+  dateStr: string,
+  slideNum: number,
+  stamp: number
+): Promise<string | null> {
+  try {
+    const supabaseUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || DEFAULT_SUPABASE_SERVICE_KEY;
+    const objectPath = `instagram/7layers-${concept.toLowerCase()}-${dateStr}-vslide-${slideNum}-${stamp}.mp4`;
+    const uploadEndpoint = `${supabaseUrl}/storage/v1/object/app-assets/${objectPath}`;
+
+    const res = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'video/mp4',
+        'x-upsert': 'true',
+      },
+      body: new Uint8Array(mp4Buffer),
+    });
+
+    if (!res.ok) {
+      console.warn('[instagram] Supabase carousel slide video upload warning:', await res.text());
+      return null;
+    }
+
+    return `${supabaseUrl}/storage/v1/object/public/app-assets/${objectPath}`;
+  } catch (err) {
+    console.warn('[instagram] Supabase carousel slide video upload error:', err);
+    return null;
+  }
+}
+
+export async function uploadCustomMusicMp3ToSupabaseCdn(
+  mp3Buffer: Buffer,
+  fileNameHint = 'theme.mp3'
+): Promise<string | null> {
+  try {
+    const supabaseUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || DEFAULT_SUPABASE_SERVICE_KEY;
+    const safeSlug =
+      fileNameHint
+        .replace(/\.[^.]+$/, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 36) || '7layers-music';
+    const objectPath = `instagram/music/${safeSlug}-${Date.now()}.mp3`;
+    const uploadEndpoint = `${supabaseUrl}/storage/v1/object/app-assets/${objectPath}`;
+
+    const res = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'audio/mpeg',
+        'x-upsert': 'true',
+      },
+      body: new Uint8Array(mp3Buffer),
+    });
+
+    if (!res.ok) {
+      console.warn('[instagram] Supabase custom music upload warning:', await res.text());
+      return null;
+    }
+
+    return `${supabaseUrl}/storage/v1/object/public/app-assets/${objectPath}`;
+  } catch (err) {
+    console.warn('[instagram] Supabase custom music upload error:', err);
+    return null;
+  }
+}
+
 let tablesEnsured = false;
 
 export async function ensureInstagramTables(): Promise<void> {
@@ -120,6 +201,10 @@ export async function ensureInstagramTables(): Promise<void> {
         "enable_weekly_hd" boolean DEFAULT true NOT NULL,
         "enable_weekly_calendar" boolean DEFAULT true NOT NULL,
         "enable_lunation_special" boolean DEFAULT true NOT NULL,
+        "enable_auto_story" boolean DEFAULT true NOT NULL,
+        "enable_carousel_music" boolean DEFAULT true NOT NULL,
+        "carousel_music_preset" text DEFAULT 'auto_chakra' NOT NULL,
+        "custom_carousel_music_url" text,
         "ig_user_id" text,
         "access_token" text,
         "app_id" text,
@@ -142,7 +227,10 @@ export async function ensureInstagramTables(): Promise<void> {
         ADD COLUMN IF NOT EXISTS "enable_weekly_hd" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_weekly_calendar" boolean DEFAULT true NOT NULL,
         ADD COLUMN IF NOT EXISTS "enable_lunation_special" boolean DEFAULT true NOT NULL,
-        ADD COLUMN IF NOT EXISTS "enable_auto_story" boolean DEFAULT true NOT NULL
+        ADD COLUMN IF NOT EXISTS "enable_auto_story" boolean DEFAULT true NOT NULL,
+        ADD COLUMN IF NOT EXISTS "enable_carousel_music" boolean DEFAULT true NOT NULL,
+        ADD COLUMN IF NOT EXISTS "carousel_music_preset" text DEFAULT 'auto_chakra' NOT NULL,
+        ADD COLUMN IF NOT EXISTS "custom_carousel_music_url" text
     `);
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS "instagram_post_logs" (
@@ -203,6 +291,9 @@ export function maskInstagramSettings(row: InstagramSettingsRow | null) {
       enableWeeklyCalendar: true,
       enableLunationSpecial: true,
       enableAutoStory: true,
+      enableCarouselMusic: true,
+      carouselMusicPreset: 'auto_chakra' as CarouselMusicPreset,
+      customCarouselMusicUrl: '',
       igUserId: '',
       accessToken: '',
       hasAccessToken: false,
@@ -231,6 +322,9 @@ export function maskInstagramSettings(row: InstagramSettingsRow | null) {
     enableWeeklyCalendar: row.enableWeeklyCalendar ?? true,
     enableLunationSpecial: row.enableLunationSpecial ?? true,
     enableAutoStory: row.enableAutoStory ?? true,
+    enableCarouselMusic: row.enableCarouselMusic ?? true,
+    carouselMusicPreset: normalizeMusicPreset(row.carouselMusicPreset),
+    customCarouselMusicUrl: row.customCarouselMusicUrl || '',
     igUserId: row.igUserId || '',
     accessToken: row.accessToken ? IG_MASKED : '',
     hasAccessToken: Boolean(row.accessToken),
@@ -473,6 +567,8 @@ export async function publishConceptCarouselToInstagram(params: {
   dateStr?: string;
   timeStr?: string;
   customCaption?: string;
+  withMusic?: boolean;
+  musicPreset?: CarouselMusicPreset;
   triggerType: 'manual' | 'cron';
 }): Promise<{
   ok: boolean;
@@ -481,6 +577,7 @@ export async function publishConceptCarouselToInstagram(params: {
   igMediaId?: string;
   storyMediaId?: string;
   permalink?: string;
+  isMusicCarousel?: boolean;
   error?: string;
 }> {
   await ensureInstagramTables();
@@ -529,6 +626,7 @@ export async function publishConceptCarouselToInstagram(params: {
         ? (await computeDailySkyOverviewForDate(dateStr, timeStr)).overview
         : null;
 
+    const slideJpegBuffers: Buffer[] = [];
     for (let slideNum = 1; slideNum <= slideCount; slideNum++) {
       const slideBuffer =
         concept === 'DAILY_SKY' && dailyOverview
@@ -543,50 +641,137 @@ export async function publishConceptCarouselToInstagram(params: {
               dateStr,
               slideNum
             );
-
-      const cdnUrl = await uploadSlideToSupabaseCdn(
-        slideBuffer,
-        concept,
-        dateStr,
-        slideNum,
-        stamp
-      );
-
-      if (!cdnUrl && /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseUrl)) {
-        throw new Error(
-          'Bulut görsel yüklemesi yapılamadı ve yerel adres (localhost) Meta tarafından erişilemez durumda.'
-        );
-      }
-
-      const imageUrl =
-        cdnUrl ||
-        `${baseUrl}/api/social/instagram-card?concept=${concept}&date=${encodeURIComponent(
-          dateStr
-        )}&time=${encodeURIComponent(timeStr)}&slide=${slideNum}&v=${stamp}`;
-
-      const form = new URLSearchParams({
-        image_url: imageUrl,
-        is_carousel_item: 'true',
-        access_token: accessToken,
-      });
-
-      const itemRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: form.toString(),
-      });
-      const itemData = await itemRes.json();
-      if (!itemRes.ok || !itemData?.id) {
-        throw new Error(
-          itemData?.error?.message ||
-            `Slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}).`
-        );
-      }
-      childContainerIds.push(itemData.id);
+      slideJpegBuffers.push(slideBuffer);
     }
 
-    for (const childId of childContainerIds) {
-      await waitForContainerReady(graphBase, childId, accessToken);
+    const wantMusic =
+      params.withMusic !== undefined
+        ? Boolean(params.withMusic)
+        : (settings?.enableCarouselMusic ?? true);
+    const chosenPreset = normalizeMusicPreset(
+      params.musicPreset || settings?.carouselMusicPreset
+    );
+    const chakraHzHint = dailyOverview?.chakraPrescription?.recommendedChakras?.[0]?.hz;
+
+    let slideMp4Buffers: Buffer[] | null = null;
+    if (wantMusic) {
+      try {
+        slideMp4Buffers = await renderCarouselSlidesWithMusicMp4({
+          slideJpegBuffers,
+          preset: chosenPreset,
+          customMusicUrl: settings?.customCarouselMusicUrl,
+          concept,
+          dateStr,
+          chakraHzHint,
+        });
+      } catch (musicErr) {
+        console.warn(
+          '[instagram] Musical MP4 slide synthesis failed, falling back to JPEG carousel:',
+          musicErr
+        );
+        slideMp4Buffers = null;
+      }
+    }
+
+    let publishedWithMusic = false;
+
+    if (slideMp4Buffers && slideMp4Buffers.length === slideCount) {
+      const uploadedVideoUrls: string[] = [];
+      for (let i = 0; i < slideCount; i++) {
+        const vUrl = await uploadCarouselSlideVideoToSupabaseCdn(
+          slideMp4Buffers[i],
+          concept,
+          dateStr,
+          i + 1,
+          stamp
+        );
+        if (!vUrl) break;
+        uploadedVideoUrls.push(vUrl);
+      }
+
+      if (uploadedVideoUrls.length === slideCount) {
+        publishedWithMusic = true;
+        for (let i = 0; i < slideCount; i++) {
+          const slideNum = i + 1;
+          const form = new URLSearchParams({
+            media_type: 'VIDEO',
+            video_url: uploadedVideoUrls[i],
+            is_carousel_item: 'true',
+            access_token: accessToken,
+          });
+
+          const itemRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: form.toString(),
+          });
+          const itemData = await itemRes.json();
+          if (!itemRes.ok || !itemData?.id) {
+            throw new Error(
+              itemData?.error?.message ||
+                `Müzikli video slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}).`
+            );
+          }
+          childContainerIds.push(itemData.id);
+        }
+
+        // Video slayt konteynerlerinin paralel kodlanmasını bekle (her biri 12sn MP4, ~15-35 sn sürer)
+        await Promise.all(
+          childContainerIds.map((childId) =>
+            waitForContainerReady(graphBase, childId, accessToken, 42, 2500)
+          )
+        );
+      }
+    }
+
+    if (!publishedWithMusic) {
+      for (let i = 0; i < slideCount; i++) {
+        const slideNum = i + 1;
+        const slideBuffer = slideJpegBuffers[i];
+        const cdnUrl = await uploadSlideToSupabaseCdn(
+          slideBuffer,
+          concept,
+          dateStr,
+          slideNum,
+          stamp
+        );
+
+        if (!cdnUrl && /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(baseUrl)) {
+          throw new Error(
+            'Bulut görsel yüklemesi yapılamadı ve yerel adres (localhost) Meta tarafından erişilemez durumda.'
+          );
+        }
+
+        const imageUrl =
+          cdnUrl ||
+          `${baseUrl}/api/social/instagram-card?concept=${concept}&date=${encodeURIComponent(
+            dateStr
+          )}&time=${encodeURIComponent(timeStr)}&slide=${slideNum}&v=${stamp}`;
+
+        const form = new URLSearchParams({
+          image_url: imageUrl,
+          is_carousel_item: 'true',
+          access_token: accessToken,
+        });
+
+        const itemRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: form.toString(),
+        });
+        const itemData = await itemRes.json();
+        if (!itemRes.ok || !itemData?.id) {
+          throw new Error(
+            itemData?.error?.message ||
+              `Slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}).`
+          );
+        }
+        childContainerIds.push(itemData.id);
+      }
+
+      for (const childId of childContainerIds) {
+        await waitForContainerReady(graphBase, childId, accessToken);
+      }
     }
 
     const carouselForm = new URLSearchParams({
@@ -608,7 +793,13 @@ export async function publishConceptCarouselToInstagram(params: {
       );
     }
 
-    await waitForContainerReady(graphBase, carouselData.id, accessToken);
+    await waitForContainerReady(
+      graphBase,
+      carouselData.id,
+      accessToken,
+      publishedWithMusic ? 32 : 12,
+      publishedWithMusic ? 2200 : 1500
+    );
 
     const pubForm = new URLSearchParams({
       creation_id: carouselData.id,
@@ -686,6 +877,7 @@ export async function publishConceptCarouselToInstagram(params: {
       igMediaId,
       storyMediaId,
       permalink: permalink || undefined,
+      isMusicCarousel: publishedWithMusic,
     };
   } catch (err: any) {
     const errorMessage = err?.message || 'Instagram paylaşımı sırasında beklenmeyen hata oluştu.';
