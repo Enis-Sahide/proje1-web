@@ -371,7 +371,9 @@ export default function AdminInstagramStudioPage() {
       if (json?.success) {
         setFeedback({
           type: 'success',
-          text: `${CONCEPT_LABELS[activeConcept]} 9:16 kapak görseli doğrudan Instagram Hikayenizde (Story) yayınlandı!`,
+          text: json?.data?.isVideo
+            ? `${CONCEPT_LABELS[activeConcept]} tüm slaytlarıyla 9:16 seslendirmeli video olarak Instagram Hikayenizde (Story) yayınlandı!`
+            : `${CONCEPT_LABELS[activeConcept]} 9:16 kapak görseli Instagram Hikayenizde (Story) yayınlandı!`,
         });
         void loadStudioData(activeConcept, targetDate, targetTime, false);
       } else {
@@ -892,12 +894,12 @@ export default function AdminInstagramStudioPage() {
               {publishingStory ? (
                 <>
                   <Loader2 size={16} className="animate-spin" />
-                  <span>Instagram Hikaye Yayınlanıyor...</span>
+                  <span>Sesli Hikaye Hazırlanıp Yayınlanıyor...</span>
                 </>
               ) : (
                 <>
                   <Camera size={16} />
-                  <span>📸 Instagram Hikaye (Story) Yayınla</span>
+                  <span>🎬🎙️ Instagram Sesli Hikaye (Story) Yayınla</span>
                 </>
               )}
             </button>
@@ -1138,10 +1140,10 @@ export default function AdminInstagramStudioPage() {
             />
             <div>
               <span className="text-sm font-extrabold text-white block">
-                3. Kuşak: Otomatik 9:16 Instagram Hikaye (Stories) Eşzamanlı Paylaşım
+                3. Kuşak: Otomatik 9:16 Seslendirmeli Instagram Hikaye (Video Story) Eşzamanlı Paylaşım
               </span>
               <span className="text-xs text-mystic-text-muted">
-                Sabah (07:07) ve akşam (19:07 / 20:07) gönderileri otomatik yayınlandığında, kapak/özet kartını resmi Meta Graph API (<code>media_type=STORIES</code>) üzerinden otomatik olarak Instagram Hikayenizde de paylaşır. WhatsApp Business Durum için ise üstteki <strong>&ldquo;🟢 WhatsApp Durum&apos;a Gönder&rdquo;</strong> butonunu telefondan tek dokunuşla (%0 numara kapanma riskiyle) kullanabilirsiniz.
+                Sabah (07:07) ve akşam (19:07 / 20:07) gönderileri otomatik yayınlandığında, YouTube Shorts ile aynı Türkçe seslendirmeli + Solfeggio Hz frekanslı 9:16 videoyu resmi Meta Graph API (<code>media_type=STORIES</code>) üzerinden otomatik olarak Instagram Hikayenizde de paylaşır. WhatsApp Business Durum için ise üstteki <strong>&ldquo;🟢 WhatsApp Durum&apos;a Gönder&rdquo;</strong> butonunu telefondan tek dokunuşla (%0 numara kapanma riskiyle) kullanabilirsiniz.
               </span>
             </div>
           </label>

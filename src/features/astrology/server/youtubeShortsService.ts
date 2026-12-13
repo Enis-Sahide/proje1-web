@@ -166,9 +166,14 @@ async function frameSlideForShorts(
   conceptBadge: string,
   dateBadge: string,
   slideIdx: number,
-  totalSlides: number
+  totalSlides: number,
+  platform: 'youtube' | 'instagram_story' = 'youtube'
 ): Promise<Buffer> {
   const progressWidth = Math.round(((slideIdx + 1) / totalSlides) * 920);
+  const footerBrandLine =
+    platform === 'instagram_story'
+      ? '7layers.tr   •   @7layers.tr'
+      : '7layers.tr   •   Abone Olun';
   const bgSvg = `
     <svg width="${SHORTS_W}" height="${SHORTS_H}" viewBox="0 0 ${SHORTS_W} ${SHORTS_H}" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -205,7 +210,7 @@ async function frameSlideForShorts(
         Kişisel Doğum Haritanız &amp; Günlük Çakra Frekans Rehberiniz:
       </text>
       <text x="540" y="1776" font-family="${FONT_SANS}" font-size="32" font-weight="900" fill="#FDE68A" text-anchor="middle" letter-spacing="1.8">
-        7layers.tr   •   Abone Olun
+        ${escapeXml(footerBrandLine)}
       </text>
     </svg>
   `;
@@ -551,6 +556,7 @@ export async function generateYoutubeShortsMp4(params: {
   timeStr?: string;
   voiceGender?: ShortsVoiceGender;
   customTags?: string | null;
+  platform?: 'youtube' | 'instagram_story';
 }): Promise<{
   mp4Buffer: Buffer;
   title: string;
@@ -599,7 +605,8 @@ export async function generateYoutubeShortsMp4(params: {
         meta.conceptBadge,
         meta.dateBadge,
         i,
-        slideCount
+        slideCount,
+        params.platform || 'youtube'
       );
 
       const imgPath = path.join(workDir, `slide_${slideNum}.jpg`);
@@ -632,6 +639,8 @@ export async function generateYoutubeShortsMp4(params: {
             'yuv420p',
             '-r',
             '24',
+            '-g',
+            '48',
             '-c:a',
             'aac',
             '-b:a',
@@ -675,6 +684,8 @@ export async function generateYoutubeShortsMp4(params: {
             'yuv420p',
             '-r',
             '24',
+            '-g',
+            '48',
             '-c:a',
             'aac',
             '-b:a',
@@ -710,6 +721,8 @@ export async function generateYoutubeShortsMp4(params: {
       ffmpegBin,
       [
         '-y',
+        '-fflags',
+        '+genpts',
         '-i',
         joinedPath,
         '-f',

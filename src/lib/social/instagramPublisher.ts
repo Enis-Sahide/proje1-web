@@ -1,7 +1,7 @@
 import moment from 'moment-timezone';
 import { desc, eq, and, sql } from 'drizzle-orm';
 import { db, tryWithPgAdvisoryLock } from '@/db/client';
-import { instagramSettings, instagramPostLogs } from '@/db/schema';
+import { instagramSettings, instagramPostLogs, youtubeSettings } from '@/db/schema';
 import {
   computeDailySkyOverviewForDate,
   buildInstagramCaptionForSkyOverview,
@@ -19,6 +19,10 @@ import {
   findLunationHappeningTomorrow,
   findSolarIngressesHappeningTomorrowTr,
 } from '@/features/astrology/server/instagramConceptCardService';
+import {
+  generateYoutubeShortsMp4,
+  ShortsVoiceGender,
+} from '@/features/astrology/server/youtubeShortsService';
 
 export const IG_MASKED = '••••••••••••';
 const PROVIDER_KEY = 'meta_graph';
@@ -59,6 +63,41 @@ async function uploadSlideToSupabaseCdn(
     return `${supabaseUrl}/storage/v1/object/public/app-assets/${objectPath}`;
   } catch (err) {
     console.warn('[instagram] Supabase upload error:', err);
+    return null;
+  }
+}
+
+async function uploadVideoToSupabaseCdn(
+  mp4Buffer: Buffer,
+  concept: InstagramConceptType,
+  dateStr: string,
+  stamp: number
+): Promise<string | null> {
+  try {
+    const supabaseUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/+$/, '');
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || DEFAULT_SUPABASE_SERVICE_KEY;
+    const objectPath = `instagram/7layers-${concept.toLowerCase()}-${dateStr}-story-${stamp}.mp4`;
+    const uploadEndpoint = `${supabaseUrl}/storage/v1/object/app-assets/${objectPath}`;
+
+    const res = await fetch(uploadEndpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${serviceKey}`,
+        apikey: serviceKey,
+        'Content-Type': 'video/mp4',
+        'x-upsert': 'true',
+      },
+      body: new Uint8Array(mp4Buffer),
+    });
+
+    if (!res.ok) {
+      console.warn('[instagram] Supabase video upload warning:', await res.text());
+      return null;
+    }
+
+    return `${supabaseUrl}/storage/v1/object/public/app-assets/${objectPath}`;
+  } catch (err) {
+    console.warn('[instagram] Supabase video upload error:', err);
     return null;
   }
 }
@@ -350,9 +389,11 @@ export async function refreshInstagramLongLivedToken(): Promise<{
 async function waitForContainerReady(
   graphBase: string,
   containerId: string,
-  accessToken: string
+  accessToken: string,
+  maxAttempts = 12,
+  delayMs = 1500
 ): Promise<void> {
-  for (let attempt = 0; attempt < 10; attempt++) {
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     try {
       const res = await fetch(
         `${graphBase}/${encodeURIComponent(
@@ -361,7 +402,7 @@ async function waitForContainerReady(
         { cache: 'no-store' }
       );
       const data = await res.json();
-      if (!res.ok || !data?.status_code || data.status_code === 'FINISHED') {
+      if (!res.ok || !data?.status_code || data.status_code === 'FINISHED' || data.status_code === 'PUBLISHED') {
         return;
       }
       if (data.status_code === 'ERROR' || data.status_code === 'EXPIRED') {
@@ -375,8 +416,9 @@ async function waitForContainerReady(
       }
       return;
     }
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, delayMs));
   }
+  throw new Error('Instagram video işleme süresi doldu, lütfen birkaç saniye sonra tekrar deneyin.');
 }
 
 export async function buildPreviewForConcept(params: {
@@ -673,12 +715,14 @@ export async function publishConceptStoryToInstagram(params: {
   dateStr?: string;
   timeStr?: string;
   slideNum?: number;
+  voiceGender?: ShortsVoiceGender;
   triggerType: 'manual' | 'cron';
 }): Promise<{
   ok: boolean;
   concept: InstagramConceptType;
   dateStr: string;
   igMediaId?: string;
+  isVideo?: boolean;
   error?: string;
 }> {
   await ensureInstagramTables();
@@ -712,11 +756,104 @@ export async function publishConceptStoryToInstagram(params: {
     };
   }
 
+  // Ses cinsiyetini (varsayılan: kadın) YouTube Shorts ayarından oku
+  let resolvedVoice: ShortsVoiceGender = params.voiceGender || 'female';
+  if (!params.voiceGender) {
+    try {
+      const ytRows = await db.select().from(youtubeSettings).limit(1);
+      if (ytRows[0]?.voiceGender === 'male') {
+        resolvedVoice = 'male';
+      }
+    } catch {
+      // default female
+    }
+  }
+
   const graphBase = resolveGraphApiBase(accessToken);
   const storyConceptLogKey = `${concept}_STORY`;
 
   try {
     const stamp = Date.now();
+    let videoCdnUrl: string | null = null;
+
+    // 1) Öncelikli Akış: YouTube Shorts ile aynı kalitede tüm slaytları kapsayan Türkçe seslendirmeli + Solfeggio Hz frekanslı 9:16 MP4 Video Hikaye üret
+    try {
+      const generatedVideo = await generateYoutubeShortsMp4({
+        concept,
+        dateStr,
+        timeStr,
+        voiceGender: resolvedVoice,
+        platform: 'instagram_story',
+      });
+      videoCdnUrl = await uploadVideoToSupabaseCdn(
+        generatedVideo.mp4Buffer,
+        concept,
+        dateStr,
+        stamp
+      );
+    } catch (vidErr) {
+      console.warn('[instagram-story] MP4 generation warning, falling back to image story:', vidErr);
+    }
+
+    if (videoCdnUrl) {
+      const videoStoryForm = new URLSearchParams({
+        media_type: 'STORIES',
+        video_url: videoCdnUrl,
+        access_token: accessToken,
+      });
+
+      const createRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: videoStoryForm.toString(),
+      });
+      const createData = await createRes.json();
+      if (!createRes.ok || !createData?.id) {
+        throw new Error(
+          createData?.error?.message ||
+            `Instagram Sesli Video Hikaye paketi oluşturulamadı (HTTP ${createRes.status}).`
+        );
+      }
+
+      // Meta video konteyner kodlaması 15-50 sn sürebilir (maks 100 sn bekle)
+      await waitForContainerReady(graphBase, createData.id, accessToken, 40, 2500);
+
+      const pubForm = new URLSearchParams({
+        creation_id: createData.id,
+        access_token: accessToken,
+      });
+      const pubRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media_publish`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: pubForm.toString(),
+      });
+      const pubData = await pubRes.json();
+      if (!pubRes.ok || !pubData?.id) {
+        throw new Error(
+          pubData?.error?.message ||
+            `Instagram Sesli Video Hikaye yayınlanamadı (HTTP ${pubRes.status}).`
+        );
+      }
+
+      await db.insert(instagramPostLogs).values({
+        dateStr,
+        conceptType: storyConceptLogKey,
+        triggerType: params.triggerType,
+        status: 'published',
+        igMediaId: pubData.id,
+        caption: `[9:16 Sesli Video Hikaye / Story (${slideCount} Sahne)] ${preview.headline}`,
+      });
+
+      return {
+        ok: true,
+        concept,
+        dateStr,
+        igMediaId: pubData.id,
+        isVideo: true,
+      };
+    }
+
+    // 2) Yedek Akış (yalnızca sunucuda ffmpeg yoksa): 9:16 Görsel Hikaye
     let rawSlideBuffer: Buffer;
     let dateBadge = '';
 
@@ -816,6 +953,7 @@ export async function publishConceptStoryToInstagram(params: {
       concept,
       dateStr,
       igMediaId: pubData.id,
+      isVideo: false,
     };
   } catch (err: any) {
     const errorMessage = err?.message || 'Instagram Hikaye paylaşımı sırasında hata oluştu.';
