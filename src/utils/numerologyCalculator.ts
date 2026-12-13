@@ -134,36 +134,141 @@ const reduceNumber = (num: number): number => {
   return sum;
 };
 
-export const calculateNameAnalysis = (name: string, lifePathNum?: number) => {
-  const upperName = name.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ]/g, '');
-  let destinySum = 0;
-  let soulUrgeSum = 0;
-  let personalitySum = 0;
-  
-  const matrix = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+export function splitGivenAndSurname(
+  fullNameOrGiven: string,
+  explicitSurname?: string
+): { givenNames: string; surname: string; fullCombined: string } {
+  const cleanGivenInput = (fullNameOrGiven || '').trim().replace(/\s+/g, ' ');
+  const cleanExplicitSurname = (explicitSurname || '').trim().replace(/\s+/g, ' ');
 
-  for (let char of upperName) {
-    const val = LETTER_VALUES[char];
-    if (val) {
-      destinySum += val;
-      matrix[val - 1]++;
-      
-      if (VOWELS.includes(char)) {
-        soulUrgeSum += val;
+  if (cleanExplicitSurname) {
+    const combined = [cleanGivenInput, cleanExplicitSurname].filter(Boolean).join(' ');
+    return {
+      givenNames: cleanGivenInput,
+      surname: cleanExplicitSurname,
+      fullCombined: combined
+    };
+  }
+
+  const parts = cleanGivenInput.split(' ').filter(Boolean);
+  if (parts.length <= 1) {
+    return {
+      givenNames: cleanGivenInput,
+      surname: '',
+      fullCombined: cleanGivenInput
+    };
+  }
+
+  const surname = parts[parts.length - 1];
+  const givenNames = parts.slice(0, -1).join(' ');
+  return {
+    givenNames,
+    surname,
+    fullCombined: `${givenNames} ${surname}`
+  };
+}
+
+function computeWordReducedMetrics(words: string[]) {
+  let rawAllSum = 0;
+  let rawVowelSum = 0;
+  let rawConsonantSum = 0;
+
+  let wordReducedDestinySum = 0;
+  let wordReducedSoulSum = 0;
+  let wordReducedPersonaSum = 0;
+
+  for (const rawWord of words) {
+    const cleanWord = rawWord.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ]/g, '');
+    if (!cleanWord) continue;
+
+    let wAll = 0;
+    let wVowel = 0;
+    let wCons = 0;
+
+    for (const ch of cleanWord) {
+      const val = LETTER_VALUES[ch] || 0;
+      if (!val) continue;
+      wAll += val;
+      if (VOWELS.includes(ch)) {
+        wVowel += val;
       } else {
-        personalitySum += val;
+        wCons += val;
       }
+    }
+
+    rawAllSum += wAll;
+    rawVowelSum += wVowel;
+    rawConsonantSum += wCons;
+
+    if (wAll > 0) wordReducedDestinySum += reduceNumber(wAll);
+    if (wVowel > 0) wordReducedSoulSum += reduceNumber(wVowel);
+    if (wCons > 0) wordReducedPersonaSum += reduceNumber(wCons);
+  }
+
+  const useWordMethod = words.length > 1;
+  const effectiveDestinyUnreduced = useWordMethod ? wordReducedDestinySum : rawAllSum;
+  const effectiveSoulUnreduced = useWordMethod ? wordReducedSoulSum : rawVowelSum;
+  const effectivePersonaUnreduced = useWordMethod ? wordReducedPersonaSum : rawConsonantSum;
+
+  return {
+    rawAllSum,
+    rawVowelSum,
+    rawConsonantSum,
+    wordReducedDestinySum,
+    wordReducedSoulSum,
+    wordReducedPersonaSum,
+    effectiveDestinyUnreduced,
+    effectiveSoulUnreduced,
+    effectivePersonaUnreduced,
+    destiny: effectiveDestinyUnreduced > 0 ? reduceNumber(effectiveDestinyUnreduced) : 1,
+    soulUrge: effectiveSoulUnreduced > 0 ? reduceNumber(effectiveSoulUnreduced) : 1,
+    personality: effectivePersonaUnreduced > 0 ? reduceNumber(effectivePersonaUnreduced) : 1
+  };
+}
+
+export function checkKarmicDebtNumber(unreduced: number): string | null {
+  let curr = Math.abs(unreduced);
+  while (curr > 9) {
+    if (curr === 13) return '13/4';
+    if (curr === 14) return '14/5';
+    if (curr === 16) return '16/7';
+    if (curr === 19) return '19/1';
+    curr = curr
+      .toString()
+      .split('')
+      .reduce((a, b) => a + (parseInt(b, 10) || 0), 0);
+  }
+  return null;
+}
+
+export const calculateNameAnalysis = (
+  name: string,
+  lifePathNum?: number,
+  explicitSurname?: string
+) => {
+  const { givenNames, surname, fullCombined } = splitGivenAndSurname(name, explicitSurname);
+  const allWords = fullCombined.split(/\s+/).filter(Boolean);
+  const givenWords = givenNames.split(/\s+/).filter(Boolean);
+  const surnameWords = surname.split(/\s+/).filter(Boolean);
+
+  const matrix = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  const upperCombined = fullCombined.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ]/g, '');
+  for (const ch of upperCombined) {
+    const val = LETTER_VALUES[ch];
+    if (val) {
+      matrix[val - 1]++;
     }
   }
 
-  const destiny = reduceNumber(destinySum);
-  const soulUrge = reduceNumber(soulUrgeSum);
-  const personality = reduceNumber(personalitySum);
+  const fullMetrics = computeWordReducedMetrics(allWords);
+  const givenMetrics = givenWords.length > 0 ? computeWordReducedMetrics(givenWords) : null;
+  const surnameMetrics = surnameWords.length > 0 ? computeWordReducedMetrics(surnameWords) : null;
+
   // Klasik Pisagor Olgunluk / Varoluş Amacı Formülü: Yaşam Yolu + İsim Kader Sayısı
   const purpose =
     lifePathNum !== undefined
-      ? reduceNumber(absoluteSingleDigit(lifePathNum) + absoluteSingleDigit(destiny))
-      : reduceNumber(destiny + soulUrge);
+      ? reduceNumber(absoluteSingleDigit(lifePathNum) + absoluteSingleDigit(fullMetrics.destiny))
+      : reduceNumber(fullMetrics.destiny + fullMetrics.soulUrge);
 
   const missing: number[] = [];
   matrix.forEach((count, idx) => {
@@ -171,13 +276,31 @@ export const calculateNameAnalysis = (name: string, lifePathNum?: number) => {
   });
   const challenges = missing.length > 0 ? missing.join('-') : 'Yok';
 
+  const nameKarmicDebts: string[] = [];
+  for (const candidate of [
+    fullMetrics.effectiveDestinyUnreduced,
+    fullMetrics.effectiveSoulUnreduced,
+    fullMetrics.effectivePersonaUnreduced
+  ]) {
+    const kd = checkKarmicDebtNumber(candidate);
+    if (kd && !nameKarmicDebts.includes(kd)) {
+      nameKarmicDebts.push(kd);
+    }
+  }
+
   return {
-    destinySum,
-    soulUrgeSum,
-    personalitySum,
-    destiny,
-    soulUrge,
-    personality,
+    givenNames,
+    surname,
+    fullCombined,
+    destinySum: fullMetrics.effectiveDestinyUnreduced,
+    soulUrgeSum: fullMetrics.effectiveSoulUnreduced,
+    personalitySum: fullMetrics.effectivePersonaUnreduced,
+    destiny: fullMetrics.destiny,
+    soulUrge: fullMetrics.soulUrge,
+    personality: fullMetrics.personality,
+    givenNamesDestiny: givenMetrics ? givenMetrics.destiny : fullMetrics.destiny,
+    surnameHeritage: surnameMetrics ? surnameMetrics.destiny : null,
+    nameKarmicDebts,
     purpose,
     challenges,
     chakraMatrix: matrix

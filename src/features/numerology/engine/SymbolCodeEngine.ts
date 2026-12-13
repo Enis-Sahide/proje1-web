@@ -1496,16 +1496,21 @@ export function analyzePersonalSymbolCodes(
     const wDest = wordChars.reduce((acc, ch) => acc + (LETTER_VALUES[ch] || 0), 0);
     const wSoul = wordChars.filter((ch) => VOWELS.has(ch)).reduce((acc, ch) => acc + (LETTER_VALUES[ch] || 0), 0);
     const wPers = wordChars.filter((ch) => !VOWELS.has(ch)).reduce((acc, ch) => acc + (LETTER_VALUES[ch] || 0), 0);
-    wordReducedDestinySum += reduceToSingle(wDest, true);
-    wordReducedSoulSum += reduceToSingle(wSoul, true);
-    wordReducedPersonaSum += reduceToSingle(wPers, true);
+    if (wDest > 0) wordReducedDestinySum += reduceToSingle(wDest, true);
+    if (wSoul > 0) wordReducedSoulSum += reduceToSingle(wSoul, true);
+    if (wPers > 0) wordReducedPersonaSum += reduceToSingle(wPers, true);
   }
 
-  const destinyCode = reduceToSingle(rawDestinySum, true);
-  const soulUrgeCode = reduceToSingle(rawSoulUrgeSum, true);
-  const soulUrgeSingle = reduceToSingle(rawSoulUrgeSum, false);
-  const personalityCode = reduceToSingle(rawPersonalitySum, true);
-  const personalitySingle = reduceToSingle(rawPersonalitySum, false);
+  const useWordMethod = nameWords.length > 1;
+  const effectiveDestinySum = useWordMethod ? wordReducedDestinySum : rawDestinySum;
+  const effectiveSoulSum = useWordMethod ? wordReducedSoulSum : rawSoulUrgeSum;
+  const effectivePersonaSum = useWordMethod ? wordReducedPersonaSum : rawPersonalitySum;
+
+  const destinyCode = effectiveDestinySum > 0 ? reduceToSingle(effectiveDestinySum, true) : 1;
+  const soulUrgeCode = effectiveSoulSum > 0 ? reduceToSingle(effectiveSoulSum, true) : 1;
+  const soulUrgeSingle = effectiveSoulSum > 0 ? reduceToSingle(effectiveSoulSum, false) : 1;
+  const personalityCode = effectivePersonaSum > 0 ? reduceToSingle(effectivePersonaSum, true) : 1;
+  const personalitySingle = effectivePersonaSum > 0 ? reduceToSingle(effectivePersonaSum, false) : 1;
 
   // En baskın çakra (Gizli Tutku Kodu)
   let dominantChakra = 1;
@@ -1537,8 +1542,8 @@ export function analyzePersonalSymbolCodes(
   const birthYearSingle = reduceToSingle(year, false);
   const rawLifePathSum = sumDigits(day) + sumDigits(month) + sumDigits(year);
   const threeCycleLifePathSum = reduceToSingle(day, true) + reduceToSingle(month, true) + reduceToSingle(year, true);
-  const lifePathCode = reduceToSingle(rawLifePathSum, true);
-  const lifePathSingle = reduceToSingle(rawLifePathSum, false);
+  const lifePathCode = reduceToSingle(threeCycleLifePathSum, true);
+  const lifePathSingle = reduceToSingle(threeCycleLifePathSum, false);
 
   // Pisagor Doğum Tarihi Matrisi (GG.AA.YYYY içindeki 1-9 rakam dağılımı)
   const birthDigitsStr = `${day}${month}${year}`.replace(/0/g, '');
@@ -1557,7 +1562,7 @@ export function analyzePersonalSymbolCodes(
   const birthMatrixFieldCode =
     missingBirthDigits.length > 0 ? missingBirthDigits[0] : reduceToSingle(day + month, false);
 
-  // 3. Gerçek Pisagor Karmik Borç ve Doğum Matrisi Kilit Taraması (13/4, 14/5, 16/7, 19/1)
+  // 3. Klasik Kelime Bazlı Pisagor Karmik Borç Taraması (13/4, 14/5, 16/7, 19/1)
   const detectedKarmicDebts: { code: string; source: string }[] = [];
   const birthDateKarmicDebts: { code: string; source: string }[] = [];
 
@@ -1577,30 +1582,27 @@ export function analyzePersonalSymbolCodes(
     addKarmicIfFound(checkKarmicFromSum(day), `Doğum Günü (${day})`, true);
   }
 
-  // B) Yaşam Yolu (Rakam Toplamı, Master Korumalı 3 Döngü Toplamı ve Tek Haneli 3 Sütun Toplamı)
+  // B) Yaşam Yolu (Klasik 3 Döngü Toplamı: Gün + Ay + Yıl)
   const pureThreeCycleLifePathSum = reduceToSingle(day, false) + reduceToSingle(month, false) + reduceToSingle(year, false);
-  addKarmicIfFound(checkKarmicFromSum(rawLifePathSum), `Yaşam Yolu Rakam Toplamı (${rawLifePathSum})`, true);
-  addKarmicIfFound(checkKarmicFromSum(threeCycleLifePathSum), `Yaşam Yolu Gün+Ay+Yıl Toplamı (${threeCycleLifePathSum})`, true);
-  addKarmicIfFound(checkKarmicFromSum(pureThreeCycleLifePathSum), `Yaşam Yolu 3 Sütun Toplamı (${pureThreeCycleLifePathSum})`, true);
+  addKarmicIfFound(checkKarmicFromSum(threeCycleLifePathSum), `Yaşam Yolu Toplamı (${threeCycleLifePathSum})`, true);
 
   if (hasRealName) {
-    // D) Ruh Güdüsü (Sesli Harf Toplamı veya Kelime İndirgeme Toplamı)
-    addKarmicIfFound(checkKarmicFromSum(rawSoulUrgeSum), `İçsel Arzu / Sesli Harf Toplamı (${rawSoulUrgeSum})`, false);
-    if (nameWords.length > 1) {
-      addKarmicIfFound(checkKarmicFromSum(wordReducedSoulSum), `İçsel Arzu Kelime Toplamı (${wordReducedSoulSum})`, false);
-    }
-
-    // E) İsim Kader (Tüm Harf Toplamı veya Kelime İndirgeme Toplamı)
-    addKarmicIfFound(checkKarmicFromSum(rawDestinySum), `İsim Harf Toplamı (${rawDestinySum})`, false);
-    if (nameWords.length > 1) {
-      addKarmicIfFound(checkKarmicFromSum(wordReducedDestinySum), `İsim Kelime Toplamı (${wordReducedDestinySum})`, false);
-    }
-
-    // F) Dış Kişilik (Sessiz Harf Toplamı veya Kelime İndirgeme Toplamı)
-    addKarmicIfFound(checkKarmicFromSum(rawPersonalitySum), `Dış Kişilik / Sessiz Harf Toplamı (${rawPersonalitySum})`, false);
-    if (nameWords.length > 1) {
-      addKarmicIfFound(checkKarmicFromSum(wordReducedPersonaSum), `Dış Kişilik Kelime Toplamı (${wordReducedPersonaSum})`, false);
-    }
+    // Klasik Goodwin Kelime Bazlı İndirgeme Standardı (her isim ve soyisim ayrı indirgenip toplanır)
+    addKarmicIfFound(
+      checkKarmicFromSum(effectiveSoulSum),
+      `İçsel Arzu / Sesli Harf Toplamı (${effectiveSoulSum})`,
+      false
+    );
+    addKarmicIfFound(
+      checkKarmicFromSum(effectiveDestinySum),
+      `İsim Kader Toplamı (${effectiveDestinySum})`,
+      false
+    );
+    addKarmicIfFound(
+      checkKarmicFromSum(effectivePersonaSum),
+      `Dış Kişilik / Sessiz Harf Toplamı (${effectivePersonaSum})`,
+      false
+    );
   }
 
   // G) Opsiyonel Doğum Saati (Astronomik Gezegen Saati için — Karmik Borç taramasına dahil edilmez)

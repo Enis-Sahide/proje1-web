@@ -4,6 +4,11 @@
  * 9 Çakra Dağılımı, Ouroboros Döngü Geometrisi, Kişisel İsim Simülatörü ve Marka Akustiği Motoru.
  */
 
+import {
+  calculateNameAnalysis,
+  splitGivenAndSurname
+} from '@/utils/numerologyCalculator';
+
 export type MahrecType = 'throat' | 'palate' | 'lip' | 'dental';
 export type ElementType = 'Ateş' | 'Toprak' | 'Hava' | 'Su' | 'Eter';
 export type TargetGoal = 'wealth' | 'fame' | 'love' | 'spiritual';
@@ -247,6 +252,20 @@ export interface SimulationComparison {
     simulatedScore: number;
     difference: number;
   };
+  numberComparison: {
+    givenNames: string;
+    surname: string;
+    originalDestiny: number;
+    simulatedDestiny: number;
+    originalSoulUrge: number;
+    simulatedSoulUrge: number;
+    originalPersonality: number;
+    simulatedPersonality: number;
+    givenNamesDestiny: number;
+    surnameHeritage: number | null;
+    originalKarmicDebts: string[];
+    simulatedKarmicDebts: string[];
+  };
 }
 
 export interface BrandAnalysisResult {
@@ -280,50 +299,55 @@ export interface SuggestedNameItem {
   name: string;
   targetGoal: TargetGoal;
   supportedChakras: number[];
+  matchedMissingChakras?: number[];
   mahrecType: MahrecType;
   bodyCenter: BodyCenter;
   reason: string;
 }
 
 export const SUGGESTED_NAMES_DATABASE: SuggestedNameItem[] = [
-  // 1. BOLLUK & BEREKET & KAZANÇ (Kalp & Karın Rezonansı)
-  { name: 'Melis', targetGoal: 'wealth', supportedChakras: [4, 5, 3, 9, 1], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Mem (4) mülkü ve bereketi göğüste tutar, Lamed (3) bereketi büyütür.' },
-  { name: 'Burak', targetGoal: 'wealth', supportedChakras: [2, 3, 9, 1], mahrecType: 'lip', bodyCenter: 'throat', reason: 'Bet (2) bereket haznesi açar, Karından gelen Kaf (2) ticari zekayı büyütür.' },
-  { name: 'Berk', targetGoal: 'wealth', supportedChakras: [2, 5, 9, 2], mahrecType: 'lip', bodyCenter: 'throat', reason: 'Boğaz ve karın gücüyle ticari ortaklık ve müşteri çekimi yaratır.' },
-  { name: 'Banu', targetGoal: 'wealth', supportedChakras: [2, 1, 5, 3], mahrecType: 'lip', bodyCenter: 'throat', reason: 'Bet ve Nun ile kesintisiz bereket akışını, U ile karın iradesini sağlar.' },
-  { name: 'Demir', targetGoal: 'wealth', supportedChakras: [4, 5, 4, 9, 9], mahrecType: 'palate', bodyCenter: 'heart', reason: 'Dalet ve Mem (Kalp) ile sarsılmaz mülk ve finansal temel kurar.' },
-  { name: 'Melisa', targetGoal: 'wealth', supportedChakras: [4, 5, 3, 9, 1], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Kalpteki Mem (4) ile kazancı tutar, A (1) ile görünür kılar.' },
-  { name: 'Zeynep', targetGoal: 'wealth', supportedChakras: [8, 5, 7, 5, 5, 7], mahrecType: 'dental', bodyCenter: 'head', reason: 'Zayin (8) ile büyük finansal zihniyet ve otorite çeker.' },
-  { name: 'Baran', targetGoal: 'wealth', supportedChakras: [2, 1, 9, 1, 5], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Kalp ve boğaz rezonansıyla finansal canlılık ve bereket getirir.' },
-  { name: 'Lal', targetGoal: 'wealth', supportedChakras: [3, 1, 3], mahrecType: 'palate', bodyCenter: 'heart', reason: 'Kalp rezonansı (L-A-L) ile Jüpiter büyümesini ve lüks çekim gücünü kilitler.' },
-  { name: 'Murat', targetGoal: 'wealth', supportedChakras: [4, 3, 9, 1, 2], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Kalp (M) ve Karın (U) dengesiyle tam bir ticari başarı ismidir.' },
+  // 1. BOLLUK & BEREKET & KAZANÇ (Tüm 1-9 Çakraları Kapsar)
+  { name: 'Melis', targetGoal: 'wealth', supportedChakras: [1, 3, 4, 5, 9], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Kalp merkezli M (4) kazancı korur, L (3) büyüme ve bereket akışı sağlar.' },
+  { name: 'Doruk', targetGoal: 'wealth', supportedChakras: [2, 3, 4, 6, 9], mahrecType: 'palate', bodyCenter: 'stomach', reason: 'D (4) sağlam temel, O (6) vizyon ve U-K (2-3) kararlı finansal eylem katar.' },
+  { name: 'Ferhan', targetGoal: 'wealth', supportedChakras: [1, 5, 6, 8, 9], mahrecType: 'lip', bodyCenter: 'throat', reason: 'F (6) öngörü ve H (8) yüksek finansal yönetim ile güçlü kazanç kapısı açar.' },
+  { name: 'Özgür', targetGoal: 'wealth', supportedChakras: [3, 6, 7, 8, 9], mahrecType: 'throat', bodyCenter: 'head', reason: 'Ö (6), G (7) ve Z (8) birleşimiyle stratejik zeka ve maddi bağımsızlık verir.' },
+  { name: 'Zeynep', targetGoal: 'wealth', supportedChakras: [5, 7, 8], mahrecType: 'dental', bodyCenter: 'head', reason: 'Z (8) ve P (7) ile büyük ölçekli yönetim, prestij ve stratejik kazanç sağlar.' },
+  { name: 'Murat', targetGoal: 'wealth', supportedChakras: [1, 2, 3, 4, 9], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Kalp (M) ve Karın (U-T) dengesiyle kalıcı mülk ve iş bitirici irade kurar.' },
+  { name: 'Fırat', targetGoal: 'wealth', supportedChakras: [1, 2, 6, 9], mahrecType: 'lip', bodyCenter: 'stomach', reason: 'F (6) vizyonu ile T (2) ve A (1) atılımını birleştirip kesintisiz akış üretir.' },
+  { name: 'Burak', targetGoal: 'wealth', supportedChakras: [1, 2, 3, 9], mahrecType: 'lip', bodyCenter: 'stomach', reason: 'B ve K (2) alma-verme dengesini açar, U (3) ticari cesareti büyütür.' },
+  { name: 'Demir', targetGoal: 'wealth', supportedChakras: [4, 5, 9], mahrecType: 'palate', bodyCenter: 'heart', reason: 'D ve M (4) çift topraklamasıyla sarsılmaz düzen ve maddi güvence kurar.' },
+  { name: 'Baran', targetGoal: 'wealth', supportedChakras: [1, 2, 5, 9], mahrecType: 'lip', bodyCenter: 'throat', reason: 'İletişim (N) ve ortaklık (B) gücüyle kazanç ağlarını hızla genişletir.' },
 
-  // 2. GÖRÜNÜRLÜK, ŞÖHRET & KARİZMA (Boğaz & Kafa Rezonansı)
-  { name: 'Arya', targetGoal: 'fame', supportedChakras: [1, 9, 7, 1], mahrecType: 'throat', bodyCenter: 'heart', reason: 'Başta ve sonda A (Kalp-Boğaz köprüsü) ile sahne ışıklarını ve şöhreti çeker.' },
-  { name: 'Aras', targetGoal: 'fame', supportedChakras: [1, 9, 1, 1], mahrecType: 'throat', bodyCenter: 'head', reason: 'Kalp-boğaz açıklığı ve zihinsel diş rezonansı ile durdurulamaz görünürlük verir.' },
-  { name: 'Ege', targetGoal: 'fame', supportedChakras: [5, 7, 5], mahrecType: 'throat', bodyCenter: 'throat', reason: 'He (5) ile sesin boğazdan kitlelere anında ulaşmasını sağlar.' },
-  { name: 'Rana', targetGoal: 'fame', supportedChakras: [9, 1, 5, 1], mahrecType: 'palate', bodyCenter: 'head', reason: 'Zihinsel yayılım (R) ve kalpten yükselen Alef (A) ile karizmayı zirveye taşır.' },
-  { name: 'Sera', targetGoal: 'fame', supportedChakras: [1, 5, 9, 1], mahrecType: 'dental', bodyCenter: 'head', reason: 'Zihin (S), Boğaz (E) ve Kalp (A) uyumu ile kusursuz görünürlük akışı kurar.' },
-  { name: 'Arel', targetGoal: 'fame', supportedChakras: [1, 9, 5, 3], mahrecType: 'throat', bodyCenter: 'heart', reason: 'Kalp kıvılcımı ve boğazdan hızlı yayılma frekansı ile öne çıkmayı sağlar.' },
-  { name: 'Atlas', targetGoal: 'fame', supportedChakras: [1, 2, 3, 1, 1], mahrecType: 'throat', bodyCenter: 'heart', reason: 'Kalpten doğan liderlik gücünü sarsılmaz bir karizma ile birleştirir.' },
-  { name: 'Selin', targetGoal: 'fame', supportedChakras: [1, 5, 3, 9, 5], mahrecType: 'dental', bodyCenter: 'head', reason: 'Zihinsel ışık (S) ve boğaz akıcılığı (N) ile kitleleri etkiler.' },
+  // 2. GÖRÜNÜRLÜK, ŞÖHRET & KARİZMA (Tüm 1-9 Çakraları Kapsar)
+  { name: 'Arya', targetGoal: 'fame', supportedChakras: [1, 7, 9], mahrecType: 'throat', bodyCenter: 'heart', reason: 'Başta ve sonda A (1) ile sahne ışığını, Y (7) ile özgün vizyonu parlatır.' },
+  { name: 'Zafer', targetGoal: 'fame', supportedChakras: [1, 5, 6, 8, 9], mahrecType: 'dental', bodyCenter: 'head', reason: 'Z (8) otorite, F (6) estetik algı ve E-R (5-9) kitlelere güçlü yayılım verir.' },
+  { name: 'Doğan', targetGoal: 'fame', supportedChakras: [1, 4, 5, 6, 7], mahrecType: 'palate', bodyCenter: 'heart', reason: 'D (4) güven, O (6) çekim ve Ğ-N (7-5) kalıcı toplumsal itibar sağlar.' },
+  { name: 'Özge', targetGoal: 'fame', supportedChakras: [5, 6, 7, 8], mahrecType: 'throat', bodyCenter: 'head', reason: 'Ö (6) ve Z (8) ile fark edilen özgün duruş, G-E (7-5) ile akıcı ifade sunar.' },
+  { name: 'Hazal', targetGoal: 'fame', supportedChakras: [1, 3, 8], mahrecType: 'throat', bodyCenter: 'head', reason: 'H ve Z (8) güçlü aura ve liderlik yayarken L (3) sosyal çekimi büyütür.' },
+  { name: 'Mert', targetGoal: 'fame', supportedChakras: [2, 4, 5, 9], mahrecType: 'lip', bodyCenter: 'heart', reason: 'M (4) güvenilir duruş, E-R (5-9) net hitabet ve T (2) kararlı izlenim verir.' },
+  { name: 'Ufuk', targetGoal: 'fame', supportedChakras: [2, 3, 6], mahrecType: 'throat', bodyCenter: 'stomach', reason: 'U (3) özgüveni, F (6) geniş vizyonu ve K (2) ikna gücünü öne çıkarır.' },
+  { name: 'Atlas', targetGoal: 'fame', supportedChakras: [1, 2, 3], mahrecType: 'throat', bodyCenter: 'heart', reason: 'Öncü liderlik (A) ile sağlam duruşu (T-L) karizmatik biçimde birleştirir.' },
+  { name: 'Selin', targetGoal: 'fame', supportedChakras: [1, 3, 5, 9], mahrecType: 'dental', bodyCenter: 'head', reason: 'Zihinsel parlaklık (S-İ) ve boğaz akıcılığı (E-N) ile sosyal etki yaratır.' },
 
-  // 3. AŞK, MANYETİZMA & UYUM (Kalp Rezonansı)
-  { name: 'Defne', targetGoal: 'love', supportedChakras: [4, 5, 6, 5, 5], mahrecType: 'palate', bodyCenter: 'heart', reason: 'Kalp (D) ve Zihin (F) ile derin çekim, zarafet ve duygusal güven verir.' },
-  { name: 'Can', targetGoal: 'love', supportedChakras: [3, 1, 5], mahrecType: 'palate', bodyCenter: 'heart', reason: 'A harfinin kalp sıcaklığı ile cana yakın manyetizma saçar.' },
-  { name: 'Filiz', targetGoal: 'love', supportedChakras: [6, 9, 3, 9, 8], mahrecType: 'lip', bodyCenter: 'heart', reason: 'Kalbi yumuşatan L ve zihinsel çekim sunan Z ile aşkı yeşertir.' },
-  { name: 'Deniz', targetGoal: 'love', supportedChakras: [4, 5, 5, 9, 8], mahrecType: 'palate', bodyCenter: 'heart', reason: 'Dalet (Kalp) kalıcılığı ve Z (Zihin) çekimi ile duygusal derinlik kurar.' },
-  { name: 'Oya', targetGoal: 'love', supportedChakras: [6, 7, 1], mahrecType: 'throat', bodyCenter: 'heart', reason: 'Karın derinliği (O) ve kalp açıklığı (A) ile sevgi bağı güçlendirir.' },
-  { name: 'Tuna', targetGoal: 'love', supportedChakras: [2, 3, 5, 1], mahrecType: 'palate', bodyCenter: 'stomach', reason: 'Tav (Karın iradesi) ve A (Kalp) ile sadakat ve bağlanma dengesi kurar.' },
-  { name: 'Kerem', targetGoal: 'love', supportedChakras: [2, 5, 9, 5, 4], mahrecType: 'palate', bodyCenter: 'heart', reason: 'Kalpteki Mem (4) ile sevgiyle veren ve karşılığını alan aşk dengesi kurar.' },
+  // 3. AŞK, MANYETİZMA & UYUM (Tüm 1-9 Çakraları Kapsar)
+  { name: 'Defne', targetGoal: 'love', supportedChakras: [4, 5, 6], mahrecType: 'palate', bodyCenter: 'heart', reason: 'D (4) sadakat, F (6) zarafet ve E-N (5) sıcak duygusal iletişim kurar.' },
+  { name: 'Gülfem', targetGoal: 'love', supportedChakras: [3, 4, 5, 6, 7], mahrecType: 'palate', bodyCenter: 'heart', reason: 'Kalp (L-M), estetik (F) ve derinlik (G) merkezlerini sevgi odağında birleştirir.' },
+  { name: 'Bahar', targetGoal: 'love', supportedChakras: [1, 2, 8, 9], mahrecType: 'lip', bodyCenter: 'throat', reason: 'B (2) duygusal bağ, H (8) denge ve A-R (1-9) canlandırıcı sıcaklık taşır.' },
+  { name: 'Filiz', targetGoal: 'love', supportedChakras: [3, 6, 8, 9], mahrecType: 'lip', bodyCenter: 'head', reason: 'Kalbi yumuşatan L (3), estetik F (6) ve manyetik Z (8) ile çekimi güçlendirir.' },
+  { name: 'Deniz', targetGoal: 'love', supportedChakras: [4, 5, 8, 9], mahrecType: 'palate', bodyCenter: 'heart', reason: 'D (4) güven duygusu ile E-N (5) açık iletişimi ve Z (8) derinliğini dengeler.' },
+  { name: 'Oya', targetGoal: 'love', supportedChakras: [1, 6, 7], mahrecType: 'throat', bodyCenter: 'heart', reason: 'O (6) şefkat çemberi, Y (7) sezgi ve A (1) içtenlikle sevgi bağını besler.' },
+  { name: 'Tuna', targetGoal: 'love', supportedChakras: [1, 2, 3, 5], mahrecType: 'palate', bodyCenter: 'stomach', reason: 'T (2) uyumlu ortaklık, U (3) neşe ve N-A (5-1) samimi paylaşım getirir.' },
+  { name: 'Kerem', targetGoal: 'love', supportedChakras: [2, 4, 5, 9], mahrecType: 'palate', bodyCenter: 'heart', reason: 'K (2) empati ve M (4) kalp cömertliği ile dengeli alma-verme bağı kurar.' },
 
-  // 4. RUHSAL DERİNLİK, SEZGİ & KORUMA (Zihin & Epifiz Rezonansı)
-  { name: 'Gizem', targetGoal: 'spiritual', supportedChakras: [7, 9, 8, 5, 4], mahrecType: 'palate', bodyCenter: 'head', reason: 'Zihinsel çınlama (G, Z) ile okült algıyı, sezgiyi ve içsel bilgeliği açar.' },
-  { name: 'Peri', targetGoal: 'spiritual', supportedChakras: [7, 5, 9, 9], mahrecType: 'lip', bodyCenter: 'head', reason: 'Zihinsel R ve I frekansıyla süptil alemlerle bağlantıyı güçlendirir.' },
-  { name: 'Ilgaz', targetGoal: 'spiritual', supportedChakras: [9, 3, 7, 1, 8], mahrecType: 'throat', bodyCenter: 'head', reason: 'Alında titreşen I ve G ile yüksek zihin ve tefekkür gücü aşılar.' },
-  { name: 'İrem', targetGoal: 'spiritual', supportedChakras: [9, 9, 5, 4], mahrecType: 'palate', bodyCenter: 'head', reason: 'Çift İ (Yod) ile ilahi ilhamı ve yüksek sezgiyi doğrudan zihne indirir.' },
-  { name: 'Yonca', targetGoal: 'spiritual', supportedChakras: [7, 6, 5, 3, 1], mahrecType: 'palate', bodyCenter: 'head', reason: 'Y (Zihin) ve O (Karın) ile epifiz bezini açar, koruyucu aura oluşturur.' },
-  { name: 'Gaye', targetGoal: 'spiritual', supportedChakras: [7, 1, 7, 5], mahrecType: 'palate', bodyCenter: 'head', reason: 'G (Zihin) ve A (Kalp) ile hayat amacını bulma ve ruhsal derinliği yükseltir.' }
+  // 4. RUHSAL DERİNLİK, SEZGİ & KORUMA (Tüm 1-9 Çakraları Kapsar)
+  { name: 'Bilge', targetGoal: 'spiritual', supportedChakras: [2, 3, 5, 7, 9], mahrecType: 'lip', bodyCenter: 'head', reason: 'B (2) sezgisel alıcılık, G (7) derin idrak ve İ-L (9-3) berrak bilgelik açar.' },
+  { name: 'Gizem', targetGoal: 'spiritual', supportedChakras: [4, 5, 7, 8, 9], mahrecType: 'palate', bodyCenter: 'head', reason: 'G (7) içsel keşif, Z (8) öz-hakimiyet ve M (4) topraklanmış sezgi sağlar.' },
+  { name: 'Öykü', targetGoal: 'spiritual', supportedChakras: [2, 3, 6, 7], mahrecType: 'throat', bodyCenter: 'head', reason: 'Ö (6) durugörü, Y (7) yüksek sezgi ve K (2) duygusal derinliği birleştirir.' },
+  { name: 'Hakan', targetGoal: 'spiritual', supportedChakras: [1, 2, 5, 8], mahrecType: 'throat', bodyCenter: 'throat', reason: 'H (8) içsel otorite, K (2) denge ve A-N (1-5) berrak niyet gücü verir.' },
+  { name: 'Yonca', targetGoal: 'spiritual', supportedChakras: [1, 3, 5, 6, 7], mahrecType: 'palate', bodyCenter: 'head', reason: 'Y (7) ve O (6) üst sezgisel merkezleri açarken C-A (3-1) yaşama kökler.' },
+  { name: 'Ilgaz', targetGoal: 'spiritual', supportedChakras: [1, 3, 7, 8, 9], mahrecType: 'throat', bodyCenter: 'head', reason: 'I (9), G (7) ve Z (8) ile derin tefekkür ve sarsılmaz iç merkez kurar.' },
+  { name: 'Duru', targetGoal: 'spiritual', supportedChakras: [3, 4, 9], mahrecType: 'palate', bodyCenter: 'heart', reason: 'D (4) dinginlik ve U-R (3-9) arınmış, sade ve berrak bir bilinç akışı taşır.' },
+  { name: 'İrem', targetGoal: 'spiritual', supportedChakras: [4, 5, 9], mahrecType: 'palate', bodyCenter: 'head', reason: 'İ-R (9) yüksek farkındalığı M (4) kalp huzuruyla bedene indirir.' }
 ];
 
 export class PhoneticChakraEngine {
@@ -490,20 +514,34 @@ export class PhoneticChakraEngine {
     };
   }
 
-  public static simulatePersonalName(originalFullName: string, additionalName: string = ''): SimulationComparison {
-    const origLetters = this.getLetterInfos(originalFullName);
+  public static simulatePersonalName(
+    originalFullNameOrGiven: string,
+    additionalName: string = '',
+    explicitSurname?: string
+  ): SimulationComparison {
+    const { givenNames, surname, fullCombined: origFullCombined } = splitGivenAndSurname(
+      originalFullNameOrGiven,
+      explicitSurname
+    );
+    const cleanAdd = additionalName.trim().replace(/\s+/g, ' ');
+    // Ek isim (2. ad / mahlas) Türkiye standartlarında Öz İsim(ler) ile Doğum Soyadının arasına yerleştirilir
+    const fullCombined = cleanAdd
+      ? [givenNames, cleanAdd, surname].filter(Boolean).join(' ')
+      : origFullCombined;
+
+    const origLetters = this.getLetterInfos(origFullCombined);
     const origMatrix = this.calculateChakraMatrix(origLetters);
     const origMahrec = this.calculateMahrecDistribution(origLetters);
     const origBodyRes = this.calculateBodyResonance(origLetters);
-
-    const fullCombined = additionalName.trim()
-      ? `${originalFullName} ${additionalName}`
-      : originalFullName;
 
     const simLetters = this.getLetterInfos(fullCombined);
     const simMatrix = this.calculateChakraMatrix(simLetters);
     const simMahrec = this.calculateMahrecDistribution(simLetters);
     const simBodyRes = this.calculateBodyResonance(simLetters);
+
+    const origNameCalc = calculateNameAnalysis(givenNames, undefined, surname);
+    const simGivenCombined = cleanAdd ? [givenNames, cleanAdd].filter(Boolean).join(' ') : givenNames;
+    const simNameCalc = calculateNameAnalysis(simGivenCombined, undefined, surname);
 
     const origMissing: number[] = [];
     origMatrix.forEach((c, idx) => { if (c === 0) origMissing.push(idx + 1); });
@@ -548,7 +586,7 @@ export class PhoneticChakraEngine {
     origScore = Math.min(100, origScore);
 
     return {
-      originalFullName,
+      originalFullName: origFullCombined,
       simulatedFullName: fullCombined,
       originalMatrix: origMatrix,
       simulatedMatrix: simMatrix,
@@ -569,6 +607,20 @@ export class PhoneticChakraEngine {
         originalScore: origScore,
         simulatedScore: simScore,
         difference: simScore - origScore
+      },
+      numberComparison: {
+        givenNames,
+        surname,
+        originalDestiny: origNameCalc.destiny,
+        simulatedDestiny: simNameCalc.destiny,
+        originalSoulUrge: origNameCalc.soulUrge,
+        simulatedSoulUrge: simNameCalc.soulUrge,
+        originalPersonality: origNameCalc.personality,
+        simulatedPersonality: simNameCalc.personality,
+        givenNamesDestiny: simNameCalc.givenNamesDestiny,
+        surnameHeritage: origNameCalc.surnameHeritage,
+        originalKarmicDebts: origNameCalc.nameKarmicDebts,
+        simulatedKarmicDebts: simNameCalc.nameKarmicDebts
       }
     };
   }
@@ -686,17 +738,34 @@ export class PhoneticChakraEngine {
     };
   }
 
-  public static getRecommendedNamesForMissingChakras(missingChakras: number[], goal?: TargetGoal): SuggestedNameItem[] {
+  public static getRecommendedNamesForMissingChakras(
+    missingChakras: number[],
+    goal?: TargetGoal
+  ): SuggestedNameItem[] {
     let pool = SUGGESTED_NAMES_DATABASE;
-    if (goal) pool = pool.filter(item => item.targetGoal === goal);
+    if (goal) pool = pool.filter((item) => item.targetGoal === goal);
 
-    const scored = pool.map(item => {
-      const uniqueSupported = Array.from(new Set(item.supportedChakras));
-      const intersection = uniqueSupported.filter(ch => missingChakras.includes(ch));
-      return { item, score: intersection.length };
+    const scored = pool.map((item) => {
+      const autoChakras = Array.from(
+        new Set(this.getLetterInfos(item.name).map((l) => l.chakra))
+      ).sort((a, b) => a - b);
+      const matched = autoChakras.filter((ch) => missingChakras.includes(ch));
+      return {
+        item: {
+          ...item,
+          supportedChakras: autoChakras,
+          matchedMissingChakras: matched
+        },
+        score: matched.length
+      };
     });
 
     scored.sort((a, b) => b.score - a.score);
-    return scored.map(s => s.item);
+    // Kullanıcının eksik çakrası varsa öncelikle en az 1 eksik çakrayı kapatan isimleri döndür
+    const positiveMatches = scored.filter((s) => s.score > 0);
+    if (missingChakras.length > 0 && positiveMatches.length > 0) {
+      return positiveMatches.map((s) => s.item);
+    }
+    return scored.map((s) => s.item);
   }
 }

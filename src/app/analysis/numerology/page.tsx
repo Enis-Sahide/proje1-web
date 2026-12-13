@@ -9,7 +9,14 @@ import {
   CheckCircle2, TrendingUp, Compass, Flame, Droplets, Wind, Mountain,
   Brain, MessageSquare, Lock, LogIn, UserPlus
 } from 'lucide-react';
-import { calculateLifePath, calculatePersonalYear, calculateArrows, getBirthdayNumber, calculateNameAnalysis, reduceToSingleDigit } from '@/utils/numerologyCalculator';
+import {
+  calculateLifePath,
+  calculatePersonalYear,
+  calculateArrows,
+  getBirthdayNumber,
+  calculateNameAnalysis,
+  splitGivenAndSurname
+} from '@/utils/numerologyCalculator';
 import { lifePathData, birthdayData, arrowsData, emptyArrowsData, personalYearData, numerologyData } from '@/utils/numerologyData';
 import { useAuth } from '@/context/AuthContext';
 import { 
@@ -55,12 +62,22 @@ export default function NumerologyPage() {
   
   // Inputs
   const [name, setName] = useState('');
+  const [surname, setSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const profilePrefillRef = React.useRef(false);
 
+  const combinedFullName = React.useMemo(
+    () => [name.trim(), surname.trim()].filter(Boolean).join(' '),
+    [name, surname]
+  );
+
   useEffect(() => {
     if (!birthProfile || profilePrefillRef.current) return;
-    if (!name && birthProfile.fullName) setName(birthProfile.fullName);
+    if (!name && !surname && birthProfile.fullName) {
+      const sp = splitGivenAndSurname(birthProfile.fullName);
+      setName(sp.givenNames);
+      setSurname(sp.surname);
+    }
     if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
     profilePrefillRef.current = true;
   }, [birthProfile]);
@@ -84,6 +101,8 @@ export default function NumerologyPage() {
     destiny: number;
     soulUrge: number;
     personality: number;
+    givenNamesDestiny: number;
+    surnameHeritage: number | null;
     purpose: number;
     challenges: string;
     chakraMatrix: number[];
@@ -109,7 +128,7 @@ export default function NumerologyPage() {
         return;
       }
     } else if (activeTab === 'name') {
-      const parsed = numerologyInputSchema.safeParse({ fullName: name, birthDate });
+      const parsed = numerologyInputSchema.safeParse({ fullName: combinedFullName, birthDate });
       if (!parsed.success) {
         setFormError(formatZodError(parsed.error));
         return;
@@ -138,11 +157,11 @@ export default function NumerologyPage() {
     } else {
       // Name tab
       const lp = calculateLifePath(birthDate);
-      const nameRes = calculateNameAnalysis(name, lp.number);
+      const nameRes = calculateNameAnalysis(name, lp.number, surname);
       
       const lifePathRaw = lp.lifePathRaw || `${lp.rawSum}/${lp.number}`;
       if (typeof window !== 'undefined') {
-        localStorage.setItem('7layers_last_numerology_name', name);
+        localStorage.setItem('7layers_last_numerology_name', combinedFullName);
         localStorage.setItem('7layers_last_numerology_birthdate', birthDate);
       }
 
@@ -157,13 +176,15 @@ export default function NumerologyPage() {
         destiny: nameRes.destiny,
         soulUrge: nameRes.soulUrge,
         personality: nameRes.personality,
+        givenNamesDestiny: nameRes.givenNamesDestiny,
+        surnameHeritage: nameRes.surnameHeritage,
         purpose: nameRes.purpose,
         challenges: nameRes.challenges,
         chakraMatrix: nameRes.chakraMatrix
       });
 
-      // Initial simulation with no additional name
-      const sim = PhoneticChakraEngine.simulatePersonalName(name, additionalNameInput);
+      // Initial simulation with no additional name (Ad + Ek İsim + Soyad)
+      const sim = PhoneticChakraEngine.simulatePersonalName(name, additionalNameInput, surname);
       setSimulationData(sim);
     }
 
@@ -178,7 +199,7 @@ export default function NumerologyPage() {
       if (typeof window !== 'undefined') {
         window.sessionStorage.setItem(
           '@7layers_num_draft',
-          JSON.stringify({ activeTab, name, birthDate, brandName, brandSlogan })
+          JSON.stringify({ activeTab, name, surname, birthDate, brandName, brandSlogan })
         );
       }
     } catch {
@@ -191,7 +212,7 @@ export default function NumerologyPage() {
   const handlePurchaseNumerology = () => {
     const query = new URLSearchParams({
       type: 'numerology',
-      fullName: name || brandName || '',
+      fullName: combinedFullName || brandName || '',
       date: birthDate || '',
       email: user?.email || '',
     }).toString();
@@ -211,13 +232,21 @@ export default function NumerologyPage() {
       const draft = JSON.parse(raw);
       window.sessionStorage.removeItem('@7layers_num_draft');
       if (draft?.activeTab) setActiveTab(draft.activeTab);
-      if (draft?.name) setName(draft.name);
+      let dGiven = draft?.name || '';
+      let dSur = draft?.surname || '';
+      if (dGiven && !dSur && dGiven.includes(' ')) {
+        const sp = splitGivenAndSurname(dGiven);
+        dGiven = sp.givenNames;
+        dSur = sp.surname;
+      }
+      if (dGiven) setName(dGiven);
+      if (dSur) setSurname(dSur);
       if (draft?.birthDate) setBirthDate(draft.birthDate);
       if (draft?.brandName) setBrandName(draft.brandName);
       if (draft?.brandSlogan) setBrandSlogan(draft.brandSlogan);
-      if (draft?.activeTab === 'name' && draft?.name && draft?.birthDate) {
+      if (draft?.activeTab === 'name' && dGiven && draft?.birthDate) {
         const lp = calculateLifePath(draft.birthDate);
-        const nameRes = calculateNameAnalysis(draft.name, lp.number);
+        const nameRes = calculateNameAnalysis(dGiven, lp.number, dSur);
         const lifePathRaw = lp.lifePathRaw || `${lp.rawSum}/${lp.number}`;
         setLifePath(lp);
         setBirthday(getBirthdayNumber(draft.birthDate));
@@ -229,11 +258,13 @@ export default function NumerologyPage() {
           destiny: nameRes.destiny,
           soulUrge: nameRes.soulUrge,
           personality: nameRes.personality,
+          givenNamesDestiny: nameRes.givenNamesDestiny,
+          surnameHeritage: nameRes.surnameHeritage,
           purpose: nameRes.purpose,
           challenges: nameRes.challenges,
           chakraMatrix: nameRes.chakraMatrix,
         });
-        setSimulationData(PhoneticChakraEngine.simulatePersonalName(draft.name, ''));
+        setSimulationData(PhoneticChakraEngine.simulatePersonalName(dGiven, '', dSur));
         setShowResult(true);
       } else if (draft?.activeTab === 'date' && draft?.birthDate) {
         setLifePath(calculateLifePath(draft.birthDate));
@@ -251,7 +282,7 @@ export default function NumerologyPage() {
   const handleAdditionalNameChange = (newAddName: string) => {
     setAdditionalNameInput(newAddName);
     if (name) {
-      const sim = PhoneticChakraEngine.simulatePersonalName(name, newAddName);
+      const sim = PhoneticChakraEngine.simulatePersonalName(name, newAddName, surname);
       setSimulationData(sim);
     }
   };
@@ -365,7 +396,7 @@ export default function NumerologyPage() {
 
   const renderKarmicLessonCard = (includeName: boolean) => {
     const symbolAnalysis = analyzePersonalSymbolCodes(
-      includeName ? name : '',
+      includeName ? combinedFullName : '',
       birthDate || '1990-05-15'
     );
     const m = symbolAnalysis.summaryMetrics;
@@ -515,20 +546,44 @@ export default function NumerologyPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               {activeTab === 'name' && (
                 <>
-                  <div>
-                    <label className="block text-sm font-medium text-mystic-text-muted mb-2">Nüfus Cüzdanındaki Tam Adınız ve Soyadınız *</label>
-                    <div className="relative">
-                      <User size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
-                      <input 
-                        required 
-                        type="text" 
-                        placeholder="Örn: Ayşe Yılmaz"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-[#AF52DE] transition-colors" 
-                      />
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-mystic-text-muted mb-2">
+                        Öz Adınız (Varsa 2. Adınız) *
+                      </label>
+                      <div className="relative">
+                        <User size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
+                        <input
+                          required
+                          type="text"
+                          placeholder="Örn: Enis Şahide veya Ayşe"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-[#AF52DE] transition-colors"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-mystic-text-muted mb-2">
+                        Doğum Soyadınız *
+                      </label>
+                      <div className="relative">
+                        <User size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
+                        <input
+                          required
+                          type="text"
+                          placeholder="Örn: Kesik veya Yılmaz"
+                          value={surname}
+                          onChange={(e) => setSurname(e.target.value)}
+                          className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:border-[#AF52DE] transition-colors"
+                        />
+                      </div>
                     </div>
                   </div>
+                  <p className="text-[11px] text-gray-400 -mt-3">
+                    Çift isminiz varsa her iki adınızı da sol kutuya yazın. Soyadı değişikliğiniz (evlilik vb.) varsa kök analiz için doğumdaki soyadınızı girip ek soyadınızı simülatörde test edebilirsiniz.
+                  </p>
 
                   <div>
                     <label className="block text-sm font-medium text-mystic-text-muted mb-2">Doğum Tarihi *</label>
@@ -1012,7 +1067,7 @@ export default function NumerologyPage() {
                 {/* Report Header */}
                 <div className="bg-[#D4AF37]/10 border border-[#D4AF37]/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                   <h2 className="text-xl font-bold text-[#D4AF37]">
-                    {name.toLocaleUpperCase('tr-TR')} ÖZEL ANALİZİ
+                    {combinedFullName.toLocaleUpperCase('tr-TR')} ÖZEL ANALİZİ
                   </h2>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-white font-medium bg-black/40 px-4 py-1.5 rounded-full border border-white/10 text-sm">
@@ -1058,6 +1113,27 @@ export default function NumerologyPage() {
                     <span className="text-2xl font-bold text-white font-serif">{nameResults.purpose}</span>
                   </div>
                 </div>
+
+                {nameResults.surnameHeritage !== null && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between text-xs">
+                      <span className="text-gray-300">
+                        Öz Ad(lar) Bireysel Frekansı (<strong className="text-white">{name.trim()}</strong>)
+                      </span>
+                      <span className="text-base font-extrabold text-[#AF52DE] font-serif">
+                        {nameResults.givenNamesDestiny}
+                      </span>
+                    </div>
+                    <div className="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-3 flex items-center justify-between text-xs">
+                      <span className="text-gray-300">
+                        Soyisim Aile Mirası Frekansı (<strong className="text-white">{surname.trim()}</strong>)
+                      </span>
+                      <span className="text-base font-extrabold text-[#D4AF37] font-serif">
+                        {nameResults.surnameHeritage}
+                      </span>
+                    </div>
+                  </div>
+                )}
 
                 {!isLoggedIn ? (
                   <div className="bg-gradient-to-br from-[#AF52DE]/15 via-black/70 to-black/90 border border-[#D4AF37]/35 rounded-3xl p-6 md:p-8 text-center space-y-4 shadow-2xl mt-4">
@@ -1254,6 +1330,57 @@ export default function NumerologyPage() {
                   {/* Simulation Comparative Status */}
                   {simulationData && (
                     <div className="space-y-4">
+                      {additionalNameInput.trim() && (
+                        <div className="p-4 rounded-2xl bg-black/50 border border-[#D4AF37]/35 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs text-gray-300">
+                              Simüle Edilen Tam İsim (Öz Ad + Ek İsim + Soyad):{' '}
+                              <strong className="text-[#FDE68A]">
+                                {simulationData.simulatedFullName.toLocaleUpperCase('tr-TR')}
+                              </strong>
+                            </span>
+                            {simulationData.numberComparison.simulatedKarmicDebts.length > 0 ? (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">
+                                İsim Karmik Sayısı: {simulationData.numberComparison.simulatedKarmicDebts.join(', ')}
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                Karmik Borç Oluşturmuyor
+                              </span>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
+                              <span className="text-[10px] text-gray-400 block">İsim Numarası</span>
+                              <span className="font-bold text-white">
+                                {simulationData.numberComparison.originalDestiny} →{' '}
+                                <strong className="text-[#D4AF37]">
+                                  {simulationData.numberComparison.simulatedDestiny}
+                                </strong>
+                              </span>
+                            </div>
+                            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
+                              <span className="text-[10px] text-gray-400 block">Ruh Güdüsü (Sesli)</span>
+                              <span className="font-bold text-white">
+                                {simulationData.numberComparison.originalSoulUrge} →{' '}
+                                <strong className="text-[#D4AF37]">
+                                  {simulationData.numberComparison.simulatedSoulUrge}
+                                </strong>
+                              </span>
+                            </div>
+                            <div className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
+                              <span className="text-[10px] text-gray-400 block">Kişilik (Sessiz)</span>
+                              <span className="font-bold text-white">
+                                {simulationData.numberComparison.originalPersonality} →{' '}
+                                <strong className="text-[#D4AF37]">
+                                  {simulationData.numberComparison.simulatedPersonality}
+                                </strong>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Dominant Body Center Verdict */}
                       <div className="p-4 rounded-2xl bg-[#AF52DE]/10 border border-[#AF52DE]/30 flex items-center gap-3 text-xs">
                         <Sparkles size={20} className="text-[#AF52DE] shrink-0" />
@@ -1445,6 +1572,11 @@ export default function NumerologyPage() {
                                 {item.bodyCenter === 'heart' ? 'Kalp' : item.bodyCenter === 'stomach' ? 'Karın' : item.bodyCenter === 'throat' ? 'Boğaz' : 'Zihin'}
                               </span>
                             </div>
+                            {item.matchedMissingChakras && item.matchedMissingChakras.length > 0 && (
+                              <div className="text-[11px] font-bold text-emerald-400 mb-1.5">
+                                ✓ Eksik {item.matchedMissingChakras.join('. ve ')}. Çakrayı Tamamlar
+                              </div>
+                            )}
                             <p className="text-xs text-gray-300 leading-relaxed mb-3">
                               {item.reason}
                             </p>
@@ -1719,7 +1851,7 @@ export default function NumerologyPage() {
         redirectUrl={
           authModalIntent === 'preview'
             ? '/analysis/numerology'
-            : `/checkout/guest?type=numerology&fullName=${encodeURIComponent(name || brandName || '')}&date=${encodeURIComponent(birthDate || '')}`
+            : `/checkout/guest?type=numerology&fullName=${encodeURIComponent(combinedFullName || brandName || '')}&date=${encodeURIComponent(birthDate || '')}`
         }
       />
     </div>

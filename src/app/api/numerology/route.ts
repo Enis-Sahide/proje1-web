@@ -18,11 +18,11 @@ function buildRecommendedByGoal(missingChakras: number[]) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { action, birthDate, name, additionalName, brandName } = body;
+    const { action, birthDate, name, surname, additionalName, brandName } = body;
 
     if (action === 'simulateName') {
       if (!name) return errorJson('İsim gerekli.', 400);
-      const simulation = PhoneticChakraEngine.simulatePersonalName(name, additionalName || '');
+      const simulation = PhoneticChakraEngine.simulatePersonalName(name, additionalName || '', surname);
       const recommendedByGoal = buildRecommendedByGoal(simulation.originalMissing);
       return json({ simulation, recommendedByGoal });
     }
@@ -46,8 +46,8 @@ export async function POST(request: Request) {
     let simulation = null;
     let recommendedByGoal = null;
     if (name) {
-      nameAnalysis = calculateNameAnalysis(name, lifePath.number);
-      simulation = PhoneticChakraEngine.simulatePersonalName(name, additionalName || '');
+      nameAnalysis = calculateNameAnalysis(name, lifePath.number, surname);
+      simulation = PhoneticChakraEngine.simulatePersonalName(name, additionalName || '', surname);
       recommendedByGoal = buildRecommendedByGoal(simulation.originalMissing);
     }
 
