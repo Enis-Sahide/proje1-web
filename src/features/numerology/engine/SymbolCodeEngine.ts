@@ -1433,9 +1433,15 @@ export function analyzePersonalSymbolCodes(
   birthTimeInput?: string,
   birthLocation?: BirthLocationCoords
 ): SymbolCodeAnalysisResult {
-  const cleanName = (fullNameInput || 'Misafir Ruh').trim();
+  const trimmedInputName = (fullNameInput || '').trim();
+  const hasRealName =
+    trimmedInputName.length > 0 &&
+    !/^(misafir|misafir\s+ruh|guest)$/i.test(trimmedInputName);
+  const cleanName = hasRealName ? trimmedInputName : 'Misafir';
   const upperName = cleanName.toLocaleUpperCase('tr-TR');
-  const letters = upperName.split('').filter((ch) => LETTER_VALUES[ch] !== undefined);
+  const letters = hasRealName
+    ? upperName.split('').filter((ch) => LETTER_VALUES[ch] !== undefined)
+    : [];
 
   // Tarih ayrıştırma (YYYY-MM-DD veya DD.MM.YYYY)
   let year = 1990;
@@ -1574,28 +1580,30 @@ export function analyzePersonalSymbolCodes(
   // B) Yaşam Yolu (Rakam Toplamı, Master Korumalı 3 Döngü Toplamı ve Tek Haneli 3 Sütun Toplamı)
   const pureThreeCycleLifePathSum = reduceToSingle(day, false) + reduceToSingle(month, false) + reduceToSingle(year, false);
   addKarmicIfFound(checkKarmicFromSum(rawLifePathSum), `Yaşam Yolu Rakam Toplamı (${rawLifePathSum})`, true);
-  addKarmicIfFound(checkKarmicFromSum(threeCycleLifePathSum), `Yaşam Yolu G+A+Y Toplamı (${threeCycleLifePathSum})`, true);
+  addKarmicIfFound(checkKarmicFromSum(threeCycleLifePathSum), `Yaşam Yolu Gün+Ay+Yıl Toplamı (${threeCycleLifePathSum})`, true);
   addKarmicIfFound(checkKarmicFromSum(pureThreeCycleLifePathSum), `Yaşam Yolu 3 Sütun Toplamı (${pureThreeCycleLifePathSum})`, true);
 
-  // D) Ruh Güdüsü (Sesli Harf Ham Toplamı veya Kelime İndirgeme Toplamı)
-  addKarmicIfFound(checkKarmicFromSum(rawSoulUrgeSum), `Ruh Güdüsü Sesli Harf Toplamı (${rawSoulUrgeSum})`, false);
-  if (nameWords.length > 1) {
-    addKarmicIfFound(checkKarmicFromSum(wordReducedSoulSum), `Ruh Güdüsü Kelime Toplamı (${wordReducedSoulSum})`, false);
+  if (hasRealName) {
+    // D) Ruh Güdüsü (Sesli Harf Toplamı veya Kelime İndirgeme Toplamı)
+    addKarmicIfFound(checkKarmicFromSum(rawSoulUrgeSum), `İçsel Arzu / Sesli Harf Toplamı (${rawSoulUrgeSum})`, false);
+    if (nameWords.length > 1) {
+      addKarmicIfFound(checkKarmicFromSum(wordReducedSoulSum), `İçsel Arzu Kelime Toplamı (${wordReducedSoulSum})`, false);
+    }
+
+    // E) İsim Kader (Tüm Harf Toplamı veya Kelime İndirgeme Toplamı)
+    addKarmicIfFound(checkKarmicFromSum(rawDestinySum), `İsim Harf Toplamı (${rawDestinySum})`, false);
+    if (nameWords.length > 1) {
+      addKarmicIfFound(checkKarmicFromSum(wordReducedDestinySum), `İsim Kelime Toplamı (${wordReducedDestinySum})`, false);
+    }
+
+    // F) Dış Kişilik (Sessiz Harf Toplamı veya Kelime İndirgeme Toplamı)
+    addKarmicIfFound(checkKarmicFromSum(rawPersonalitySum), `Dış Kişilik / Sessiz Harf Toplamı (${rawPersonalitySum})`, false);
+    if (nameWords.length > 1) {
+      addKarmicIfFound(checkKarmicFromSum(wordReducedPersonaSum), `Dış Kişilik Kelime Toplamı (${wordReducedPersonaSum})`, false);
+    }
   }
 
-  // E) İsim Kader (Tüm Harf Ham Toplamı veya Kelime İndirgeme Toplamı)
-  addKarmicIfFound(checkKarmicFromSum(rawDestinySum), `İsim Kader Harf Toplamı (${rawDestinySum})`, false);
-  if (nameWords.length > 1) {
-    addKarmicIfFound(checkKarmicFromSum(wordReducedDestinySum), `İsim Kader Kelime Toplamı (${wordReducedDestinySum})`, false);
-  }
-
-  // F) Dışsal Persona (Sessiz Harf Ham Toplamı veya Kelime İndirgeme Toplamı)
-  addKarmicIfFound(checkKarmicFromSum(rawPersonalitySum), `Dışsal Persona Sessiz Harf Toplamı (${rawPersonalitySum})`, false);
-  if (nameWords.length > 1) {
-    addKarmicIfFound(checkKarmicFromSum(wordReducedPersonaSum), `Dışsal Persona Kelime Toplamı (${wordReducedPersonaSum})`, false);
-  }
-
-  // G) Opsiyonel Doğum Saati (İlk Nefes Enkarnasyon Kapısı: SS:DD)
+  // G) Opsiyonel Doğum Saati (Astronomik Gezegen Saati için — Karmik Borç taramasına dahil edilmez)
   let parsedHour: number | null = null;
   let parsedMinute: number | null = null;
   let cleanBirthTime: string | undefined = undefined;
@@ -1616,9 +1624,6 @@ export function analyzePersonalSymbolCodes(
       portalCode = reduceToSingle(rawTimeDigitsSum, true);
       portalSingle = reduceToSingle(rawTimeDigitsSum, false);
       chaldeanHourInfo = calculateChaldeanBirthHourInfo(year, month, day, h, m, birthLocation);
-
-      addKarmicIfFound(checkKarmicFromSum(rawTimeDigitsSum), `İlk Nefes Doğum Saati (${cleanBirthTime} → ${rawTimeDigitsSum})`, false);
-      addKarmicIfFound(checkKarmicFromSum(h + m), `Doğum Saati S+D Toplamı (${h + m})`, false);
     }
   }
 

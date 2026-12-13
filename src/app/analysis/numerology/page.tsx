@@ -24,16 +24,9 @@ import {
 } from '@/features/numerology/engine/PhoneticChakraEngine';
 import { numerologyInputSchema, birthDataSchema, formatZodError } from '@/lib/validation';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
-import { analyzePersonalSymbolCodes, SourceTraditionType } from '@/features/numerology/engine/SymbolCodeEngine';
+import { analyzePersonalSymbolCodes } from '@/features/numerology/engine/SymbolCodeEngine';
 import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import AuthPromptModal from '@/components/AuthPromptModal';
-
-const SOURCE_BADGE_STYLES: Record<SourceTraditionType, { color: string; bg: string; border: string }> = {
-  'Kadim Kaynak': { color: '#34D399', bg: 'rgba(52,211,153,0.12)', border: 'rgba(52,211,153,0.4)' },
-  'Erken 20. yy Klasik': { color: '#D4AF37', bg: 'rgba(212,175,55,0.12)', border: 'rgba(212,175,55,0.4)' },
-  '20. yy Batı Numerolojisi': { color: '#38BDF8', bg: 'rgba(56,189,248,0.12)', border: 'rgba(56,189,248,0.4)' },
-  'Modern Sentez': { color: '#C084FC', bg: 'rgba(192,132,252,0.12)', border: 'rgba(192,132,252,0.4)' }
-};
 
 const isMaster = (num: number) => num === 11 || num === 22 || num === 33;
 
@@ -364,251 +357,74 @@ export default function NumerologyPage() {
       <Info size={18} className="text-[#D4AF37] shrink-0 mt-0.5" />
       <div className="text-xs text-mystic-text-muted leading-relaxed space-y-1">
         <p>
-          <strong className="text-gray-200">Kaynak & Metodoloji Şeffaflığı:</strong> Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Karmik Borç (13/14/16/19), Pisagor Okları ve Kişisel Yıl hesapları <strong>20. yüzyıl Batı Pisagor numerolojisi</strong> (<em>L. Dow Balliett, Juno Jordan, Matthew O. Goodwin, David A. Phillips</em>) formüllerine dayanır.
-        </p>
-        <p>
-          9 Çakra harf matrisi, 4 Bedensel Rezonans Merkezi, Ouroboros Marka Akustiği ve Doğum Matrisi Sınır Alanı okumaları ise kişisel farkındalık ve kurumsal iletişim odaklı <strong>modern fonetik/numerolojik sentez</strong> modelleridir; antik el yazmalarında bu adlarla yer almaz.
+          <strong className="text-gray-200">Kaynak &amp; Metodoloji:</strong> Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Karmik Borç (13/4, 14/5, 16/7, 19/1), Pisagor Okları ve Kişisel Yıl hesapları klasik Batı Pisagor numerolojisi (<em>L. Dow Balliett, Juno Jordan, Faith Javane &amp; Dusty Bunker, Matthew O. Goodwin, David A. Phillips</em>) formüllerine; 9 Çakra harf dağılımı, 4 Bedensel Rezonans Merkezi ve Marka Akustiği ise çağdaş fonetik rezonans sentezine dayanır.
         </p>
       </div>
     </div>
   );
 
-  const renderBarcodeWarnings = (
-    lifePathNum: number,
-    birthdayNum: number,
-    destiny?: number,
-    soulUrge?: number,
-    personality?: number,
-    chakraMatrix?: number[]
-  ) => {
-    if (!isApprenticeOrAbove) {
-      return (
-        <div className="bg-[#D4AF37]/5 border border-[#D4AF37]/25 rounded-3xl p-6 md:p-8 mt-6 text-center">
-          <div className="w-12 h-12 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] mx-auto mb-3 flex items-center justify-center">
-            <Lock size={22} />
-          </div>
-          <h3 className="text-lg font-bold text-white mb-2">Astro-Numerolojik Kişisel Kodlarınız</h3>
-          <p className="text-xs text-mystic-text-muted mb-5 max-w-md mx-auto leading-relaxed">
-            Kozmik evren giriş kodlarınız, karmik borç kodu ve aura koruma titreşimlerinizi görüntülemek için ücretsiz üye olun veya giriş yapın.
-          </p>
-          <button
-            onClick={() => {
-              router.push('/auth/login?redirect=/analysis/numerology');
-            }}
-            className="bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold py-2.5 px-6 rounded-xl transition-all text-xs shadow-lg shadow-[#D4AF37]/10 cursor-pointer inline-flex items-center gap-2"
-          >
-            <LogIn size={14} />
-            <span>Giriş Yap / Üye Ol</span>
-          </button>
-        </div>
-      );
-    }
-
-    const birthCityObj = birthProfile?.birthCity;
-    const birthCoords =
-      birthCityObj &&
-      typeof (birthCityObj.lat ?? birthCityObj.latitude) === 'number' &&
-      typeof (birthCityObj.lon ?? birthCityObj.longitude) === 'number'
-        ? {
-            lat: (birthCityObj.lat ?? birthCityObj.latitude) as number,
-            lon: (birthCityObj.lon ?? birthCityObj.longitude) as number,
-            name: birthCityObj.name
-          }
-        : undefined;
+  const renderKarmicLessonCard = (includeName: boolean) => {
     const symbolAnalysis = analyzePersonalSymbolCodes(
-      name || "Misafir",
-      birthDate || "1990-05-15",
-      birthProfile?.birthTime || undefined,
-      birthCoords
+      includeName ? name : '',
+      birthDate || '1990-05-15'
     );
     const m = symbolAnalysis.summaryMetrics;
-    const karmicCode = m.primaryKarmicCode;
-    const soulCodeItem = symbolAnalysis.codes.find((c) => c.id === "soul-urge");
-    const birthCodeItem = symbolAnalysis.codes.find((c) => c.id === "birth-code");
-    const planetDisplay =
-      m.birthPlanetName === m.lifePathPlanetName
-        ? m.birthPlanetName
-        : `${m.birthPlanetName} (Beden) • ${m.lifePathPlanetName} (Yol)`;
+    const karmicItem = symbolAnalysis.codes.find((c) => c.id === 'karmic-debt');
+    if (!karmicItem) return null;
 
-    const activeBoxDetail =
-      symbolAnalysis.codes.find((item) => item.id === selectedPersonalBoxId) || symbolAnalysis.codes[0];
+    const hasKarmic = m.detectedKarmicList.length > 0;
 
     return (
-      <div className="bg-[#D4AF37]/5 border border-[#D4AF37]/25 rounded-3xl p-6 md:p-8 mt-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h3 className="text-lg font-bold text-[#D4AF37] mb-1">Astro-Numerolojik Kişisel Kodlarınız</h3>
-            <p className="text-xs text-mystic-text-muted leading-relaxed">
-              Kutulara tıklayarak her kodun hangi haritaya ait olduğunu ve derin ezoterik açıklamasını hemen aşağıda okuyabilirsiniz.
-            </p>
-          </div>
-          <Link
-            href={`/analysis/symbol-codes?name=${encodeURIComponent(name || "")}&birthDate=${encodeURIComponent(birthDate || "")}`}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] text-black font-extrabold text-xs shrink-0 shadow-lg shadow-[#D4AF37]/20 hover:opacity-95 transition"
-          >
-            <Sparkles size={14} />
-            Üst Benlik Sembol & Kişisel Kod Analizine Git
-            <ArrowRight size={14} />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-5">
-          {[
-            {
-              id: "karmic-debt",
-              label: "Karmik Borç Kodu",
-              value: karmicCode,
-              valClass: "text-xl font-bold text-red-500 font-serif",
-              badge: "Beden Haritası • Karmik Kilit"
-            },
-            {
-              id: "body-karmic-soul",
-              label: "Ruh / Benlik Kodu",
-              value: m.primaryKarmicCode !== "Yok" ? `${m.embeddedRuhKodu} (${m.primaryKarmicCode})` : String(m.embeddedRuhKodu),
-              valClass: "text-xl font-bold text-white font-serif",
-              badge: "Beden Haritası • Ruh Özü"
-            },
-            {
-              id: "body-field-code",
-              label: "Matris Alan Kodu",
-              value: String(m.birthMatrixFieldCode),
-              sub: "(Lo Shu / Sınır Alanı)",
-              valClass: "text-xl font-bold text-yellow-400 font-serif",
-              badge: "Doğum Matrisi • Modern Sentez"
-            },
-            {
-              id: "birth-code",
-              label: "Doğum Kodu",
-              value: `${m.birthDaySingle}`,
-              sub: birthCodeItem ? `(${birthCodeItem.codeValue})` : undefined,
-              valClass: "text-xl font-bold text-white font-serif",
-              badge: "Beden Haritası • Doğum Gücü"
-            },
-            {
-              id: "planet-ruler",
-              label: "Gezegen Yöneticisi",
-              value: planetDisplay,
-              valClass: "text-xs sm:text-sm font-bold text-[#E0B0FF] block mt-1.5",
-              badge: "Beden Haritası • Yönetici",
-              spanCols: true
-            }
-          ].map((box) => {
-            const isSelected = selectedPersonalBoxId === box.id;
-            return (
-              <button
-                key={box.id}
-                type="button"
-                onClick={() => setSelectedPersonalBoxId(box.id)}
-                className={`bg-black/50 border rounded-2xl p-4 text-center transition-all cursor-pointer flex flex-col items-center justify-between ${
-                  box.spanCols ? "col-span-2 md:col-span-1" : ""
-                } ${
-                  isSelected
-                    ? "border-[#D4AF37] bg-[#D4AF37]/10 shadow-[0_0_20px_rgba(212,175,55,0.2)] scale-[1.02]"
-                    : "border-white/10 hover:border-[#D4AF37]/40"
-                }`}
-              >
-                <span className="text-[9px] font-bold uppercase tracking-wider text-[#D4AF37]/80 mb-1">{box.badge}</span>
-                <span className="text-[10px] uppercase tracking-wider text-mystic-text-muted block mb-1">{box.label}</span>
-                <span className={box.valClass}>
-                  {box.value}
-                  {box.sub && <span className="text-[9px] block text-mystic-text-muted font-sans font-normal mt-0.5">{box.sub}</span>}
-                </span>
-                <span className="text-[9px] text-gray-400 mt-2 underline decoration-dotted">
-                  {isSelected ? "Açık Analiz" : "Detayı Oku"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {activeBoxDetail && (
-          <div className="mb-8 p-5 md:p-6 rounded-2xl bg-black/60 border border-[#D4AF37]/35 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">
-                    {activeBoxDetail.layerBadge}
-                  </span>
-                  {activeBoxDetail.sourceOrigin && (() => {
-                    const bStyle = SOURCE_BADGE_STYLES[activeBoxDetail.sourceOrigin.tradition] || SOURCE_BADGE_STYLES['Modern Sentez'];
-                    return (
-                      <span
-                        className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
-                        style={{ color: bStyle.color, backgroundColor: bStyle.bg, borderColor: bStyle.border }}
-                      >
-                        {activeBoxDetail.sourceOrigin.tradition}
-                      </span>
-                    );
-                  })()}
-                </div>
-                <h4 className="text-base md:text-lg font-extrabold text-white mt-1.5">
-                  {activeBoxDetail.title}: <span className="text-[#D4AF37]">{activeBoxDetail.codeValue}</span> — {activeBoxDetail.archetypeTitle}
-                </h4>
-              </div>
-              <span className="text-xs text-gray-400">Sembol: <strong className="text-white">{activeBoxDetail.higherSelfTrigger.totemSymbol}</strong></span>
+      <div className="bg-black/40 border border-white/10 rounded-3xl p-6 md:p-8 space-y-5 mt-6">
+        <div className="flex flex-col md:flex-row gap-6 items-start border-b border-white/10 pb-5">
+          <div className="flex flex-col items-center justify-start shrink-0">
+            <div className="text-xs text-mystic-text-muted mb-2 uppercase tracking-wider font-semibold">
+              Karmik Ders
             </div>
-
-            <p className="text-xs md:text-sm text-gray-200 leading-relaxed">{activeBoxDetail.summary}</p>
-
-            <div className="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1 text-[11px] leading-relaxed">
-              <div className="text-gray-300">
-                <strong className="text-gray-100">Hesaplama: </strong>
-                {activeBoxDetail.calculationFormula}
-              </div>
-              {activeBoxDetail.sourceOrigin && (
-                <div className="text-gray-400">
-                  <strong className="text-gray-200">Kaynak ({activeBoxDetail.sourceOrigin.tradition}): </strong>
-                  {activeBoxDetail.sourceOrigin.citation}
-                </div>
-              )}
-            </div>
-
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {activeBoxDetail.sections.map((sec, sIdx) => (
-                <div key={sIdx} className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1">
-                  <div className="text-xs font-bold text-[#D4AF37]">{sec.heading}</div>
-                  <p className="text-xs text-gray-300 leading-relaxed whitespace-pre-line">{sec.content}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-xs text-amber-100 leading-relaxed">
-              <strong className="text-[#D4AF37]">Üst Benlik Sembol & Saat Mesajı ({activeBoxDetail.higherSelfTrigger.clockCodes.join(" / ")}): </strong>
-              {activeBoxDetail.higherSelfTrigger.instantMessage}
+            <div
+              className={`w-24 h-24 rounded-2xl border flex items-center justify-center shadow-lg ${
+                hasKarmic
+                  ? 'bg-gradient-to-br from-rose-500/20 to-transparent border-rose-500/35 text-rose-300'
+                  : 'bg-gradient-to-br from-emerald-500/20 to-transparent border-emerald-500/35 text-emerald-300'
+              }`}
+            >
+              <span className="text-2xl font-bold font-serif">
+                {hasKarmic ? m.primaryKarmicCode : 'Açık'}
+              </span>
             </div>
           </div>
-        )}
 
-        <h4 className="text-sm font-bold text-[#D4AF37] mb-3 border-t border-white/5 pt-4">Kozmik Eşzamanlılık Uyarıları</h4>
-        <div className="space-y-4">
-          {symbolAnalysis.synchronicitySignals.map((sig, idx) => (
-            <div key={idx} className="bg-black/30 border border-white/5 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div
-                    className="p-2 rounded-lg border flex items-center justify-center shrink-0"
-                    style={{ borderColor: `${sig.color}44`, backgroundColor: `${sig.color}15`, color: sig.color }}
+          <div className="flex-1 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30">
+                Karmik Dönüşüm &amp; Yaşam Sınavı
+              </span>
+              {hasKarmic &&
+                m.detectedKarmicList.map((d, idx) => (
+                  <span
+                    key={idx}
+                    className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-500/30"
                   >
-                    <Zap size={16} />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white text-sm">{sig.title}</h4>
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-mystic-text-muted">
-                      {sig.sourceCodeName} • Sembol: {sig.symbolArchetype}
-                    </span>
-                  </div>
-                </div>
-                <span
-                  className="px-2.5 py-1 rounded-lg font-mono text-xs font-bold border shrink-0"
-                  style={{ color: sig.color, borderColor: `${sig.color}44`, backgroundColor: `${sig.color}12` }}
-                >
-                  {sig.code}
-                </span>
-              </div>
-              <p className="text-gray-300 text-xs leading-relaxed">{sig.whenYouSeeIt}</p>
-              <p className="text-emerald-300 text-xs leading-relaxed bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-2.5">
-                <strong>Uygulama: </strong>{sig.actionStep}
+                    {d.code} • {d.source}
+                  </span>
+                ))}
+            </div>
+
+            <h3 className="text-xl font-bold text-white">{karmicItem.archetypeTitle}</h3>
+            <p className="text-sm text-gray-300 leading-relaxed">{karmicItem.summary}</p>
+            <p className="text-xs text-gray-400 leading-relaxed">{karmicItem.calculationFormula}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {karmicItem.sections.map((sec, sIdx) => (
+            <div
+              key={sIdx}
+              className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-1.5"
+            >
+              <div className="text-xs font-bold text-[#D4AF37]">{sec.heading}</div>
+              <p className="text-xs text-gray-300 leading-relaxed whitespace-pre-line">
+                {sec.content}
               </p>
             </div>
           ))}
@@ -1367,7 +1183,7 @@ export default function NumerologyPage() {
                           {renderAnalysisCard("Ruhunuzu Tanımlama (Ruh Güdüsü)", nameResults.soulUrge, "soulUrgeDetails")}
                         </div>
 
-                        {isAdmin && renderBarcodeWarnings(nameResults.lifePath, parseInt(birthDate.split('-')[2]), nameResults.destiny, nameResults.soulUrge, nameResults.personality, nameResults.chakraMatrix)}
+                        {renderKarmicLessonCard(true)}
                       </>
                     )}
                   </>
@@ -1872,10 +1688,7 @@ export default function NumerologyPage() {
                       </div>
                     </div>
 
-                    {isAdmin && renderBarcodeWarnings(
-                      lifePath!.number,
-                      birthday!
-                    )}
+                    {renderKarmicLessonCard(false)}
                   </>
                 )}
 
