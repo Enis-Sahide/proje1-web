@@ -25,6 +25,7 @@ import {
   computeWeeklySkyCalendarData,
   computeLunationSpecialData,
 } from './instagramConceptCardService';
+import { computeDailySkyHighlights } from '../engine/DailySkyHighlightsEngine';
 
 const execFileAsync = promisify(execFile);
 
@@ -78,6 +79,27 @@ function sanitizeYoutubeText(raw: string, maxUtf8Bytes = 4800): string {
   return `${text}...`;
 }
 
+function humanizeAstroSpeechTag(rawTag: string): string {
+  return String(rawTag || '')
+    .replace(/\(\d{1,2}:\d{2}\)/g, '')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*△\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)\s+Yaklaşıyor/gi, 'yaklaşan $1 $2 üçgeni')
+    .replace(/\bYaklaşıyor\b/gi, 'yaklaşan etkisinde')
+    .replace(/\bYaklaşan\b/gi, 'yaklaşan')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*△\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 üçgeni')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*□\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 karesi')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*✱\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 sekstili')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*☍\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 karşıtlığı')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*☌\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 kavuşumu')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*∠\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 yarı karesi')
+    .replace(/([A-Za-zÇĞİÖŞÜçğıöşü]+)\s*→\s*([A-Za-zÇĞİÖŞÜçğıöşü]+)/g, '$1 $2 burcuna geçişi')
+    .replace(/℞\s*/g, '')
+    .replace(/↻\s*/g, '')
+    .replace(/\s*[•&]\s*/g, ' ve ')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function cleanSpeechLine(raw: string): string {
   const monthExpansions: Array<[RegExp, string]> = [
     [/\b(\d{1,2})\s+OCA\b/gi, '$1 Ocak'],
@@ -94,12 +116,21 @@ function cleanSpeechLine(raw: string): string {
     [/\b(\d{1,2})\s+ARA\b/gi, '$1 Aralık'],
   ];
 
-  let text = String(raw || '');
+  let text = humanizeAstroSpeechTag(String(raw || ''));
   for (const [pattern, replacement] of monthExpansions) {
     text = text.replace(pattern, replacement);
   }
 
   return text
+    .replace(/△/g, ' üçgen ')
+    .replace(/□/g, ' kare ')
+    .replace(/✱/g, ' sekstil ')
+    .replace(/☍/g, ' karşıt ')
+    .replace(/☌/g, ' kavuşum ')
+    .replace(/∠/g, ' yarı kare ')
+    .replace(/℞/g, ' retro ')
+    .replace(/↻/g, ' ileri hareket ')
+    .replace(/→/g, ' geçişi ')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/7layers\.tr/gi, '7 layers nokta tr')
     .replace(/7Layers/gi, 'Yedi Katman 7 Layers')
@@ -273,10 +304,27 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
     );
 
     const seal = computeDailyUnifiedEsotericSealTr(dateStr, timeStr);
+    const hl = computeDailySkyHighlights(dateStr, 'Europe/Istanbul');
+    const dailyAgendaSpeech =
+      hl.stationsToday.length > 0
+        ? `Bugün ${hl.stationsToday
+            .map(
+              (s) =>
+                `${s.planet} ${s.sign} burcunda ${
+                  s.direction === 'DIRECT' ? 'ileri harekete geçiyor' : 'retro harekete başlıyor'
+                }`
+            )
+            .join(' ve ')}.`
+        : hl.planetIngressesToday.length > 0
+        ? `Bugün ${hl.planetIngressesToday[0].planet} ${hl.planetIngressesToday[0].toSign} burcuna geçiyor.`
+        : hl.category === 'VIBRATION'
+        ? 'Bugün titreşime göre çift yönlü bir bilinç sıçraması eşiği aktif.'
+        : '';
+
     const slideNarrations = [
-      `${dateUpper}. Günün kozmik gökyüzü rehberi: ${overview.headline}. Bugün ${cr.chakraName} ve ${
-        cr.sephirahName.split('(')[0]
-      } frekansı ön planda.`,
+      `${dateUpper}. Günün kozmik gökyüzü rehberi: ${overview.headline}. ${
+        dailyAgendaSpeech ? `${dailyAgendaSpeech} ` : ''
+      }Bugün ${cr.chakraName} ve ${cr.sephirahName.split('(')[0]} frekansı ön planda.`,
       `Sekiz boyutlu yaşam pusulasında bugün en güçlü alanınız ${
         topAttr ? `${topAttr.title}, 10 üzerinden ${topAttr.score}` : 'ruhsal denge'
       }. Element dengesinde ateş yüzde ${eb.firePct}, su yüzde ${eb.waterPct}.`,
@@ -407,6 +455,35 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
   if (concept === 'WEEKLY_CALENDAR') {
     const d = await computeWeeklySkyCalendarData(targetDate);
     const rawTitle = `Yeni Haftanın 7 Günlük Gökyüzü Takvimi (${d.rangeLabel})`;
+    const rangeSpoken = d.rangeLabel
+      .toLocaleLowerCase('tr-TR')
+      .replace(/(^|\s)([a-zçğıöşü])/g, (m) => m.toLocaleUpperCase('tr-TR'));
+
+    const scene1Parts: string[] = [`${rangeSpoken} yeni haftanın kozmik yol haritası.`];
+    if (d.favorableDays.length > 0) {
+      scene1Parts.push(`Destekleyici günler: ${d.favorableDays.join(', ')}.`);
+    }
+    if (d.vibrationDays.length > 0) {
+      scene1Parts.push(
+        `Titreşime göre bilinç sıçraması ${d.vibrationDays.length > 1 ? 'günleri' : 'günü'}: ${d.vibrationDays.join(', ')}.`
+      );
+    }
+    if (d.cautionDays.length > 0) {
+      scene1Parts.push(`Sabır ve tedbir isteyen günler: ${d.cautionDays.join(', ')}.`);
+    }
+
+    const describeDayForSpeech = (x: (typeof d.days)[number]): string => {
+      const toneSpeech =
+        x.tone === 'FAVORABLE'
+          ? 'destekleyici akışta'
+          : x.tone === 'VIBRATION'
+          ? 'titreşime göre sıçrama eşiğinde'
+          : x.tone === 'CAUTION'
+          ? 'sabır ve tedbir gününde'
+          : 'normal akışta';
+      return `${x.weekdayName} ${toneSpeech} ${humanizeAstroSpeechTag(x.miniSummary)}`;
+    };
+
     return {
       concept,
       dateStr: targetDate,
@@ -420,21 +497,19 @@ export async function buildYoutubeShortsMetadataAndScript(params: {
       dateBadge: d.rangeLabel,
       ambientHz: 528,
       slideNarrations: [
-        `${d.rangeLabel} yeni haftanın kozmik yol haritası. Haftanın en destekleyici günleri: ${
-          d.favorableDays.join(', ') || 'uyumlu akış günleri'
-        }. Sabır isteyen günler: ${d.cautionDays.join(', ') || 'yumuşak geçişler'}.`,
+        scene1Parts.join(' '),
         `İlk üç günde öne çıkan gökyüzü etkileri: ${d.days
           .slice(0, 3)
-          .map((x) => `${x.weekdayName} ${x.miniSummary}`)
-          .join(', ')}.`,
+          .map(describeDayForSpeech)
+          .join('; ')}.`,
         `Haftanın ortasında ${d.days
           .slice(3, 5)
-          .map((x) => `${x.weekdayName} ${x.miniSummary}`)
-          .join(' ve ')} açıları belirleyici olacak.`,
+          .map(describeDayForSpeech)
+          .join('; ')} belirleyici olacak.`,
         `Hafta sonunda ise ${d.days
           .slice(5, 7)
-          .map((x) => `${x.weekdayName} ${x.miniSummary}`)
-          .join(' ve ')} devrede. Tüm hafta bakmak için videoyu kaydetmeyi unutmayın.`,
+          .map(describeDayForSpeech)
+          .join('; ')} devrede. Tüm hafta bakmak için videoyu kaydetmeyi unutmayın.`,
       ],
     };
   }
