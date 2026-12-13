@@ -90,6 +90,8 @@ export interface HigherSelfSignMessageItem {
 
 export interface SymbolCodeAnalysisResult {
   fullName: string;
+  givenNames: string;
+  surname: string;
   birthDate: string;
   birthTime?: string;
   summaryMetrics: {
@@ -1424,6 +1426,46 @@ const BRIDGE_CODE_LIBRARY: Record<
   }
 };
 
+export function splitSymbolGivenAndSurname(
+  fullNameOrGiven: string,
+  explicitSurname?: string
+): { givenNames: string; surname: string; fullCombined: string } {
+  const cleanGiven = (fullNameOrGiven || '').trim().replace(/\s+/g, ' ');
+  const cleanSurname = (explicitSurname || '').trim().replace(/\s+/g, ' ');
+
+  if (cleanSurname) {
+    const isGuestGiven = /^(misafir|misafir\s+ruh|guest)$/i.test(cleanGiven);
+    const safeGiven = isGuestGiven ? '' : cleanGiven;
+    const combined = [safeGiven, cleanSurname].filter(Boolean).join(' ');
+    return {
+      givenNames: safeGiven,
+      surname: cleanSurname,
+      fullCombined: combined
+    };
+  }
+
+  if (!cleanGiven || /^(misafir|misafir\s+ruh|guest)$/i.test(cleanGiven)) {
+    return { givenNames: '', surname: '', fullCombined: '' };
+  }
+
+  const parts = cleanGiven.split(' ').filter(Boolean);
+  if (parts.length <= 1) {
+    return {
+      givenNames: cleanGiven,
+      surname: '',
+      fullCombined: cleanGiven
+    };
+  }
+
+  const surname = parts[parts.length - 1];
+  const givenNames = parts.slice(0, -1).join(' ');
+  return {
+    givenNames,
+    surname,
+    fullCombined: `${givenNames} ${surname}`
+  };
+}
+
 // ============================================================================
 // ANA HESAPLAMA MOTORU: analyzePersonalSymbolCodes
 // ============================================================================
@@ -1431,9 +1473,11 @@ export function analyzePersonalSymbolCodes(
   fullNameInput: string,
   birthDateInput: string,
   birthTimeInput?: string,
-  birthLocation?: BirthLocationCoords
+  birthLocation?: BirthLocationCoords,
+  explicitSurnameInput?: string
 ): SymbolCodeAnalysisResult {
-  const trimmedInputName = (fullNameInput || '').trim();
+  const nameSplit = splitSymbolGivenAndSurname(fullNameInput, explicitSurnameInput);
+  const trimmedInputName = nameSplit.fullCombined;
   const hasRealName =
     trimmedInputName.length > 0 &&
     !/^(misafir|misafir\s+ruh|guest)$/i.test(trimmedInputName);
@@ -1482,9 +1526,12 @@ export function analyzePersonalSymbolCodes(
     rawChaldeanSum += CHALDEAN_LETTER_VALUES[ch] || 0;
   }
 
-  // Kelime bazlı (Ad + Soyad ayrı ayrı indirgenerek) ara toplamlar
-  const nameWords = upperName
-    .split(/\s+/)
+  // Kelime bazlı (Öz Adlar + Soyadlar ayrı ayrı indirgenerek) ara toplamlar
+  const separatedRawWords = [
+    ...nameSplit.givenNames.toLocaleUpperCase('tr-TR').split(/[\s-]+/),
+    ...nameSplit.surname.toLocaleUpperCase('tr-TR').split(/[\s-]+/)
+  ].filter(Boolean);
+  const nameWords = (hasRealName ? separatedRawWords : [])
     .map((w) => w.split('').filter((ch) => LETTER_VALUES[ch] !== undefined))
     .filter((w) => w.length > 0);
 
@@ -2730,6 +2777,8 @@ export function analyzePersonalSymbolCodes(
 
   return {
     fullName: cleanName,
+    givenNames: nameSplit.givenNames,
+    surname: nameSplit.surname,
     birthDate: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`,
     birthTime: cleanBirthTime,
     summaryMetrics: {

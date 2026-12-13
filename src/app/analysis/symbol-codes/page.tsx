@@ -16,13 +16,15 @@ import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
 import { useAuth } from '@/context/AuthContext';
 import {
   analyzePersonalSymbolCodes,
+  splitSymbolGivenAndSurname,
   SymbolCodeAnalysisResult
 } from '@/features/numerology/engine/SymbolCodeEngine';
 
 export default function SymbolCodesAnalysisPage() {
   const { user, birthProfile } = useAuth();
 
-  const [fullName, setFullName] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [surname, setSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [result, setResult] = useState<SymbolCodeAnalysisResult | null>(null);
@@ -49,21 +51,26 @@ export default function SymbolCodesAnalysisPage() {
   useEffect(() => {
     if (!birthProfile || profilePrefillRef.current) return;
     const fallbackUserName = (user as any)?.fullName || (user as any)?.name || '';
-    const initName = fullName || birthProfile.fullName || fallbackUserName || 'Misafir';
+    const rawSavedName = birthProfile.fullName || fallbackUserName || '';
+    const sp = splitSymbolGivenAndSurname(rawSavedName);
+    const initGiven = firstName || sp.givenNames;
+    const initSurname = surname || sp.surname;
     const initBirth = birthDate || birthProfile.birthDate || '';
     const initTime = birthTime || birthProfile.birthTime || '';
-    if (!fullName && (birthProfile.fullName || fallbackUserName)) {
-      setFullName(birthProfile.fullName || fallbackUserName);
+    if (!firstName && !surname && rawSavedName) {
+      setFirstName(sp.givenNames);
+      setSurname(sp.surname);
     }
     if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
     if (!birthTime && birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
 
     if (initBirth) {
       const computed = analyzePersonalSymbolCodes(
-        initName,
+        initGiven || 'Misafir',
         initBirth,
         initTime || undefined,
-        resolvedBirthLocation
+        resolvedBirthLocation,
+        initSurname
       );
       setResult(computed);
       setShowForm(false);
@@ -77,19 +84,23 @@ export default function SymbolCodesAnalysisPage() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const qName = params.get('name');
+      const qSurname = params.get('surname');
       const qBirth = params.get('birthDate');
       const qTime = params.get('birthTime');
 
       if (qBirth) {
-        const initialName = qName || (user as any)?.name || (user as any)?.fullName || 'Misafir';
-        setFullName(initialName);
+        const fallbackName = (user as any)?.name || (user as any)?.fullName || '';
+        const sp = splitSymbolGivenAndSurname(qName || fallbackName, qSurname || undefined);
+        setFirstName(sp.givenNames);
+        setSurname(sp.surname);
         setBirthDate(qBirth);
         if (qTime) setBirthTime(qTime);
         const computed = analyzePersonalSymbolCodes(
-          initialName,
+          sp.givenNames || 'Misafir',
           qBirth,
           qTime || undefined,
-          resolvedBirthLocation
+          resolvedBirthLocation,
+          sp.surname
         );
         setResult(computed);
         setShowForm(false);
@@ -101,10 +112,11 @@ export default function SymbolCodesAnalysisPage() {
     e.preventDefault();
     if (!birthDate) return;
     const computed = analyzePersonalSymbolCodes(
-      fullName || 'Misafir',
+      firstName || 'Misafir',
       birthDate,
       birthTime || undefined,
-      resolvedBirthLocation
+      resolvedBirthLocation,
+      surname
     );
     setResult(computed);
     setShowForm(false);
@@ -168,20 +180,32 @@ export default function SymbolCodesAnalysisPage() {
             onSubmit={handleAnalyze}
             className="bg-[#0B0D14]/90 border border-[#D4AF37]/30 rounded-3xl p-6 sm:p-8 shadow-xl backdrop-blur-xl space-y-4"
           >
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-              <div className="md:col-span-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+              <div className="lg:col-span-3">
                 <label className="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
-                  Adınız Soyadınız
+                  Öz Adınız (Varsa 2. Adınız)
                 </label>
                 <input
                   type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Ad Soyad"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Örn: Ahmet veya Mehmet Ali"
                   className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-400 transition"
                 />
               </div>
-              <div className="md:col-span-3">
+              <div className="lg:col-span-3">
+                <label className="block text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">
+                  Soyadınız
+                </label>
+                <input
+                  type="text"
+                  value={surname}
+                  onChange={(e) => setSurname(e.target.value)}
+                  placeholder="Örn: Yılmaz"
+                  className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-400 transition"
+                />
+              </div>
+              <div className="lg:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-sky-400 mb-2">
                   Doğum Tarihiniz
                 </label>
@@ -189,22 +213,22 @@ export default function SymbolCodesAnalysisPage() {
                   type="date"
                   value={birthDate}
                   onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-sky-400 transition"
+                  className="w-full px-3.5 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-sky-400 transition"
                   required
                 />
               </div>
-              <div className="md:col-span-3">
+              <div className="lg:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-teal-400 mb-2">
-                  Doğum Saati (Opsiyonel)
+                  Doğum Saati (Ops.)
                 </label>
                 <input
                   type="time"
                   value={birthTime}
                   onChange={(e) => setBirthTime(e.target.value)}
-                  className="w-full px-4 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-teal-400 transition"
+                  className="w-full px-3.5 py-3.5 rounded-xl bg-white/5 border border-white/15 text-white focus:outline-none focus:border-teal-400 transition"
                 />
               </div>
-              <div className="md:col-span-2 flex gap-2">
+              <div className="sm:col-span-2 lg:col-span-2 flex gap-2">
                 <button
                   type="submit"
                   className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-extrabold text-sm shadow-lg transition cursor-pointer flex items-center justify-center gap-1.5"

@@ -396,8 +396,11 @@ export default function NumerologyPage() {
 
   const renderKarmicLessonCard = (includeName: boolean) => {
     const symbolAnalysis = analyzePersonalSymbolCodes(
-      includeName ? combinedFullName : '',
-      birthDate || '1990-05-15'
+      includeName ? name : '',
+      birthDate || '1990-05-15',
+      undefined,
+      undefined,
+      includeName ? surname : undefined
     );
     const m = symbolAnalysis.summaryMetrics;
     const karmicItem = symbolAnalysis.codes.find((c) => c.id === 'karmic-debt');
