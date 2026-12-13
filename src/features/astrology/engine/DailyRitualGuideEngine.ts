@@ -723,12 +723,15 @@ export function generate7LayersDailyGuide(params: {
   allTransitAspects: TransitAspect[];
   natalPlanets: AstroPoint[];
   natalHouses: AstroPoint[];
+  transitHouses?: AstroPoint[];
   targetDate: Date;
   dateStr: string;
   lat: number;
   lon: number;
   cityName: string;
   natalBirthDate?: Date | string;
+  natalUtcIso?: string;
+  transitUtcIso?: string;
   consciousnessMode?: ConsciousnessPracticeMode;
 }): SevenLayersDailyGuideReport | null {
   const {
@@ -736,12 +739,15 @@ export function generate7LayersDailyGuide(params: {
     allTransitAspects,
     natalPlanets,
     natalHouses,
+    transitHouses,
     targetDate,
     dateStr,
     lat,
     lon,
     cityName,
     natalBirthDate,
+    natalUtcIso,
+    transitUtcIso,
     consciousnessMode = 'AUTO',
   } = params;
 
@@ -1159,10 +1165,17 @@ export function generate7LayersDailyGuide(params: {
     transitPlanets,
     natalPlanets,
     natalHouses,
+    transitHouses,
     triggeredNatalPlanetTr:
       aspectMode === 'SUSHUMNA_REST' ? undefined : primaryChkItem?.natalPlanet,
     activePlanetEn,
     targetDate,
+    lat,
+    lon,
+    cityName,
+    natalBirthDate,
+    natalUtcIso,
+    transitUtcIso,
   });
 
   return {

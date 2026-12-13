@@ -429,6 +429,9 @@ export async function generateTransitChart(
     natalChart,
     transitPlanets: mappedTransitPlanets,
     transitAspects,
-    transitTransitAspects: transitChart.aspects
+    transitTransitAspects: transitChart.aspects,
+    transitHouses: transitChart.houses,
+    natalUtcIso: natalDateObj.toISOString(),
+    transitUtcIso: transitDateObj.toISOString()
   };
 }

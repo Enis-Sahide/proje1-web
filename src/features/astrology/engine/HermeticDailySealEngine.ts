@@ -1,4 +1,6 @@
+import { Body, Ecliptic, GeoMoon, GeoVector, MakeTime, SiderealTime } from 'astronomy-engine';
 import { AstroPoint } from './AstrologyConstants';
+import { GATE_TITLES } from './AstroHumanDesignSynthesis';
 
 export type ClassicalPlanetKey =
   | 'Saturn'
@@ -50,10 +52,34 @@ export interface RuneDailySeal {
   dailyIntention: string;
 }
 
+export interface HumanDesignDailySeal {
+  sunGate: number;
+  sunLine: number;
+  sunTitle: string;
+  earthGate: number;
+  earthLine: number;
+  earthTitle: string;
+  moonGate: number;
+  moonLine: number;
+  localHorizonGate: number;
+  localHorizonLine: number;
+  localHorizonTitle: string;
+  cityName: string;
+  activationMode: 'CHANNEL_COMPLETED' | 'OWN_GATE_REINFORCED' | 'OPEN_FIELD_WISDOM';
+  sourceLabel: string;
+  personalStatusBadge: string;
+  shortTag: string;
+  colorHex: string;
+  lightLesson: string;
+  shadowAlert: string;
+  dailyIntention: string;
+}
+
 export interface HermeticDailySeal {
   kabbalah: KabbalahDailySeal;
   tarotDecan: TarotDecanDailySeal;
   rune: RuneDailySeal;
+  humanDesign: HumanDesignDailySeal;
   synthesisLine: string;
 }
 
@@ -346,21 +372,169 @@ export function getRuneAettInfo(runeIndex: number): { name: string; theme: strin
   return { name: "Tyr'in Aett'i", theme: 'Ustalık & Bilinç' };
 }
 
+// ── 4. HUMAN DESIGN 64 I-CHING KAPISI, 36 KANAL & BULUNDUĞU İL YEREL UFUK MOTORU ──
+const HD_GATES_SEQUENCE = [
+  41, 19, 13, 49, 30, 55, 37, 63, 22, 36, 25, 17, 21, 51, 42, 3,
+  27, 24, 2, 23, 8, 20, 16, 35, 45, 12, 15, 52, 39, 53, 62, 56,
+  31, 33, 7, 4, 29, 59, 40, 64, 47, 6, 46, 18, 48, 57, 32, 50,
+  28, 44, 1, 43, 14, 34, 9, 5, 26, 11, 10, 58, 38, 54, 61, 60,
+] as const;
+
+const HD_CHANNELS: Array<{ gates: [number, number]; centersTr: [string, string] }> = [
+  { gates: [1, 8], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [2, 14], centersTr: ['Kimlik (G)', 'Sakral'] },
+  { gates: [3, 60], centersTr: ['Sakral', 'Kök'] },
+  { gates: [4, 63], centersTr: ['Zihin (Ajna)', 'Taç'] },
+  { gates: [5, 15], centersTr: ['Sakral', 'Kimlik (G)'] },
+  { gates: [6, 59], centersTr: ['Duygu (Solar Pleksus)', 'Sakral'] },
+  { gates: [7, 31], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [9, 52], centersTr: ['Sakral', 'Kök'] },
+  { gates: [10, 20], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [10, 34], centersTr: ['Kimlik (G)', 'Sakral'] },
+  { gates: [10, 57], centersTr: ['Kimlik (G)', 'Dalak (Sezgi)'] },
+  { gates: [11, 56], centersTr: ['Zihin (Ajna)', 'Boğaz'] },
+  { gates: [12, 22], centersTr: ['Boğaz', 'Duygu (Solar Pleksus)'] },
+  { gates: [13, 33], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [16, 48], centersTr: ['Boğaz', 'Dalak (Sezgi)'] },
+  { gates: [17, 62], centersTr: ['Zihin (Ajna)', 'Boğaz'] },
+  { gates: [18, 58], centersTr: ['Dalak (Sezgi)', 'Kök'] },
+  { gates: [19, 49], centersTr: ['Kök', 'Duygu (Solar Pleksus)'] },
+  { gates: [20, 34], centersTr: ['Boğaz', 'Sakral'] },
+  { gates: [20, 57], centersTr: ['Boğaz', 'Dalak (Sezgi)'] },
+  { gates: [21, 45], centersTr: ['Kalp (İrade)', 'Boğaz'] },
+  { gates: [23, 43], centersTr: ['Boğaz', 'Zihin (Ajna)'] },
+  { gates: [24, 61], centersTr: ['Zihin (Ajna)', 'Taç'] },
+  { gates: [25, 51], centersTr: ['Kimlik (G)', 'Kalp (İrade)'] },
+  { gates: [26, 44], centersTr: ['Kalp (İrade)', 'Dalak (Sezgi)'] },
+  { gates: [27, 50], centersTr: ['Sakral', 'Dalak (Sezgi)'] },
+  { gates: [28, 38], centersTr: ['Dalak (Sezgi)', 'Kök'] },
+  { gates: [29, 46], centersTr: ['Sakral', 'Kimlik (G)'] },
+  { gates: [30, 41], centersTr: ['Duygu (Solar Pleksus)', 'Kök'] },
+  { gates: [32, 54], centersTr: ['Dalak (Sezgi)', 'Kök'] },
+  { gates: [34, 57], centersTr: ['Sakral', 'Dalak (Sezgi)'] },
+  { gates: [35, 36], centersTr: ['Boğaz', 'Duygu (Solar Pleksus)'] },
+  { gates: [37, 40], centersTr: ['Duygu (Solar Pleksus)', 'Kalp (İrade)'] },
+  { gates: [39, 55], centersTr: ['Kök', 'Duygu (Solar Pleksus)'] },
+  { gates: [42, 53], centersTr: ['Sakral', 'Kök'] },
+  { gates: [47, 64], centersTr: ['Zihin (Ajna)', 'Taç'] },
+];
+
+function computeHdGateAndLine(longitude: number): { gate: number; line: number } {
+  let offsetLon = normalizeDeg(longitude) - 302.0;
+  if (offsetLon < 0) offsetLon += 360;
+  const degPerGate = 360 / 64;
+  const degPerLine = degPerGate / 6;
+  const totalLines = Math.floor(offsetLon / degPerLine);
+  const gateIdx = Math.min(63, Math.max(0, Math.floor(totalLines / 6)));
+  const lineIdx = Math.min(5, Math.max(0, totalLines % 6));
+  return {
+    gate: HD_GATES_SEQUENCE[gateIdx],
+    line: lineIdx + 1,
+  };
+}
+
+function computeDesignUtcDate88Deg(birthUtc: Date): Date {
+  const birthTime = MakeTime(birthUtc);
+  const birthSunLon = Ecliptic(GeoVector(Body.Sun, birthTime, true)).elon;
+  const targetLon = normalizeDeg(birthSunLon - 88.0);
+
+  let bestTimeMs = birthUtc.getTime() - 88.15 * 24 * 3600 * 1000;
+  for (let i = 0; i < 18; i++) {
+    const t = MakeTime(new Date(bestTimeMs));
+    const lon = Ecliptic(GeoVector(Body.Sun, t, true)).elon;
+    let diff = lon - targetLon;
+    while (diff > 180) diff -= 360;
+    while (diff < -180) diff += 360;
+    bestTimeMs -= (diff / 360) * 365.25 * 24 * 3600 * 1000;
+    if (Math.abs(diff) < 0.0001) break;
+  }
+  return new Date(bestTimeMs);
+}
+
+function compute13BodyGatesAtUtc(utcDate: Date): number[] {
+  const gates: number[] = [];
+  try {
+    const t = MakeTime(utcDate);
+    const sunLon = Ecliptic(GeoVector(Body.Sun, t, true)).elon;
+    const earthLon = normalizeDeg(sunLon + 180);
+    gates.push(computeHdGateAndLine(sunLon).gate);
+    gates.push(computeHdGateAndLine(earthLon).gate);
+
+    const moonVec = GeoMoon(t);
+    const moonLon = Ecliptic(moonVec).elon;
+    gates.push(computeHdGateAndLine(moonLon).gate);
+
+    const jd = utcDate.getTime() / 86400000 + 2440587.5;
+    const jc = (jd - 2451545.0) / 36525.0;
+    const northNodeLon = normalizeDeg(125.04452 - 1934.136261 * jc);
+    const southNodeLon = normalizeDeg(northNodeLon + 180);
+    gates.push(computeHdGateAndLine(northNodeLon).gate);
+    gates.push(computeHdGateAndLine(southNodeLon).gate);
+
+    const planets: Body[] = [
+      Body.Mercury,
+      Body.Venus,
+      Body.Mars,
+      Body.Jupiter,
+      Body.Saturn,
+      Body.Uranus,
+      Body.Neptune,
+      Body.Pluto,
+    ];
+    for (const body of planets) {
+      const lon = Ecliptic(GeoVector(body, t, true)).elon;
+      gates.push(computeHdGateAndLine(lon).gate);
+    }
+  } catch {
+    // fallback handled by caller
+  }
+  return gates;
+}
+
+function computeLocalAscendantLon(utcDate: Date, lat: number, lon: number): number {
+  try {
+    const gastHours = SiderealTime(MakeTime(utcDate));
+    const ramcDeg = normalizeDeg(gastHours * 15 + lon);
+    const ramcRad = (ramcDeg * Math.PI) / 180;
+    const latRad = (Math.max(-66, Math.min(66, lat)) * Math.PI) / 180;
+    const epsRad = (23.4392911 * Math.PI) / 180;
+    const y = Math.cos(ramcRad);
+    const x = -(Math.sin(ramcRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad));
+    return normalizeDeg((Math.atan2(y, x) * 180) / Math.PI);
+  } catch {
+    return 0;
+  }
+}
+
 export function generateHermeticDailySeal(params: {
   transitPlanets: AstroPoint[];
   natalPlanets?: AstroPoint[];
   natalHouses?: AstroPoint[];
+  transitHouses?: AstroPoint[];
   triggeredNatalPlanetTr?: string;
   activePlanetEn: ClassicalPlanetKey;
   targetDate: Date;
+  lat?: number;
+  lon?: number;
+  cityName?: string;
+  natalBirthDate?: Date | string;
+  natalUtcIso?: string;
+  transitUtcIso?: string;
 }): HermeticDailySeal {
   const {
     transitPlanets,
     natalPlanets = [],
     natalHouses = [],
+    transitHouses = [],
     triggeredNatalPlanetTr,
     activePlanetEn,
     targetDate,
+    lat = 41.0082,
+    lon = 28.9784,
+    cityName = 'İstanbul',
+    natalBirthDate,
+    natalUtcIso,
+    transitUtcIso,
   } = params;
 
   const dayOfYear = Math.floor(
@@ -464,12 +638,163 @@ export function generateHermeticDailySeal(params: {
     dailyIntention: solarRune.dailyIntention,
   };
 
-  const synthesisLine = `${kabbalah.sefirahName} (${kabbalah.shortTag}) • ${tarotDecan.cardName} • ${rune.glyph} ${rune.name}`;
+  // 4. HUMAN DESIGN NÖTRİNO KAPISI & BULUNDUĞU İL YEREL UFUK / KİŞİSEL KANAL ETKİSİ
+  const resolvedCity = (cityName || 'İstanbul').split(',')[0].trim() || 'İstanbul';
+  const transitUtcDate =
+    transitUtcIso && !Number.isNaN(new Date(transitUtcIso).getTime())
+      ? new Date(transitUtcIso)
+      : targetDate;
+
+  const earthLon = normalizeDeg(sunLon + 180);
+  const localHorizonLon =
+    transitHouses.length > 0 && typeof transitHouses[0]?.longitude === 'number'
+      ? normalizeDeg(transitHouses[0].longitude)
+      : computeLocalAscendantLon(transitUtcDate, lat, lon);
+
+  const sunGL = computeHdGateAndLine(sunLon);
+  const earthGL = computeHdGateAndLine(earthLon);
+  const moonGL = computeHdGateAndLine(moonLon);
+  const horizonGL = computeHdGateAndLine(localHorizonLon);
+
+  const sunMeta = GATE_TITLES[sunGL.gate] || {
+    title: `${sunGL.gate}. Kapı Bilinci`,
+    gift: 'Berrak Farkındalık',
+    shadow: 'Tepkisellik',
+  };
+  const earthMeta = GATE_TITLES[earthGL.gate] || {
+    title: `${earthGL.gate}. Kapı Topraklanması`,
+    gift: 'İçsel Denge',
+    shadow: 'Dengesizlik',
+  };
+  const horizonMeta = GATE_TITLES[horizonGL.gate] || {
+    title: `${horizonGL.gate}. Kapı Çevre Alanı`,
+    gift: 'Uyumlu Akış',
+    shadow: 'Acelecilik',
+  };
+
+  const natalGateSet = new Set<number>();
+  for (const np of natalPlanets) {
+    if (typeof np?.longitude === 'number' && !Number.isNaN(np.longitude)) {
+      const g = computeHdGateAndLine(np.longitude).gate;
+      natalGateSet.add(g);
+      if ((np.name || '').toLowerCase().includes('güneş') || (np.name || '').toLowerCase() === 'sun') {
+        natalGateSet.add(computeHdGateAndLine(np.longitude + 180).gate);
+      }
+    }
+  }
+
+  let parsedBirthUtc: Date | null = null;
+  if (natalUtcIso && !Number.isNaN(new Date(natalUtcIso).getTime())) {
+    parsedBirthUtc = new Date(natalUtcIso);
+  } else if (natalBirthDate) {
+    const cand = natalBirthDate instanceof Date ? natalBirthDate : new Date(natalBirthDate);
+    if (!Number.isNaN(cand.getTime())) parsedBirthUtc = cand;
+  }
+
+  if (parsedBirthUtc) {
+    for (const g of compute13BodyGatesAtUtc(parsedBirthUtc)) natalGateSet.add(g);
+    const designUtc = computeDesignUtcDate88Deg(parsedBirthUtc);
+    for (const g of compute13BodyGatesAtUtc(designUtc)) natalGateSet.add(g);
+  }
+
+  const todayGateTriggers: Array<{ gate: number; labelTr: string }> = [
+    { gate: sunGL.gate, labelTr: `Güneş (${sunGL.gate}.${sunGL.line})` },
+    { gate: earthGL.gate, labelTr: `Dünya (${earthGL.gate}.${earthGL.line})` },
+    { gate: horizonGL.gate, labelTr: `${resolvedCity} Yerel Ufku (${horizonGL.gate}.${horizonGL.line})` },
+    { gate: moonGL.gate, labelTr: `Ay (${moonGL.gate}.${moonGL.line})` },
+  ];
+
+  let completedChannelMatch: {
+    triggerGate: number;
+    triggerLabelTr: string;
+    partnerNatalGate: number;
+    centersTr: [string, string];
+  } | null = null;
+
+  for (const trig of todayGateTriggers) {
+    for (const ch of HD_CHANNELS) {
+      const [g1, g2] = ch.gates;
+      const alreadyFullyNatal = natalGateSet.has(g1) && natalGateSet.has(g2);
+      if (alreadyFullyNatal) continue;
+      if (trig.gate === g1 && natalGateSet.has(g2)) {
+        completedChannelMatch = {
+          triggerGate: g1,
+          triggerLabelTr: trig.labelTr,
+          partnerNatalGate: g2,
+          centersTr: ch.centersTr,
+        };
+        break;
+      }
+      if (trig.gate === g2 && natalGateSet.has(g1)) {
+        completedChannelMatch = {
+          triggerGate: g2,
+          triggerLabelTr: trig.labelTr,
+          partnerNatalGate: g1,
+          centersTr: ch.centersTr,
+        };
+        break;
+      }
+    }
+    if (completedChannelMatch) break;
+  }
+
+  const ownReinforcedTrigger = !completedChannelMatch
+    ? todayGateTriggers.find((t) => natalGateSet.has(t.gate)) || null
+    : null;
+
+  let hdActivationMode: HumanDesignDailySeal['activationMode'] = 'OPEN_FIELD_WISDOM';
+  let hdShortTag = `🌿 ${sunGL.gate}. Kapı Gözlemi`;
+  let hdStatusBadge = `🌿 ${resolvedCity} Konumunda Açık Kapı Farkındalığı`;
+  let hdLightLesson = `Bugün Güneş ${sunGL.gate}. Kapıdan (${sunMeta.title}) geçerken Dünya ${earthGL.gate}. Kapı (${earthMeta.title}) ile denge kuruyor; ${resolvedCity} yerel ufkunuzda ise ${horizonGL.gate}. Kapı (${horizonMeta.title}) çalışıyor. Bu kapı haritanızda açık olduğu için çevrenizdeki enerjiyi kendi üstünüze almadan "${sunMeta.gift}" armağanını sakin bir gözlemci olarak deneyimleyin.`;
+  let hdShadowAlert = `Açık kapı koşullamasıyla çevrenizdeki "${sunMeta.shadow}" veya "${horizonMeta.shadow}" telaşını kendi iç baskınız sanmamaya dikkat edin.`;
+
+  if (completedChannelMatch) {
+    hdActivationMode = 'CHANNEL_COMPLETED';
+    const lo = Math.min(completedChannelMatch.triggerGate, completedChannelMatch.partnerNatalGate);
+    const hi = Math.max(completedChannelMatch.triggerGate, completedChannelMatch.partnerNatalGate);
+    hdShortTag = `⚡ ${lo}–${hi} Kanalı Açık`;
+    hdStatusBadge = `⚡ Geçici Kanal: ${lo}–${hi} (${completedChannelMatch.centersTr[0]} ↔ ${completedChannelMatch.centersTr[1]})`;
+    hdLightLesson = `Bugün ${resolvedCity} gökyüzündeki ${completedChannelMatch.triggerLabelTr} geçişi, doğum tasarımınızdaki ${completedChannelMatch.partnerNatalGate}. Kapı ile birleşerek ${lo}–${hi} Kanalını ve [${completedChannelMatch.centersTr[0]} – ${completedChannelMatch.centersTr[1]}] merkezlerinizi bugün için aktif hale getiriyor. Günün "${sunMeta.gift}" armağanını bu birleşik akışla somut üretime ve net ifadeye dönüştürebilirsiniz.`;
+    hdShadowAlert = `Geçici kanalın verdiği ani enerji artışıyla acele söz vermeyin; "${sunMeta.shadow}" gölgesine düşmeden kendi iç otoritenizi dinleyin.`;
+  } else if (ownReinforcedTrigger) {
+    hdActivationMode = 'OWN_GATE_REINFORCED';
+    const ownMeta = GATE_TITLES[ownReinforcedTrigger.gate] || sunMeta;
+    hdShortTag = `✦ ${ownReinforcedTrigger.gate}. Öz Kapın Aktif`;
+    hdStatusBadge = `✦ Doğum Tasarımındaki ${ownReinforcedTrigger.gate}. Kapı Güçleniyor (${resolvedCity})`;
+    hdLightLesson = `Bugün ${resolvedCity} konumuna göre aktif olan ${ownReinforcedTrigger.labelTr} geçişi zaten sizin doğum tasarımınızda tanımlı! Doğuştan taşıdığınız "${ownMeta.title}" kapasitesi ve "${ownMeta.gift}" armağanı bugün çok daha akıcı ve görünür çalışır; aynı zamanda ${resolvedCity} yerel ufkundaki ${horizonGL.gate}. Kapı (${horizonMeta.title}) çevreyle uyumunuzu destekliyor.`;
+    hdShadowAlert = `Alışık olduğunuz bu güçlü enerjiyi aşırı zorlamaya çevirmeyin; "${ownMeta.shadow}" gölgesine kaydığınızı fark ettiğiniz an nefesinize dönün.`;
+  }
+
+  const humanDesign: HumanDesignDailySeal = {
+    sunGate: sunGL.gate,
+    sunLine: sunGL.line,
+    sunTitle: sunMeta.title,
+    earthGate: earthGL.gate,
+    earthLine: earthGL.line,
+    earthTitle: earthMeta.title,
+    moonGate: moonGL.gate,
+    moonLine: moonGL.line,
+    localHorizonGate: horizonGL.gate,
+    localHorizonLine: horizonGL.line,
+    localHorizonTitle: horizonMeta.title,
+    cityName: resolvedCity,
+    activationMode: hdActivationMode,
+    sourceLabel: `☉ Güneş ${sunGL.gate}.${sunGL.line} • ⊕ Dünya ${earthGL.gate}.${earthGL.line} • 📍 ${resolvedCity} Ufku ${horizonGL.gate}.${horizonGL.line}`,
+    personalStatusBadge: hdStatusBadge,
+    shortTag: hdShortTag,
+    colorHex: '#34D399',
+    lightLesson: hdLightLesson,
+    shadowAlert: hdShadowAlert,
+    dailyIntention: `“Bugün ${sunGL.gate}. Kapının '${sunMeta.shadow}' gölgesini bırakıyor, '${sunMeta.gift}' armağanını kendi merkezimde dinginlikle yaşıyorum.”`,
+  };
+
+  const synthesisLine = `${kabbalah.sefirahName} (${kabbalah.shortTag}) • ${tarotDecan.cardName} • ${rune.glyph} ${rune.name} • HD ${sunGL.gate}.${sunGL.line} (${hdShortTag})`;
 
   return {
     kabbalah,
     tarotDecan,
     rune,
+    humanDesign,
     synthesisLine,
   };
 }

@@ -133,7 +133,7 @@ export default function SevenLayersDailyGuidePage() {
   const [showFullHoraTable, setShowFullHoraTable] = useState(false);
 
   // Dokun-Aç (Tap-to-Expand) Ferah UX Durumları
-  const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
+  const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | 'humanDesign' | null>(null);
   const [openPracticeTab, setOpenPracticeTab] = useState<'mudra' | 'direction' | 'crystal' | 'color' | null>(null);
   const [showChakraDetails, setShowChakraDetails] = useState(false);
   const [showBreathSteps, setShowBreathSteps] = useState(false);
@@ -654,12 +654,15 @@ export default function SevenLayersDailyGuidePage() {
       allTransitAspects: transitData.transitAspects,
       natalPlanets: transitData.natalChart.planets,
       natalHouses: transitData.natalChart.houses,
+      transitHouses: transitData.transitHouses,
       targetDate: targetDateObj,
       dateStr: appliedDateStr,
       lat: activeCity?.lat ?? 41.0082,
       lon: activeCity?.lon ?? 28.9784,
       cityName: activeCity?.name || 'İstanbul',
       natalBirthDate: `${natalDateStr}T${natalTimeStr || '12:00'}:00`,
+      natalUtcIso: transitData.natalUtcIso,
+      transitUtcIso: transitData.transitUtcIso,
       consciousnessMode,
     });
   }, [transitData, appliedDateStr, appliedTimeStr, cityKey, transitCityKey, natalDateStr, natalTimeStr, consciousnessMode]);
@@ -962,10 +965,10 @@ export default function SevenLayersDailyGuidePage() {
 
         <div className="bg-gradient-to-br from-[#D4AF37]/10 via-black/55 to-sky-950/30 border border-[#D4AF37]/35 rounded-2xl p-4 space-y-2 md:col-span-2">
           <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
-            6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune) &amp; ✦ 3 Saniyelik Rezonans Aynası
+            6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune • Human Design Kapısı) &amp; ✦ 3 Saniyelik Rezonans Aynası
           </h3>
           <p className="text-xs text-gray-200 leading-relaxed">
-            Tüm semboller o günkü gerçek astronomik derecelerden <strong className="text-white">kadim takvim eşleştirmeleriyle</strong> hesaplanır:
+            Tüm semboller o günkü gerçek astronomik derecelerden ve bulunduğunuz şehrin yerel koordinatlarından hesaplanır:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs text-gray-300 leading-relaxed">
             <div className="p-2.5 rounded-xl bg-black/45 border border-purple-500/25">
@@ -977,8 +980,8 @@ export default function SevenLayersDailyGuidePage() {
             <div className="p-2.5 rounded-xl bg-black/45 border border-cyan-500/25">
               <strong className="text-cyan-300">• 24 Elder Futhark Rune &amp; 3 Aett:</strong> Geleneksel 15° Güneş Runik Takvimi (0° Yengeç = <em>ᚠ Fehu</em>) üzerinden içinde bulunduğunuz 15 günlük Mevsim Runesi ile <em>Doğum Güneş Runeniz</em> ve 3 Aett ailesi (Freyr, Heimdall, Tyr) etkileşimi sunulur.
             </div>
-            <div className="p-2.5 rounded-xl bg-black/45 border border-sky-500/25">
-              <strong className="text-sky-300">• ✦ 3 Saniyelik Rezonans Aynası:</strong> Gün sonunda tek dokunuşla kendi deneyim uyumunuzu hesabınıza kalıcı olarak kaydedersiniz; yıl bazlı geçmişiniz, en güçlü Sefira ve Âlem örüntü analizinizle sistemin sizdeki gerçek karşılığını bizzat ölçersiniz.
+            <div className="p-2.5 rounded-xl bg-black/45 border border-emerald-500/25">
+              <strong className="text-emerald-300">• Human Design Nötrino Kapısı &amp; Yerel Ufuk:</strong> Bulunduğunuz ilin saat dilimi ve koordinatlarına göre günün Güneş, Dünya ve Yerel Ufuk (Yükselen) I-Ching kapıları, doğum anı + 88° öncesi sabit kapılarınızla eşleştirilerek geçici kanal veya açık kapı etkiniz belirlenir.
             </div>
           </div>
         </div>
@@ -1962,15 +1965,15 @@ export default function SevenLayersDailyGuidePage() {
                     🗝️ GÜNÜN HERMETİK MÜHRÜ • DOKUNARAK AÇIN
                   </span>
                   <h2 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
-                    Kabala Sefirası, Dekan Tarotu &amp; Kadim Rune
+                    Kabala Sefirası, Dekan Tarotu, Kadim Rune &amp; Human Design Kapısı
                   </h2>
                 </div>
                 <span className="text-[10px] font-bold text-gray-400">
-                  Doğum haritan × kadim takvim senkronu
+                  Doğum haritan × {dailyGuide.hermeticSeal.humanDesign.cityName} yerel gökyüzü senkronu
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {/* Kart 1: Kabala */}
                 <button
                   type="button"
@@ -2061,6 +2064,37 @@ export default function SevenLayersDailyGuidePage() {
                     </span>
                   </div>
                 </button>
+
+                {/* Kart 4: Human Design Kapısı & Yerel Ufuk */}
+                <button
+                  type="button"
+                  onClick={() => setOpenHermeticTab((v) => (v === 'humanDesign' ? null : 'humanDesign'))}
+                  className={`text-left rounded-2xl p-4 border transition-all cursor-pointer ${openHermeticTab === 'humanDesign'
+                    ? 'bg-emerald-500/15 border-emerald-400 shadow-[0_0_18px_rgba(52,211,153,0.2)]'
+                    : 'bg-black/50 border-white/10 hover:border-emerald-400/50'
+                    }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 truncate">
+                      HUMAN DESIGN • {dailyGuide.hermeticSeal.humanDesign.cityName.toLocaleUpperCase('tr-TR')}
+                    </span>
+                    <span className="text-sm font-black text-emerald-300 shrink-0">
+                      {dailyGuide.hermeticSeal.humanDesign.sunGate}.{dailyGuide.hermeticSeal.humanDesign.sunLine}
+                    </span>
+                  </div>
+                  <div className="text-base font-black text-white mt-1 truncate">
+                    {dailyGuide.hermeticSeal.humanDesign.sunGate}. Kapı: {dailyGuide.hermeticSeal.humanDesign.sunTitle}
+                  </div>
+                  <div className="flex items-center justify-between mt-1.5 gap-1">
+                    <span className="text-xs font-semibold text-gray-300 truncate">
+                      {dailyGuide.hermeticSeal.humanDesign.shortTag}
+                    </span>
+                    <span className="text-[10px] text-emerald-300 font-bold flex items-center gap-0.5 shrink-0">
+                      {openHermeticTab === 'humanDesign' ? 'Kapat' : 'Detay'}
+                      {openHermeticTab === 'humanDesign' ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                    </span>
+                  </div>
+                </button>
               </div>
 
               {/* Seçili Hermetik Mühür Detayı (Sadece 3 Kısa Madde) */}
@@ -2109,6 +2143,21 @@ export default function SevenLayersDailyGuidePage() {
                       <p className="text-emerald-200"><strong className="text-emerald-400">✦ Işık Dersi:</strong> {dailyGuide.hermeticSeal.rune.lightLesson}</p>
                       <p className="text-rose-200"><strong className="text-rose-400">⚠ Gölge Uyarısı:</strong> {dailyGuide.hermeticSeal.rune.shadowAlert}</p>
                       <p className="text-[#FDE68A] italic"><strong className="not-italic text-[#D4AF37]">🕯️ Günün Niyeti:</strong> {dailyGuide.hermeticSeal.rune.dailyIntention}</p>
+                    </>
+                  )}
+                  {openHermeticTab === 'humanDesign' && (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                        <span className="font-black text-emerald-200">
+                          {dailyGuide.hermeticSeal.humanDesign.sunGate}. Kapı ({dailyGuide.hermeticSeal.humanDesign.sunTitle}) • {dailyGuide.hermeticSeal.humanDesign.sourceLabel}
+                        </span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-200 font-bold">
+                          {dailyGuide.hermeticSeal.humanDesign.personalStatusBadge}
+                        </span>
+                      </div>
+                      <p className="text-emerald-200"><strong className="text-emerald-400">✦ Kişisel Kapı &amp; Armağan Akışı:</strong> {dailyGuide.hermeticSeal.humanDesign.lightLesson}</p>
+                      <p className="text-rose-200"><strong className="text-rose-400">⚠ Gölge &amp; Koşullanma Uyarısı:</strong> {dailyGuide.hermeticSeal.humanDesign.shadowAlert}</p>
+                      <p className="text-[#FDE68A] italic"><strong className="not-italic text-[#D4AF37]">🕯️ Günün Niyeti:</strong> {dailyGuide.hermeticSeal.humanDesign.dailyIntention}</p>
                     </>
                   )}
                 </div>
@@ -2459,8 +2508,10 @@ export default function SevenLayersDailyGuidePage() {
                   <span>{dailyGuide.hermeticSeal.tarotDecan.shortTag}</span>
                   <span className="text-gray-500">•</span>
                   <span>{dailyGuide.hermeticSeal.rune.shortTag}</span>
+                  <span className="text-gray-500">•</span>
+                  <span>{dailyGuide.hermeticSeal.humanDesign.shortTag}</span>
                   <span className="text-[10px] font-semibold text-gray-400">
-                    ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName} • {dailyGuide.hermeticSeal.rune.name})
+                    ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName} • {dailyGuide.hermeticSeal.rune.name} • HD {dailyGuide.hermeticSeal.humanDesign.sunGate}.{dailyGuide.hermeticSeal.humanDesign.sunLine})
                   </span>
                 </div>
                 <p className="text-gray-300 leading-relaxed">

@@ -48,6 +48,9 @@ export interface TransitChartData {
   transitPlanets: AstroPoint[];
   transitAspects: TransitAspect[];
   transitTransitAspects: AstroAspect[];
+  transitHouses?: AstroPoint[];
+  natalUtcIso?: string;
+  transitUtcIso?: string;
 }
 
 export const ZODIAC_SIGNS: ZodiacSign[] = [
