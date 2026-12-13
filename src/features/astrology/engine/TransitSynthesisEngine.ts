@@ -288,6 +288,135 @@ export interface ActiveSkyFixedStarHit {
   orb: number;
 }
 
+export interface TailoredFixedStarGuidance {
+  channelLabel: string;
+  narrativeSuffix: string;
+  opportunityText: string;
+  cautionText?: string;
+}
+
+const PLANET_STAR_CHANNELS: Record<
+  string,
+  {
+    channelLabel: string;
+    giftFocus: string;
+    shadowFocus: string;
+    shortTip: string;
+  }
+> = {
+  Güneş: {
+    channelLabel: 'irade, öz kimlik ve liderlik',
+    giftFocus: 'öz duruşunuzda, liderlik kararlarınızda ve görünür adımlarınızda',
+    shadowFocus: 'ego gösterisinden, otorite çatışmalarından ve gurur odaklı tepkilerden',
+    shortTip: 'öz duruşta niyet saflığını ve içsel dengeyi korumak',
+  },
+  Merkür: {
+    channelLabel: 'zihin, sözler, iletişim ve anlaşmalar',
+    giftFocus: 'zihinsel odaklanmada, stratejik kararlarda, sözlerinizde ve anlaşmalarda',
+    shadowFocus: 'iğneleyici/keskin konuşmalardan, zihinsel takıntılardan ve tartışmada haklı çıkma hırsından',
+    shortTip: 'keskin/kırıcı dilden ve zihinsel takıntılardan uzak durup stratejik farkındalıkla konuşmak',
+  },
+  Venüs: {
+    channelLabel: 'ilişkiler, sevgi dili, özdeğer ve finans',
+    giftFocus: 'ikili ilişkilerde, duygusal bağlarda, estetik üretimde ve maddi tercihlerde',
+    shadowFocus: 'ilişkilerde kıskançlık veya güç çekişmesinden, duygusal uçlardan ve dürtüsel harcamalardan',
+    shortTip: 'ilişkilerde ve maddi kararlarda uç duygular yerine kalp dengesinde kalmak',
+  },
+  Mars: {
+    channelLabel: 'eylem, cesaret, fiziksel güç ve dürtü yönetimi',
+    giftFocus: 'somut aksiyonlarda, fiziksel enerjinizi yönlendirmede ve cesur girişimlerde',
+    shadowFocus: 'fevri öfke çıkışlarından, yıkıcı rekabetten ve sonunu hesaplamadan girilen çatışmalardan',
+    shortTip: 'fevri öfke ve dürtüsel çıkışlar yerine gücü bilinçli ve kontrollü yönlendirmek',
+  },
+  Jüpiter: {
+    channelLabel: 'inanç, yüksek vizyon, etik ve büyüme',
+    giftFocus: 'uzun vadeli vizyonunuzda, eğitim/hukuk konularında ve bilgelik paylaşımında',
+    shadowFocus: 'fanatik haklılık iddiasından, abartılı vaatlerden ve etik sınırları esnetmekten',
+    shortTip: 'büyüme adımlarında abartıdan kaçınıp etik ilkelerle ilerlemek',
+  },
+  Satürn: {
+    channelLabel: 'sorumluluk, kalıcı yapı, disiplin ve karmik ustalık',
+    giftFocus: 'kalıcı sistem kurmada, mesleki sorumluluklarda ve sabırlı ustalık adımlarında',
+    shadowFocus: 'aşırı katılıktan, korku kaynaklı kontrolcülükten ve ağır yükleri takıntıya çevirmekten',
+    shortTip: 'katı kontrolcülüğe düşmeden sabır, etik ve öz disiplinle yapı kurmak',
+  },
+};
+
+/**
+ * Kadim kaynaklara (Batlamyus, Liber Hermetis, Vivian Robson, Bernadette Brady) göre
+ * sabit yıldızın enerjisini kavuşum yaptığı gezegenin yaşam kanalına indirgeyerek yorumlar.
+ */
+export function getPlanetTailoredFixedStarGuidance(
+  planetName: string,
+  star: EsotericFixedStarEntry
+): TailoredFixedStarGuidance {
+  const ch = PLANET_STAR_CHANNELS[planetName] || {
+    channelLabel: 'günlük farkındalık ve karar',
+    giftFocus: 'günlük kararlarınızda ve farkındalık adımlarınızda',
+    shadowFocus: 'aşırılıklardan ve bilinçsiz tepkilerden',
+    shortTip: 'niyet saflığı ve öz denetimle hareket etmek',
+  };
+
+  const narrativeSuffix = ` Gökyüzünde ayrıca ${planetName} ile ${star.name} kavuşumu ${ch.channelLabel} kanalı üzerinden devrede olduğu için bugün ${ch.shortTip} ekstra önem taşıyor.`;
+
+  switch (star.shortName) {
+    case 'Antares':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Antares kavuşumu (${ch.channelLabel}): ${ch.giftFocus} yüzeyin altındaki gerçeği yakalamak, korkuyu stratejik cesarete ve gölgeyi bilgeliğe dönüştürmek için çok güçlü bir simya kapısı.`,
+        cautionText: `Antares sınavı bugün ${ch.channelLabel} üzerinden çalışıyor: ${ch.shadowFocus}; kendi kazanımınızı sabote eden ya-hep-ya-hiç tepkilerinden bilinçle uzak durun.`,
+      };
+    case 'Aldebaran':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Aldebaran kavuşumu (${ch.channelLabel}): ${ch.giftFocus} %100 dürüstlük, şeffaflık ve hakkaniyetle atılan adımlar kalıcı başarı ve yüksek itibar getirir.`,
+        cautionText: `Aldebaran’ın doğruluk sınavı bugün ${ch.channelLabel} alanında: ${ch.shadowFocus}, kestirme kazanç arayışından ve etik tavizlerden kaçının.`,
+      };
+    case 'Regulus':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Regulus kavuşumu (${ch.channelLabel}): ${ch.giftFocus} kalp merkezli, adil ve alçakgönüllü bir duruş sergilediğinizde doğal saygınlık ve güçlü destekler açılır.`,
+        cautionText: `Regulus’un sınavı bugün ${ch.channelLabel} kanalında: ${ch.shadowFocus} ve özellikle öç alma/kibir dürtüsünden uzak durup büyüklük gösterin.`,
+      };
+    case 'Fomalhaut':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Fomalhaut kavuşumu (${ch.channelLabel}): ${ch.giftFocus} saf niyet, sezgisel ilham ve yüksek manevi idealleri somutlaştırmak için çok berrak bir vizyon alanı açılıyor.`,
+        cautionText: `Fomalhaut’un sınavı bugün ${ch.channelLabel} alanında: maddi çıkar uğruna değerlerinizden taviz vermekten, yanılsamalardan ve ${ch.shadowFocus} sakının.`,
+      };
+    case 'Sirius':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Sirius kavuşumu (${ch.channelLabel}): ${ch.giftFocus} atacağınız küçük ama samimi adımların kadersel ve kolektif ölçekte büyüdüğü yüksek bir şifa, niyet ve koruma kapısı açık.`,
+      };
+    case 'Spica':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Spica kavuşumu (${ch.channelLabel}): ${ch.giftFocus} zarafet, uzlaşı, ilim ve yaratıcı üretimle yürütülen işlerde son derece koruyucu ve bereketli bir akış sunuyor.`,
+      };
+    case 'Alcyone':
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: `${planetName}–Alcyone kavuşumu (${ch.channelLabel}): ${ch.giftFocus} derin içgörü, rüya/sezgi berraklığı ve yüksek gözlemci bilinçle hareket etme fırsatı açılıyor.`,
+        cautionText: `Alcyone geçişi bugün ${ch.channelLabel} kanalında: aşırı duygusal kederden, geçmişe takılı kalmaktan ve ${ch.shadowFocus} kaçınıp yargısız gözlemde kalın.`,
+      };
+    default:
+      return {
+        channelLabel: ch.channelLabel,
+        narrativeSuffix,
+        opportunityText: star.opportunityText,
+        cautionText: star.cautionText,
+      };
+  }
+}
+
 export function findActiveSkyFixedStarHits(
   planets: AstroPoint[],
   maxOrbDeg = 1.25
@@ -661,6 +790,7 @@ export function generateUnifiedSkyPlanet(
   // Sabit Yıldız Kavuşumu (Güneş, Merkür, Venüs, Mars, Jüpiter, Satürn için <= 1.25° dar kavuşum)
   const planetStarHits = findActiveSkyFixedStarHits([skyPlanet], 1.25);
   for (const sh of planetStarHits) {
+    const tailored = getPlanetTailoredFixedStarGuidance(sh.planetName, sh.star);
     aspectInfos.unshift({
       targetPlanet: `★ ${sh.star.name}`,
       targetSign: sh.star.signLabel.split(' ')[0],
@@ -669,7 +799,7 @@ export function generateUnifiedSkyPlanet(
       orb: sh.orb,
       orbStrength: sh.orb <= 0.35 ? 'Tam Zirve (0°)' : 'Aktif Sabit Yıldız Kapısı',
       isHarmonious: true,
-      summary: `${sh.star.desc}: ${sh.star.opportunityText}${sh.star.cautionText ? ` Sınavı: ${sh.star.cautionText}` : ''}`,
+      summary: `${sh.star.desc}: ${tailored.opportunityText}${tailored.cautionText ? ` Sınavı: ${tailored.cautionText}` : ''}`,
       energyType: 'Sabit Yıldız Kapısı',
     });
   }
@@ -1969,6 +2099,9 @@ export function generateCurrentSkyOverview(
 
   const activeSkyStarHits = findActiveSkyFixedStarHits(allSkyPlanets, 1.25);
   const topSkyStarHit = activeSkyStarHits[0] || null;
+  const topTailoredStar = topSkyStarHit
+    ? getPlanetTailoredFixedStarGuidance(topSkyStarHit.planetName, topSkyStarHit.star)
+    : null;
 
   const subHeadline = topSkyStarHit
     ? `☉ Güneş ${sunSign} (${sunDeg}°) • ☽ Ay ${moonSign} (${moonDeg}°) • ★ ${topSkyStarHit.planetName} ☌ ${topSkyStarHit.star.shortName} (${topSkyStarHit.orb.toFixed(1)}°)`
@@ -1976,9 +2109,7 @@ export function generateCurrentSkyOverview(
 
   // Genel Anlatı (Alttaki Fırsat/Dikkat maddelerini kopyalamadan günün sentez özeti)
   const sunFlavor = SIGN_FLAVORS[sunSign] || { adj: 'odaklı', style: 'farkındalıkla ilerleyerek' };
-  const starNarrativeSuffix = topSkyStarHit
-    ? ` Gökyüzünde ayrıca ${topSkyStarHit.planetName} ile ${topSkyStarHit.star.name} (${topSkyStarHit.star.desc}) kavuşumu devrede olduğu için bugün niyet saflığı ve öz denetim ekstra önem taşıyor.`
-    : '';
+  const starNarrativeSuffix = topTailoredStar ? topTailoredStar.narrativeSuffix : '';
   const vibeNarrative = `Güneş'in ${sunSign} burcundaki ${sunFlavor.adj} doğası ile Ay'ın ${moonSign} burcundaki ${moonData.energy.toLowerCase()} ritmi birleşiyor. Bugün kararlarınızda ${sunFlavor.style} hareket etmek ve duygusal tepkilerde aşırılıklardan kaçınmak günün potansiyelini en verimli şekilde kullanmanızı sağlayacaktır.${starNarrativeSuffix}`;
 
   const harmoniousSky = allEnrichedSkyAspects.filter(a => a.isHarmonious);
@@ -1987,16 +2118,16 @@ export function generateCurrentSkyOverview(
   const opportunities = buildMundaneSynthesizedOpportunities(harmoniousSky, moonSign, moonDeg, moonData.doAction);
   const cautions = buildMundaneSynthesizedCautions(challengingSky, moonSign, moonDeg, moonData.dontAction);
 
-  if (topSkyStarHit) {
+  if (topSkyStarHit && topTailoredStar) {
     opportunities.splice(1, 0, {
-      text: topSkyStarHit.star.opportunityText,
+      text: topTailoredStar.opportunityText,
       astroTag: `★ Sabit Yıldız Kapısı: ${topSkyStarHit.planetName} (${topSkyStarHit.planetCoord}) ☌ ${topSkyStarHit.star.name} [${topSkyStarHit.orb.toFixed(1)}°]`,
     });
     if (opportunities.length > 4) opportunities.length = 4;
 
-    if (topSkyStarHit.star.cautionText) {
+    if (topTailoredStar.cautionText) {
       cautions.splice(1, 0, {
-        text: topSkyStarHit.star.cautionText,
+        text: topTailoredStar.cautionText,
         astroTag: `★ Kraliyet Yıldızı Sınavı: ${topSkyStarHit.planetName} (${topSkyStarHit.planetCoord}) ☌ ${topSkyStarHit.star.shortName} [${topSkyStarHit.orb.toFixed(1)}°]`,
       });
       if (cautions.length > 4) cautions.length = 4;
@@ -2553,17 +2684,21 @@ export function generatePersonalTransitOverview(
   const personalSkyStarHits = findActiveSkyFixedStarHits(transitPlanets, 1.25);
   if (personalSkyStarHits.length > 0) {
     const topPersonalStar = personalSkyStarHits[0];
+    const tailoredPersonal = getPlanetTailoredFixedStarGuidance(
+      topPersonalStar.planetName,
+      topPersonalStar.star
+    );
     const starHouse = getHouseFromLongitude(topPersonalStar.star.lon, natalHouses);
     const starHouseTheme = LIFE_AREA_NAMES[starHouse] || `${starHouse}. Ev`;
     opportunities.unshift({
-      text: `${starHouse}. Evinizde (${starHouseTheme}) ${topPersonalStar.star.opportunityText}`,
+      text: `${starHouse}. Evinizde (${starHouseTheme}) ${tailoredPersonal.opportunityText}`,
       astroTag: `★ Sabit Yıldız: Transit ${topPersonalStar.planetName} (${topPersonalStar.planetCoord}) ☌ ${topPersonalStar.star.name} • ${starHouse}. Ev [${topPersonalStar.orb.toFixed(1)}°]`,
     });
     if (opportunities.length > 4) opportunities.length = 4;
 
-    if (topPersonalStar.star.cautionText) {
+    if (tailoredPersonal.cautionText) {
       cautions.unshift({
-        text: `${starHouse}. Evinizde (${starHouseTheme}) ${topPersonalStar.star.cautionText}`,
+        text: `${starHouse}. Evinizde (${starHouseTheme}) ${tailoredPersonal.cautionText}`,
         astroTag: `★ Kraliyet Yıldızı Sınavı: Transit ${topPersonalStar.planetName} ☌ ${topPersonalStar.star.shortName} • ${starHouse}. Ev [${topPersonalStar.orb.toFixed(1)}°]`,
       });
       if (cautions.length > 4) cautions.length = 4;
