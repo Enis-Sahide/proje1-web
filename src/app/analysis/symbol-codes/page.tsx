@@ -20,15 +20,7 @@ import {
 } from '@/features/numerology/engine/SymbolCodeEngine';
 
 export default function SymbolCodesAnalysisPage() {
-  const router = useRouter();
-  const { user, role, isLoading, birthProfile } = useAuth();
-  const isAdmin = role === 'admin';
-
-  useEffect(() => {
-    if (!isLoading && !isAdmin) {
-      router.replace('/analysis');
-    }
-  }, [isLoading, isAdmin, router]);
+  const { user, birthProfile } = useAuth();
 
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
@@ -117,10 +109,6 @@ export default function SymbolCodesAnalysisPage() {
     setResult(computed);
     setShowForm(false);
   };
-
-  if (isLoading || !isAdmin) {
-    return <div className="min-h-screen pt-24 pb-24 px-4 sm:px-6 bg-mystic-dark" />;
-  }
 
   const birthTimePortalItem = result?.codes.find((c) => c.id === 'birth-time-portal');
 
