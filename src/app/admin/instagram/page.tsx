@@ -309,12 +309,23 @@ export default function AdminInstagramStudioPage() {
         CONCEPT_TABS.find((c) => c.id === concept)?.defaultSlides || CONCEPT_TABS[0].defaultSlides;
       setSlideTitles(tabFallback);
       try {
-        const json = await apiFetch<any>(
-          `/api/social/instagram-publish?concept=${encodeURIComponent(
-            concept
-          )}&date=${encodeURIComponent(dStr)}&time=${encodeURIComponent(tStr)}`,
-          { cache: 'no-store' }
-        );
+        let json: any;
+        try {
+          json = await apiFetch<any>(
+            `/api/social/instagram-publish?concept=${encodeURIComponent(
+              concept
+            )}&date=${encodeURIComponent(dStr)}&time=${encodeURIComponent(tStr)}`,
+            { cache: 'no-store' }
+          );
+        } catch {
+          await new Promise((r) => setTimeout(r, 800));
+          json = await apiFetch<any>(
+            `/api/social/instagram-publish?concept=${encodeURIComponent(
+              concept
+            )}&date=${encodeURIComponent(dStr)}&time=${encodeURIComponent(tStr)}`,
+            { cache: 'no-store' }
+          );
+        }
         if (json?.success && json.data) {
           setHeadline(json.data.headline || '');
           setSubHeadline(json.data.subHeadline || '');
@@ -330,7 +341,6 @@ export default function AdminInstagramStudioPage() {
           setPreviewKey((k) => k + 1);
         }
       } catch (err: any) {
-        console.error('Studio data load error:', err);
         setFeedback({
           type: 'error',
           text: err?.message || 'Oturum süresi dolmuş olabilir; lütfen yeniden giriş yapın.',

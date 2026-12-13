@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { requireAdmin } from '@/lib/auth/requireAdmin';
 import { json, errorJson, preflight } from '@/lib/http/cors';
+import { sanitizeApiErrorMessage } from '@/db/client';
 import {
   getInstagramSettings,
   getRecentInstagramLogs,
@@ -59,8 +60,11 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (err: any) {
-    console.error('[instagram-publish] GET error:', err);
-    return errorJson(err?.message || 'Instagram önizleme verisi alınamadı.', 500);
+    console.warn('[instagram-publish] GET error:', err?.message || err);
+    return errorJson(
+      sanitizeApiErrorMessage(err, 'Instagram önizleme verisi alınamadı.'),
+      500
+    );
   }
 }
 
@@ -119,7 +123,10 @@ export async function POST(request: NextRequest) {
       data: result,
     });
   } catch (err: any) {
-    console.error('[instagram-publish] POST error:', err);
-    return errorJson(err?.message || 'Instagram paylaşımı sırasında hata oluştu.', 500);
+    console.warn('[instagram-publish] POST error:', err?.message || err);
+    return errorJson(
+      sanitizeApiErrorMessage(err, 'Instagram paylaşımı sırasında hata oluştu.'),
+      500
+    );
   }
 }

@@ -1,5 +1,5 @@
 import { eq } from 'drizzle-orm';
-import { db } from '@/db/client';
+import { db, isTransientDbError } from '@/db/client';
 import { users, profiles, userProgress } from '@/db/schema';
 import { deriveRole, ROLE_LEVELS, ADMIN_EMAIL } from './roles';
 import { computeRole, roleLevel } from '@/lib/levels';
@@ -54,7 +54,7 @@ export async function ensureProfileAndProgress(userId: string, email: string) {
   }
 }
 
-export async function getAccount(userId: string): Promise<Account | null> {
+async function getAccountOnce(userId: string): Promise<Account | null> {
   const [u] = await db.select().from(users).where(eq(users.id, userId));
   if (!u) return null;
   await ensureProfileAndProgress(userId, u.email);
@@ -85,6 +85,18 @@ export async function getAccount(userId: string): Promise<Account | null> {
     examAttempts: (pr?.examAttempts as Record<string, any>) ?? {},
     activeExam: pr?.activeExam ?? null,
   };
+}
+
+export async function getAccount(userId: string): Promise<Account | null> {
+  try {
+    return await getAccountOnce(userId);
+  } catch (err) {
+    if (isTransientDbError(err)) {
+      await new Promise((r) => setTimeout(r, 350));
+      return getAccountOnce(userId);
+    }
+    throw err;
+  }
 }
 
 // unlockedTiers değiştiğinde rolü yükselt (asla düşürme).

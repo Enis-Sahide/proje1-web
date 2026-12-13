@@ -10,15 +10,40 @@ function createPool(): Pool {
   const p = new Pool({
     connectionString: process.env.DATABASE_URL,
     max: 15,
-    connectionTimeoutMillis: 5000,
-    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 15000,
+    idleTimeoutMillis: 25000,
     keepAlive: true,
-    query_timeout: 8000,
+    keepAliveInitialDelayMillis: 10000,
+    query_timeout: 20000,
   });
   p.on('error', (err) => {
     console.warn('[pgPool] Unexpected idle client error:', err?.message || err);
   });
   return p;
+}
+
+export function isTransientDbError(err: unknown): boolean {
+  const msg = String(
+    (err as any)?.cause?.message || (err as any)?.message || err || ''
+  ).toLowerCase();
+  return (
+    msg.includes('connection terminated') ||
+    msg.includes('connection timeout') ||
+    msg.includes('econnreset') ||
+    msg.includes('etimedout') ||
+    msg.includes('57p01')
+  );
+}
+
+export function sanitizeApiErrorMessage(err: unknown, fallback: string): string {
+  const raw = String((err as any)?.message || '').trim();
+  if (!raw) return fallback;
+  if (/^failed query:\s/i.test(raw) || /\bselect\s+".+"\s+from\s+"/i.test(raw)) {
+    return isTransientDbError(err)
+      ? 'Veritabanı bağlantısı yoğunluk nedeniyle anlık gecikti, lütfen tekrar deneyin.'
+      : fallback;
+  }
+  return raw;
 }
 
 const pool = globalForDb.__pgPool ?? createPool();
