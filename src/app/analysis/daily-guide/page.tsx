@@ -54,6 +54,32 @@ function getLocalNowStrings(d: Date = new Date()): { dateStr: string; timeStr: s
     timeStr: `${hh}:${min}`,
   };
 }
+
+function normalizeProfileBirthDate(raw?: string | null): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dmy = trimmed.match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);
+  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+  return null;
+}
+
+function normalizeProfileTime(raw?: string | null): string {
+  if (!raw || typeof raw !== 'string') return '12:00';
+  const m = raw.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return '12:00';
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
+function hasValidProfileCity(city: any): boolean {
+  return Boolean(
+    city &&
+      typeof city === 'object' &&
+      typeof city.name === 'string' &&
+      city.name.trim().length > 0 &&
+      (Number.isFinite(Number(city.lat)) || Number.isFinite(Number(city.latitude)))
+  );
+}
 const TR_MONTH_NAMES = [
   'Ocak',
   'Şubat',
@@ -89,26 +115,13 @@ export default function SevenLayersDailyGuidePage() {
   const [natalTimeStr, setNatalTimeStr] = useState('12:00');
   const [cityKey, setCityKey] = useState<AstroCity | null>(null);
   const [transitCityKey, setTransitCityKey] = useState<AstroCity | null>(null);
-  const profilePrefillRef = useRef(false);
+  const autoOpenedProfileRef = useRef(false);
+  const [autoOpeningProfile, setAutoOpeningProfile] = useState(false);
 
-  useEffect(() => {
-    if (!birthProfile || profilePrefillRef.current) return;
-    let hasLocal = false;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const p = JSON.parse(raw);
-        if (p?.cityKey && p?.natalDateStr) hasLocal = true;
-      }
-    } catch { }
-    if (!hasLocal) {
-      if (birthProfile.birthDate) setNatalDateStr(birthProfile.birthDate);
-      if (birthProfile.birthTime) setNatalTimeStr(birthProfile.birthTime);
-      if (birthProfile.birthCity) setCityKey(birthProfile.birthCity as AstroCity);
-      if (birthProfile.currentCity) setTransitCityKey(birthProfile.currentCity as AstroCity);
-    }
-    profilePrefillRef.current = true;
-  }, [birthProfile]);
+  const normalizedProfileDate = normalizeProfileBirthDate(birthProfile?.birthDate);
+  const hasSavedProfileBirth = Boolean(
+    normalizedProfileDate && hasValidProfileCity(birthProfile?.birthCity)
+  );
   const [transitDateStr, setTransitDateStr] = useState(defaultTDate);
   const [transitTimeStr, setTransitTimeStr] = useState(defaultTTime);
   const [appliedDateStr, setAppliedDateStr] = useState(defaultTDate);
@@ -497,7 +510,7 @@ export default function SevenLayersDailyGuidePage() {
     }
   };
 
-  // Load saved context from localStorage or query params on mount
+  // Bilinç kalibrasyonu ve başlangıç tarih/saat bağlamını yükle; profil bilgisi kayıtlıysa doğrudan rehberi aç
   useEffect(() => {
     try {
       const savedCalRaw = localStorage.getItem('7layers_calibrated_consciousness_v1');
@@ -508,20 +521,70 @@ export default function SevenLayersDailyGuidePage() {
           setConsciousnessMode(parsedCal.recommendedMode as ConsciousnessPracticeMode);
         }
       }
+    } catch { }
+  }, []);
 
-      const searchParams = new URLSearchParams(window.location.search);
-      const qDate = searchParams.get('date');
-      const qTime = searchParams.get('time');
-      const qAuto = searchParams.get('auto');
-      const { dateStr: nowDateStr, timeStr: nowTimeStr } = getLocalNowStrings();
-      const tDate = qDate || nowDateStr;
-      const tTime = qTime || nowTimeStr;
+  useEffect(() => {
+    if (authLoading || accessLoading || autoOpenedProfileRef.current) return;
 
-      setTransitDateStr(tDate);
-      setTransitTimeStr(tTime);
-      setAppliedDateStr(tDate);
-      setAppliedTimeStr(tTime);
+    const searchParams =
+      typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const qDate = searchParams?.get('date') || '';
+    const qTime = searchParams?.get('time') || '';
+    const qAuto = searchParams?.get('auto') || '';
+    const { dateStr: nowDateStr, timeStr: nowTimeStr } = getLocalNowStrings();
+    const tDate = /^\d{4}-\d{2}-\d{2}$/.test(qDate) ? qDate : nowDateStr;
+    const tTime = /^\d{2}:\d{2}$/.test(qTime) ? qTime : nowTimeStr;
 
+    setTransitDateStr(tDate);
+    setTransitTimeStr(tTime);
+    setAppliedDateStr(tDate);
+    setAppliedTimeStr(tTime);
+
+    // 1) Kullanıcının profilinde kayıtlı doğum tarihi + şehri varsa formu hiç göstermeden doğrudan rehberi aç
+    if (hasSavedProfileBirth && birthProfile?.birthCity && normalizedProfileDate) {
+      autoOpenedProfileRef.current = true;
+      const nDate = normalizedProfileDate;
+      const nTime = normalizeProfileTime(birthProfile.birthTime);
+      const rawBCity: any = birthProfile.birthCity;
+      const nCity: AstroCity = {
+        ...rawBCity,
+        lat: Number(rawBCity.lat ?? rawBCity.latitude),
+        lon: Number(rawBCity.lon ?? rawBCity.longitude),
+      };
+      const rawCCity: any = birthProfile.currentCity;
+      const tCity: AstroCity | null = hasValidProfileCity(rawCCity)
+        ? {
+            ...rawCCity,
+            lat: Number(rawCCity.lat ?? rawCCity.latitude),
+            lon: Number(rawCCity.lon ?? rawCCity.longitude),
+          }
+        : null;
+
+      setNatalDateStr(nDate);
+      setNatalTimeStr(nTime);
+      setCityKey(nCity);
+      setTransitCityKey(tCity);
+
+      if (hasDailyGuideAccess) {
+        setAutoOpeningProfile(true);
+        void calculateGuideData({
+          nDate,
+          nTime,
+          nCity,
+          tCity,
+          tDate,
+          tTime,
+        }).finally(() => {
+          setAutoOpeningProfile(false);
+        });
+      }
+      return;
+    }
+
+    // 2) Profilde doğum bilgisi yoksa yerel önbellekteki son form alanlarını doldur
+    autoOpenedProfileRef.current = true;
+    try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
@@ -535,7 +598,6 @@ export default function SevenLayersDailyGuidePage() {
         if (nCity) setCityKey(nCity);
         if (tCity) setTransitCityKey(tCity);
 
-        // Eski kayıtlardan kalma transitDateStr / transitTimeStr / autoLoad alanlarını temizle
         if (parsed.transitDateStr || parsed.transitTimeStr || parsed.autoLoad) {
           try {
             localStorage.setItem(
@@ -550,7 +612,8 @@ export default function SevenLayersDailyGuidePage() {
           } catch { }
         }
 
-        if (nCity && (qAuto === '1' || parsed.autoLoad)) {
+        if (hasDailyGuideAccess && nCity && (qAuto === '1' || parsed.autoLoad)) {
+          setAutoOpeningProfile(true);
           void calculateGuideData({
             nDate,
             nTime,
@@ -558,11 +621,13 @@ export default function SevenLayersDailyGuidePage() {
             tCity,
             tDate,
             tTime,
+          }).finally(() => {
+            setAutoOpeningProfile(false);
           });
         }
       }
     } catch { }
-  }, []);
+  }, [authLoading, accessLoading, hasDailyGuideAccess, hasSavedProfileBirth, birthProfile, normalizedProfileDate]);
 
   const shiftDateStrByDays = (baseDateStr: string, deltaDays: number): string => {
     const parts = baseDateStr.split('-').map(Number);
@@ -1159,7 +1224,17 @@ export default function SevenLayersDailyGuidePage() {
         </div>
 
         {/* Form or Active Guide */}
-        {!dailyGuide ? (
+        {!dailyGuide && !error && (autoOpeningProfile || (!autoOpenedProfileRef.current && hasSavedProfileBirth)) ? (
+          <div className="max-w-xl mx-auto bg-black/55 backdrop-blur-xl border border-[#D4AF37]/30 p-10 rounded-3xl shadow-2xl flex flex-col items-center justify-center text-center gap-3">
+            <Loader2 size={30} className="animate-spin text-[#D4AF37]" />
+            <p className="text-sm font-bold text-[#FDE68A]">
+              Günlük Meditasyon Rehberiniz Açılıyor...
+            </p>
+            <p className="text-xs text-mystic-text-muted">
+              Profilinizde kayıtlı doğum haritanıza ve bulunduğunuz konuma göre bugünün 6 katmanlı reçetesi hazırlanıyor.
+            </p>
+          </div>
+        ) : !dailyGuide ? (
           <>
           <div className="max-w-2xl mx-auto bg-black/50 backdrop-blur-xl border border-white/10 p-6 sm:p-8 rounded-3xl shadow-2xl">
             <h3 className="text-lg font-bold text-[#D4AF37] mb-2 flex items-center gap-2">
