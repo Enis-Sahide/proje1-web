@@ -817,31 +817,29 @@ export function computeAncientHigherSelfReport(params: {
   const powerAnimals: AncientPowerAnimalItem[] = [
     {
       id: 'vedic-yoni',
-      traditionBadge: '1. Doğum Anı Ay Konumunuzdan',
+      traditionBadge: '1. Duygu ve Sezgi Rehberiniz',
       systemTitle: 'Duygu ve İçgüdü Hayvanınız',
       animalName: vedic.yoni.animalTr,
       secondaryDetail: vedic.yoni.natureSummary,
       cosmicCoordinate: vedic.hasExactTime
-        ? `${vedic.nakshatraNumber}. Ay Durağı`
-        : `${vedic.nakshatraNumber}. Ay Durağı (Tam saatle netleşir)`,
+        ? 'Doğum Anı Ay Konumu'
+        : 'Doğum Günü Ay Konumu',
       realmOrElement: 'Duygusal Tepki ve Doğal İçgüdü Alanı',
       color: '#F59E0B',
       coreGift: vedic.yoni.coreGift,
       whenYouEncounterIt: vedic.yoni.encounterMessage,
       shadowTest: vedic.yoni.shadowTest,
-      sourceCitation: 'Hint (Vedik) Astronomisi 27 Ay Konağı Sistemi'
+      sourceCitation: '27 Ay Durağı Sistemi'
     },
     {
       id: 'turkic-ongun',
-      traditionBadge: '2. Kadim Türk Takviminden',
+      traditionBadge: '2. Yaşam Gücü ve Cesaret Rehberiniz',
       systemTitle: 'Yaşam Gücü ve Yol Hayvanınız',
       animalName: turkic.yearOngun.shortTrName,
       secondaryDetail: turkic.hourOngun
         ? `Yıl Rehberi: ${turkic.yearOngun.shortTrName} • Doğum Saati Eşlikçisi: ${turkic.hourOngun.shortTrName}`
-        : turkic.isBeforeEquinox
-          ? `${turkic.yearOngun.natureSummary} (21 Mart öncesi doğum)`
-          : turkic.yearOngun.natureSummary,
-      cosmicCoordinate: `${turkic.effectiveTurkicYear} Döngüsü`,
+        : turkic.yearOngun.natureSummary,
+      cosmicCoordinate: 'Doğum Yılı Döngüsü',
       realmOrElement: 'Hayat Mücadelesi ve Dış Dünya Duruşu',
       color: '#38BDF8',
       coreGift: turkic.hourOngun
@@ -849,37 +847,35 @@ export function computeAncientHigherSelfReport(params: {
         : turkic.yearOngun.coreGift,
       whenYouEncounterIt: turkic.yearOngun.encounterMessage,
       shadowTest: turkic.yearOngun.shadowTest,
-      sourceCitation: '12 Hayvanlı Kadim Türk Takvimi (21 Mart Bahar Ekinoksu Esaslı)'
+      sourceCitation: '12 Hayvanlı Kadim Türk Takvimi'
     },
     {
       id: 'mayan-nagual',
-      traditionBadge: '3. Maya Doğum Takviminden',
+      traditionBadge: '3. Ruhsal İkiz ve Yaratım Rehberiniz',
       systemTitle: 'Ruhsal İkiz Hayvanınız',
       animalName: mayan.nawal.nagualAnimalTr,
       secondaryDetail: mayan.nawal.natureSummary,
-      cosmicCoordinate: mayan.toneLabel,
+      cosmicCoordinate: 'Doğum Günü Öz Mührü',
       realmOrElement: 'Yaratıcı Yetenek ve Ruhsal Rehberlik Alanı',
       color: '#10B981',
       coreGift: mayan.nawal.coreGift,
       whenYouEncounterIt: mayan.nawal.encounterMessage,
       shadowTest: mayan.nawal.shadowTest,
-      sourceCitation: '260 Günlük Maya Kutsal Doğum Takvimi'
+      sourceCitation: '260 Günlük Kutsal Doğum Takvimi'
     },
     {
       id: 'hermetic-daimon',
-      traditionBadge: `4. Koruyucu Gezegeninizden (${primaryPlanet})`,
+      traditionBadge: '4. Rüya ve Günlük İşaret Elçiniz',
       systemTitle: 'Günlük Hayattaki Elçi Hayvanlarınız',
       animalName: primaryKamea.primaryAnimals,
       secondaryDetail: primaryKamea.messengerRole,
-      cosmicCoordinate: chaldeanHourPlanet
-        ? `Doğum Saati Gezegeni: ${primaryPlanet}`
-        : `Doğum Günü Gezegeni: ${primaryPlanet}`,
+      cosmicCoordinate: `Koruyucu Gezegen: ${primaryPlanet}`,
       realmOrElement: 'Rüya ve Eşzamanlı İşaret Elçileri',
       color: '#C084FC',
       coreGift: `Koruyucu gezegeniniz ${primaryPlanet} olduğu için, üst benliğiniz günlük hayatta dikkat çekmek veya size "doğru yoldasın" demek istediğinde en sık bu hayvan sembollerini karşınıza çıkarır.`,
       whenYouEncounterIt: primaryKamea.encounterSignMeaning,
       shadowTest: primaryKamea.shadowWarning,
-      sourceCitation: 'Klasik 7 Gezegen Doğa Sembolizmi'
+      sourceCitation: '7 Gezegen Doğa Sembolizmi'
     }
   ];
 

@@ -77,6 +77,17 @@ export interface SynchronicitySignal {
   actionStep: string;
 }
 
+export interface HigherSelfSignMessageItem {
+  id: string;
+  roleBadge: string;
+  signCode: string;
+  title: string;
+  associatedSymbol: string;
+  color: string;
+  whenSeenMessage: string;
+  immediateAction: string;
+}
+
 export interface SymbolCodeAnalysisResult {
   fullName: string;
   birthDate: string;
@@ -125,6 +136,7 @@ export interface SymbolCodeAnalysisResult {
     bridgeSynthesisNote: string;
   };
   ancientHigherSelf: AncientHigherSelfReport;
+  higherSelfSignMessages: HigherSelfSignMessageItem[];
 }
 
 // Pisagor Harf Değerleri (Türkçe Karakter Destekli)
@@ -2385,6 +2397,330 @@ export function analyzePersonalSymbolCodes(
     chaldeanHourPlanet: chaldeanHourInfo?.hourPlanet
   });
 
+  // ============================================================================
+  // ÜST BENLİK KİŞİSEL SAYI VE SEMBOL MESAJ SÖZLÜĞÜ (6 CANLI İŞARET KANALI)
+  // (Numeroloji kişilik tekrarı yapmadan yalnızca sembol + gördüğündeki mesaj + eylem)
+  // ============================================================================
+  const KARMIC_PLAIN_SIGN_MESSAGES: Record<
+    string,
+    { codeDisplay: string; symbol: string; message: string; action: string }
+  > = {
+    '19/1': {
+      codeDisplay: '19 • 19:19 • 01:01',
+      symbol: 'Taçlı Güneş ve Altın Aslan',
+      message:
+        'Gergin veya kararsız bir anda 19, 19:19 ya da 01:01 sayısı gözünüze çarpıyorsa üst benliğiniz sizi uyarıyor: "Kimseden kurtarıcı bekleme ama herkesin yükünü de tek başına sırtlanma. İnadı veya kırgınlığı bırakıp kendi kararını sakince ver."',
+      action:
+        'Başkasını suçlamayı veya onay beklemeyi durdurun; kararın sorumluluğunu kendi üzerinize alın ve gerektiğinde açıkça destek istemekten çekinmeyin.'
+    },
+    '13/4': {
+      codeDisplay: '13 • 13:13 • 04:04',
+      symbol: 'Anka Kuşu ve Altın Başak',
+      message:
+        'Dağınık veya yorgun hissettiğiniz bir anda 13, 13:13 ya da 04:04 sayısı karşınıza çıkıyorsa üst benliğiniz şöyle sesleniyor: "Kestirme yol arama ve ertelemeyi bırak. Yarım kalan işini tamamladığında aradığın kapı kendiliğinden açılacak."',
+      action:
+        'Şikayet etmeyi bırakıp önünüzdeki tek bir yarım işi seçin, masanızı veya planınızı toparlayın ve adım adım tamamlayın.'
+    },
+    '14/5': {
+      codeDisplay: '14 • 14:14 • 05:05',
+      symbol: 'İki Kadeh Arasındaki Su Akışı',
+      message:
+        'Ani bir değişim veya öfke/haz dürtüsü içindeyken 14, 14:14 ya da 05:05 sayısını görmeniz üst benliğinizin denge çağrısıdır: "Anlık tepkilere ve uçlara savrulma! Değişimden korkma ama direksiyonu kendi elinde tut."',
+      action:
+        'Aceleyle söz vermeyin veya ani harcama/tepki göstermeyin; enerjinizi dağıtan fazlalıkları azaltıp merkezinize dönün.'
+    },
+    '16/7': {
+      codeDisplay: '16 • 16:16 • 07:07',
+      symbol: 'Şimşek ve Bilge Baykuş',
+      message:
+        'Bir planınız bozulduğunda veya hayal kırıklığı yaşadığınızda 16, 16:16 ya da 07:07 sayısının belirmesi üst benliğinizin şefkatli uyarısıdır: "Biten veya yıkılan şeye üzülme; o senin gerçek yolun değildi. Gürültüden çekil ve iç sesini dinle."',
+      action:
+        'Olayı gurur meselesi yapmayın; kısa bir süre sessizliğe çekilin ve yaşanan değişimin sizi hangi yanlıştan koruduğunu görün.'
+    }
+  };
+
+  const BOUNDARY_SIGN_MESSAGES: Record<
+    number,
+    { symbol: string; message: string; action: string }
+  > = {
+    1: {
+      symbol: 'Kırmızı Akik ve Çınar Kökü',
+      message:
+        'Baskın insanların yanında veya kafa karışıklığı anında bu sayıyı görmeniz, üst benliğinizin "Şu an başkasının gündemine kapılıp kendi merkezinden uzaklaştın" uyarısıdır.',
+      action:
+        'Derin bir nefes alıp bedeninizi hissedin ve "Ben bu konuda gerçekten ne istiyorum?" sorusuna göre hareket edin.'
+    },
+    2: {
+      symbol: 'Gümüş Hilal ve Aytaşı',
+      message:
+        'Bir görüşme sonrasında üzerinize sebepsiz bir ağırlık çöktüğünde bu sayıyı görüyorsanız üst benliğiniz diyor ki: "Şu an hissettiğin üzüntü veya gerginlik sana ait değil; karşındakinin duygusunu sünger gibi üzerine aldın."',
+      action:
+        'Kırılmasınlar diye "evet" demeyi bırakın; ellerinizi suyla yıkayıp size ait olmayan duygusal yükü zihninizden bırakın.'
+    },
+    3: {
+      symbol: 'Altın Güneş Kalkanı ve Kaplan Gözü',
+      message:
+        'Eleştiri aldığınızda veya mideniz gerildiğinde bu sayının karşınıza çıkması, üst benliğinizin "Kimsenin senin değerini tanımlamasına ve enerjini düşürmesine izin verme" kalkan mesajıdır.',
+      action:
+        'Kendinizi savunmak için gereksiz tartışmaya girmeyin; dik durun, diyafram nefesi alın ve sınırınızı sakin bir cümleyle çizin.'
+    },
+    4: {
+      symbol: 'Zümrüt Yeşili Yaprak ve Dört Yön Taşı',
+      message:
+        'Herkesin işine koşturup yorulduğunuz bir anda bu sayıyı görmeniz, üst benliğinizin "Fazla verici olup kendi enerjini tüketiyorsun ya da kırılmamak için kalbini fazla kapatıyorsun" hatırlatmasıdır.',
+      action:
+        'Bugün alma–verme dengesini koruyun; emeğinizi ve zamanınızı yalnızca değer bilen insanlara ve işlere açın.'
+    },
+    5: {
+      symbol: 'Safir Mavi Halka ve Kuş Tüyü',
+      message:
+        'Tartışma çıkmasın diye sustuğunuz bir anda bu sayının gözünüze çarpması, üst benliğinizin "Yutkunduğun söz içinde yük oluyor; gerçeğini sakladıkça enerjin düşüyor" mesajıdır.',
+      action:
+        'İçinize attığınız düşünceyi kırmadan ama net biçimde dile getirin; kişiye söyleyemiyorsanız hemen kağıda döküp rahatlayın.'
+    },
+    6: {
+      symbol: 'Çivit Mavisi Kuğu ve Lapis Taşı',
+      message:
+        'Zihninizde senaryolar kurup yorulduğunuzda bu sayıyı görmeniz, üst benliğinizin "Başkalarının bakışlarından ve gelecek kaygısından çık, gördüğün rüyaya ve ilk hissine güven" mesajıdır.',
+      action:
+        'Ekranlardan ve aşırı düşünmekten uzaklaşın; zihninizi dinlendirip ilk gelen sade sezgiye odaklanın.'
+    },
+    7: {
+      symbol: 'Beyaz Lotus Çiçeği ve Berrak Kristal',
+      message:
+        'Kalabalık ve gürültü içinde bunaldığınızda bu sayının belirmesi, üst benliğinizin "Zihnin çok doldu; cevabı dışarıda arama, kısa bir yalnızlık molası ver" çağrısıdır.',
+      action:
+        'En az 15 dakika insanlardan ve telefondan uzaklaşıp sessiz bir alanda zihninizi boşaltın.'
+    },
+    8: {
+      symbol: 'Sonsuzluk Halkası (∞) ve Siyah Obsidyen',
+      message:
+        'Para, iş veya yetki konularında gerildiğinizde bu sayıyı görmeniz, üst benliğinizin "Hakkın olanı istemekten çekinme ama kontrol edemeyeceğin şeylerle de savaşma" uyarısıdır.',
+      action:
+        'Maddi ve mesleki sınırlarınızı yazılı ve net tutun; emeğinizin karşılığını özgüvenle talep edin.'
+    },
+    9: {
+      symbol: 'Altın Fener ve Zeytin Dalı',
+      message:
+        'Geçmiş bir kırgınlık aklınıza geldiğinde bu sayıyı görmeniz, üst benliğinizin "Süresi dolmuş bir konuyu hâlâ sırtında taşıyorsun; elini geçmişten çek ki yeniye yer açılsın" mesajıdır.',
+      action:
+        'Bitmiş bir olayı veya kişiyi zihninizde tekrar etmeyi durdurun ve enerjinizi bugünkü yeni adımınıza çevirin.'
+    }
+  };
+
+  const AWAKEN_GIFT_SIGN_MESSAGES: Record<
+    number,
+    { symbol: string; message: string; action: string }
+  > = {
+    1: {
+      symbol: 'Parlayan Güneş Kıvılcımı',
+      message:
+        'Gün içinde bu sayı üst üste karşınıza çıkıyorsa üst benliğiniz sesleniyor: "Geri planda beklemeyi bırak! Şu an aklındaki fikri başlatacak öncü adım senden gelmeli."',
+      action: 'Başkasının başlatmasını beklemeyin; düşündüğünüz işe bugün kendi imzanızla ilk adımı atın.'
+    },
+    2: {
+      symbol: 'İki Kesişen Gümüş Halka',
+      message:
+        'Bu sayıyı sık görmeye başladığınızda üst benliğiniz diyor ki: "Bu konuyu tek başına zorlayarak değil; dinleyerek, sabırla ve doğru işbirliğiyle çözeceksin."',
+      action: 'Acele etmeyin; karşı tarafı sonuna kadar dinleyin ve uyumlu bir ortak nokta kurun.'
+    },
+    3: {
+      symbol: 'Altın Üçgen ve Kraliyet Kartalı',
+      message:
+        'Bu sayı tekrar tekrar gözünüze çarpıyorsa üst benliğinizin mesajı nettir: "Bilgini ve yeteneğini saklama! Konuşma, yazma veya görünür olma vaktin geldi."',
+      action: 'Ertelediğiniz paylaşımı, konuşmayı veya yaratıcı fikri kendinizi eleştirmeden ortaya koyun.'
+    },
+    4: {
+      symbol: 'Sağlam Köşe Taşı ve Pusula',
+      message:
+        'Bu sayıyı görmeniz üst benliğinizin şu çağrısıdır: "Güzel fikirlerini havada bırakma; bugün onları somut bir takvime ve düzene bağla."',
+      action: 'Aklınızdaki hedefi tarih ve saat vererek yazılı plana dökün ve ilk küçük rutini başlatın.'
+    },
+    5: {
+      symbol: 'Beş Köşeli Yıldız ve Rüzgar Kanadı',
+      message:
+        'Bu sayı belirdiğinde üst benliğiniz sizi cesaretlendiriyor: "Alışkanlığına fazla tutundun; karşına çıkan bu yeni yol veya değişiklik seni büyütmek için geldi."',
+      action: 'Konfor alanınızdan çıkın; yeni yöntemi, yeni insanı veya yeni fırsatı denemekten çekinmeyin.'
+    },
+    6: {
+      symbol: 'Altı Köşeli Uyum Yıldızı ve Beyaz Güvercin',
+      message:
+        'Bu sayıyla karşılaşmanız üst benliğinizin kalp çağrısıdır: "Kusursuzluk aramayı bırak; bulunduğun ortama şefkat, sıcaklık ve güzellik kattığında düğüm çözülecek."',
+      action: 'Sevdiklerinize veya işinize içten bir takdir ve özen gösterin; katı kuralları yumuşatın.'
+    },
+    7: {
+      symbol: 'Yedi Köşeli Yıldız ve Bilgelik Anahtarı',
+      message:
+        'Bu sayı karşınıza çıktığında üst benliğiniz fısıldıyor: "Yüzeyde gördüğünle yetinme; konunun derinine in ve rüyanda/kalbinde beliren ilk sezgiye güven."',
+      action: 'Karar vermeden önce araştırın, detaylara bakın ve iç sesinizin onayını alın.'
+    },
+    8: {
+      symbol: 'Adalet Terazisi ve Altın Mühür',
+      message:
+        'Bu sayıyı sık görmeniz üst benliğinizin güç çağrısıdır: "Kendi otoriteni ve maddi değerini küçümseme; yönetimi eline alma zamanın geldi."',
+      action: 'Finansal veya mesleki kararınızı netleştirin; yetkinizi ve emeğinizin değerini sahiplenin.'
+    },
+    9: {
+      symbol: 'Zümrüdüanka ve Tamamlanma Çemberi',
+      message:
+        'Bu sayı belirdiğinde üst benliğiniz şöyle diyor: "Küçük hesaplara takılma; büyük resme odaklan ve insanlara fayda katacak şefkatli yolu seç."',
+      action: 'Kırgınlığı geride bırakıp yaptığınız işin bütüne katacağı değere odaklanın.'
+    }
+  };
+
+  const BRIDGE_SIGN_MESSAGES: Record<
+    number,
+    { symbol: string; message: string; action: string }
+  > = {
+    0: {
+      symbol: 'Tam Birlik Halkası',
+      message:
+        'Çift sıfırlı veya kendi öz sayınızı içeren işaretler gördüğünüzde üst benliğiniz onay veriyor: "Kalbinin istediğiyle yürüdüğün yol aynı çizgide; aşırılığa kaçmadan sakin adımlarla devam et."',
+      action: 'Tek bir konuya aşırı yüklenmeden dinlenme ve çalışma dengenizi koruyarak ilerleyin.'
+    },
+    1: {
+      symbol: 'Tek Noktalı Güneş Çemberi',
+      message:
+        '"İçimden geçenle hayat şartlarım uyuşmuyor" dediğiniz anda bu sayıyı görmeniz, üst benliğinizin "Başkalarının ne diyeceğini bırak ve kendi kararını kendin ver" mesajıdır.',
+      action: 'İkilemi bitirmek için kimseden izin beklemeyin; kendi seçtiğiniz yöne ilk adımı atın.'
+    },
+    2: {
+      symbol: 'İki Kesişen Uyum Çemberi',
+      message:
+        'Kararsızlık anında bu sayıyı görmeniz, üst benliğinizin "Zorlayarak değil, doğru zamanı bekleyip tatlı dille uzlaşarak iki tarafı birleştirebilirsin" mesajıdır.',
+      action: 'İnatlaşmayı bırakın; güvendiğiniz bir yol arkadaşıyla istişare edip yumuşak geçiş yapın.'
+    },
+    3: {
+      symbol: 'Üç Yapraklı Işık Üçgeni',
+      message:
+        'Sıkışmış hissettiğinizde bu sayıyı görmeniz, üst benliğinizin "Hayatı fazla ciddiye alıp kasıldın; neşeni ve ifade gücünü kattığında iki dünyan birleşecek" mesajıdır.',
+      action: 'Üzerinizdeki ağırlığı atın; fikrinizi açıkça anlatın ve keyif aldığınız yöntemi seçin.'
+    },
+    4: {
+      symbol: 'Dört Köşeli Temel Taşı',
+      message:
+        'Hayallerinizle günlük hayatın gerçekleri çatıştığında bu sayıyı görmeniz, üst benliğinizin "Hayalini somut bütçeye ve günlük düzene oturtursan gerçek olacak" mesajıdır.',
+      action: 'Büyük hedefi küçük günlük görevlere bölün ve yarından itibaren düzenli uygulayın.'
+    },
+    5: {
+      symbol: 'Yol Açan Rüzgar Pusulası',
+      message:
+        'Tıkanıklık anında bu sayıyı görmeniz, üst benliğinizin "Eski yöntemde ısrar etme; planında küçük bir değişiklik yaparsan kapı açılacak" mesajıdır.',
+      action: 'Sabit fikri bırakıp yeni bir yöntem, yeni bir mecra veya farklı bir rota deneyin.'
+    },
+    6: {
+      symbol: 'Kalp ve Terazi Dengesi',
+      message:
+        'İş ile özel hayat arasında bölündüğünüzde bu sayıyı görmeniz, üst benliğinizin "Sevgi ve fayda üreten seçeneği merkeze koyduğunda iç huzurun yerine gelecek" mesajıdır.',
+      action: 'Hem sizi hem sevdiklerinizi besleyen adil ve yapıcı seçeneği tercih edin.'
+    },
+    7: {
+      symbol: 'Sessiz Su Aynası',
+      message:
+        'Zihniniz iki seçenek arasında yorulduğunda bu sayıyı görmeniz, üst benliğinizin "Hemen cevap verme; bir gece üzerine uyu, sabah netleşmiş olarak uyanacaksın" mesajıdır.',
+      action: 'Acele karar vermeyin; sessizce kendi içinize çekilip konuyu demlenmeye bırakın.'
+    },
+    8: {
+      symbol: 'Çift Kanatlı Güç Terazisi',
+      message:
+        'Manevi değerlerinizle maddi hedefleriniz arasında sıkıştığınızda bu sayıyı görmeniz, üst benliğinizin "Hem vicdanlı hem güçlü ve kazançlı olabilirsin; ikisinden birini feda etme" mesajıdır.',
+      action: 'Değerlerinizden ödün vermeden işinizin maddi ve yönetsel hakkını sağlam kurallarla kurun.'
+    }
+  };
+
+  const primaryKarmicPlain =
+    primaryKarmicKey !== 'YOK' ? KARMIC_PLAIN_SIGN_MESSAGES[primaryKarmicKey] : null;
+  const routeClocks = getClockCodesForNumber(lifePathCode, lifePathSingle);
+  const boundaryMsg =
+    BOUNDARY_SIGN_MESSAGES[birthMatrixFieldCode] || BOUNDARY_SIGN_MESSAGES[2];
+  const awakenMsg =
+    AWAKEN_GIFT_SIGN_MESSAGES[auraProtectionCode] || AWAKEN_GIFT_SIGN_MESSAGES[1];
+  const bridgeMsg = BRIDGE_SIGN_MESSAGES[bridgeCode] || BRIDGE_SIGN_MESSAGES[1];
+  const effBridgeDigit = bridgeCode === 0 ? maturitySingle : bridgeCode;
+  const bridgeSignCode =
+    bridgeCode === 0
+      ? `00:00 • 0${effBridgeDigit}:0${effBridgeDigit}`
+      : `0${effBridgeDigit}:0${effBridgeDigit} • ${effBridgeDigit}${effBridgeDigit}${effBridgeDigit}`;
+
+  const higherSelfSignMessages: HigherSelfSignMessageItem[] = [
+    {
+      id: 'guardian-seal-sign',
+      roleBadge: '1. Doğru Zaman ve Koruma Onayı',
+      signCode: `${ancientHigherSelf.primaryKamea.rowConstant} • ${ancientHigherSelf.primaryKamea.totalSum}`,
+      title: `Gökyüzü Onay Sayınız (${ancientHigherSelf.primaryKamea.planet})`,
+      associatedSymbol: ancientHigherSelf.primaryKamea.primaryAnimals,
+      color: '#D4AF37',
+      whenSeenMessage: `Önemli bir kararın eşiğindeyken kapı numarasında, fişte, plakada, saatte veya sıra numarasında ${ancientHigherSelf.primaryKamea.rowConstant} ya da ${ancientHigherSelf.primaryKamea.totalSum} sayısının dikkat çekecek şekilde karşınıza çıkması; üst benliğinizin "Şüpheyi bırak, şu an aklından geçen niyet destekleniyor ve zamanlama senin lehine" onay mesajıdır.`,
+      immediateAction:
+        'Tereddüt ettiğiniz adımı ertelemeyin; niyetinizi netleştirip ilk somut hamleyi gönül rahatlığıyla başlatın.'
+    },
+    primaryKarmicPlain
+      ? {
+          id: 'cycle-breaker-sign',
+          roleBadge: '2. Eski Hatayı Tekrarlamama Uyarısı',
+          signCode: primaryKarmicPlain.codeDisplay,
+          title: `Döngü Kırma İşaretiniz (${primaryKarmicKey})`,
+          associatedSymbol: primaryKarmicPlain.symbol,
+          color: '#F43F5E',
+          whenSeenMessage: primaryKarmicPlain.message,
+          immediateAction: primaryKarmicPlain.action
+        }
+      : {
+          id: 'cycle-breaker-sign',
+          roleBadge: '2. Ana Yolda Kalma Onayı',
+          signCode: routeClocks.list.join(' • '),
+          title: `Yol Onay İşaretiniz (${lifePathCode})`,
+          associatedSymbol: (AWAKEN_GIFT_SIGN_MESSAGES[lifePathSingle] || AWAKEN_GIFT_SIGN_MESSAGES[1]).symbol,
+          color: '#38BDF8',
+          whenSeenMessage: `Gün içinde üst üste ${routeClocks.display} sayılarıyla karşılaşmanız, üst benliğinizin "Dışarıdaki gürültüden etkilenip yönünü değiştirme; şu an yürüdüğün yol senin için doğru rota" mesajıdır.`,
+          immediateAction:
+            'Başkalarının kaygılarına göre plan değiştirmeyin; başladığınız işe odaklanarak sakince devam edin.'
+        },
+    {
+      id: 'boundary-shield-sign',
+      roleBadge: '3. Kişisel Sınır ve Alan Koruma Uyarısı',
+      signCode: getValidClockCodesForDigit(birthMatrixFieldCode).join(' • '),
+      title: `Alan Koruma İşaretiniz (${birthMatrixFieldCode})`,
+      associatedSymbol: boundaryMsg.symbol,
+      color: '#F59E0B',
+      whenSeenMessage: boundaryMsg.message,
+      immediateAction: boundaryMsg.action
+    },
+    {
+      id: 'awaken-gift-sign',
+      roleBadge: '4. Çekindiğin Yönünü Uyandırma Çağrısı',
+      signCode: getValidClockCodesForDigit(auraProtectionCode).join(' • '),
+      title: `Saklı Gücü Devreye Sokma Sayınız (${auraProtectionCode})`,
+      associatedSymbol: awakenMsg.symbol,
+      color: '#10B981',
+      whenSeenMessage: awakenMsg.message,
+      immediateAction: awakenMsg.action
+    },
+    {
+      id: 'heart-mind-bridge-sign',
+      roleBadge: '5. Kalp ve Mantık Uzlaşma İşareti',
+      signCode: bridgeSignCode,
+      title:
+        bridgeCode === 0
+          ? `Tam İçsel Hizalanma İşaretiniz (0)`
+          : `Kararsızlıktan Çıkış Sayınız (${bridgeCode})`,
+      associatedSymbol: bridgeMsg.symbol,
+      color: '#38BDF8',
+      whenSeenMessage: bridgeMsg.message,
+      immediateAction: bridgeMsg.action
+    },
+    {
+      id: 'compound-symbol-sign',
+      roleBadge: '6. İki Basamaklı Özel Sembol İşaretiniz',
+      signCode: `${chaldeanCompoundNum}`,
+      title: `${chaldeanCompoundNum} — ${chaldeanEntry.symbolName}`,
+      associatedSymbol: chaldeanEntry.symbolName,
+      color: '#C084FC',
+      whenSeenMessage: `Kapı, oda veya koltuk numarasında, bir tarihte ya da ekranda tam olarak "${chaldeanCompoundNum}" sayısını (veya rüyanızda ve gün içinde "${chaldeanEntry.symbolName}" sembolünü) görmeniz size özel güçlü bir işarettir. Üst benliğiniz bu sembolle şunu hatırlatır: ${chaldeanEntry.meaning}`,
+      immediateAction: chaldeanEntry.warningOrBlessing.replace(/^[^:]+:\s*/, '')
+    }
+  ];
+
   return {
     fullName: cleanName,
     birthDate: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`,
@@ -2425,7 +2761,8 @@ export function analyzePersonalSymbolCodes(
       bodyDominantNote: `Beden Haritanız (Doğum Tarihiniz) ayın ${day}. günü mührüyle "${birthDaySingle}" frekansında ve ${planetEntry.planet} yönetiminde fiziksel dünyaya kökleniyor.`,
       bridgeSynthesisNote: `3. Haritanızda (Sentez Katmanı) Karmik Kodunuz "${primaryKarmicKey === 'YOK' ? 'Serbest Kontrat' : primaryKarmicKey}", Aura Koruma Kapınız "${auraProtectionCode}. Çakra" ve iki haritanızı birleştiren Köprü Kodunuz "${bridgeCode}" olarak mühürlenmiştir.`
     },
-    ancientHigherSelf
+    ancientHigherSelf,
+    higherSelfSignMessages
   };
 }
 
