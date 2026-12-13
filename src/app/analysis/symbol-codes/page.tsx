@@ -11,12 +11,15 @@ import {
   ChevronDown,
   ChevronUp,
   SlidersHorizontal,
-  Lock
+  Lock,
+  Download,
+  Loader2
 } from 'lucide-react';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
 import { useAuth } from '@/context/AuthContext';
 import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import AuthPromptModal from '@/components/AuthPromptModal';
+import { downloadSymbolCodesPDF } from '@/utils/symbolCodesPdfGenerator';
 import {
   analyzePersonalSymbolCodes,
   splitSymbolGivenAndSurname,
@@ -38,6 +41,7 @@ export default function SymbolCodesAnalysisPage() {
   const [showSources, setShowSources] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authModalIntent, setAuthModalIntent] = useState<'preview' | 'checkout'>('preview');
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
   const profilePrefillRef = React.useRef(false);
 
   const resolvedBirthLocation = React.useMemo(() => {
@@ -182,6 +186,20 @@ export default function SymbolCodesAnalysisPage() {
     router.push(`/checkout/guest?${query}`);
   };
 
+  const handleDownloadPdf = async () => {
+    if (!result || downloadingPdf) return;
+    setDownloadingPdf(true);
+    try {
+      await downloadSymbolCodesPDF(result, {
+        locationName: resolvedBirthLocation?.name,
+      });
+    } catch (err) {
+      console.warn('Symbol Codes PDF download error:', err);
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
+
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
     if (!birthDate) return;
@@ -240,14 +258,31 @@ export default function SymbolCodesAnalysisPage() {
                 <span className="text-gray-400"> • {resolvedBirthLocation.name}</span>
               ) : null}
             </div>
-            <button
-              type="button"
-              onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] transition cursor-pointer"
-            >
-              <SlidersHorizontal size={14} />
-              Bilgileri Değiştir
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {isLoggedIn && isUnlocked && (
+                <button
+                  type="button"
+                  onClick={handleDownloadPdf}
+                  disabled={downloadingPdf}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:brightness-110 text-xs font-extrabold text-black shadow-md transition cursor-pointer disabled:opacity-60"
+                >
+                  {downloadingPdf ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Download size={14} />
+                  )}
+                  <span>{downloadingPdf ? 'PDF Hazırlanıyor...' : 'PDF Sözlüğümü İndir'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowForm(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] transition cursor-pointer"
+              >
+                <SlidersHorizontal size={14} />
+                Bilgileri Değiştir
+              </button>
+            </div>
           </div>
         ) : (
           <form
@@ -599,7 +634,7 @@ export default function SymbolCodesAnalysisPage() {
                       4 Rehber Erk Hayvanı, 6 Kişisel Saat/Sayı Mesajı &amp; Doğum Dakikası Gökyüzü Elçisi
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-300 max-w-2xl mx-auto leading-relaxed">
-                      Vedik Ay Durağı, 12 Hayvanlı Kadim Türk Ongunu, Maya Kutsal Doğum Hayvanı, Hermetik Gezegen Elçisi, size özel 6 sayı-sembol sözlüğü ve doğduğunuz dakikanın Keldani gökyüzü nöbetçi gezegenini <strong>24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız</strong> sorgulamak üzere hemen açın.
+                      Vedik Ay Durağı, 12 Hayvanlı Kadim Türk Ongunu, Maya Kutsal Doğum Hayvanı, Hermetik Gezegen Elçisi, size özel 6 sayı-sembol sözlüğü ve doğduğunuz dakikanın Keldani gökyüzü nöbetçi gezegenini açın; <strong>kişisel PDF başucu sözlüğünüzü indirip ömür boyu saklayın</strong> ve 24 saat boyunca yakınlarınız için de sınırsız sorgulama yapın.
                     </p>
                     <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
                       <button
@@ -608,7 +643,7 @@ export default function SymbolCodesAnalysisPage() {
                         className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#F59E0B] to-[#D4AF37] hover:brightness-110 text-black font-extrabold text-sm shadow-lg shadow-[#D4AF37]/25 cursor-pointer inline-flex items-center gap-2"
                       >
                         <Lock size={16} />
-                        <span>Tam Rehberi Aç (333 TL • 24 Saat Sınırsız)</span>
+                        <span>Tam Rehberi &amp; PDF Sözlüğü Aç (333 TL • 24 Saat)</span>
                       </button>
                       <button
                         type="button"

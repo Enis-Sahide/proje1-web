@@ -72,6 +72,7 @@ function GuestCheckoutForm() {
   const [step, setStep] = useState<'info' | 'payment'>('info');
 
   // Birth & Contact details state
+  const [fullNameStr, setFullNameStr] = useState('');
   const [email, setEmail] = useState('');
   const [dateStr, setDateStr] = useState('');
   const [timeStr, setTimeStr] = useState('12:00');
@@ -138,6 +139,7 @@ function GuestCheckoutForm() {
 
   // Load pre-populated query params
   useEffect(() => {
+    const pFullName = searchParams.get('fullName');
     const pEmail = searchParams.get('email');
     const pDate = searchParams.get('date');
     const pTime = searchParams.get('time');
@@ -147,6 +149,13 @@ function GuestCheckoutForm() {
     const pTz = searchParams.get('tz');
     const pCountry = searchParams.get('country');
     
+    if (pFullName) {
+      setFullNameStr(decodeURIComponent(pFullName));
+    } else if (birthProfile?.fullName) {
+      setFullNameStr(birthProfile.fullName);
+    } else if ((user as any)?.fullName) {
+      setFullNameStr((user as any).fullName);
+    }
     if (pEmail) {
       setEmail(decodeURIComponent(pEmail));
     } else if (user?.email) {
@@ -224,6 +233,7 @@ function GuestCheckoutForm() {
           email,
           analysisType,
           birthData: {
+            fullName: fullNameStr.trim() || undefined,
             localDate: dateStr,
             localTime: timeStr,
             cityData: cityKey
@@ -308,6 +318,8 @@ function GuestCheckoutForm() {
                   ? '90 Gün Mevsimlik Tam Erişim'
                   : analysisType === 'daily-guide-1m'
                   ? '30 Gün Tam Erişim (Lansman)'
+                  : analysisType === 'symbol-codes'
+                  ? 'Dijital PDF Sözlük + 24 Saat Sınırsız Erişim'
                   : isDirectWebUnlock
                   ? '24 Saat Sınırsız Kapsamlı Rehber Erişimi (Web + Mobil)'
                   : 'Dijital PDF Raporu + 24 Saat Sınırsız Erişim'}
@@ -360,6 +372,20 @@ function GuestCheckoutForm() {
             )}
 
             <div className="space-y-3.5">
+              {isDirectWebUnlock && (
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#D4AF37] uppercase tracking-wider mb-1.5">
+                    Adınız ve Soyadınız
+                  </label>
+                  <input
+                    type="text"
+                    value={fullNameStr}
+                    onChange={(e) => setFullNameStr(e.target.value)}
+                    placeholder="Örn: Ahmet Yılmaz"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[#D4AF37] transition-colors"
+                  />
+                </div>
+              )}
               <div>
                 <label className="block text-[11px] font-semibold text-[#D4AF37] uppercase tracking-wider mb-1.5">
                   E-Posta Adresiniz

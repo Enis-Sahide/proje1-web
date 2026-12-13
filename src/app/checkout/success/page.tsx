@@ -10,6 +10,7 @@ import { downloadHumanDesignPDF } from '@/utils/humanDesignPdfGenerator';
 import { downloadIncarnationPDF } from '@/utils/incarnationPdfGenerator';
 import { downloadCosmicMatrixPDF } from '@/utils/cosmicMatrixPdfGenerator';
 import { downloadCareerPDF } from '@/utils/careerPdfGenerator';
+import { downloadSymbolCodesPDF } from '@/utils/symbolCodesPdfGenerator';
 
 function CheckoutSuccessContent() {
   const router = useRouter();
@@ -100,6 +101,10 @@ function CheckoutSuccessContent() {
             country: cityData.country || 'Türkiye'
           }
         );
+      } else if (analysisType === 'symbol-codes' || analysisType === 'symbol_codes') {
+        await downloadSymbolCodesPDF(result.symbolCodesResult, {
+          locationName: cityData?.name,
+        });
       } else if (analysisType === 'career' || analysisType === 'kariyer') {
         await downloadCareerPDF(
           result.careerResult,
@@ -259,12 +264,12 @@ function CheckoutSuccessContent() {
         >
           🧘 Günlük Meditasyon Rehberini Hemen Aç →
         </button>
-      ) : isSymbolCodes || isNumerology ? (
+      ) : isNumerology ? (
         <button 
           onClick={() => router.push(reportPath)}
           className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3 cursor-pointer"
         >
-          ✨ {isSymbolCodes ? 'Üst Benlik Sembol Rehberini Hemen Aç →' : 'Kapsamlı Numeroloji Raporunu Hemen Aç →'}
+          ✨ Kapsamlı Numeroloji Raporunu Hemen Aç →
         </button>
       ) : (
         <button 

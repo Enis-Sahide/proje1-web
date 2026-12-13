@@ -13,6 +13,7 @@ const apiGuestCheckoutSchema = z.object({
   email: z.string().trim().toLowerCase().email('Geçerli bir e-posta adresi girin'),
   analysisType: z.string().min(2, 'Analiz türü zorunludur'),
   birthData: z.object({
+    fullName: z.string().trim().max(120).optional(),
     localDate: birthDataSchema.shape.date,
     localTime: birthDataSchema.shape.time,
     cityData: z.object({

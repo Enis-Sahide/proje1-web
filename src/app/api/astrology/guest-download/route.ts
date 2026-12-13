@@ -11,6 +11,7 @@ import { generateChart } from '@/utils/HumanDesignEngine';
 import { calculateIncarnationAnalysis } from '@/features/astrology/engine/IncarnationEngine';
 import { synthesizeCosmicMatrix } from '@/features/astrology/engine/CosmicMatrixEngine';
 import { getDruidTreeByDate } from '@/features/astrology/engine/DruidTreeEngine';
+import { analyzePersonalSymbolCodes } from '@/features/numerology/engine/SymbolCodeEngine';
 
 export async function GET(request: Request) {
   try {
@@ -43,7 +44,6 @@ export async function GET(request: Request) {
     if (
       order.analysisType.startsWith('membership-') ||
       order.analysisType.startsWith('daily-guide') ||
-      order.analysisType === 'symbol-codes' ||
       order.analysisType === 'numerology'
     ) {
       return json({
@@ -52,6 +52,29 @@ export async function GET(request: Request) {
         email: order.email,
         birthData: order.birthData,
         result: null,
+      });
+    }
+
+    if (order.analysisType === 'symbol-codes' || order.analysisType === 'symbol_codes') {
+      const bData = (order.birthData || {}) as any;
+      const symbolCodesResult = analyzePersonalSymbolCodes(
+        bData.fullName || bData.name || 'Misafir',
+        bData.localDate || '1990-01-01',
+        bData.localTime || undefined,
+        bData.cityData && typeof bData.cityData.lat === 'number'
+          ? {
+              lat: bData.cityData.lat,
+              lon: bData.cityData.lon,
+              name: bData.cityData.name,
+            }
+          : undefined
+      );
+      return json({
+        success: true,
+        analysisType: 'symbol-codes',
+        email: order.email,
+        birthData: order.birthData,
+        result: { symbolCodesResult },
       });
     }
 
