@@ -17,9 +17,9 @@ const inputCls =
 function GuestCheckoutForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user } = useAuth();
+  const { user, birthProfile } = useAuth();
   
-  // Default type: kabbalah (999 TL), human-design (555 TL), incarnation (888 TL), cosmic-matrix (1111 TL), career (444 TL), astrology (444 TL), or daily-guide-* (369 / 1050 / 2999 TL)
+  // Default type: kabbalah (999 TL), human-design (555 TL), incarnation (888 TL), cosmic-matrix (1111 TL), career (444 TL), astrology (444 TL), numerology (444 TL), symbol-codes (333 TL), or daily-guide-* (369 / 1050 / 2999 TL)
   const rawType = searchParams.get('type') || 'kabbalah';
   const analysisType = (rawType === 'astrology') 
     ? 'astrology' 
@@ -31,6 +31,10 @@ function GuestCheckoutForm() {
     ? 'cosmic-matrix'
     : (rawType === 'career' || rawType === 'kariyer')
     ? 'career'
+    : (rawType === 'numerology' || rawType === 'numeroloji')
+    ? 'numerology'
+    : (rawType === 'symbol-codes' || rawType === 'symbol_codes' || rawType === 'sembol-kodlari')
+    ? 'symbol-codes'
     : (rawType === 'daily-guide-1m' || rawType === 'daily-guide')
     ? 'daily-guide-1m'
     : (rawType === 'daily-guide-3m')
@@ -40,6 +44,7 @@ function GuestCheckoutForm() {
     : 'kabbalah';
 
   const isDailyGuidePlan = analysisType.startsWith('daily-guide');
+  const isDirectWebUnlock = analysisType === 'symbol-codes' || analysisType === 'numerology';
 
   const title = analysisType === 'kabbalah'
     ? 'Kabalistik 4 Alem Harita Analizi Raporu' 
@@ -51,6 +56,10 @@ function GuestCheckoutForm() {
     ? '7Layers Kozmik Matris Sentez Raporu'
     : analysisType === 'career'
     ? 'Kariyer & Mesleki Yatkınlık Raporu'
+    : analysisType === 'numerology'
+    ? 'Numeroloji & Fonetik Çakra Kapsamlı Analizi'
+    : analysisType === 'symbol-codes'
+    ? 'Üst Benlik Sembol & Mesaj Rehberi (24 Saat Sınırsız)'
     : analysisType === 'daily-guide-1m'
     ? 'Günlük Meditasyon Rehberi — 1 Aylık Lansman Erişimi'
     : analysisType === 'daily-guide-3m'
@@ -144,7 +153,9 @@ function GuestCheckoutForm() {
       setEmail(user.email);
     }
     if (pDate) setDateStr(pDate);
+    else if (birthProfile?.birthDate) setDateStr(birthProfile.birthDate);
     if (pTime) setTimeStr(pTime);
+    else if (birthProfile?.birthTime) setTimeStr(birthProfile.birthTime);
     if (pCity && pLat && pLon) {
       setCityKey({
         name: decodeURIComponent(pCity),
@@ -161,8 +172,25 @@ function GuestCheckoutForm() {
         tz: 'Europe/Istanbul',
         country: pCountry ? decodeURIComponent(pCountry) : 'Türkiye'
       });
+    } else if (birthProfile?.birthCity?.name) {
+      const bc = birthProfile.birthCity;
+      setCityKey({
+        name: bc.name,
+        lat: typeof bc.lat === 'number' ? bc.lat : bc.latitude ?? 41.0082,
+        lon: typeof bc.lon === 'number' ? bc.lon : bc.longitude ?? 28.9784,
+        tz: bc.tz || 'Europe/Istanbul',
+        country: bc.country || 'Türkiye',
+      });
+    } else if (isDirectWebUnlock) {
+      setCityKey({
+        name: 'İstanbul',
+        lat: 41.0082,
+        lon: 28.9784,
+        tz: 'Europe/Istanbul',
+        country: 'Türkiye',
+      });
     }
-  }, [searchParams]);
+  }, [searchParams, user, birthProfile, isDirectWebUnlock]);
 
   // Siparişi oluştur ve kullanıcıyı Treps'in güvenli ödeme sayfasına yönlendir.
   const handleProceedToPayment = async (e: React.FormEvent) => {
@@ -280,6 +308,8 @@ function GuestCheckoutForm() {
                   ? '90 Gün Mevsimlik Tam Erişim'
                   : analysisType === 'daily-guide-1m'
                   ? '30 Gün Tam Erişim (Lansman)'
+                  : isDirectWebUnlock
+                  ? '24 Saat Sınırsız Kapsamlı Rehber Erişimi (Web + Mobil)'
                   : 'Dijital PDF Raporu + 24 Saat Sınırsız Erişim'}
               </span>
             </div>

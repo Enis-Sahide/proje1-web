@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
           'incarnation', 'karmic',
           'cosmic-matrix', 'cosmic_matrix',
           'daily-guide', 'daily-guide-1m', 'daily-guide-3m', 'daily-guide-12m',
-          'numerology', 'chakra', 'druid-tree'
+          'numerology', 'symbol-codes', 'symbol_codes', 'sembol-kodlari', 'chakra', 'druid-tree'
         ],
         dailyGuideExpiresAt: null,
         dailyGuidePlanLabel: payload.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)',
@@ -159,6 +159,15 @@ export async function GET(req: NextRequest) {
             if (norm === 'incarnation' || norm === 'karmic') {
               addUnlockedWithExpiry('incarnation', singleExpMs);
               addUnlockedWithExpiry('karmic', singleExpMs);
+            }
+            if (norm === 'symbol-codes' || norm === 'symbol_codes' || norm === 'sembol-kodlari') {
+              addUnlockedWithExpiry('symbol-codes', singleExpMs);
+              addUnlockedWithExpiry('symbol_codes', singleExpMs);
+              addUnlockedWithExpiry('sembol-kodlari', singleExpMs);
+            }
+            if (norm === 'numerology' || norm === 'numeroloji') {
+              addUnlockedWithExpiry('numerology', singleExpMs);
+              addUnlockedWithExpiry('numeroloji', singleExpMs);
             }
           }
         });

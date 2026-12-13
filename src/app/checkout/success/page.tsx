@@ -155,12 +155,18 @@ function CheckoutSuccessContent() {
   }
 
   const isCareer = orderData?.analysisType === 'career' || orderData?.analysisType === 'kariyer';
+  const isSymbolCodes = orderData?.analysisType === 'symbol-codes' || orderData?.analysisType === 'symbol_codes';
+  const isNumerology = orderData?.analysisType === 'numerology' || orderData?.analysisType === 'numeroloji';
   const isDailyGuide = typeof orderData?.analysisType === 'string' && orderData.analysisType.startsWith('daily-guide');
   const isMembership = typeof orderData?.analysisType === 'string' && orderData.analysisType.startsWith('membership-');
   const reportPath = isMembership
     ? '/kadim-dersler'
     : isDailyGuide
     ? '/analysis/daily-guide?auto=1'
+    : isSymbolCodes
+    ? '/analysis/symbol-codes'
+    : isNumerology
+    ? '/analysis/numerology'
     : isCareer
     ? '/analysis/career'
     : orderData?.analysisType === 'kabbalah'
@@ -179,6 +185,10 @@ function CheckoutSuccessContent() {
       : orderData.analysisType === 'daily-guide-3m'
       ? 'Günlük Meditasyon Rehberi (3 Aylık Mevsimlik)'
       : 'Günlük Meditasyon Rehberi (1 Aylık Lansman)'
+    : isSymbolCodes
+    ? 'Üst Benlik Sembol & Mesaj Rehberi (24 Saat Sınırsız)'
+    : isNumerology
+    ? 'Numeroloji & Fonetik Çakra Kapsamlı Analizi'
     : isCareer
     ? 'Kariyer & Mesleki Yatkınlık Raporu'
     : orderData?.analysisType === 'kabbalah' 
@@ -248,6 +258,13 @@ function CheckoutSuccessContent() {
           className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3 cursor-pointer"
         >
           🧘 Günlük Meditasyon Rehberini Hemen Aç →
+        </button>
+      ) : isSymbolCodes || isNumerology ? (
+        <button 
+          onClick={() => router.push(reportPath)}
+          className="w-full bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-4 px-6 rounded-2xl transition-all flex items-center justify-center text-base shadow-lg shadow-[#D4AF37]/20 mb-3 cursor-pointer"
+        >
+          ✨ {isSymbolCodes ? 'Üst Benlik Sembol Rehberini Hemen Aç →' : 'Kapsamlı Numeroloji Raporunu Hemen Aç →'}
         </button>
       ) : (
         <button 

@@ -79,6 +79,16 @@ export const GOOGLE_PLAY_CATALOG: GooglePlayCatalogItem[] = [
 
   // ─── 2. TEKİL ANALİZLER (24 SAAT BOYUNCA SINIRSIZ SORGULAMA — TEK SEFERLİK ALIM) ───
   {
+    sku: 'gp_analysis_symbol_codes',
+    kind: 'inapp',
+    internalTarget: 'symbol-codes',
+    analysisType: 'symbol-codes',
+    title: 'Üst Benlik Sembol & Mesaj Rehberi',
+    subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
+    defaultPriceTry: 333,
+    durationLabel: '24 Saat Sınırsız',
+  },
+  {
     sku: 'gp_analysis_astrology',
     kind: 'inapp',
     internalTarget: 'astrology',

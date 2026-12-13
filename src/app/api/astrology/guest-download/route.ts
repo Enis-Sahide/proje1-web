@@ -42,7 +42,9 @@ export async function GET(request: Request) {
 
     if (
       order.analysisType.startsWith('membership-') ||
-      order.analysisType.startsWith('daily-guide')
+      order.analysisType.startsWith('daily-guide') ||
+      order.analysisType === 'symbol-codes' ||
+      order.analysisType === 'numerology'
     ) {
       return json({
         success: true,

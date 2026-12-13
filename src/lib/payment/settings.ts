@@ -61,6 +61,8 @@ export function normalizeProductType(raw: string | null | undefined): string {
   const v = (raw || '').trim().toLowerCase();
   if (v === 'human_design') return 'human-design';
   if (v === 'cosmic_matrix') return 'cosmic-matrix';
+  if (v === 'symbol_codes' || v === 'sembol-kodlari' || v === 'sembolkodlari') return 'symbol-codes';
+  if (v === 'numeroloji') return 'numerology';
   if (v === 'kariyer') return 'career';
   if (v === 'daily_guide_1m' || v === 'daily-guide') return 'daily-guide-1m';
   if (v === 'daily_guide_3m') return 'daily-guide-3m';
@@ -72,6 +74,17 @@ export function normalizeProductType(raw: string | null | undefined): string {
 }
 
 const DAILY_GUIDE_DEFAULT_PRODUCTS = [
+  {
+    id: 'symbol-codes',
+    name: 'Üst Benlik Sembol & Mesaj Rehberi (24 Saat Sınırsız)',
+    description:
+      '24 saat boyunca sınırsız 4 Kadim Kültür Rehber Erk Hayvanı (Vedik Yoni, Türk Ongunu, Maya Nagual, Hermetik Elçi), 6 Kişisel Üst Benlik Saat/Sayı Mesajı ve İlk Nefes Gezegen Saati kapsamlı rehberi.',
+    price: '333',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 6,
+  },
   {
     id: 'numerology',
     name: 'Numeroloji & Fonetik Çakra Kapsamlı Analizi (24 Saat Sınırsız)',
@@ -174,7 +187,12 @@ export async function ensureDailyGuideProductsSeeded(): Promise<void> {
  */
 export async function getReportProduct(type: string): Promise<ReportProductRow | null> {
   const id = normalizeProductType(type);
-  if (id.startsWith('daily-guide') || id.startsWith('membership-') || id === 'numerology') {
+  if (
+    id.startsWith('daily-guide') ||
+    id.startsWith('membership-') ||
+    id === 'numerology' ||
+    id === 'symbol-codes'
+  ) {
     await ensureDailyGuideProductsSeeded();
   }
   const [row] = await db.select().from(reportProducts).where(eq(reportProducts.id, id));
