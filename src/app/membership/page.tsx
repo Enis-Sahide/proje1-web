@@ -91,7 +91,7 @@ const INITIAL_TIERS: Tier[] = [
     description: 'Üstatlık mührüne ulaşın. Günlük Meditasyon Rehberi, tüm kapsamlı analizler, 3. Derece dersler ve tüm Usta Simya Laboratuvarları dahil.',
     benefits: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
-      'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
+      'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Üst Benlik Sembol & Mesaj Rehberi, Karmik & Enkarnasyon, Kozmik Matris)',
       'Usta Simya Laboratuvarları: Göz Kanalı Nefesi (Altın Çiçek), 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir (tüm alt kademeler dahil)',
       'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
       '3. Derece Ustalık sınavlarına giriş hakkı',
@@ -134,9 +134,9 @@ export default function MembershipPage() {
   const [tiers, setTiers] = useState<Tier[]>(() => {
     if (typeof window !== 'undefined') {
       const version = localStorage.getItem('membership_tiers_version');
-      if (version !== 'v7') {
+      if (version !== 'v8') {
         localStorage.removeItem('membership_tiers');
-        localStorage.setItem('membership_tiers_version', 'v7');
+        localStorage.setItem('membership_tiers_version', 'v8');
         return INITIAL_TIERS;
       }
       const saved = localStorage.getItem('membership_tiers');

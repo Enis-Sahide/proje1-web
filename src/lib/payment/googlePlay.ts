@@ -464,6 +464,11 @@ const ENGLISH_LISTING_META: Record<
     description:
       'Full-year 4 Worlds cosmic meditation, planetary hours & sacred calendar guide. One-time purchase.',
   },
+  gp_analysis_symbol_codes: {
+    title: 'Higher Self Symbol & Message Guide',
+    description:
+      '24-hour unlimited 4 ancient power animals, 6 personal synchronicity number codes & planetary hour guardian.',
+  },
   gp_analysis_astrology: {
     title: 'Comprehensive Natal Chart Analysis',
     description:
@@ -527,7 +532,7 @@ const ENGLISH_LISTING_META: Record<
       'Daily Meditation Guide, all comprehensive analyses, 3rd Degree lessons, 3D Merkaba labs & Master Lodge.',
     benefits: [
       'Daily Meditation Guide Included',
-      'All 7 Deep Analyses Unlocked',
+      'All 8 Deep Analyses Unlocked',
       '3D Merkaba & Golden Flower Labs',
       '3rd Degree Master Lessons & Lodge',
     ],
@@ -549,7 +554,7 @@ const TURKISH_SUB_BENEFITS: Record<string, string[]> = {
   ],
   gp_sub_master_monthly: [
     'Günlük Meditasyon Rehberi dahil',
-    'Tüm 7 kapsamlı analiz sınırsız açık',
+    'Tüm 8 kapsamlı analiz sınırsız açık',
     '3D Merkaba ve Altın Çiçek simyası',
     '3. Derece dersler ve Ustalık locası',
   ],

@@ -647,7 +647,7 @@ export default function SymbolCodesAnalysisPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => router.push('/uyelik')}
+                        onClick={() => router.push('/membership')}
                         className="px-5 py-3.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-bold text-[#FDE68A] cursor-pointer"
                       >
                         👑 Usta (VIP) Üyelikle Tüm Analizleri Ücretsiz Aç

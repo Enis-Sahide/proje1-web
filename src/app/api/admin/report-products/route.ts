@@ -3,7 +3,7 @@ import { db } from '@/db/client';
 import { reportProducts } from '@/db/schema';
 import { json, errorJson, preflight } from '@/lib/http/cors';
 import { requireAdmin } from '@/lib/auth/requireAdmin';
-import { normalizeProductType } from '@/lib/payment/settings';
+import { ensureDailyGuideProductsSeeded, normalizeProductType } from '@/lib/payment/settings';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +15,7 @@ export async function OPTIONS() {
 export async function GET(request: Request) {
   try {
     if (!(await requireAdmin(request))) return errorJson('Yetkisiz', 403);
+    await ensureDailyGuideProductsSeeded();
     const rows = await db.select().from(reportProducts).orderBy(asc(reportProducts.sort));
     return json({ success: true, data: rows });
   } catch (error: unknown) {
