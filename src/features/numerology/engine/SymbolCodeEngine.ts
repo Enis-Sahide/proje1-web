@@ -11,6 +11,13 @@
  */
 
 import { Body, Observer, SearchRiseSet } from 'astronomy-engine';
+import {
+  AncientHigherSelfReport,
+  AncientPowerAnimalItem,
+  computeAncientHigherSelfReport
+} from './AncientHigherSelfEngine';
+
+export type { AncientHigherSelfReport, AncientPowerAnimalItem };
 
 export type MapLayerType = 'soul' | 'body' | 'alchemy';
 
@@ -117,6 +124,7 @@ export interface SymbolCodeAnalysisResult {
     bodyDominantNote: string;
     bridgeSynthesisNote: string;
   };
+  ancientHigherSelf: AncientHigherSelfReport;
 }
 
 // Pisagor Harf Değerleri (Türkçe Karakter Destekli)
@@ -2366,6 +2374,17 @@ export function analyzePersonalSymbolCodes(
     }
   ];
 
+  const ancientHigherSelf = computeAncientHigherSelfReport({
+    year,
+    month,
+    day,
+    birthTime: cleanBirthTime,
+    birthDaySingle,
+    lifePathSingle,
+    chaldeanCompoundNum,
+    chaldeanHourPlanet: chaldeanHourInfo?.hourPlanet
+  });
+
   return {
     fullName: cleanName,
     birthDate: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`,
@@ -2405,7 +2424,8 @@ export function analyzePersonalSymbolCodes(
       soulDominantNote: `Ruh Haritanız (İsminiz) "${soulUrgeCode} — ${soulEntry.title}" özüyle çalışırken dış dünyaya "${personalityCode}" vitrini yansıtıyor ve en güçlü silahını ${dominantChakra}. Çakradan alıyor.`,
       bodyDominantNote: `Beden Haritanız (Doğum Tarihiniz) ayın ${day}. günü mührüyle "${birthDaySingle}" frekansında ve ${planetEntry.planet} yönetiminde fiziksel dünyaya kökleniyor.`,
       bridgeSynthesisNote: `3. Haritanızda (Sentez Katmanı) Karmik Kodunuz "${primaryKarmicKey === 'YOK' ? 'Serbest Kontrat' : primaryKarmicKey}", Aura Koruma Kapınız "${auraProtectionCode}. Çakra" ve iki haritanızı birleştiren Köprü Kodunuz "${bridgeCode}" olarak mühürlenmiştir.`
-    }
+    },
+    ancientHigherSelf
   };
 }
 

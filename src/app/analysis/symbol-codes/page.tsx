@@ -43,16 +43,7 @@ export default function SymbolCodesAnalysisPage() {
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const profilePrefillRef = React.useRef(false);
-
-  useEffect(() => {
-    if (!birthProfile || profilePrefillRef.current) return;
-    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
-    if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
-    if (!birthTime && birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
-    profilePrefillRef.current = true;
-  }, [birthProfile]);
   const [result, setResult] = useState<SymbolCodeAnalysisResult | null>(null);
-
   const [selectedBodyId, setSelectedBodyId] = useState<string>('body-karmic-soul');
   const [showAllExpanded, setShowAllExpanded] = useState<boolean>(false);
 
@@ -66,6 +57,29 @@ export default function SymbolCodesAnalysisPage() {
     }
     return undefined;
   }, [birthProfile]);
+
+  useEffect(() => {
+    if (!birthProfile || profilePrefillRef.current) return;
+    const initName = fullName || birthProfile.fullName || 'Misafir';
+    const initBirth = birthDate || birthProfile.birthDate || '';
+    const initTime = birthTime || birthProfile.birthTime || '';
+    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    if (!birthTime && birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
+    if (initBirth && !result) {
+      const computed = analyzePersonalSymbolCodes(
+        initName,
+        initBirth,
+        initTime || undefined,
+        resolvedBirthLocation
+      );
+      setResult(computed);
+      if (initTime && initTime.includes(':')) {
+        setSelectedBodyId('birth-time-portal');
+      }
+    }
+    profilePrefillRef.current = true;
+  }, [birthProfile, resolvedBirthLocation]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -272,15 +286,16 @@ export default function SymbolCodesAnalysisPage() {
         <div className="text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-xs font-bold uppercase tracking-widest mb-4">
             <KeyRound size={14} />
-            Beden Haritası Çekirdek Kodları & Canlı Uyanış Rehberi
+            Kadim Üst Benlik (Fravaşi • Daimon • Tabâ&apos;at-ı Tâmme) Rehberi
           </div>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-amber-100 to-[#D4AF37] mb-3 tracking-tight">
-            Üst Benlik Sembol & Kişisel Kod Analizi
+            Üst Benlik Sembol, Kamea &amp; Erk Hayvanı Analizi
           </h1>
           <p className="text-sm sm:text-base text-gray-300 leading-relaxed">
-            Doğum tarihinizden ve saatinizden hesaplanan{' '}
-            <span className="text-sky-400 font-semibold">Beden Haritası Çekirdek Kodlarınızı</span> ve günlük hayatta takip edeceğiniz{' '}
-            <span className="text-[#D4AF37] font-semibold">3 Çekirdek Eşzamanlılık & Sembol Mesajınızı</span> inceleyin.
+            Birincil kadim kaynaklara göre doğum anınızdan astronomik olarak hesaplanan{' '}
+            <span className="text-emerald-400 font-semibold">4 Kültür Erk Hayvanınızı (Yoni • Ongun • Nagual • Daimon)</span>,{' '}
+            <span className="text-[#D4AF37] font-semibold">7 Gezegen Kamea (Vefk) Kutsal Sayı Sabitlerinizi</span> ve{' '}
+            <span className="text-sky-400 font-semibold">Çekirdek Sayı Arketiplerinizi</span> keşfedin.
           </p>
         </div>
 
@@ -327,6 +342,160 @@ export default function SymbolCodesAnalysisPage() {
 
         {result && (
           <>
+            {/* =====================================================================
+                YENİ 1. BÖLÜM: 4 KADİM GELENEKTEN ASTRONOMİK ERK HAYVANLARINIZ
+                (Vedik Yoni • Kadim Türk Ongunu • Maya Tzolk'in Nagual • Hermetik Daimon)
+               ===================================================================== */}
+            <div className="bg-gradient-to-br from-[#121626]/95 via-[#0B0D14]/95 to-black border border-emerald-500/35 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_0_35px_rgba(16,185,129,0.09)]">
+              <div className="border-b border-white/10 pb-4 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-500/10 border border-emerald-500/35 px-3 py-1 rounded-full">
+                  <Sparkles size={14} />
+                  Birincil Kadim Kaynaklar • 4 Kültürden Astronomik Erk Hayvanı Sentezi
+                </div>
+                <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                  Üst Benlik Erk Hayvanlarınız &amp; Doğadaki İşaret Dili (Synthemata)
+                </h2>
+                <p className="text-xs sm:text-sm text-[#FDE68A] font-semibold">
+                  Üst Benlik Mührünüz: {result.ancientHigherSelf.higherSelfIdentity.daimonTitle}
+                </p>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  {result.ancientHigherSelf.higherSelfIdentity.philosophicalSummary}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {result.ancientHigherSelf.powerAnimals.map((pa) => (
+                  <div
+                    key={pa.id}
+                    className="rounded-2xl bg-black/55 border p-5 space-y-3.5 flex flex-col justify-between shadow-lg"
+                    style={{ borderColor: `${pa.color}55` }}
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full border"
+                          style={{
+                            color: pa.color,
+                            borderColor: `${pa.color}55`,
+                            backgroundColor: `${pa.color}18`
+                          }}
+                        >
+                          {pa.traditionBadge}
+                        </span>
+                        <span className="text-[11px] text-gray-400 font-mono">
+                          {pa.cosmicCoordinate}
+                        </span>
+                      </div>
+
+                      <div>
+                        <div className="text-xs text-gray-400 font-semibold">{pa.systemTitle}</div>
+                        <h3 className="text-lg sm:text-xl font-black text-white mt-0.5" style={{ color: pa.color }}>
+                          {pa.animalName}
+                        </h3>
+                        <div className="text-xs text-amber-200/90 font-semibold mt-0.5">
+                          {pa.secondaryDetail}
+                        </div>
+                        <div className="text-[11px] text-gray-400 mt-0.5">{pa.realmOrElement}</div>
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 text-xs text-gray-200 leading-relaxed">
+                        <strong className="text-white block mb-0.5">✦ Ruhsal Erk &amp; Doğal Yetenek:</strong>
+                        {pa.coreGift}
+                      </div>
+
+                      <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-100 leading-relaxed">
+                        <strong className="text-emerald-300 block mb-0.5">
+                          🦅 Rüyada, Doğada veya Sembolde Karşınıza Çıktığında Mesajı:
+                        </strong>
+                        {pa.whenYouEncounterIt}
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 leading-relaxed">
+                        <strong className="text-rose-300">⚠️ Gölge Sınavı: </strong>
+                        {pa.shadowTest}
+                      </div>
+                    </div>
+
+                    <div className="text-[11px] text-gray-400 border-t border-white/10 pt-2">
+                      <strong className="text-gray-300">Kadim Kaynak:</strong> {pa.sourceCitation}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* =====================================================================
+                YENİ 2. BÖLÜM: HAKİKİ KADİM GEZEGEN KAMEA (VEFK) & PİSAGOR SAYI MÜHÜRLERİ
+               ===================================================================== */}
+            <div className="bg-[#0B0D14]/95 border border-[#D4AF37]/40 rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_0_30px_rgba(212,175,55,0.08)]">
+              <div className="border-b border-white/10 pb-4 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#FDE68A] bg-[#D4AF37]/15 border border-[#D4AF37]/40 px-3 py-1 rounded-full">
+                  <KeyRound size={14} />
+                  İhvân-ı Safâ • H. C. Agrippa • Pisagor Aritmetik Teolojisi
+                </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                  Hakiki Kadim Gezegen Kamea (Vefk) &amp; Aritmoloji Sayı Mühürleriniz
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Popüler kültürdeki modern &ldquo;melek sayısı&rdquo; kurgularından farklı olarak; antik Hermetik, İslam Hikmeti (<em>İhvân-ı Safâ</em>) ve Pisagorcu gelenekte gerçek sayı mesajları, yöneticiniz olan gezegenin <strong className="text-[#FDE68A]">Kutsal Kamea (Vefk) Matris Sabitleri</strong> ve <strong className="text-white">Monad–Dekad</strong> yasaları üzerinden okunur:
+                </p>
+              </div>
+
+              {/* Birincil Kamea Matris Özet Kutusu */}
+              <div className="rounded-2xl bg-gradient-to-r from-[#D4AF37]/15 via-black/70 to-purple-950/25 border border-[#D4AF37]/45 p-5 grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
+                <div className="md:col-span-2 space-y-1">
+                  <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#FDE68A]">
+                    BİRİNCİL DAİMON MATRİSİNİZ ({result.ancientHigherSelf.primaryKamea.planet})
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-black text-white">
+                    {result.ancientHigherSelf.primaryKamea.arabicVefkName}
+                  </h3>
+                  <p className="text-xs text-gray-300">
+                    {result.ancientHigherSelf.primaryKamea.hebrewDivineIntelligence}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-black/60 border border-[#D4AF37]/35 text-center">
+                  <div className="text-[10px] uppercase font-bold text-gray-400">Kamea Satır Kodu</div>
+                  <div className="text-2xl font-black text-[#FDE68A]">
+                    {result.ancientHigherSelf.primaryKamea.rowConstant}
+                  </div>
+                  <div className="text-[10px] text-gray-400">
+                    ({result.ancientHigherSelf.primaryKamea.gridSize} • {result.ancientHigherSelf.primaryKamea.cellCount} Hücre)
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl bg-black/60 border border-purple-400/35 text-center">
+                  <div className="text-[10px] uppercase font-bold text-gray-400">Tam Matris Mührü</div>
+                  <div className="text-2xl font-black text-purple-300">
+                    {result.ancientHigherSelf.primaryKamea.totalSum}
+                  </div>
+                  <div className="text-[10px] text-gray-400">Kutsal Toplam Sabiti</div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {result.ancientHigherSelf.sacredNumberSignatures.map((sig, idx) => (
+                  <div
+                    key={idx}
+                    className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2.5 flex flex-col justify-between"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">
+                          Kadim Kaynak
+                        </span>
+                        <span className="px-2.5 py-1 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[#FDE68A] font-mono text-xs font-black">
+                          {sig.code}
+                        </span>
+                      </div>
+                      <h4 className="text-sm sm:text-base font-extrabold text-white">{sig.label}</h4>
+                      <div className="text-[11px] text-amber-200/80 font-medium">{sig.originTradition}</div>
+                      <p className="text-xs text-gray-300 leading-relaxed pt-1">{sig.meaningWhenSeen}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Üst Görünüm Anahtarı */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white/[0.03] border border-white/10 rounded-2xl px-5 py-3.5">
               <p className="text-xs sm:text-sm text-gray-300">
@@ -500,7 +669,7 @@ export default function SymbolCodesAnalysisPage() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-gray-300 leading-relaxed">
                 <div className="p-3 rounded-xl bg-white/[0.02] border border-emerald-500/20">
-                  <strong className="text-emerald-400">Kadim Kaynak (Keldani Hora):</strong> Doğum saati nöbetçi gezegeni, Helenistik ve Keldani Gezegen Saatleri (<em>Batlamyus, Vettius Valens, El-Biruni</em>) sistemine göre gerçek astronomik gün doğumu ve gün batımıyla 12 gündüz / 12 gece mevsimsel saati üzerinden hesaplanır.
+                  <strong className="text-emerald-400">Kadim Kaynaklar (Hora • Nakşatra Yoni • 12 Hayvanlı Türk Takvimi • Maya Tzolk&apos;in • Kamea):</strong> Keldani nöbetçi gezegen (<em>Batlamyus, El-Biruni</em>), 27 Ay Nakşatrası 14 Yoni hayvanı (<em>Brihat Parashara Hora Shastra</em>), 21 Mart Nevruz bazlı 12 Hayvanlı Türk Ongun takvimi (<em>Kaşgarlı Mahmud, Kutadgu Bilig</em>), Maya 260 günlük Tzolk&apos;in Nagual mührü (<em>Popol Vuh, GMT 584283</em>) ve 7 Gezegen Kamea/Synthemata sistemleri (<em>İamblikhos De Mysteriis IX, İhvân-ı Safâ, Picatrix, Agrippa</em>) birincil metinlere göre astronomik hesaplanır.
                 </div>
                 <div className="p-3 rounded-xl bg-white/[0.02] border border-[#D4AF37]/20">
                   <strong className="text-[#D4AF37]">Erken 20. yy Klasik (Cheiro):</strong> 1–9 Gezegen yöneticileri ve Kalde 1–8 bileşik arketipleri <em>Cheiro’s Book of Numbers (1926)</em> ile Hermetik Kabala Sefira eşleştirmelerine dayanır.
