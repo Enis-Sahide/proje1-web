@@ -916,7 +916,7 @@ export function computeAncientHigherSelfReport(params: {
       pathPlanet,
       daimonTitle: `${vedic.yoni.animalTr} • ${turkic.yearOngun.shortTrName} • ${mayan.nawal.nagualAnimalTr}`,
       philosophicalSummary:
-        'Kadim geleneklere göre üst benliğiniz sizinle kelimelerle değil; doğaya, rüyalara ve günlük hayata serpiştirilmiş tanıdık işaretlerle konuşur. Aşağıdaki hayvanlar ve sayılar rastgele seçilmemiştir; doğrudan doğduğunuz gün ve saatteki gökyüzü konumlarından hesaplanmıştır.'
+        'Kadim geleneklere göre üst benliğiniz sizinle kelimelerle değil; doğaya, rüyalara ve günlük hayata serpiştirilmiş tanıdık işaretlerle konuşur. Aşağıdaki rehberler doğrudan doğduğunuz gün ve saatteki gökyüzü konumlarından hesaplanmıştır.'
     },
     primaryKamea,
     secondaryKamea,

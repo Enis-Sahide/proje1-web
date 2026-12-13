@@ -297,11 +297,11 @@ export default function SymbolCodesAnalysisPage() {
                   Günlük Hayatta Size Mesaj Taşıyan 3 Gerçek Sayınız
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Herkes için aynı olan kalıp saat yorumları yerine; doğrudan koruyucu gezegeninizin (
+                  Koruyucu gezegeninizin (
                   <strong className="text-[#FDE68A]">
                     {result.ancientHigherSelf.primaryKamea.planet}
                   </strong>
-                  ) kadim sayı tablosundan ve doğum tarihinizden çıkan kişisel sayılarınız:
+                  ) kadim sayı tablosundan ve doğum tarihinizden hesaplanan kişisel sayılarınız:
                 </p>
               </div>
 

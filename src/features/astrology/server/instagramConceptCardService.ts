@@ -1168,7 +1168,7 @@ export async function buildConceptCaption(
           '',
           `🗝️ Dönemin Niyet Mührü: ${d.sunCard.dailyIntention}`,
           '',
-          '📌 Rastgele çekim değil, gerçek astronomik 10° Golden Dawn Dekan geçişidir. Dönem boyu bakmak için KAYDEDİN!',
+          '📌 Gerçek astronomik 10° Golden Dawn Zodyak Dekan geçişidir. Dönem boyu bakmak için KAYDEDİN!',
           '📲 Kişisel doğum dekanınız ve günlük çakra/meditasyon rehberiniz için: 7layers.tr & 7Layers Mobil Uygulaması (Profildeki bağlantıda)',
         ],
         `${tags} #tarot #hermetiktarot #dekantarot #farkındalık`,
@@ -1493,7 +1493,7 @@ export async function renderConceptSlide(
           ${escapeXml(d.sunCard.cardName.toLocaleUpperCase('tr-TR'))}
         </text>
         <text x="540" y="546" font-family="${FONT_SANS}" font-size="22" font-weight="600" fill="#C4B5FD" text-anchor="middle">
-          Rastgele çekim değil; Güneş&apos;in gerçek 10° astronomik Zodyak dekanıdır
+          Güneş&apos;in gerçek 10° astronomik Zodyak dekanı
         </text>
 
         <rect x="68" y="688" width="944" height="524" rx="28" fill="#080D18" fill-opacity="0.92" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="1.5"/>

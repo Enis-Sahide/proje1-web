@@ -884,7 +884,7 @@ export default function SevenLayersDailyGuidePage() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="hidden sm:inline-block text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A]">
-            Sıfır Rastgelelik • Tam Astronomik Hesap
+            Tam Astronomik Derece Hesabı
           </span>
           {collapsible && (
             <span className="w-8 h-8 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center text-[#FDE68A]">
@@ -897,7 +897,7 @@ export default function SevenLayersDailyGuidePage() {
       {isExpanded && (
       <>
       <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>, genel burç yorumları veya rastgele kart çekimleri üretmez. Gökyüzündeki gerçek astronomik konumları (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) alarak <strong className="text-white">Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle</strong> senkronize eder:
+        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>; gökyüzündeki gerçek astronomik konumları (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) alarak <strong className="text-white">Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle</strong> senkronize eder:
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
@@ -965,7 +965,7 @@ export default function SevenLayersDailyGuidePage() {
             6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune) &amp; ✦ 3 Saniyelik Rezonans Aynası
           </h3>
           <p className="text-xs text-gray-200 leading-relaxed">
-            Bu bölümde rastgele kart veya fal çekilmez; tüm semboller o günkü gerçek astronomik derecelerden <strong className="text-white">%100 deterministik kadim eşleştirmelerle</strong> hesaplanır:
+            Tüm semboller o günkü gerçek astronomik derecelerden <strong className="text-white">kadim takvim eşleştirmeleriyle</strong> hesaplanır:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs text-gray-300 leading-relaxed">
             <div className="p-2.5 rounded-xl bg-black/45 border border-purple-500/25">
@@ -1966,7 +1966,7 @@ export default function SevenLayersDailyGuidePage() {
                   </h2>
                 </div>
                 <span className="text-[10px] font-bold text-gray-400">
-                  Sıfır rastgelelik • Doğum haritan × kadim takvim senkronu
+                  Doğum haritan × kadim takvim senkronu
                 </span>
               </div>
 
