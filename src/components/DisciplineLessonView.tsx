@@ -326,14 +326,22 @@ export default function DisciplineLessonView({
               </p>
             </div>
 
-            {activeKeys.map((key) => (
-              <LessonAccordion
-                key={key}
-                lesson={lessonsData?.[key]}
-                isExpanded={expandedKey === key}
-                onToggle={() => setExpandedKey((prev) => (prev === key ? null : key))}
-              />
-            ))}
+            {activeKeys.length === 0 ? (
+              <div className="p-8 bg-mystic-surface/30 border border-white/10 rounded-2xl text-center">
+                <p className="text-mystic-text-muted text-sm md:text-base italic">
+                  Bu derecenin ders içerikleri hazırlanmaktadır; yakında eklenecektir.
+                </p>
+              </div>
+            ) : (
+              activeKeys.map((key) => (
+                <LessonAccordion
+                  key={key}
+                  lesson={lessonsData?.[key]}
+                  isExpanded={expandedKey === key}
+                  onToggle={() => setExpandedKey((prev) => (prev === key ? null : key))}
+                />
+              ))
+            )}
           </div>
         )}
       </div>

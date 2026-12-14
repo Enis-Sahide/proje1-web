@@ -22,7 +22,8 @@ import {
   Book,
   ExternalLink,
   Flame,
-  MoonStar
+  MoonStar,
+  ScrollText
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useContent } from '@/lib/useContent';
@@ -140,6 +141,14 @@ export default function KadimDerslerPage() {
       icon: <MoonStar size={28} className="text-emerald-400" />,
       route: '/kadim-dersler/tasavvuf'
     },
+    {
+      id: 'tabletler',
+      title: 'Kadim Tabletler',
+      desc: 'Sümer çivi yazılı yaratılış ve tufan tabletlerinden (Enuma Eliş, Gılgamış, Atrahasis) Babil gök günlüklerine ve Zümrüt Tablet’e uzanan yazılı insanlık hafızası.',
+      icon: <ScrollText size={28} className="text-amber-300" />,
+      route: '/kadim-dersler/tabletler',
+      isUnderConstruction: true
+    },
   ];
 
   const handlePress = (cat: LessonCategory) => {
@@ -149,7 +158,7 @@ export default function KadimDerslerPage() {
       return;
     }
 
-    if (cat.isUnderConstruction) {
+    if (cat.isUnderConstruction && !isAdmin) {
       setSelectedConstruction(cat);
       return;
     }
@@ -335,14 +344,14 @@ export default function KadimDerslerPage() {
             </button>
 
             <div className="w-16 h-16 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 flex items-center justify-center mx-auto mb-6">
-              <Smartphone className="text-[#D4AF37] animate-bounce" size={32} />
+              <Wrench className="text-[#D4AF37]" size={30} />
             </div>
 
             <h3 className="text-2xl font-bold text-white mb-2">{selectedConstruction.title}</h3>
-            <p className="text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-4">Mobil Uygulamada Aktif</p>
+            <p className="text-[#D4AF37] text-xs font-bold uppercase tracking-wider mb-4">Hazırlık Aşamasında</p>
             
             <p className="text-mystic-text-muted text-sm leading-relaxed mb-6">
-              Bu dersin web sürümü şu anda geliştirme aşamasındadır. Eğitim içeriklerine, sınavlara ve derece atlama süreçlerine **Mobil Uygulamamız** üzerinden hemen erişebilirsiniz!
+              Sümer, Babil ve Hermetik tablet çevirileri ile ders içerikleri titizlikle hazırlanmaktadır. Çok yakında erişime açılacaktır.
             </p>
 
             <button 
