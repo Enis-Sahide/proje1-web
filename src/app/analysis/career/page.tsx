@@ -22,7 +22,7 @@ import { apiFetch } from '@/lib/apiClient';
 
 export default function CareerAnalysisPage() {
   const router = useRouter();
-  const { user, role, birthProfile } = useAuth();
+  const { user, role, birthProfile, isLoading: authLoading } = useAuth();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('career');
   const isMasterOrAdmin = role === 'admin' || role === 'master' || isPurchasedOrAdmin;
 
@@ -36,6 +36,7 @@ export default function CareerAnalysisPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isPdfLoading, setIsPdfLoading] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authModalIntent, setAuthModalIntent] = useState<'preview' | 'checkout'>('checkout');
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CareerAnalysisResult | null>(null);
   const [activeLayer, setActiveLayer] = useState<'material' | 'soul'>('material');
@@ -178,6 +179,7 @@ export default function CareerAnalysisPage() {
 
   const handlePurchaseReport = () => {
     if (!user) {
+      setAuthModalIntent('checkout');
       setShowAuthModal(true);
       return;
     }
@@ -292,8 +294,76 @@ export default function CareerAnalysisPage() {
           </div>
         )}
 
-        {/* INPUT FORM */}
-        {!result && (
+        {/* VISITOR SHOWCASE (Ziyaretçiye Kapalı • Ücretsiz Üyeye Ön Özet Açık) */}
+        {authLoading ? (
+          <div className="py-20 flex justify-center">
+            <Loader2 size={28} className="animate-spin text-[#EAB308]" />
+          </div>
+        ) : !user ? (
+          <div className="max-w-4xl mx-auto space-y-6">
+            <div className="bg-black/75 border border-[#EAB308]/40 rounded-3xl p-6 sm:p-9 backdrop-blur-xl shadow-2xl space-y-6">
+              <div className="text-center max-w-2xl mx-auto space-y-2.5">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EAB308]/15 border border-[#EAB308]/40 text-amber-200 text-[11px] font-black uppercase tracking-wider">
+                  <Sparkles size={13} /> ÜCRETSİZ ÜYELERE ÖN ÖZET AÇIK • TAM ERİŞİM 444 TL
+                </span>
+                <h2 className="text-xl sm:text-3xl font-extrabold text-white">
+                  Kariyer, Rızık Kapısı ve Ruhsal Çağrı Haritanız
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Bu analiz modülü ziyaretçilere kapalıdır. <strong className="text-white">Ücretsiz üye girişi</strong> yaparak kişisel çalışma mizacınızı ve öne çıkan 1. kariyer alanınızı ücretsiz inceleyebilir; dilerseniz <strong className="text-amber-300">24 saatlik tam erişim (444 TL)</strong> ile tüm sektörleri, meslek rollerini, ruhsal kariyer katmanını ve PDF raporunuzu açabilirsiniz.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm text-gray-200">
+                {[
+                  {
+                    title: '1. Çalışma Mizacı & 7 Sektör Potansiyeli',
+                    desc: 'Doğal liderlik biçiminiz, karar mekanizmanız ve yedi ana meslek kümesindeki uyum dağılımınız.',
+                  },
+                  {
+                    title: '2. İdeal Çalışma Modeli & Ortaklık Yapısı',
+                    desc: 'Bağımsız girişim, kurumsal yöneticilik, danışmanlık veya uzmanlık modellerinden hangisinde parladığınız.',
+                  },
+                  {
+                    title: '3. Kariyer Dönüm Yaşları & Bereket Kapısı',
+                    desc: 'Yaşam döngünüzdeki kritik mesleki sıçrama dönemleri, verimlilik saatleri ve tükenmişlikten korunma kalkanınız.',
+                  },
+                  {
+                    title: '4. Ruhsal Çağrı Katmanı & İndirilebilir PDF',
+                    desc: 'Dünyevi mesleğiniz ile içsel doyumunuzu birleştiren derin okuma ve 24 saat sınırsız PDF indirme.',
+                  },
+                ].map((item, idx) => (
+                  <div key={idx} className="bg-white/[0.04] border border-white/10 rounded-2xl p-4 space-y-1">
+                    <div className="font-extrabold text-amber-300 text-xs sm:text-sm">{item.title}</div>
+                    <p className="text-xs text-gray-300 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthModalIntent('preview');
+                    setShowAuthModal(true);
+                  }}
+                  className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#EAB308] via-[#D4AF37] to-[#EAB308] hover:brightness-110 text-black font-extrabold text-sm shadow-lg shadow-[#EAB308]/25 cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <span>Ücretsiz Giriş Yap &amp; Ön Özeti Gör</span>
+                  <ArrowRight size={16} />
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePurchaseReport}
+                  className="px-6 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-[#D4AF37]/40 text-amber-200 font-bold text-xs sm:text-sm cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Lock size={15} />
+                  <span>Tam Erişimi Aç (444 TL • 24 Saat)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : !result && (
           <div className="max-w-xl mx-auto bg-black/60 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-xl shadow-2xl relative">
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -388,7 +458,8 @@ export default function CareerAnalysisPage() {
                     {result.personalInfo.fullName}
                   </h2>
                   <p className="text-[11px] sm:text-xs text-gray-400 mt-0.5 truncate">
-                    {result.personalInfo.birthDate ? result.personalInfo.birthDate.split('T')[0].split('-').reverse().join('.') : ''} • {result.personalInfo.cityName} (Yaş: {result.careerTimeline?.currentAge || ''})
+                    {result.personalInfo.birthDate ? result.personalInfo.birthDate.split('T')[0].split('-').reverse().join('.') : ''} • {result.personalInfo.cityName}
+                    {result.careerTimeline?.currentAge ? ` (Yaş: ${result.careerTimeline.currentAge})` : ''}
                   </p>
                 </div>
               </div>
@@ -578,8 +649,7 @@ export default function CareerAnalysisPage() {
                     </div>
                   )}
 
-                  {/* 3 Ana Sektör Kartları */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+                    <div className={`grid grid-cols-1 ${isEffectiveUnlocked ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-4 sm:gap-6`}>
                     {result.topSectors.map((sector, idx) => (
                       <div
                         key={idx}
@@ -603,12 +673,18 @@ export default function CareerAnalysisPage() {
                             >
                               {sector.category}
                             </span>
-                            <span
-                              className="text-sm sm:text-base font-extrabold px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10"
-                              style={{ color: sector.color }}
-                            >
-                              %{sector.percentage} Pay
-                            </span>
+                            {isEffectiveUnlocked && sector.percentage > 0 ? (
+                              <span
+                                className="text-sm sm:text-base font-extrabold px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10"
+                                style={{ color: sector.color }}
+                              >
+                                %{sector.percentage} Pay
+                              </span>
+                            ) : (
+                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                                1. Baskın Alan (Ücretsiz Ön Özet)
+                              </span>
+                            )}
                           </div>
 
                           <h4 className="text-lg sm:text-xl font-bold text-white mb-2 leading-snug">
@@ -620,16 +696,23 @@ export default function CareerAnalysisPage() {
                           </p>
                         </div>
 
-                        <div className="pt-3.5 border-t border-white/5 space-y-2">
-                          <span className="text-[11px] font-semibold text-gray-300 block">Önerilen İdeal Roller:</span>
-                          <div className="flex flex-wrap gap-1.5">
-                            {sector.recommendedRoles.map((role, rIdx) => (
-                              <span key={rIdx} className="text-[11px] bg-white/5 border border-white/10 text-gray-300 px-2 py-0.5 rounded-lg">
-                                {role}
-                              </span>
-                            ))}
+                        {isEffectiveUnlocked && sector.recommendedRoles && sector.recommendedRoles.length > 0 ? (
+                          <div className="pt-3.5 border-t border-white/5 space-y-2">
+                            <span className="text-[11px] font-semibold text-gray-300 block">Önerilen İdeal Roller:</span>
+                            <div className="flex flex-wrap gap-1.5">
+                              {sector.recommendedRoles.map((role, rIdx) => (
+                                <span key={rIdx} className="text-[11px] bg-white/5 border border-white/10 text-gray-300 px-2 py-0.5 rounded-lg">
+                                  {role}
+                                </span>
+                              ))}
+                            </div>
                           </div>
-                        </div>
+                        ) : (
+                          <div className="pt-3.5 border-t border-white/5 flex items-center gap-2 text-[11px] text-amber-300/90">
+                            <Lock size={13} />
+                            <span>Spesifik meslek rolleri ve diğer 6 sektör yüzdesi tam erişime dahildir.</span>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -681,28 +764,30 @@ export default function CareerAnalysisPage() {
                   )}
                 </div>
 
-                {/* 2. BÜYÜK SENTEZ: İDEAL ÇALIŞMA MODELİ */}
-                <div className="bg-gradient-to-br from-[#EAB308]/15 via-black/70 to-black/90 border border-[#EAB308]/40 rounded-3xl p-5 sm:p-8 relative overflow-hidden shadow-2xl">
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-white/10 pb-5 mb-5">
-                    <div>
-                      <span className="text-[10px] sm:text-xs uppercase tracking-widest text-[#EAB308] font-bold block mb-1">
-                        Büyük Sentez • Sizin İçin En İdeal Çalışma Modeli
-                      </span>
-                      <h3 className="text-xl sm:text-3xl font-extrabold text-white">
-                        {result.idealWorkModel.type}
-                      </h3>
+                {/* 2. BÜYÜK SENTEZ: İDEAL ÇALIŞMA MODELİ (TAM ERİŞİME ÖZEL) */}
+                {isEffectiveUnlocked && result.idealWorkModel && (
+                  <div className="bg-gradient-to-br from-[#EAB308]/15 via-black/70 to-black/90 border border-[#EAB308]/40 rounded-3xl p-5 sm:p-8 relative overflow-hidden shadow-2xl">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-white/10 pb-5 mb-5">
+                      <div>
+                        <span className="text-[10px] sm:text-xs uppercase tracking-widest text-[#EAB308] font-bold block mb-1">
+                          Büyük Sentez • Sizin İçin En İdeal Çalışma Modeli
+                        </span>
+                        <h3 className="text-xl sm:text-3xl font-extrabold text-white">
+                          {result.idealWorkModel.type}
+                        </h3>
+                      </div>
+                      <div className="bg-black/60 border border-[#EAB308]/40 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-center shrink-0">
+                        <span className="text-[9px] sm:text-[10px] text-gray-400 uppercase block">Uyum Skoru</span>
+                        <span className="text-xl sm:text-2xl font-bold text-[#EAB308]">
+                          %{result.idealWorkModel.percentage}
+                        </span>
+                      </div>
                     </div>
-                    <div className="bg-black/60 border border-[#EAB308]/40 px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl text-center shrink-0">
-                      <span className="text-[9px] sm:text-[10px] text-gray-400 uppercase block">Uyum Skoru</span>
-                      <span className="text-xl sm:text-2xl font-bold text-[#EAB308]">
-                        %{result.idealWorkModel.percentage}
-                      </span>
-                    </div>
+                    <p className="text-xs sm:text-base text-gray-200 leading-relaxed">
+                      {result.idealWorkModel.explanation}
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-base text-gray-200 leading-relaxed">
-                    {result.idealWorkModel.explanation}
-                  </p>
-                </div>
+                )}
 
                 {/* KİLİTLİ DURUM: KAPSAMLI KARİYER RAPORU KİLİT VİTRİNİ */}
                 {!isEffectiveUnlocked && renderBigLockedShowcase('material')}
@@ -1501,7 +1586,7 @@ export default function CareerAnalysisPage() {
             )}
 
             {/* ========== KATMAN 2: RUH HARİTASI (DRAKONİK KATMAN) ========== */}
-            {activeLayer === 'soul' && result.soulCareer && (
+            {activeLayer === 'soul' && (
               <div className="space-y-6 animate-fadeIn">
                 {/* KADİM EZOTERİK İLKE & UYANIŞ ŞARTI (ONTOLOJİK BİLDİRİGELİK) */}
                 <div className="bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-black/70 border border-purple-500/35 p-5 sm:p-6 rounded-3xl relative overflow-hidden shadow-2xl">
@@ -1535,7 +1620,7 @@ export default function CareerAnalysisPage() {
                 {!isEffectiveUnlocked && renderBigLockedShowcase('soul')}
 
                 {/* AÇIK / SATIN ALINMIŞ DURUM: TÜM RUHSAL VE ENKARNASYON ANALİZİ */}
-                {isEffectiveUnlocked && (
+                {isEffectiveUnlocked && result.soulCareer && (
                   <>
                     {/* 1. RUHU BESLEYEN KADERSEL SEKTÖRLER (7 SEKTÖRÜN TAMAMI) */}
                     <div className="space-y-4">
@@ -1808,9 +1893,13 @@ export default function CareerAnalysisPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        title="Kariyer Analizi Üyeliği"
-        description="Kariyer analiz raporunuzu satın alıp doğrudan ekranınızdan anında indirmek ve 24 saat boyunca sınırsız sorgulama yapabilmek için lütfen giriş yapın veya ücretsiz hesap oluşturun."
-        redirectUrl="/checkout/guest?type=career"
+        title={authModalIntent === 'preview' ? 'Ücretsiz Ön Özeti Açmak İçin Giriş Yapın' : 'Kariyer Analizi Üyeliği'}
+        description={
+          authModalIntent === 'preview'
+            ? 'Mesleki Yatkınlık & Kariyer ön özetinizi ücretsiz görüntülemek için lütfen giriş yapın veya 30 saniyede ücretsiz hesabınızı oluşturun.'
+            : 'Kariyer analiz erişiminizi 24 saat boyunca sınırsız sorgulama ve PDF indirme hakkıyla açmak için lütfen giriş yapın veya ücretsiz hesap oluşturun.'
+        }
+        redirectUrl={authModalIntent === 'preview' ? '/analysis/career' : '/checkout/guest?type=career'}
       />
     </div>
   );

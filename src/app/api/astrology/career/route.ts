@@ -6,10 +6,28 @@ import { verifyAccessToken } from '@/lib/auth/jwt';
 import { getAccount } from '@/lib/auth/account';
 import { db } from '@/db/client';
 import { guestOrders } from '@/db/schema';
-import { eq, and, or } from 'drizzle-orm';
+import { eq, and, or, gt } from 'drizzle-orm';
+
+const SINGLE_ANALYSIS_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 saat sınırsız erişim penceresi
 
 export async function POST(req: NextRequest) {
   try {
+    // 1. Ziyaretçiye (giriş yapmamış kullanıcıya) tamamen kapalı
+    let payload = await getAuthPayload(req);
+    if (!payload) {
+      const cookieToken = req.cookies.get('access_token')?.value;
+      if (cookieToken) {
+        payload = await verifyAccessToken(cookieToken);
+      }
+    }
+
+    if (!payload?.sub) {
+      return NextResponse.json(
+        { error: 'Mesleki analiz önizlemesini görüntülemek için lütfen ücretsiz giriş yapın veya hesap oluşturun.' },
+        { status: 401 }
+      );
+    }
+
     const body = await req.json();
     const { fullName, birthDate, birthTime, birthCity } = body;
 
@@ -20,52 +38,40 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const cityData: AstroCity = typeof birthCity === 'string'
-      ? ASTRO_CITIES.find(c => c.name.toLowerCase() === birthCity.toLowerCase()) || ASTRO_CITIES[0]
-      : birthCity;
+    const cityData: AstroCity =
+      typeof birthCity === 'string'
+        ? ASTRO_CITIES.find((c) => c.name.toLowerCase() === birthCity.toLowerCase()) || ASTRO_CITIES[0]
+        : birthCity;
 
-    let result = await CareerEngine.analyze(
+    const fullResult = await CareerEngine.analyze(
       fullName.trim(),
       birthDate,
       birthTime || '12:00',
       cityData
     );
 
-    // Oturum ve Yetki Doğrulama (Master, Admin veya Satın Almış kullanıcı)
-    let payload = await getAuthPayload(req);
-    if (!payload) {
-      const cookieToken = req.cookies.get('access_token')?.value;
-      if (cookieToken) {
-        payload = await verifyAccessToken(cookieToken);
-      }
-    }
+    let isMasterOrAdmin = payload.role === 'master' || payload.role === 'admin';
+    let userEmail = payload.email || '';
 
-    let isMasterOrAdmin = false;
-    let userEmail = payload?.email || '';
-
-    if (payload?.sub) {
-      try {
-        const account = await getAccount(payload.sub);
-        if (account) {
-          if (account.role === 'master' || account.role === 'admin') {
-            isMasterOrAdmin = true;
-          }
-          if (account.email) {
-            userEmail = account.email;
-          }
+    try {
+      const account = await getAccount(payload.sub);
+      if (account) {
+        if (account.role === 'master' || account.role === 'admin') {
+          isMasterOrAdmin = true;
         }
-      } catch (accErr) {
-        console.error('Error fetching account for career auth:', accErr);
+        if (account.email) {
+          userEmail = account.email;
+        }
       }
+    } catch (accErr) {
+      console.error('Error fetching account for career auth:', accErr);
     }
 
-    if (!isMasterOrAdmin && payload && (payload.role === 'master' || payload.role === 'admin')) {
-      isMasterOrAdmin = true;
-    }
-    
-    let hasPurchased = false;
-    if (userEmail) {
+    // 2. Yalnızca SON 24 SAAT içinde tamamlanmış satın alımlar geçerlidir
+    let hasActivePurchase = false;
+    if (!isMasterOrAdmin && userEmail) {
       try {
+        const cutoff24h = new Date(Date.now() - SINGLE_ANALYSIS_WINDOW_MS);
         const [order] = await db
           .select({ id: guestOrders.id })
           .from(guestOrders)
@@ -73,6 +79,7 @@ export async function POST(req: NextRequest) {
             and(
               eq(guestOrders.email, userEmail.toLowerCase()),
               eq(guestOrders.paymentStatus, 'success'),
+              gt(guestOrders.createdAt, cutoff24h),
               or(
                 eq(guestOrders.analysisType, 'career'),
                 eq(guestOrders.analysisType, 'kariyer')
@@ -80,25 +87,59 @@ export async function POST(req: NextRequest) {
             )
           )
           .limit(1);
-        if (order) hasPurchased = true;
+        if (order) hasActivePurchase = true;
       } catch (dbErr) {
         console.error('Error checking user career purchases:', dbErr);
       }
     }
 
-    const isUnlocked = Boolean(isMasterOrAdmin || hasPurchased);
+    const isUnlocked = Boolean(isMasterOrAdmin || hasActivePurchase);
 
-    result = {
-      ...result,
-      isUnlocked
+    if (isUnlocked) {
+      return NextResponse.json({
+        ...fullResult,
+        isUnlocked: true,
+      });
+    }
+
+    // 3. Ücretsiz Üye Önizlemesi: Yalnızca 4 kısa mizaç rozeti + 1. Baskın Sektör özeti döner; kalan %85 sunucuda maskelenir
+    const firstSector = fullResult.topSectors?.[0];
+    const previewResult = {
+      personalInfo: fullResult.personalInfo,
+      summaryBadges: {
+        leadershipStyle: fullResult.summaryBadges.leadershipStyle,
+        workDynamic: fullResult.summaryBadges.workDynamic,
+        coreAsset: fullResult.summaryBadges.coreAsset,
+        decisionMotto: fullResult.summaryBadges.decisionMotto,
+        decisionExplanation: '',
+      },
+      topSectors: firstSector
+        ? [
+            {
+              id: firstSector.id,
+              title: firstSector.title,
+              shortTitle: firstSector.shortTitle,
+              category: firstSector.category,
+              fitScore: 0,
+              percentage: 0,
+              color: firstSector.color,
+              recommendedRoles: [],
+              description: firstSector.description,
+            },
+          ]
+        : [],
+      secondarySectors: [],
+      planetaryInsights: [],
+      actionableGuidance: [],
+      superPower: '',
+      shadowPitfalls: '',
+      isUnlocked: false,
     };
 
-    return NextResponse.json(result);
-  } catch (error: any) {
+    return NextResponse.json(previewResult);
+  } catch (error: unknown) {
     console.error('Career calculation API error:', error);
-    return NextResponse.json(
-      { error: error?.message || 'Mesleki analiz hesaplanırken bir hata oluştu.' },
-      { status: 500 }
-    );
+    const msg = error instanceof Error ? error.message : 'Mesleki analiz hesaplanırken bir hata oluştu.';
+    return NextResponse.json({ error: msg }, { status: 500 });
   }
 }
