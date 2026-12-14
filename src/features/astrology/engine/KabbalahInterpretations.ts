@@ -281,18 +281,18 @@ export function getKabbalahAnalysis(dateStr: string, assiahChart?: NatalChartDat
   const ascRulerLoc = ascRulerPlacement
     ? `${ascRulerPlacement.sign} burcunda ve ${ascRulerPlacement.house}. evde`
     : `${ascSign} yükselen hattında`;
-  const sunLoc = sunPlacement ? `${sunPlacement.sign} (${sunPlacement.house}. Ev)` : '';
-  const moonLoc = moonPlacement ? `${moonPlacement.sign} (${moonPlacement.house}. Ev)` : '';
+  const sunLoc = sunPlacement ? `Güneş: ${sunPlacement.sign}, ${sunPlacement.house}. Ev` : 'Güneş';
+  const moonLoc = moonPlacement ? `Ay: ${moonPlacement.sign}, ${moonPlacement.house}. Ev` : 'Ay';
 
   const resonanceDescriptions: Record<1 | 2 | 3 | 4, string> = {
     1: `Haritanızda en güçlü çalışan doğal kanal **1. Âlem Assiah (Malkuth — Somut Tezahür ve Eylem)** hattıdır. Ruhsal ilhamı soyut fikirlerde bırakmayıp doğrudan yeryüzünde somut eserlere, düzene ve bedensel ustalığa indirme kapasitesi taşıyorsunuz.`,
     2: `Haritanızda en güçlü çalışan doğal kanal **2. Âlem Yetzirah (Zeir Anpin — Kalp ve Ruh Hafızası)** hattıdır. Yesod (${moonLoc}) ile Tiferet (${sunLoc}) arasındaki duygusal-sezgisel köprünüz son derece canlıdır; rüyalar, hissel sezgi ve kalp ahengi sizin üst bilince yükselme anahtarınızdır.`,
-    3: `Haritanızda en güçlü çalışan doğal kanal **3. Âlem Beriyah (Neshamah — Yüksek İdrak ve Yaratım)** hattıdır. Tiferet (${sunLoc}) ile üst idrak sefirotu (Binah/Hesed) arasındaki zihinsel köprünüz açıktır; olayların ardındaki evrensel yasaları ve ilahi hikmeti kuşbakışı okuma yeteneği taşıyorsunuz.`,
+    3: `Haritanızda en güçlü çalışan doğal kanal **3. Âlem Beriyah (Neshamah — Yüksek İdrak ve Yaratım)** hattıdır. Tiferet (${sunLoc}) ile üst idrak sefirotu (Binah / Hesed) arasındaki zihinsel köprünüz açıktır; olayların ardındaki evrensel yasaları ve ilahi hikmeti kuşbakışı okuma yeteneği taşıyorsunuz.`,
     4: `Haritanızda en güçlü çalışan doğal kanal **4. Âlem Atzilut (Üst İlahi Üçlü — Saf İrade ve Birlik)** hattıdır. Güneş merkezli Tiferet bilinciniz (${sunLoc}) üst sefirot kanallarıyla doğrudan açı bağlantısındadır; egosal sınırları aşıp ani sezgisel bilgelik (Hokmah) ve birlik idrakiyle hareket etme potansiyeliniz yüksektir.`,
   };
 
   const shortcutMessage =
-    `Yükseleniniz **${ascSign}** olduğu için Malkuth (1. Harita) Beden Elçiniz **${ascRulerInfo.planet}** (*${ascRulerInfo.sefirah} — ${ascRulerInfo.sefirahMeaning}*) gezegenidir ve doğum haritanızda **${ascRulerLoc}** konumlanmaktadır. ` +
+    `Yükseleniniz **${ascSign}** olduğu için Malkuth (1. Harita) Beden Elçiniz **${ascRulerInfo.planet}** (${ascRulerInfo.sefirah} — ${ascRulerInfo.sefirahMeaning}) gezegenidir ve doğum haritanızda **${ascRulerLoc}** konumlanmaktadır. ` +
     `Hayat Ağacı sütun dağılımınızda **${dominantPillar}** öne çıkıyor (Sağ Sütun %${mercyPct} • Orta Sütun %${middlePct} • Sol Sütun %${severityPct}); aktif sefirot hattınız ise **${activeBridgeName}** olarak çalışıyor. ` +
     `${resonanceDescriptions[shortcutLevel]} ${pillarGuidance}`;
 

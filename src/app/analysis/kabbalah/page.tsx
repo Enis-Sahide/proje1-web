@@ -378,7 +378,7 @@ export default function KabbalahAnalysisPage() {
                   <Triangle size={15} /> 1. Dört Âlem İzdüşümü (Assiah • Yetzirah • Beriyah • Atzilut)
                 </div>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Fiziksel yaşam alışkanlıklarınızdan derin duygusal hafızanıza (*Ruach*), yüksek zihinsel idrakinizden (*Neshamah*) saf birlik özünüze (*Haya*) uzanan dört varoluş düzlemindeki gezegen ve ev yorumlarınız sunulur.
+                  Fiziksel yaşam alışkanlıklarınızdan derin duygusal hafızanıza (Ruach), yüksek zihinsel idrakinizden (Neshamah) saf birlik özünüze (Haya) uzanan dört varoluş düzlemindeki gezegen ve ev yorumlarınız sunulur.
                 </p>
               </div>
 
@@ -589,15 +589,14 @@ export default function KabbalahAnalysisPage() {
                     )}
                     <p className="text-white/90 leading-relaxed text-base sm:text-lg">
                       {String(kabbalahAnalysis.shortcutMessage || '')
-                        .replace(/\*(?!\*)(.*?)\*(?!\*)/g, '$1')
-                        .split(/(\*\*.*?\*\*)/g)
+                        .split(/(\*\*[^*]+\*\*)/g)
                         .map((part: string, idx: number) =>
                           part.startsWith('**') && part.endsWith('**') ? (
                             <strong key={idx} className="text-[#FDE68A] font-bold">
-                              {part.slice(2, -2)}
+                              {part.slice(2, -2).replace(/\*/g, '')}
                             </strong>
                           ) : (
-                            <span key={idx}>{part}</span>
+                            <span key={idx}>{part.replace(/\*/g, '')}</span>
                           )
                         )}
                     </p>
