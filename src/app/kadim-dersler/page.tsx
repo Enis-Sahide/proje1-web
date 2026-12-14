@@ -143,11 +143,10 @@ export default function KadimDerslerPage() {
     },
     {
       id: 'tabletler',
-      title: 'Kadim Tabletler',
-      desc: 'Sümer çivi yazılı yaratılış ve tufan tabletlerinden (Enuma Eliş, Gılgamış, Atrahasis) Babil gök günlüklerine ve Zümrüt Tablet’e uzanan yazılı insanlık hafızası.',
+      title: 'Kadim Tabletler & Yazıtlar',
+      desc: 'Sümer çivi yazılı yaratılış ve tufan tabletlerinden (Atrahasis, Gılgamış, İnanna’nın 7 Kapısı) Babil MUL.APIN gök atlasına, Şabaka Taşı ve Pert Em Hru papirüslerine uzanan yazılı insanlık hafızası.',
       icon: <ScrollText size={28} className="text-amber-300" />,
-      route: '/kadim-dersler/tabletler',
-      isUnderConstruction: true
+      route: '/kadim-dersler/tabletler'
     },
   ];
 

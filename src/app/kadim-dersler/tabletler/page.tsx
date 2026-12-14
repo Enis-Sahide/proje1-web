@@ -27,9 +27,9 @@ export default function KadimTabletlerPage() {
             'Enuma Eliş yaratılış tabletleri, İştar’ın Yeraltına İnişi (7 Kapı inisiyasyonu) ve MUL.APIN / Enuma Anu Enlil gök gözlem tabletlerinin ezoterik astrolojiyle bağları.',
         },
         ustat: {
-          title: '3. Derece: Zümrüt Tablet, Mısır Papirüsleri & Hermetik Sentez',
+          title: '3. Derece: Mısır Papirüsleri, Şabaka Taşı & Gnosis Kodeksleri',
           description:
-            'Tabula Smaragdina (Zümrüt Tablet), Thoth-Hermes yazıtları ve Mezopotamya’dan İskenderiye’ye uzanan kadim tablet geleneğinin karşılaştırmalı içsel okuması.',
+            'Pert Em Hru (Işığa Çıkış) papirüslerinde Ma’at’ın tüy tartısı, Şabaka Taşı’nda Kalp (Sia) ve Söz (Hu / Logos) yaratılışı, Kiros Silindiri, Nag Hammadi kodeksleri ve 4 katmanlı içsel tablet okuma sanatı.',
         },
       }}
     />

@@ -6,6 +6,8 @@ const hermetizm1 = require('./hermetizmLessonsPart1.cjs');
 const hermetizm2 = require('./hermetizmLessonsPart2.cjs');
 const tasavvuf1 = require('./tasavvufLessonsPart1.cjs');
 const tasavvuf2 = require('./tasavvufLessonsPart2.cjs');
+const tabletler1 = require('./tabletlerLessonsPart1.cjs');
+const tabletler2 = require('./tabletlerLessonsPart2.cjs');
 
 function resolveDatabaseUrl() {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
@@ -23,6 +25,7 @@ async function main() {
     const allLessons = [
       ...[...hermetizm1, ...hermetizm2].map((l) => ({ ...l, discipline: 'hermetizm' })),
       ...[...tasavvuf1, ...tasavvuf2].map((l) => ({ ...l, discipline: 'tasavvuf' })),
+      ...[...tabletler1, ...tabletler2].map((l) => ({ ...l, discipline: 'tabletler' })),
     ];
 
     for (const item of allLessons) {
