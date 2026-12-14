@@ -128,7 +128,7 @@ export default function KabbalahAnalysisPage() {
     <div className="bg-[#D4AF37]/5 border border-[#D4AF37]/25 rounded-2xl p-4 flex gap-3 items-start mt-12 max-w-3xl mx-auto">
       <AlertCircle size={18} className="text-[#D4AF37] shrink-0 mt-0.5" />
       <p className="text-xs text-mystic-text-muted leading-relaxed">
-        Bu analizler, kadim Pisagor numerolojisi ve Kabbalistik astroloji modellerine dayanan algoritmik ve matematiksel yorumlamalardır. Kişisel farkındalık yolculuğunuzda size rehberlik etmek üzere tasarlanmıştır; kesin gelecek tahmini, tıbbi veya psikolojik teşhis amacı taşımaz.
+        Bu analizler; Sefer Yetzirah, Zohar ve Lurianik Kabala (Etz Hayyim — Hayat Ağacı) ilkelerine dayanan algoritmik ve astronomik yorumlamalardır. Kişisel farkındalık yolculuğunuzda size rehberlik etmek üzere tasarlanmıştır; kesin gelecek tahmini, tıbbi veya psikolojik teşhis amacı taşımaz.
       </p>
     </div>
   );
@@ -304,15 +304,15 @@ export default function KabbalahAnalysisPage() {
                 Kabalistik 4 Âlem Analizi
               </h1>
               <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                Tek bir doğum haritasının ötesine geçin; varlığınızın <strong className="text-white">Fiziksel (Assiah), Duygusal/Ruhsal (Yetzirah), Yüksek Zihinsel (Beriyah) ve Saf Öz (Atzilut)</strong> olmak üzere dört ayrı âlemde nasıl çalıştığını ve hangi bilinç katmanına doğal sıçrama yeteneğiniz olduğunu keşfedin.
+                Tek bir okumanın ötesine geçin; varlığınızın <strong className="text-white">Fiziksel (Assiah), Duygusal/Ruhsal (Yetzirah), Yüksek İdrak (Beriyah) ve Saf İlahi Öz (Atzilut)</strong> olmak üzere dört ayrı bilinç âleminde nasıl çalıştığını ve Hayat Ağacındaki 3 Sütun dengenizi keşfedin.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm text-gray-200">
               {[
-                'Dört ayrı bilinç âleminde (Assiah, Yetzirah, Beriyah, Atzilut) kişisel harita ve yerleşim okumalarınız',
-                'Hangi üst âlemle doğal rezonansta olduğunuzu gösteren Kozmik Sıçrama (Kestirme Yol) teşhisiniz',
-                'Yaşam akışınızda kilitli kalan saklı potansiyeller, gezegen ve ev yerleşimlerinizin derin şifreleri',
+                'Dört ayrı bilinç âleminde (Assiah, Yetzirah, Beriyah, Atzilut) kişisel izdüşüm ve yerleşim okumalarınız',
+                'Hayat Ağacı 3 Sütun Dengeniz (Merhamet • Orta Sütun • Biçim) ve doğuştan açık Sefirot Bilinç Köprünüz',
+                'Yaşam akışınızda kilitli kalan saklı potansiyeller, gezegen ve ev yerleşimlerinizin ezoterik şifreleri',
                 'İndirilebilir Kapsamlı Türkçe PDF Dosyası + 24 saat boyunca yakınlarınız için sınırsız sorgulama',
               ].map((feat, idx) => (
                 <div
@@ -375,19 +375,19 @@ export default function KabbalahAnalysisPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-black/45 border border-amber-500/25 rounded-2xl p-5 space-y-2">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
-                  <Triangle size={15} /> 1. Dört Âlem Haritası (Assiah • Yetzirah • Beriyah • Atzilut)
+                  <Triangle size={15} /> 1. Dört Âlem İzdüşümü (Assiah • Yetzirah • Beriyah • Atzilut)
                 </div>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Fiziksel yaşam alışkanlıklarınızdan derin duygusal hafızanıza, yüksek zihinsel tasarımınızdan saf birlik bilincinize uzanan dört katmanın her biri için ayrı görsel çark ve detaylı gezegen-ev yorumları sunulur.
+                  Fiziksel yaşam alışkanlıklarınızdan derin duygusal hafızanıza (*Ruach*), yüksek zihinsel idrakinizden (*Neshamah*) saf birlik özünüze (*Haya*) uzanan dört varoluş düzlemindeki gezegen ve ev yorumlarınız sunulur.
                 </p>
               </div>
 
               <div className="bg-black/45 border border-purple-500/25 rounded-2xl p-5 space-y-2">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-300">
-                  <Star size={15} /> 2. Kozmik Sıçrama Noktanız (Rezonans Katmanı)
+                  <Star size={15} /> 2. Hayat Ağacı 3 Sütun Dengesi &amp; Bilinç Köprünüz
                 </div>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Bazı ruhlar üst bilinç katmanları arasında doğuştan açık bir köprüyle doğar. Kendi haritanızda hangi âlemler arasında doğal bir kestirme yol bulunduğunu ve bunu günlük hayatta nasıl kullanacağınızı öğrenirsiniz.
+                  Haritanızdaki Merhamet, Biçim ve Orta Sütun ağırlıklarınız ile Malkuth&apos;tan üst sefirota uzanan hangi bilinç köprüsünün doğuştan güçlü çalıştığını ve bunu yaşamda nasıl dengeleyeceğinizi öğrenirsiniz.
                 </p>
               </div>
 
@@ -439,7 +439,7 @@ export default function KabbalahAnalysisPage() {
             Kabalistik 4 Alem Analizi
           </h1>
           <p className="text-mystic-text-muted text-lg max-w-2xl mx-auto">
-            Hayat Ağacının (Sefirot) mistik kapılarını aralayın. 1. Beden Haritanızın yöneticisini bulun ve hangi üst alemlere kadersel sıçrama yeteneğiniz olduğunu keşfedin.
+            Hayat Ağacının (Etz Hayyim) 10 Sefira ve 3 Sütun dengesini keşfedin. Malkuth Beden Elçinizi ve dört bilinç âlemindeki doğal rezonans köprünüzü okuyun.
           </p>
         </div>
 
@@ -567,12 +567,39 @@ export default function KabbalahAnalysisPage() {
                   <div className={`p-3 rounded-xl ${kabbalahAnalysis.shortcutLevel > 0 ? 'bg-[#D4AF37] text-black' : 'bg-white/10 text-white'}`}>
                     <Star size={24} />
                   </div>
-                  <div>
-                    <h3 className={`text-xl font-bold mb-2 ${kabbalahAnalysis.shortcutLevel > 0 ? 'text-[#D4AF37]' : 'text-white'}`}>
-                      Kozmik Kestirme Yolunuz (Shortcut)
+                  <div className="space-y-4">
+                    <h3 className={`text-xl font-bold ${kabbalahAnalysis.shortcutLevel > 0 ? 'text-[#D4AF37]' : 'text-white'}`}>
+                      Hayat Ağacı Sütun Dengeniz &amp; Bilinç Köprünüz
                     </h3>
-                    <p className="text-white/90 leading-relaxed text-lg">
-                      {kabbalahAnalysis.shortcutMessage}
+                    {kabbalahAnalysis.pillarBalance && (
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div className="bg-black/35 border border-amber-400/25 rounded-xl px-3.5 py-2.5">
+                          <div className="text-amber-300/80 font-semibold">Sağ Sütun • Merhamet</div>
+                          <div className="text-white font-extrabold text-base mt-0.5">%{kabbalahAnalysis.pillarBalance.mercyPct}</div>
+                        </div>
+                        <div className="bg-black/35 border border-[#D4AF37]/40 rounded-xl px-3.5 py-2.5">
+                          <div className="text-[#FDE68A] font-semibold">Orta Sütun • Bilinç Ekseni</div>
+                          <div className="text-white font-extrabold text-base mt-0.5">%{kabbalahAnalysis.pillarBalance.middlePct}</div>
+                        </div>
+                        <div className="bg-black/35 border border-purple-400/25 rounded-xl px-3.5 py-2.5">
+                          <div className="text-purple-300/80 font-semibold">Sol Sütun • Biçim &amp; İdrak</div>
+                          <div className="text-white font-extrabold text-base mt-0.5">%{kabbalahAnalysis.pillarBalance.severityPct}</div>
+                        </div>
+                      </div>
+                    )}
+                    <p className="text-white/90 leading-relaxed text-base sm:text-lg">
+                      {String(kabbalahAnalysis.shortcutMessage || '')
+                        .replace(/\*(?!\*)(.*?)\*(?!\*)/g, '$1')
+                        .split(/(\*\*.*?\*\*)/g)
+                        .map((part: string, idx: number) =>
+                          part.startsWith('**') && part.endsWith('**') ? (
+                            <strong key={idx} className="text-[#FDE68A] font-bold">
+                              {part.slice(2, -2)}
+                            </strong>
+                          ) : (
+                            <span key={idx}>{part}</span>
+                          )
+                        )}
                     </p>
                   </div>
                 </div>
@@ -771,8 +798,8 @@ export default function KabbalahAnalysisPage() {
                         </div>
                         
                         <div className="mt-4 md:mt-0 text-left md:text-right">
-                          <div className="text-sm text-mystic-text-muted mb-1">Doğal Yönetici</div>
-                          <div className="text-xl font-bold text-white bg-white/10 px-4 py-1 rounded-lg inline-block border border-white/5">
+                          <div className="text-xs text-mystic-text-muted mb-1 uppercase tracking-wider">Sefirot &amp; Gezegen Kanalı</div>
+                          <div className="text-base sm:text-lg font-bold text-white bg-white/10 px-4 py-1.5 rounded-lg inline-block border border-white/5">
                             {world.naturalRuler}
                           </div>
                         </div>
@@ -806,8 +833,11 @@ export default function KabbalahAnalysisPage() {
                         </div>
                       </div>
                       
-                      <div className="mt-6 pt-4 border-t border-white/10 flex gap-6 text-sm">
-                        <div><span className="text-mystic-text-muted mr-2">Element:</span><span className="text-white">{world.element}</span></div>
+                      <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                        <div><span className="text-mystic-text-muted mr-2">YHVH &amp; Element:</span><span className="text-white">{world.element}</span></div>
+                        {world.soulLevel && (
+                          <div><span className="text-mystic-text-muted mr-2">Ruh Katmanı:</span><span className="text-[#FDE68A]">{world.soulLevel}</span></div>
+                        )}
                         <div><span className="text-mystic-text-muted mr-2">Sefirot:</span><span className="text-white">{world.sephirot}</span></div>
                       </div>
                     </div>

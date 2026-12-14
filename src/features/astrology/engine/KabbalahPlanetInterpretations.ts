@@ -10,44 +10,44 @@ const KABBALAH_SIGNS: Record<ZodiacSign, { assiah: string, yetzirah: string, ber
   'Boğa': { 
     assiah: 'Maddeye (Malkut) köklenme, finansal güvenlik, bedensel hazlar ve 5 duyunun fiziksel dünyadaki mutlak tatmini.',
     yetzirah: 'Geçmiş yaşamlardan gelen madde bağımlılıkları veya kaybetme korkusu. Duygusal güven arayışı ve hücresel konfor ihtiyacı.',
-    beriyah: 'Kozmik yasaların somut ve kalıcı formlara zihinsel olarak oturtulması. Evrensel sabır ve pratik bilgelik (Hokmah).',
+    beriyah: 'Kozmik yasaların somut ve kalıcı formlara zihinsel olarak oturtulması. Sefer Yetzirah\'taki Vav (ו) harfi kanalıyla sarsılmaz sabır ve kalıcı tezahür bilgeliği.',
     atzilut: 'Işığın form alma (katılaşma) kudreti. İlahi olanın yeryüzüne inip sarsılmaz bir şekilde köklenmesindeki yaratıcı irade.'
   },
   'İkizler': { 
     assiah: 'Günlük iletişim, yakın çevre ilişkileri, ticari zeka ve fiziksel dünyadaki adaptasyon yeteneği.',
     yetzirah: 'Bilinçaltındaki dualite (ikilik) çatışmaları. Karmik olarak getirilen kararsızlıklar ve ruhun diğer yarısını bulma arzusu.',
-    beriyah: 'Thoth\'un iletişim aynası. Zihnin alt ve üst alemler arasında kurduğu data köprüsü. Bilgi ışığının parçalanarak yayılması.',
-    atzilut: 'Kozmik nefes ve ilahi kelam. Ruhun her yerde aynı anda olabilme (kuantum dolanıklık) kudreti ve mutlak esneklik.'
+    beriyah: 'Hod sefirasının kelam aynası ve Zayin (ז) harfinin ayırt edici bilinci. Zihnin alt ve üst âlemler arasında kurduğu idrak köprüsü.',
+    atzilut: 'Kozmik nefes ve ilahi kelam. Ruhun ikiliği aşarak üst idrakle tek bir hakikatte birleşme kudreti ve esnekliği.'
   },
   'Yengeç': { 
     assiah: 'Fiziksel aile, genetik miras, yuva kurma güdüsü ve bedensel korunma/beslenme ihtiyacı.',
     yetzirah: 'Kozmik rahmin suları. Ruhun enkarnasyon havuzuna dalışı. Atalar karmanızın genetik koda ve hücresel hafızaya işlenmesi.',
-    beriyah: 'Evrensel şefkat yasası. Yüksek zihnin olayları sezgisel bir merhametle (Binah) okuması ve empatik koruyuculuk.',
-    atzilut: 'Mutlak Ana Tanrıça (Büyük Dişil) kudreti. Ruhun tüm yaratılışı kapsayan ve besleyen ilahi okyanus iradesi.'
+    beriyah: 'Binah\'ın (Kozmik Rahim / Üst Anne) kapsayıcı idraki ve Het (ח) harfinin koruyucu sığınağı. Yüksek zihnin yaşamı şefkatli bir muhafaza ile kucaklaması.',
+    atzilut: 'İlahi Şefkat Okyanusu. Ruhun tüm yaratılışı kapsayan, besleyen ve koruyan kaynak bilinciyle bütünleşme kudreti.'
   },
   'Aslan': { 
     assiah: 'Fiziksel sahnede parlama, egonun alkışlanma arzusu, dünyevi liderlik, çocuklar ve yaratıcı sanat.',
     yetzirah: 'Geçmiş yaşamlardaki gurur, onaylanma ihtiyacı veya kalp kırıklıklarının hücresel izleri. Duygusal krallık kurma güdüsü.',
-    beriyah: 'İlahi logos\'un zihinde uyanışı. Evrensel yaşam enerjisinin merkezine oturma ve kozmik yaratıcılık vizyonu.',
-    atzilut: 'Tifaret\'in merkez güneşi. Ruhun kendi yaratıcılığını evrene ilan etmesi ve bireysel egonun ilahi iradeye dönüşme kudreti.'
+    beriyah: 'İlahi kelamın ve kalp idrakinin (Tiferet) yüksek zihinde uyanışı. Yaşam enerjisinin merkezine yerleşen cömert ve yaratıcı vizyon.',
+    atzilut: 'Keter\'den Orta Sütuna inen saf ilahi ışık. Bireysel benliğin egoyu aşarak ilahi iradenin (Ratzon) berrak bir yansımasına dönüşme kudreti.'
   },
   'Başak': { 
     assiah: 'Fiziksel sağlık, bedensel rutinler, iş hayatındaki detaycılık ve dünyevi sistemleri kusursuzlaştırma çabası.',
     yetzirah: 'Geçmiş yaşamlardan gelen yetersizlik hissi veya kusursuzluk takıntısı. Ruhun hizmet yoluyla duygusal saflaşma süreci.',
-    beriyah: 'Yesod\'un analitik süzgeci. İlahi yasaların mikroskobik detaylarına inen zihinsel simya ve ayrıştırma ustalığı.',
-    atzilut: 'Maddenin mutlak arındırılması. İlahi sistemin yeryüzünde kusursuz bir fraktal (hologram) olarak tezahür etme kudreti.'
+    beriyah: 'Hod\'un analitik süzgeci ve Yod (י) harfinin ilahi ustalık bilinci. Evrensel yasaların ince detaylarına inen zihinsel arınma ve ayırt etme bilgeliği.',
+    atzilut: 'Maddenin ve niyetin saflaştırılması. İlahi düzenin yeryüzünde lekesiz bir ölçü ve kusursuz hizmet olarak tezahür etme kudreti.'
   },
   'Terazi': { 
     assiah: 'Sosyal ilişkiler, evlilik, hukuksal adalet ve fiziksel dünyadaki estetik/uyum arayışı.',
     yetzirah: 'Karmik kontratlarla (Tikkun) hayatımıza çekilen "Öteki" ruhlar. Kendimizdeki eksiği ilişkiler aynasında görmenin duygusal sancısı.',
-    beriyah: 'Maat\'ın terazisi. Zıtlıkların uyumu ve kozmik denge yasası. Yüksek aklın dualiteyi tarafsızca dengeleme vizyonu.',
-    atzilut: 'İlahi Aşk ve Çekim (Netsah). Ruhun bütüne uyumlanarak evrensel güzellik ve mutlak ahenk yaratma kudreti.'
+    beriyah: 'Hesed (Merhamet) ile Gevurah (Adalet) arasındaki kozmik mizan ve Lamed (ל) harfinin denge yasası. Yüksek aklın kutupları tarafsızca uzlaştırma vizyonu.',
+    atzilut: 'Orta Sütunun mutlak ahengi. Ruhun tüm karşıtlıkları birlik bilincinde uzlaştırarak evrensel barış ve ilahi zarafet yayma kudreti.'
   },
   'Akrep': { 
     assiah: 'Kriz yönetimi, finansal ortaklıklar, cinsellik, ölüm ve fiziksel dünyadaki güç savaşları.',
     yetzirah: 'Yeraltına iniş ve simyasal Nigredo. Geçmiş yaşam travmaları, tutkular ve hücresel korkularla yüzleşerek dönüşme.',
-    beriyah: 'Derin okült sırlar. Zihnin illüzyon perdelerini yırtarak gerçeğin en çıplak haline ulaşma (araştırma) arzusu.',
-    atzilut: 'Mutlak Mutasyon (Daat). Ruhun eski formları yakarak (Anka kuşu misali) küllerinden yeni evrenler doğurma kudreti.'
+    beriyah: 'Nun (נ) harfinin derin dönüşüm sırrı. Zihnin yüzeysel yanılsama perdelerini aşarak hakikatin özüne ve gizli nedenlerine inme iradesi.',
+    atzilut: 'Da\'at (Gizli İdrak) eşiğinden geçiş. Ruhun eski kabukları tamamen bırakıp ilahi kaynakta küllerinden yeniden doğma kudreti.'
   },
   'Yay': { 
     assiah: 'Fiziksel seyahatler, dünyevi eğitimler, macera arayışı ve yabancı kültürlerle etkileşim.',
@@ -64,8 +64,8 @@ const KABBALAH_SIGNS: Record<ZodiacSign, { assiah: string, yetzirah: string, ber
   'Kova': { 
     assiah: 'Sosyal çevre, devrimler, teknoloji, sistem karşıtlığı ve fiziksel dünyadaki grup organizasyonları.',
     yetzirah: 'Toplumdan dışlanma veya aidiyetsizlik hissinin hücresel hafızası. Duygusal isyan ve özgürlük patlamaları.',
-    beriyah: 'Yıldız tohumlarının şuuru. Evrensel kardeşlik bilinci ve zihnin geleceğin kodlarını (Matrix\'i) hackleme yeteneği.',
-    atzilut: 'Atzilut\'tan inen şimşek (Uranüsyen). Ruhun ilahi aklı doğrudan yeryüzüne indirip sistemi anında mutasyona uğratma kudreti.'
+    beriyah: 'Tzadi (צ) harfinin hakikat ve adalet şuuru. Evrensel insanlık kardeşliği ve yüksek zihnin gelecek vizyonunu kolektif faydaya açma yeteneği.',
+    atzilut: 'Hokmah\'tan çakan saf hikmet şimşeği. Ruhun ilahi bilgeliği doğrudan kavrayıp köhne kalıpları özgürleştirici bir uyanışa dönüştürme kudreti.'
   },
   'Balık': { 
     assiah: 'Hastaneler, fedakarlıklar, sanatsal ilhamlar, dünyevi kaçışlar ve fiziksel sınırların erimesi.',
@@ -80,7 +80,7 @@ const KABBALAH_PLANETS: Record<string, { assiah: string, yetzirah: string, beriy
     assiah: 'Fiziksel yaşam gücü, bedenin canlılığı ve bu 3 boyutlu enkarnasyonda yaratacağınız ana dünyevi karakteriniz.',
     yetzirah: 'Duygusal krallığınız. Geçmişten getirdiğiniz ego kimlikleri ve bilinçaltında onaylanmayı bekleyen içsel çocuğunuz.',
     beriyah: 'Zihinsel aydınlanma. Yüksek bilincinizin olayları ego perdesi olmadan okuyuşu ve evrensel idrak kapasiteniz.',
-    atzilut: 'Tifaret\'in kalbi, Mesih bilinci. Ruhun doğrudan Yaratıcı\'nın frekansına hizalanmış merkezi ve sonsuz ışığı.'
+    atzilut: 'Tiferet\'ten Keter\'e uzanan Orta Sütun birlik ışığı. Ruhun doğrudan ilahi kaynağın frekansına hizalanmış merkezi ve tükenmez öz ışığı.'
   },
   'Ay': {
     assiah: 'Biyolojik döngüler, annelik, beslenme alışkanlıkları ve fiziksel dünyada kendinizi güvende hissetme biçiminiz.',
@@ -91,8 +91,8 @@ const KABBALAH_PLANETS: Record<string, { assiah: string, yetzirah: string, beriy
   'Merkür': {
     assiah: 'Konuşma tarzınız, pratik zekanız, el becerileriniz ve fiziksel dünyadaki sinir sistemi / iletişim ağınız.',
     yetzirah: 'Duyguları kelimelere dökme biçiminiz. Bilinçaltınızın kendini ifade ederken takıldığı karmik dil düğümleri.',
-    beriyah: 'Hermes/Thoth. Hod sefirasının entelektüel gücü. Bilinç ve bilinçdışı boyutlar arası bilgi transferi sağlayan yüksek zihin.',
-    atzilut: 'İlahi Kelam. Ruhun düşünce hızıyla yaratım (Telepati/Dolanıklık) yapabilme ve saf bilgiyi titreştirme kudreti.'
+    beriyah: 'Hod sefirasının berrak idrak ve kelam gücü. Alt ve üst bilinç katmanları arasında hakikat köprüsü kuran ayırt edici yüksek zihin.',
+    atzilut: 'İlahi Kelam. Ruhun saf niyeti ve hikmeti hiçbir çarpıtma olmadan doğrudan idrak edip aktarma kudreti.'
   },
   'Venüs': {
     assiah: 'Fiziksel estetik, maddi değerler, romantik ilişkiler ve 5 duyuyu tatmin eden her türlü dünyevi haz.',
@@ -121,8 +121,8 @@ const KABBALAH_PLANETS: Record<string, { assiah: string, yetzirah: string, beriy
   'Uranüs': {
     assiah: 'Fiziksel dünyadaki ani değişimler, kazalar, teknolojik sıçramalar ve sistem dışı (marjinal) olaylar zinciri.',
     yetzirah: 'Bilinçaltındaki ani kopuşlar, travmatik ayrılıkların hücresel hafızası ve duygusal olarak bağlanma korkusu.',
-    beriyah: 'Hokmah\'ın aniden parlayan şimşeği. Matrix\'i yırtan kozmik deha, ani uyanış ve ilahi aklın isyankar aktarımı.',
-    atzilut: 'Mutlak Özgürlük. Ruhun evrensel yazılımı saniyeler içinde baştan kodlama (Mutasyon) ve kuantum sıçrama kudreti.'
+    beriyah: 'Hokmah\'ın aniden parlayan hikmet şimşeği. Kalıplaşmış sınırları aşan yüksek sezgi, ani uyanış ve özgün hakikat kavrayışı.',
+    atzilut: 'Saf Hikmet Kıvılcımı. Ruhun dar kalıplardan sıyrılarak yüksek ilahi vizyona anında uyanma ve yenilenme kudreti.'
   },
   'Neptün': {
     assiah: 'Bağımlılıklar, kimyasal zehirlenmeler, kronik yorgunluk, aldanmalar ve fiziksel dünyadaki kayboluş (sis) hali.',
@@ -189,7 +189,7 @@ const KABBALAH_PLANETS: Record<string, { assiah: string, yetzirah: string, beriy
 const KABBALAH_HOUSES: Record<number, { esoteric: string }> = {
   1: { esoteric: 'Malkut\'un birinci kapısı. Bireysel varoluşun dünyada kendini "Ben" olarak ortaya koyduğu, beden ve çevreyle ilk temas alanı.' },
   2: { esoteric: 'Ruhsal özdeğerin ve madde boyutundaki (Assiah) üretim gücünün somutlaştığı, yaşam kaynaklarının yapılandığı güven alanı.' },
-  3: { esoteric: 'Thoth\'un zihin kanalı. İletişim, yakın çevre etkileşimleri ve bilginin alt ve üst boyutlar arasında köprü kurduğu idrak alanı.' },
+  3: { esoteric: 'Hod sefirasının kelam ve idrak kanalı. İletişim, yakın çevre etkileşimleri ve bilginin bilinç katmanları arasında köprü kurduğu öğrenme alanı.' },
   4: { esoteric: 'İçsel sığınak ve kökler. Atalardan gelen ruhsal mirasın kucaklandığı, güven ve aidiyet temelinin atıldığı yuva.' },
   5: { esoteric: 'İlahi yaratıcılığın ve saf neşenin alanı. Kalbin cömertçe parladığı, sanatsal ilhamın ve özgün ifadenin çiçek açtığı alan.' },
   6: { esoteric: 'Arınma, denge ve özverili hizmet alanı. Beden, zihin ve ruh dengesinin kurulduğu, günlük ritimlerle yaşamın sadeleştirilip şifalandığı alan.' },

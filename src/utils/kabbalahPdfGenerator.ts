@@ -376,30 +376,38 @@ export const downloadKabbalahPDF = async (
   currentY = 86;
 
   // --- General Kabbalistic Overview ---
-  checkSpace(70);
+  doc.setFont('LiberationSans', 'normal');
+  doc.setFontSize(9.5);
+  const plainOverview = tr(kabbalahAnalysis.shortcutMessage).replace(/\*/g, '');
+  const estimatedLines = doc.splitTextToSize(plainOverview, 162).length;
+  const overviewBoxHeight = Math.max(46, 22 + estimatedLines * 5.6);
+
+  checkSpace(overviewBoxHeight + 22);
   doc.setTextColor(gold[0], gold[1], gold[2]);
   doc.setFontSize(15);
   doc.setFont('LiberationSans', 'bold');
-  doc.text("Kabalistik ve Kozmik Genel Bakış", 20, currentY);
+  doc.text("Hayat Ağacı Sütun Dengesi ve 4 Âlem Genel Bakış", 20, currentY);
   currentY += 8;
 
   // Background rect for overview
   doc.setFillColor(secondaryDark[0], secondaryDark[1], secondaryDark[2]);
-  doc.roundedRect(20, currentY, 170, 45, 3, 3, 'F');
+  doc.roundedRect(20, currentY, 170, overviewBoxHeight, 3, 3, 'F');
   doc.setDrawColor(...borderLight);
   doc.setLineWidth(0.4);
-  doc.roundedRect(20, currentY, 170, 45, 3, 3, 'D');
+  doc.roundedRect(20, currentY, 170, overviewBoxHeight, 3, 3, 'D');
   
   doc.setTextColor(gold[0], gold[1], gold[2]);
-  doc.setFontSize(11);
-  doc.text(`Beden Yöneticiniz (Yaşam Yolu): ${kabbalahAnalysis.primaryRuler}`, 24, currentY + 8);
+  doc.setFontSize(10.5);
+  doc.setFont('LiberationSans', 'bold');
+  doc.text(`Malkuth Beden Elçiniz & Sefira Kanalı: ${kabbalahAnalysis.primaryRuler}`, 24, currentY + 8);
   
   doc.setTextColor(white[0], white[1], white[2]);
   doc.setFontSize(9.5);
+  doc.setFont('LiberationSans', 'normal');
   
   // Render shortcut message using drawTextWithBold
-  drawTextWithBold(doc, kabbalahAnalysis.shortcutMessage, 24, currentY + 16, 162, 5.5);
-  currentY += 55;
+  drawTextWithBold(doc, kabbalahAnalysis.shortcutMessage, 24, currentY + 16, 162, 5.4);
+  currentY += overviewBoxHeight + 10;
 
   // --- Active Consciousness & Frequency Mirror Section ---
   if ((kabbalahAnalysis as any).activeConsciousness) {

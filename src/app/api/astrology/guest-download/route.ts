@@ -96,8 +96,8 @@ export async function GET(request: Request) {
       const beriyahChart = calculateHarmonicChart(assiahChart, 9);
       const atzilutChart = await generateAstrologyChart(dateObj, cityData, true); // Heliocentric
 
-      // Generate Kabbalah analysis text details
-      const kabbalahAnalysis = getKabbalahAnalysis(localDate);
+      // Generate Kabbalah Tree of Life 3-Pillar & 4-World analysis from actual natal chart
+      const kabbalahAnalysis = getKabbalahAnalysis(localDate, assiahChart);
 
       // Pre-calculate interpretations for planets in all 4 worlds
       const worlds = ['assiah', 'yetzirah', 'beriyah', 'atzilut'] as const;

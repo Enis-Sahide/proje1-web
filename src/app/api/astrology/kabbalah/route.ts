@@ -32,8 +32,8 @@ export async function POST(req: NextRequest) {
     const beriyahChart = calculateHarmonicChart(assiahChart, 9);
     const atzilutChart = await generateAstrologyChart(dateObj, cityData, true); // Heliocentric
 
-    // Generate Kabbalah analysis text details
-    const kabbalahAnalysis = getKabbalahAnalysis(localDate);
+    // Generate Kabbalah Tree of Life 3-Pillar & 4-World analysis from actual natal chart
+    const kabbalahAnalysis = getKabbalahAnalysis(localDate, assiahChart);
 
     // Calculate user age
     const birthDate = new Date(localDate);
