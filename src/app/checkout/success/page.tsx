@@ -76,6 +76,38 @@ function resolveModuleTarget(analysisTypeRaw: string): {
       ctaLabel: 'Analizi Hemen Aç',
     };
   }
+  if (t === 'tarot-arcana' || t === 'tarot_arcana') {
+    return {
+      path: '/analysis/tarot-arcana',
+      name: 'Tarot Doğum & Yaşam Arkanası Analizi',
+      accessLabel: '24 Saat Sınırsız Sorgulama & PDF Aktif',
+      ctaLabel: 'Analizi Hemen Aç',
+    };
+  }
+  if (t === 'rune-talisman' || t === 'rune_talisman') {
+    return {
+      path: '/analysis/rune-talisman',
+      name: 'Kişisel Rune & Tılsım (Bindrune) Analizi',
+      accessLabel: '24 Saat Sınırsız Sorgulama & PDF Aktif',
+      ctaLabel: 'Analizi Hemen Aç',
+    };
+  }
+  if (t === 'temperament-palmistry' || t === 'temperament_palmistry') {
+    return {
+      path: '/analysis/temperament-palmistry',
+      name: 'Beden Mizacı & Kadim El Analizi',
+      accessLabel: '24 Saat Sınırsız Sorgulama & PDF Aktif',
+      ctaLabel: 'Analizi Hemen Aç',
+    };
+  }
+  if (t === 'synastry' || t === 'sinastri') {
+    return {
+      path: '/analysis/synastry',
+      name: 'İlişki & Ruhsal Kontrat (Sinastri) Analizi',
+      accessLabel: '24 Saat Sınırsız Sorgulama & PDF Aktif',
+      ctaLabel: 'Analizi Hemen Aç',
+    };
+  }
   if (t === 'numerology' || t === 'numeroloji') {
     return {
       path: '/analysis/numerology',

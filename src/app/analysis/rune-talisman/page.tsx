@@ -1,0 +1,437 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { Gem, Sparkles, Lock, Loader2, Download, Eye, MapPin } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { apiFetch } from '@/lib/apiClient';
+import AuthPromptModal from '@/components/AuthPromptModal';
+import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
+import { ASTRO_CITIES, AstroCity } from '@/features/astrology/engine/AstrologyConstants';
+import type {
+  RuneTalismanResult,
+  RuneIntentionType,
+  RuneItemDetail,
+} from '@/features/astrology/engine/RuneTalismanEngine';
+import { downloadRuneTalismanPDF } from '@/utils/runeTalismanPdfGenerator';
+
+const INTENTION_OPTIONS: { id: RuneIntentionType; label: string }[] = [
+  { id: 'abundance', label: 'Bolluk, Rızık & Maddi Akış' },
+  { id: 'protection', label: 'Psişik Kalkan & Aura Korunması' },
+  { id: 'love_harmony', label: 'Kalp Uyumu & Muhabbet' },
+  { id: 'wisdom_clarity', label: 'Sezgi, İlim & Berraklık' },
+  { id: 'healing_vitality', label: 'Yaşam Gücü & Şifa' },
+  { id: 'victory_career', label: 'Zafer & Kariyer Yükselişi' },
+];
+
+export default function RuneTalismanPage() {
+  const router = useRouter();
+  const { user, isLoading: authLoading, birthProfile } = useAuth();
+
+  const [fullName, setFullName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('12:00');
+  const [birthCity, setBirthCity] = useState<AstroCity>(ASTRO_CITIES[0]);
+  const [cityQuery, setCityQuery] = useState(ASTRO_CITIES[0].name);
+  const [showCities, setShowCities] = useState(false);
+  const [intention, setIntention] = useState<RuneIntentionType>('abundance');
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<RuneTalismanResult | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  const profileAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    if (birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
+    if (birthProfile.birthCity && typeof birthProfile.birthCity.lat === 'number') {
+      const c: AstroCity = {
+        name: birthProfile.birthCity.name,
+        country: birthProfile.birthCity.country || 'TR',
+        lat: birthProfile.birthCity.lat,
+        lon: birthProfile.birthCity.lon,
+        tz: birthProfile.birthCity.tz || 'Europe/Istanbul',
+      };
+      setBirthCity(c);
+      setCityQuery(c.name);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
+
+  const filterCities = (q: string) => {
+    const clean = q.trim().toLocaleLowerCase('tr-TR');
+    if (!clean) return ASTRO_CITIES.slice(0, 10);
+    return ASTRO_CITIES.filter((c) => c.name.toLocaleLowerCase('tr-TR').includes(clean)).slice(0, 10);
+  };
+
+  const handleAnalyze = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+    if (!fullName.trim() || !birthDate) {
+      setError('Lütfen Ad Soyad ve Doğum Tarihi bilgilerinizi girin.');
+      return;
+    }
+    setError(null);
+    setIsLoading(true);
+    try {
+      const res = await apiFetch<RuneTalismanResult>('/api/astrology/rune-talisman', {
+        method: 'POST',
+        body: JSON.stringify({ fullName, birthDate, birthTime, birthCity, intention }),
+      });
+      setResult(res);
+    } catch (err: any) {
+      setError(err?.message || 'Rune analizi hesaplanırken bir hata oluştu.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const renderRuneCard = (badge: string, r: RuneItemDetail, showFull: boolean) => (
+    <div className="bg-mystic-surface/50 backdrop-blur-md rounded-3xl p-6 border border-emerald-500/30 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/50 flex items-center justify-center text-3xl font-bold text-emerald-300 shrink-0">
+            {r.symbol}
+          </div>
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+              {badge}
+            </span>
+            <h3 className="text-xl font-extrabold text-white">{r.name}</h3>
+            <p className="text-xs text-mystic-text-muted">{r.aettName}</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-1.5 text-[11px]">
+          <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-mystic-accent">
+            Element: {r.element}
+          </span>
+          <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-white">
+            Taş: {r.stone}
+          </span>
+        </div>
+      </div>
+
+      <p className="text-xs md:text-sm text-mystic-text leading-relaxed p-3.5 rounded-xl bg-white/[0.03] border border-white/10 mb-3">
+        {r.meaning}
+      </p>
+
+      {showFull && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          {r.usage && (
+            <div className="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+              <strong className="text-emerald-400 block mb-1 uppercase tracking-wider text-[11px]">
+                ✦ Şifa &amp; Kullanım Alanı
+              </strong>
+              <p className="text-mystic-text leading-relaxed">{r.usage}</p>
+            </div>
+          )}
+          {r.ritual && (
+            <div className="p-3.5 rounded-xl bg-mystic-primary/5 border border-mystic-primary/20">
+              <strong className="text-mystic-accent block mb-1 uppercase tracking-wider text-[11px]">
+                ✦ Kadim Rehberlik &amp; Bitki ({r.plant})
+              </strong>
+              <p className="text-mystic-text leading-relaxed">{r.ritual}</p>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-mystic-dark flex items-center justify-center pt-24">
+        <Loader2 className="animate-spin text-mystic-primary" size={32} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-mystic-dark text-mystic-text pt-28 pb-20 px-4 relative overflow-hidden">
+      <div className="max-w-4xl mx-auto relative z-10">
+        <AnalysisBackButton
+          hasActiveResult={Boolean(result)}
+          onResetResult={result ? () => setResult(null) : undefined}
+        />
+
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-3">
+            <Gem size={13} /> 24 Elder Futhark &amp; Kişisel Bindrune Mührü
+          </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            Kişisel Rune &amp; Tılsım (Bindrune) Analizi
+          </h1>
+          <p className="text-mystic-text-muted text-sm md:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
+            Doğum anınızdaki Güneş, Ay ve Yükselen boylamlarınıza karşılık gelen Elder Futhark rünlerinizi, 3 Aett dengenizi ve niyetinize özel birleşik Bindrune mührünüzü keşfedin.
+          </p>
+        </div>
+
+        {!user ? (
+          <div className="bg-mystic-surface/50 backdrop-blur-md border border-emerald-500/30 rounded-3xl p-8 text-center shadow-2xl">
+            <Gem className="text-emerald-400 mx-auto mb-3" size={36} />
+            <h2 className="text-xl font-bold text-white mb-2">
+              Öz Doğum Runenizi Görmek İçin Ücretsiz Giriş Yapın
+            </h2>
+            <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
+              Ücretsiz hesabınızla giriş yaparak **Öz Güneş (Doğum) Runenizi** hemen önizleyebilir; Yükselen/Ay Runelerinizi, 3 Aett dengenizi ve hedef niyetinize göre çizilen **Kişisel Vektörel Bindrune Mührünüzü** 24 saatlik tam erişimle açabilirsiniz.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-mystic-primary text-black font-extrabold text-sm cursor-pointer"
+            >
+              <Eye size={16} /> Ücretsiz Giriş Yap &amp; Önizlemeyi Gör
+            </button>
+          </div>
+        ) : !result ? (
+          <form onSubmit={handleAnalyze} className="bg-mystic-surface/40 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-surface-light space-y-5 max-w-2xl mx-auto">
+            <div>
+              <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Ad Soyad</label>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Örn: Hakan Yıldız"
+                className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-400"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Tarihi</label>
+                <input
+                  type="date"
+                  required
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400 [color-scheme:dark]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Saati</label>
+                <input
+                  type="time"
+                  value={birthTime}
+                  onChange={(e) => setBirthTime(e.target.value)}
+                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400 [color-scheme:dark]"
+                />
+              </div>
+              <div className="relative">
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Şehri</label>
+                <div className="relative">
+                  <MapPin size={14} className="absolute left-3 top-3 text-emerald-400" />
+                  <input
+                    type="text"
+                    value={cityQuery}
+                    onFocus={() => setShowCities(true)}
+                    onChange={(e) => {
+                      setCityQuery(e.target.value);
+                      setShowCities(true);
+                    }}
+                    className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl pl-8 pr-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"
+                  />
+                </div>
+                {showCities && (
+                  <div className="absolute z-30 w-full mt-1 bg-mystic-dark border border-emerald-400/40 rounded-xl max-h-44 overflow-y-auto shadow-xl">
+                    {filterCities(cityQuery).map((c) => (
+                      <button
+                        key={`${c.name}-${c.lat}`}
+                        type="button"
+                        onClick={() => {
+                          setBirthCity(c);
+                          setCityQuery(c.name);
+                          setShowCities(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs text-white hover:bg-emerald-500/20 border-b border-white/5 last:border-0"
+                      >
+                        {c.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-mystic-primary uppercase tracking-wider mb-2">
+                Bindrune (Bağlı Tılsım) Niyet Odağı
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {INTENTION_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setIntention(opt.id)}
+                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                      intention === opt.id
+                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                        : 'bg-white/[0.03] border-white/10 text-mystic-text-muted hover:text-white'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {error && (
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-mystic-primary text-black font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
+              {isLoading ? 'Elder Futhark & Bindrune Çiziliyor...' : 'Kişisel Rune & Tılsımımı Hesapla'}
+            </button>
+          </form>
+        ) : (
+          <div className="space-y-6">
+            {result.isUnlocked && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => downloadRuneTalismanPDF(result)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mystic-primary text-black font-extrabold text-xs cursor-pointer"
+                >
+                  <Download size={15} /> Bindrune &amp; Tam PDF Raporu İndir
+                </button>
+              </div>
+            )}
+
+            {/* Dynamic SVG Bindrune Seal (Unlocked Only) */}
+            {result.isUnlocked && result.bindrune && (
+              <div className="bg-mystic-surface/60 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-primary/50 shadow-2xl">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                  <div className="flex flex-col items-center">
+                    <div className="w-52 h-52 rounded-full bg-mystic-dark border-2 border-mystic-primary/60 shadow-[0_0_35px_rgba(212,175,55,0.2)] flex items-center justify-center p-4">
+                      <svg viewBox="0 0 200 200" className="w-full h-full">
+                        <circle
+                          cx="100"
+                          cy="100"
+                          r="88"
+                          fill="none"
+                          stroke="rgba(212,175,55,0.28)"
+                          strokeWidth="1.5"
+                          strokeDasharray="4 4"
+                        />
+                        {result.bindrune.segments.map((seg, idx) => (
+                          <line
+                            key={idx}
+                            x1={seg.x1}
+                            y1={seg.y1}
+                            x2={seg.x2}
+                            y2={seg.y2}
+                            stroke="#FDE68A"
+                            strokeWidth={idx === 0 ? 4.5 : 3.5}
+                            strokeLinecap="round"
+                          />
+                        ))}
+                      </svg>
+                    </div>
+                    <div className="mt-3 text-center">
+                      <span className="text-lg tracking-widest text-mystic-accent font-bold">
+                        {result.bindrune.formulaSymbols.join('  ✦  ')}
+                      </span>
+                      <div className="text-[11px] text-mystic-text-muted mt-0.5">
+                        {result.bindrune.formulaNames.join(' + ')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2 space-y-3">
+                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+                      Kişisel Vektörel Bindrune Mührünüz
+                    </span>
+                    <h2 className="text-xl md:text-2xl font-extrabold text-white">
+                      {result.bindrune.title}
+                    </h2>
+                    <p className="text-xs md:text-sm text-mystic-text leading-relaxed">
+                      {result.bindrune.consecrationGuide.replace(/\*\*/g, '')}
+                    </p>
+                    <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+                      <strong className="text-emerald-300 block mb-1">Uygulama &amp; Taşıma Rehberi:</strong>
+                      <span className="text-mystic-text">{result.bindrune.carryingAdvice}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {renderRuneCard('1. Öz Güneş (Doğum) Runeniz', result.birthSolarRune, Boolean(result.isUnlocked))}
+
+            {result.isUnlocked ? (
+              <>
+                {result.ascendantHourRune &&
+                  renderRuneCard('2. Yükselen (Saat & Dış Aura) Runeniz', result.ascendantHourRune, true)}
+                {result.soulLunarRune &&
+                  renderRuneCard('3. Ruhsal Ay (İç Sezgi) Runeniz', result.soulLunarRune, true)}
+
+                {result.aettBalance && (
+                  <div className="bg-mystic-surface/50 rounded-3xl p-6 border border-white/10 space-y-4">
+                    <h3 className="text-lg font-extrabold text-mystic-accent">
+                      3 Aett (Sekizli Rune Kuşağı) Dağılımınız
+                    </h3>
+                    <div className="grid grid-cols-3 gap-3 text-center">
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                        <div className="text-[11px] text-mystic-text-muted">1. Freya Aett</div>
+                        <div className="text-xl font-extrabold text-emerald-400">%{result.aettBalance.freyaPercent}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                        <div className="text-[11px] text-mystic-text-muted">2. Heimdall Aett</div>
+                        <div className="text-xl font-extrabold text-amber-400">%{result.aettBalance.heimdallPercent}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">
+                        <div className="text-[11px] text-mystic-text-muted">3. Tyr Aett</div>
+                        <div className="text-xl font-extrabold text-sky-400">%{result.aettBalance.tyrPercent}</div>
+                      </div>
+                    </div>
+                    <p className="text-xs md:text-sm text-mystic-text leading-relaxed">
+                      <strong className="text-white">{result.aettBalance.dominantAettTitle}: </strong>
+                      {result.aettBalance.dominantAettSummary}
+                    </p>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="rounded-3xl bg-gradient-to-br from-mystic-surface/80 to-emerald-500/10 border border-mystic-primary/40 p-7 text-center shadow-2xl">
+                <Lock className="text-mystic-accent mx-auto mb-3" size={28} />
+                <h3 className="text-xl font-extrabold text-white mb-2">
+                  Kişisel Bindrune Çiziminiz, Yükselen/Ay Runeleriniz &amp; 3 Aett Analiziniz Kilitli
+                </h3>
+                <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto mb-5 leading-relaxed">
+                  24 saat boyunca sınırsız erişimle 6 farklı niyet odağı için kişisel birleşik Bindrune tılsım çizimlerinizi oluşturabilir ve vektörel PDF olarak indirebilirsiniz.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push('/checkout/guest?type=rune-talisman')}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-mystic-primary to-emerald-400 text-black font-extrabold text-sm cursor-pointer"
+                >
+                  <Sparkles size={16} />
+                  Bindrune &amp; Tam Analizi Aç (24 Saat Sınırsız Erişim)
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        redirectUrl="/analysis/rune-talisman"
+      />
+    </div>
+  );
+}

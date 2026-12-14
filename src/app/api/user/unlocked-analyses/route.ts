@@ -59,7 +59,8 @@ export async function GET(req: NextRequest) {
           'incarnation', 'karmic',
           'cosmic-matrix', 'cosmic_matrix',
           'daily-guide', 'daily-guide-1m', 'daily-guide-3m', 'daily-guide-12m',
-          'numerology', 'symbol-codes', 'symbol_codes', 'sembol-kodlari', 'chakra', 'druid-tree'
+          'numerology', 'symbol-codes', 'symbol_codes', 'sembol-kodlari', 'chakra', 'druid-tree',
+          'synastry', 'tarot-arcana', 'tarot_arcana', 'rune-talisman', 'rune_talisman', 'temperament-palmistry', 'temperament_palmistry'
         ],
         dailyGuideExpiresAt: null,
         dailyGuidePlanLabel: payload.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)',
@@ -168,6 +169,21 @@ export async function GET(req: NextRequest) {
             if (norm === 'numerology' || norm === 'numeroloji') {
               addUnlockedWithExpiry('numerology', singleExpMs);
               addUnlockedWithExpiry('numeroloji', singleExpMs);
+            }
+            if (norm === 'tarot-arcana' || norm === 'tarot_arcana') {
+              addUnlockedWithExpiry('tarot-arcana', singleExpMs);
+              addUnlockedWithExpiry('tarot_arcana', singleExpMs);
+            }
+            if (norm === 'rune-talisman' || norm === 'rune_talisman') {
+              addUnlockedWithExpiry('rune-talisman', singleExpMs);
+              addUnlockedWithExpiry('rune_talisman', singleExpMs);
+            }
+            if (norm === 'temperament-palmistry' || norm === 'temperament_palmistry') {
+              addUnlockedWithExpiry('temperament-palmistry', singleExpMs);
+              addUnlockedWithExpiry('temperament_palmistry', singleExpMs);
+            }
+            if (norm === 'synastry' || norm === 'sinastri') {
+              addUnlockedWithExpiry('synastry', singleExpMs);
             }
           }
         });

@@ -23,7 +23,8 @@ import {
   ExternalLink,
   Flame,
   MoonStar,
-  ScrollText
+  ScrollText,
+  Hand
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useContent } from '@/lib/useContent';
@@ -147,6 +148,13 @@ export default function KadimDerslerPage() {
       desc: 'Sümer çivi yazılı yaratılış ve tufan tabletlerinden (Atrahasis, Gılgamış, İnanna’nın 7 Kapısı) Babil MUL.APIN gök atlasına, Şabaka Taşı ve Pert Em Hru papirüslerine uzanan yazılı insanlık hafızası.',
       icon: <ScrollText size={28} className="text-amber-300" />,
       route: '/kadim-dersler/tabletler'
+    },
+    {
+      id: 'ilm-i-kiyafet',
+      title: 'İlm-i Kıyâfet, El & Beden Mizacı',
+      desc: 'İbn Sînâ’nın 4 Mizaç (Demevî, Safravî, Balgamî, Sevdavî) ilmi, Marifetnâme fizyonomisi ve İlm-i Kef interaktif avuç içi 7 gezegen tepesi ile çizgi okuma sanatı.',
+      icon: <Hand size={28} className="text-amber-400" />,
+      route: '/kadim-dersler/ilm-i-kiyafet'
     },
   ];
 

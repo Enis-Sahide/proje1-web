@@ -21,6 +21,7 @@ interface DisciplineLessonViewProps {
   bgViaHex: string;
   loadingLabel: string;
   icon: React.ReactNode;
+  visualAtlas?: React.ReactNode;
   intros: {
     cirak: TierIntro;
     kalfa: TierIntro;
@@ -207,6 +208,7 @@ export default function DisciplineLessonView({
   bgViaHex,
   loadingLabel,
   icon,
+  visualAtlas,
   intros,
 }: DisciplineLessonViewProps) {
   const router = useRouter();
@@ -332,6 +334,8 @@ export default function DisciplineLessonView({
                 />
               )}
             </div>
+
+            {visualAtlas && <div className="mb-8">{visualAtlas}</div>}
 
             {activeKeys.length === 0 ? (
               <div className="p-8 bg-mystic-surface/30 border border-white/10 rounded-2xl text-center">

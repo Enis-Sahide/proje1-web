@@ -1,0 +1,294 @@
+"use client";
+
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { Layers, Sparkles, Lock, Loader2, Download, ShieldAlert, CheckCircle2, Eye } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
+import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
+import { apiFetch } from '@/lib/apiClient';
+import AuthPromptModal from '@/components/AuthPromptModal';
+import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
+import type { TarotArcanaAnalysisResult, MajorArcanaCard } from '@/features/astrology/engine/TarotArcanaEngine';
+import { downloadTarotArcanaPDF } from '@/utils/tarotArcanaPdfGenerator';
+
+export default function TarotArcanaPage() {
+  const router = useRouter();
+  const { user, isLoading: authLoading, birthProfile } = useAuth();
+  const { isUnlocked: hasPurchased } = useAnalysisAccess('tarot-arcana');
+
+  const [fullName, setFullName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [targetYear, setTargetYear] = useState(new Date().getFullYear());
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<TarotArcanaAnalysisResult | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+
+  const profileAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
+
+  const handleAnalyze = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+    if (!fullName.trim() || !birthDate) {
+      setError('Lütfen Ad Soyad ve Doğum Tarihi bilgilerinizi girin.');
+      return;
+    }
+    setError(null);
+    setIsLoading(true);
+    try {
+      const res = await apiFetch<TarotArcanaAnalysisResult>('/api/astrology/tarot-arcana', {
+        method: 'POST',
+        body: JSON.stringify({ fullName, birthDate, targetYear }),
+      });
+      setResult(res);
+    } catch (err: any) {
+      setError(err?.message || 'Analiz hesaplanırken bir hata oluştu.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const renderArcanaCard = (badge: string, card: MajorArcanaCard, showFull: boolean) => (
+    <div
+      className="bg-mystic-surface/50 backdrop-blur-md rounded-3xl p-6 border shadow-xl relative overflow-hidden"
+      style={{ borderColor: card.color + '55' }}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div className="flex items-center gap-3.5">
+          <div
+            className="w-14 h-16 rounded-2xl flex flex-col items-center justify-center font-extrabold border shadow-md shrink-0"
+            style={{
+              backgroundColor: card.color + '18',
+              borderColor: card.color,
+              color: card.color,
+            }}
+          >
+            <span className="text-[10px] tracking-widest opacity-80">ARKANA</span>
+            <span className="text-lg">{card.roman}</span>
+          </div>
+          <div>
+            <span className="text-[10px] font-extrabold uppercase tracking-widest text-mystic-primary">
+              {badge}
+            </span>
+            <h3 className="text-lg md:text-xl font-extrabold text-white">{card.name}</h3>
+            <p className="text-xs text-mystic-text-muted">{card.subtitle}</p>
+          </div>
+        </div>
+        {showFull && (
+          <div className="text-right text-[11px] text-mystic-text-muted space-y-0.5">
+            <div className="text-mystic-accent font-bold">{card.hebrewLetter}</div>
+            <div>{card.treeOfLifePath}</div>
+          </div>
+        )}
+      </div>
+
+      <p className="text-xs md:text-sm text-mystic-text leading-relaxed mb-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+        {card.essence}
+      </p>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div className="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+          <strong className="text-emerald-400 block mb-1 uppercase tracking-wider text-[11px]">
+            ✓ Işık &amp; Üstatlık Hediyesi
+          </strong>
+          <p className="text-mystic-text leading-relaxed">{card.lightGift}</p>
+        </div>
+        {showFull && card.shadowTrap && (
+          <div className="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20">
+            <strong className="text-rose-400 block mb-1 uppercase tracking-wider text-[11px]">
+              ✗ Gölge &amp; Eşik Sınavı
+            </strong>
+            <p className="text-mystic-text leading-relaxed">{card.shadowTrap}</p>
+          </div>
+        )}
+      </div>
+
+      {showFull && card.spiritualPractice && (
+        <div className="mt-3 p-3.5 rounded-xl bg-mystic-primary/5 border border-mystic-primary/20 text-xs">
+          <strong className="text-mystic-accent">Kadim Uygulama Anahtarı: </strong>
+          <span className="text-mystic-text">{card.spiritualPractice}</span>
+        </div>
+      )}
+    </div>
+  );
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-mystic-dark flex items-center justify-center pt-24">
+        <Loader2 className="animate-spin text-mystic-primary" size={32} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-mystic-dark text-mystic-text pt-28 pb-20 px-4 relative overflow-hidden">
+      <div className="max-w-4xl mx-auto relative z-10">
+        <AnalysisBackButton
+          hasActiveResult={Boolean(result)}
+          onResetResult={result ? () => setResult(null) : undefined}
+        />
+
+        <div className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-pink-500/10 border border-pink-400/30 text-pink-300 text-xs font-bold uppercase tracking-wider mb-3">
+            <Layers size={13} /> 22 Büyük Arkana &amp; Hayat Ağacı Patikaları
+          </div>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            Tarot Doğum &amp; Yaşam Arkanası Analizi
+          </h1>
+          <p className="text-mystic-text-muted text-sm md:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
+            Doğum tarihiniz ve isminizde mühürlü olan Kişilik, Öz Ruh, Gölge Sınavı ve Aktif Yıl Büyük Arkanalarınızı Hayat Ağacı patikalarıyla birlikte keşfedin.
+          </p>
+        </div>
+
+        {/* Visitor Veiled Prompt */}
+        {!user ? (
+          <div className="bg-mystic-surface/50 backdrop-blur-md border border-mystic-primary/30 rounded-3xl p-8 text-center shadow-2xl">
+            <Layers className="text-pink-400 mx-auto mb-3" size={36} />
+            <h2 className="text-xl font-bold text-white mb-2">
+              Ücretsiz Üye Önizlemesi İçin Giriş Yapın
+            </h2>
+            <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
+              Ücretsiz hesabınızla giriş yaparak **Doğum &amp; Kişilik Arkananızı** hemen görebilir; Öz Ruh, Gölge Sınavı, İsim İfade, Yıllık Dönüşüm Arkanaları ve PDF raporunu ise 24 saatlik tam erişimle açabilirsiniz.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(true)}
+              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-mystic-primary text-black font-extrabold text-sm cursor-pointer"
+            >
+              <Eye size={16} /> Ücretsiz Giriş Yap &amp; Önizlemeyi Gör
+            </button>
+          </div>
+        ) : !result ? (
+          <form onSubmit={handleAnalyze} className="bg-mystic-surface/40 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-surface-light space-y-5 max-w-xl mx-auto">
+            <div>
+              <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Ad Soyad</label>
+              <input
+                type="text"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Örn: Elif Demir"
+                className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Tarihi</label>
+                <input
+                  type="date"
+                  required
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary [color-scheme:dark]"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Dönüşüm Yılı</label>
+                <input
+                  type="number"
+                  min={2020}
+                  max={2040}
+                  value={targetYear}
+                  onChange={(e) => setTargetYear(Number(e.target.value) || new Date().getFullYear())}
+                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
+                />
+              </div>
+            </div>
+
+            {error && (
+              <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-mystic-primary to-pink-500 text-black font-extrabold text-sm flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {isLoading ? <Loader2 size={18} className="animate-spin" /> : <Sparkles size={18} />}
+              {isLoading ? 'Arkana Kapıları Hesaplanıyor...' : 'Doğum & Yaşam Arkanamı Çözümle'}
+            </button>
+          </form>
+        ) : (
+          <div className="space-y-6">
+            {result.isUnlocked && (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => downloadTarotArcanaPDF(result)}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mystic-primary text-black font-extrabold text-xs cursor-pointer"
+                >
+                  <Download size={15} /> Tam PDF Raporu İndir
+                </button>
+              </div>
+            )}
+
+            {renderArcanaCard('1. Doğum & Kişilik Arkanası', result.personalityArcana, Boolean(result.isUnlocked))}
+
+            {result.isUnlocked ? (
+              <>
+                {result.soulArcana && renderArcanaCard('2. Öz Ruh Arkanası', result.soulArcana, true)}
+                {result.shadowArcana && renderArcanaCard('3. Gölge & Karmik Eşik Arkanası', result.shadowArcana, true)}
+                {result.nameArcana && renderArcanaCard('4. İsim İfade Arkanası', result.nameArcana, true)}
+                {result.annualArcana &&
+                  renderArcanaCard(`5. ${result.personalInfo.targetYear} Yıllık Dönüşüm Arkanası`, result.annualArcana, true)}
+
+                <div className="bg-mystic-surface/50 rounded-3xl p-6 border border-mystic-primary/40 space-y-4">
+                  <h3 className="text-lg font-extrabold text-mystic-accent">
+                    ✦ Hayat Ağacı Patika Sentezi &amp; Yol Haritası
+                  </h3>
+                  <p className="text-xs md:text-sm text-mystic-text leading-relaxed">
+                    {result.trinitySynthesis.replace(/\*\*/g, '')}
+                  </p>
+                  <div className="space-y-2 pt-2 border-t border-white/10">
+                    {result.actionGuidance.map((g, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-mystic-text">
+                        <CheckCircle2 size={15} className="text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{g}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </>
+            ) : (
+              /* Free Member Upgrade Card */
+              <div className="rounded-3xl bg-gradient-to-br from-mystic-surface/80 to-pink-500/10 border border-mystic-primary/40 p-7 text-center shadow-2xl">
+                <Lock className="text-mystic-accent mx-auto mb-3" size={28} />
+                <h3 className="text-xl font-extrabold text-white mb-2">
+                  Öz Ruh, Gölge Sınavı, Yıllık Dönüşüm &amp; Hayat Ağacı Patikaları Kilitli
+                </h3>
+                <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto mb-5 leading-relaxed">
+                  Ücretsiz önizlemede yalnızca 1. Kişilik Arkananızın özet başlığı gösterilir. 24 saat boyunca hem kendiniz hem yakınlarınız için 5 katmanlı tam Arkana sentezini ve PDF raporunu açabilirsiniz.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push('/checkout/guest?type=tarot-arcana')}
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-mystic-primary to-amber-500 text-black font-extrabold text-sm cursor-pointer"
+                >
+                  <Sparkles size={16} />
+                  Tam Analizi Aç (24 Saat Sınırsız Erişim)
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      <AuthPromptModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        redirectUrl="/analysis/tarot-arcana"
+      />
+    </div>
+  );
+}

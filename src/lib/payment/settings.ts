@@ -64,6 +64,10 @@ export function normalizeProductType(raw: string | null | undefined): string {
   if (v === 'symbol_codes' || v === 'sembol-kodlari' || v === 'sembolkodlari') return 'symbol-codes';
   if (v === 'numeroloji') return 'numerology';
   if (v === 'kariyer') return 'career';
+  if (v === 'tarot_arcana' || v === 'tarot-arkana') return 'tarot-arcana';
+  if (v === 'rune_talisman' || v === 'rune-tilsim') return 'rune-talisman';
+  if (v === 'temperament_palmistry' || v === 'beden-mizac-el') return 'temperament-palmistry';
+  if (v === 'sinastri' || v === 'iliski-sinastri') return 'synastry';
   if (v === 'daily_guide_1m' || v === 'daily-guide') return 'daily-guide-1m';
   if (v === 'daily_guide_3m') return 'daily-guide-3m';
   if (v === 'daily_guide_12m') return 'daily-guide-12m';
@@ -84,6 +88,39 @@ const DAILY_GUIDE_DEFAULT_PRODUCTS = [
     currency: 'TRY',
     isActive: true,
     sort: 1,
+  },
+  {
+    id: 'tarot-arcana',
+    name: 'Tarot Doğum & Yaşam Arkanası Analizi (24 Saat Sınırsız Erişim)',
+    description:
+      '24 saat boyunca sınırsız Tarot Doğum, Ruh, Gölge, İsim ve Yıllık Döngü Arkanası sorgulaması, Hayat Ağacı patikası sentezi ve PDF rapor indirme erişimi (Web + Mobil, otomatik yenilenmez).',
+    price: '333',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 2,
+  },
+  {
+    id: 'rune-talisman',
+    name: 'Kişisel Rune & Tılsım (Bindrune) Analizi (24 Saat Sınırsız Erişim)',
+    description:
+      '24 saat boyunca sınırsız Kişisel Doğum, Ay ve Yükselen Runesi sorgulaması, 3 Aett dengesi, niyete özel vektörel Bindrune mührü ve PDF rapor indirme erişimi (Web + Mobil, otomatik yenilenmez).',
+    price: '333',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 3,
+  },
+  {
+    id: 'temperament-palmistry',
+    name: 'Beden Mizacı & Kadim El Analizi (24 Saat Sınırsız Erişim)',
+    description:
+      '24 saat boyunca sınırsız İbn Sînâ 4 Mizaç terkibi, İlm-i Kef avuç tepeleri ve çizgileri okuması, beslenme/nefes reçetesi, doğum haritası çapraz uyumu ve PDF rapor indirme erişimi (Web + Mobil, otomatik yenilenmez).',
+    price: '444',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 4,
   },
   {
     id: 'astrology',
@@ -127,7 +164,18 @@ const DAILY_GUIDE_DEFAULT_PRODUCTS = [
     taxRate: '20',
     currency: 'TRY',
     isActive: true,
-    sort: 5,
+    sort: 8,
+  },
+  {
+    id: 'synastry',
+    name: 'İlişki & Ruhsal Kontrat (Sinastri) Analizi (24 Saat Sınırsız Erişim)',
+    description:
+      '24 saat boyunca sınırsız Astrolojik/Drakonik Sinastri, Human Design Birleşik 9 Merkez Kimyası ve Numeroloji Çakra Tamamlaması çift uyumu + PDF rapor indirme erişimi (Web + Mobil, otomatik yenilenmez).',
+    price: '777',
+    taxRate: '20',
+    currency: 'TRY',
+    isActive: true,
+    sort: 9,
   },
   {
     id: 'incarnation',
@@ -253,14 +301,7 @@ export async function ensureDailyGuideProductsSeeded(): Promise<void> {
  */
 export async function getReportProduct(type: string): Promise<ReportProductRow | null> {
   const id = normalizeProductType(type);
-  if (
-    id.startsWith('daily-guide') ||
-    id.startsWith('membership-') ||
-    id === 'numerology' ||
-    id === 'symbol-codes'
-  ) {
-    await ensureDailyGuideProductsSeeded();
-  }
+  await ensureDailyGuideProductsSeeded();
   const [row] = await db.select().from(reportProducts).where(eq(reportProducts.id, id));
   return row ?? null;
 }

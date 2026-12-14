@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, Compass, Fingerprint, Hexagon, MoonStar, Moon, Lock, Activity, Clock, Scroll, TreePine, ChevronRight, Briefcase, KeyRound, BookOpen, Hourglass } from 'lucide-react';
+import { Sparkles, Compass, Fingerprint, Hexagon, MoonStar, Moon, Lock, Activity, Clock, Scroll, TreePine, ChevronRight, Briefcase, KeyRound, BookOpen, Hourglass, Layers, Gem, Hand, Heart, FlaskConical } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import AuthPromptModal from '@/components/AuthPromptModal';
@@ -28,6 +28,7 @@ export default function AnalysisPage() {
   const { isUnlocked: isDailyGuideUnlocked } = useAnalysisAccess('daily-guide');
   const { isUnlocked: isKabbalahUnlocked } = useAnalysisAccess('kabbalah');
   const { isUnlocked: isSymbolUnlocked } = useAnalysisAccess('symbol-codes');
+  const { isUnlocked: isSynastryUnlocked } = useAnalysisAccess('synastry');
   const [lockedTarget, setLockedTarget] = useState<{ id: string; title: string } | null>(null);
   const [showDailyGuideLockModal, setShowDailyGuideLockModal] = useState(false);
   const [selectedDailyGuidePlan, setSelectedDailyGuidePlan] = useState<'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m'>('daily-guide-12m');
@@ -122,6 +123,27 @@ export default function AnalysisPage() {
       color: '#EAB308',
       link: '/analysis/career'
     },
+    {
+      id: 'tarot-arcana',
+      title: 'Tarot Doğum & Yaşam Arkanası',
+      icon: <Layers size={22} />,
+      color: '#EC4899',
+      link: '/analysis/tarot-arcana'
+    },
+    {
+      id: 'rune-talisman',
+      title: 'Kişisel Rune & Bindrune',
+      icon: <Gem size={22} />,
+      color: '#10B981',
+      link: '/analysis/rune-talisman'
+    },
+    {
+      id: 'temperament-palmistry',
+      title: 'Beden Mizacı & Kadim El Analizi',
+      icon: <Hand size={22} />,
+      color: '#F59E0B',
+      link: '/analysis/temperament-palmistry'
+    },
 
     // 3. ÖZEL ANALİZ MODÜLLERİ (EN ALT SIRA)
     {
@@ -130,6 +152,13 @@ export default function AnalysisPage() {
       icon: <BookOpen size={22} />,
       color: '#F59E0B',
       link: '/analysis/daily-guide'
+    },
+    {
+      id: 'synastry',
+      title: 'İlişki & Ruhsal Kontrat (Sinastri)',
+      icon: <Heart size={22} />,
+      color: '#FB7185',
+      link: '/analysis/synastry'
     },
     {
       id: 'symbol-codes',
@@ -160,7 +189,18 @@ export default function AnalysisPage() {
       color: '#F59E0B',
       link: '/analysis/cosmic-matrix',
       isMasterPreview: true
-    }
+    },
+    ...(isAdmin
+      ? [
+          {
+            id: 'esoteric-single-chart',
+            title: 'Tek Harita 4 Katman & 7 Işın (Admin Lab)',
+            icon: <FlaskConical size={22} />,
+            color: '#818CF8',
+            link: '/analysis/esoteric-single-chart',
+          },
+        ]
+      : [])
   ];
 
   const handleToolClick = (tool: ToolItem) => {
@@ -207,7 +247,8 @@ export default function AnalysisPage() {
               (tool.id === 'cosmic-matrix' && !isMasterOrAdmin && !isCosmicUnlocked) ||
               (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked) ||
               (tool.id === 'kabbalah' && !isMasterOrAdmin && !isKabbalahUnlocked) ||
-              (tool.id === 'symbol-codes' && !isMasterOrAdmin && !isSymbolUnlocked);
+              (tool.id === 'symbol-codes' && !isMasterOrAdmin && !isSymbolUnlocked) ||
+              (tool.id === 'synastry' && !isMasterOrAdmin && !isSynastryUnlocked);
             return (
               <div
                 key={tool.id}
