@@ -143,11 +143,17 @@ export default function PlanetaryHoursPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <button 
-            onClick={() => router.push('/')}
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push('/analysis');
+              }
+            }}
             className="flex items-center gap-2 text-mystic-text-muted hover:text-mystic-accent transition-colors self-start py-2 px-3 rounded-lg hover:bg-white/5"
           >
             <ArrowLeft size={16} />
-            <span>Ana Sayfa</span>
+            <span>Geri Dön</span>
           </button>
           
           <h1 className="text-3xl font-extrabold bg-clip-text text-transparent bg-gradient-to-r from-mystic-accent to-white tracking-tight text-center md:text-left">

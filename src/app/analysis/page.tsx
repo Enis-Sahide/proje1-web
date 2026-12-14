@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles, Compass, Fingerprint, Hexagon, MoonStar, Moon, Lock, Activity, Clock, Scroll, TreePine, ChevronRight, Briefcase, KeyRound, BookOpen } from 'lucide-react';
+import { Sparkles, Compass, Fingerprint, Hexagon, MoonStar, Moon, Lock, Activity, Clock, Scroll, TreePine, ChevronRight, Briefcase, KeyRound, BookOpen, Hourglass } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import AuthPromptModal from '@/components/AuthPromptModal';
@@ -70,6 +70,13 @@ export default function AnalysisPage() {
       icon: <TreePine size={22} />,
       color: '#10B981',
       link: '/analysis/druid-tree'
+    },
+    {
+      id: 'planetary-hours',
+      title: 'Gezegen Saatleri',
+      icon: <Hourglass size={22} />,
+      color: '#F59E0B',
+      link: '/analysis/planetary-hours'
     },
     {
       id: 'schumann',
@@ -341,22 +348,20 @@ export default function AnalysisPage() {
                     key={plan.id}
                     type="button"
                     onClick={() => setSelectedDailyGuidePlan(plan.id)}
-                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between relative ${
-                      isSel
-                        ? 'bg-[#D4AF37]/20 border-[#D4AF37] shadow-[0_0_22px_rgba(212,175,55,0.28)] scale-[1.01]'
-                        : plan.featured
+                    className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between relative ${isSel
+                      ? 'bg-[#D4AF37]/20 border-[#D4AF37] shadow-[0_0_22px_rgba(212,175,55,0.28)] scale-[1.01]'
+                      : plan.featured
                         ? 'bg-amber-500/10 border-amber-400/40 hover:border-[#D4AF37]'
                         : 'bg-white/5 border-white/10 hover:border-white/25'
-                    }`}
+                      }`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-1 mb-1.5">
                         <span
-                          className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
-                            plan.featured
-                              ? 'bg-[#D4AF37] text-black'
-                              : 'bg-white/10 text-gray-300'
-                          }`}
+                          className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${plan.featured
+                            ? 'bg-[#D4AF37] text-black'
+                            : 'bg-white/10 text-gray-300'
+                            }`}
                         >
                           {plan.badge}
                         </span>
