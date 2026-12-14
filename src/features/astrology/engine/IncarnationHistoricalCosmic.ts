@@ -182,7 +182,7 @@ const GALACTIC_FIXED_STARS: FixedStarDef[] = [
     constellation: 'Samanyolu Galaktik Çekirdeği',
     frequencyBadge: 'Galaktik Merkez (Kozmik Elçi)',
     mission: 'Doğrudan Samanyolu çekirdeğinden bilgi indiren ve kitlelerin bilincini uyandıran Kozmik Elçilik.',
-    gift: 'Yüksek kanallık, bilgiyi kaynaktan doğrudan "download" etme ve kitleleri uyandırma aurası.',
+    gift: 'Yüksek sezgisel açıklık, bilgiyi kaynaktan doğrudan berrak bir kavrayışla alma ve kitleleri uyandırma aurası.',
     challenge: 'Dünyanın dar kalıplarına sığamama, küçük dünyevi hedeflerle asla tatmin olamama.'
   },
   {
@@ -312,7 +312,7 @@ export function generateStarPointInterpretation(
     return {
       title: `Galaktik Merkez & ${pointName}: Samanyolu Çekirdeğinden Kozmik Elçilik`,
       esotericMeaning: "Doğrudan Samanyolu'nun kalbinden gelen ilahi yayın frekansıdır. Ruhunuzun bilinci evrensel kaynak kodlara bağlıdır.",
-      lifeManifestation: "Küçük dünyevi hedefler sizi asla doyurmaz. Doğrudan ilham ve vahiy gibi aniden gelen derin idraklere sahipsiniz. Bilgiyi kaynaktan doğrudan 'download' edersiniz.",
+      lifeManifestation: "Küçük dünyevi hedefler sizi asla doyurmaz. Doğrudan ilham ve derin içgörüyle aniden gelen berrak idraklere sahipsiniz; hakikati aracı olmadan içsel sezgiyle kavrarsınız.",
       spiritualMission: "Eski dar zihinsel kalıpları yıkıp kitleleri yeni galaktik bilinç çağına uyandırmak."
     };
   }
@@ -609,12 +609,20 @@ export function calculateCosmicOrigin(
   const allMatches: MatchItem[] = [];
   const royalActivations: RoyalStarActivation[] = [];
 
+  // J2000.0 epokundan kişinin doğum tarihine (veya güncel yıla) genel presesyon düzeltmesi (50.288"/yıl = 0.01396889°/yıl)
+  const epochYear =
+    birthDate && !isNaN(birthDate.getTime())
+      ? birthDate.getUTCFullYear() + (birthDate.getUTCMonth() + 0.5) / 12
+      : new Date().getUTCFullYear();
+  const precessionShiftDeg = (epochYear - 2000.0) * 0.01396889;
+
   for (const star of GALACTIC_FIXED_STARS) {
     const isRoyal = Array.from(ROYAL_STARS).some(rs => star.name.includes(rs));
     const family = getStarFamily(star.name);
+    const precessedStarLon = ((star.longitude + precessionShiftDeg) % 360 + 360) % 360;
 
     for (const pt of pointsToTest) {
-      const diff = angleDifference(star.longitude, pt.longitude);
+      const diff = angleDifference(precessedStarLon, pt.longitude);
       if (diff <= pt.maxOrb) {
         const roundedOrb = Math.round(diff * 100) / 100;
         const layerBonus = pt.layer.includes('Drakonik') ? 3.0 : pt.layer.includes('Bilinçdışı') ? 2.0 : 0;

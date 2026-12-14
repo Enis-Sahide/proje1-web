@@ -161,11 +161,7 @@ export default function AnalysisPage() {
 
   const handleProceedToPayment = () => {
     if (!lockedTarget) return;
-    const query = new URLSearchParams({
-      type: lockedTarget.id,
-      email: user?.email || ''
-    }).toString();
-    const targetUrl = `/checkout/guest?${query}`;
+    const targetUrl = `/checkout/guest?type=${encodeURIComponent(lockedTarget.id)}`;
     setLockedTarget(null);
     if (!user) {
       setPendingCheckoutUrl(targetUrl);
@@ -296,7 +292,7 @@ export default function AnalysisPage() {
               </p>
               <div className="p-2.5 sm:p-3 rounded-xl bg-amber-500/10 border border-[#D4AF37]/35 text-[11px] sm:text-xs text-gray-200 leading-relaxed mb-3.5 text-left">
                 <strong className="text-[#FDE68A]">⏳ Tam Yaşam Döngüsü (Geçmiş &amp; Gelecek Yıllar) Taraması:</strong>{' '}
-                1 aylık pakette dahi erişiminiz boyunca doğum tarihinizden itibaren geçmiş yıllarınızı ve <strong className="text-white">gelecek yıllardaki tüm yaşam döngünüzü (120 yıla kadar)</strong> serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
+                1 aylık pakette dahi erişiminiz boyunca doğum tarihinizden itibaren geçmiş yıllarınızı ve <strong className="text-white">gelecek yıllardaki tüm yaşam döngünüzü (120 yıla kadar)</strong> serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Nefes Sayacı ve Altın Meditasyon Vakti pratiklerinizin açık kalma süresidir.
               </div>
             </div>
 
@@ -478,11 +474,7 @@ export default function AnalysisPage() {
               </button>
               <button
                 onClick={() => {
-                  const query = new URLSearchParams({
-                    type: selectedDailyGuidePlan,
-                    email: user?.email || '',
-                  }).toString();
-                  const targetUrl = `/checkout/guest?${query}`;
+                  const targetUrl = `/checkout/guest?type=${selectedDailyGuidePlan}`;
                   setShowDailyGuideLockModal(false);
                   if (!user) {
                     setPendingCheckoutUrl(targetUrl);

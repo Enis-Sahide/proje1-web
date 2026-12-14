@@ -173,7 +173,7 @@ export interface CosmicMatrixReport {
 
 // Gezegen -> Sefira ve 4 Âlem Eşleşmeleri
 const PLANET_KABBALAH_MAP: Record<string, { sephira: string; sephiraMeaning: string; defaultWorld: 'Assiah' | 'Yetzirah' | 'Beriyah' | 'Atzilut' }> = {
-  Sun: { sephira: 'Tiferet', sephiraMeaning: 'Güzellik, Kalp, İlahi Uyum ve Bilinç', defaultWorld: 'Beriyah' },
+  Sun: { sephira: 'Tiferet', sephiraMeaning: 'Güzellik, Kalp, Orta Sütun Uyumu ve Özbenlik Işığı', defaultWorld: 'Yetzirah' },
   Moon: { sephira: 'Yesod', sephiraMeaning: 'Temel, Bilinçaltı Hafıza ve Astral Ayna', defaultWorld: 'Yetzirah' },
   Mercury: { sephira: 'Hod', sephiraMeaning: 'Görkem, Zihinsel İfade ve Hakikat İletişimi', defaultWorld: 'Yetzirah' },
   Venus: { sephira: 'Netzach', sephiraMeaning: 'Zafer, Duygusal Tutku ve Sanatsal Çekim', defaultWorld: 'Yetzirah' },

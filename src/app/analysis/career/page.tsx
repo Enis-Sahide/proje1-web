@@ -181,18 +181,7 @@ export default function CareerAnalysisPage() {
       setShowAuthModal(true);
       return;
     }
-    const query = new URLSearchParams({
-      type: 'career',
-      fullName: fullName.trim() || result?.personalInfo.fullName || '',
-      date: birthDate || result?.personalInfo.birthDate || '',
-      time: birthTime || result?.personalInfo.birthTime || '12:00',
-      city: birthCity?.name || result?.personalInfo.cityName || '',
-      lat: (birthCity?.lat || '').toString(),
-      lon: (birthCity?.lon || '').toString(),
-      tz: birthCity?.tz || '',
-      email: user?.email || ''
-    }).toString();
-    router.push(`/checkout/guest?${query}`);
+    router.push('/checkout/guest?type=career');
   };
 
   const handleDownloadPdf = async () => {
@@ -1821,16 +1810,7 @@ export default function CareerAnalysisPage() {
         onClose={() => setShowAuthModal(false)}
         title="Kariyer Analizi Üyeliği"
         description="Kariyer analiz raporunuzu satın alıp doğrudan ekranınızdan anında indirmek ve 24 saat boyunca sınırsız sorgulama yapabilmek için lütfen giriş yapın veya ücretsiz hesap oluşturun."
-        redirectUrl={`/checkout/guest?${new URLSearchParams({
-          type: 'career',
-          fullName: fullName.trim() || result?.personalInfo.fullName || '',
-          date: birthDate || result?.personalInfo.birthDate || '',
-          time: birthTime || result?.personalInfo.birthTime || '12:00',
-          city: birthCity?.name || result?.personalInfo.cityName || '',
-          lat: (birthCity?.lat || '').toString(),
-          lon: (birthCity?.lon || '').toString(),
-          tz: birthCity?.tz || ''
-        }).toString()}`}
+        redirectUrl="/checkout/guest?type=career"
       />
     </div>
   );

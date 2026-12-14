@@ -167,23 +167,11 @@ export default function CosmicMatrixPage() {
   };
 
   const handlePurchaseReport = () => {
-    const query = new URLSearchParams({
-      type: 'cosmic-matrix',
-      date: dateStr,
-      time: timeStr,
-      city: city?.name || '',
-      lat: (city?.lat || '').toString(),
-      lon: (city?.lon || '').toString(),
-      tz: city?.tz || '',
-      email: user?.email || '',
-      name: name || ''
-    }).toString();
-
     if (!user) {
       setShowAuthModal(true);
       return;
     }
-    router.push(`/checkout/guest?${query}`);
+    router.push('/checkout/guest?type=cosmic-matrix');
   };
 
   const handleDownloadPdf = async () => {
@@ -1246,7 +1234,7 @@ export default function CosmicMatrixPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        redirectUrl={`/checkout/guest?type=cosmic-matrix&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(city?.name || '')}&lat=${city?.lat || ''}&lon=${city?.lon || ''}&tz=${city?.tz || ''}&name=${encodeURIComponent(name || '')}`}
+        redirectUrl="/checkout/guest?type=cosmic-matrix"
       />
     </div>
   );

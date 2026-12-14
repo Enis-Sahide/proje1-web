@@ -961,22 +961,11 @@ export default function HumanDesignPage() {
                     ) : (
                       <button 
                         onClick={() => {
-                          const query = new URLSearchParams({
-                            type: 'human-design',
-                            date: dateStr,
-                            time: timeStr,
-                            city: city?.name || '',
-                            lat: (city?.lat || '').toString(),
-                            lon: (city?.lon || '').toString(),
-                            tz: city?.tz || '',
-                            email: user?.email || ''
-                          }).toString();
-
                           if (!user) {
                             saveDraftAndPromptAuth('checkout');
                             return;
                           }
-                          router.push(`/checkout/guest?${query}`);
+                          router.push('/checkout/guest?type=human-design');
                         }}
                         className="text-xs sm:text-sm px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] rounded-full text-black font-bold transition-all whitespace-nowrap flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
                       >
@@ -1963,21 +1952,11 @@ export default function HumanDesignPage() {
               <button 
                 onClick={() => {
                   setShowLockModal(false);
-                  const query = new URLSearchParams({
-                    type: 'human-design',
-                    date: dateStr,
-                    time: timeStr,
-                    city: city?.name || '',
-                    lat: (city?.lat || '').toString(),
-                    lon: (city?.lon || '').toString(),
-                    tz: city?.tz || '',
-                    email: user?.email || ''
-                  }).toString();
                   if (!user) {
                     saveDraftAndPromptAuth('checkout');
                     return;
                   }
-                  router.push(`/checkout/guest?${query}`);
+                  router.push('/checkout/guest?type=human-design');
                 }}
                 className="w-full bg-[#32D74B] hover:bg-[#28B83E] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#32D74B]/10"
               >
@@ -2004,7 +1983,7 @@ export default function HumanDesignPage() {
         redirectUrl={
           authModalIntent === 'preview'
             ? '/analysis/human-design'
-            : `/checkout/guest?type=human-design&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(city?.name || '')}&lat=${city?.lat || ''}&lon=${city?.lon || ''}&tz=${city?.tz || ''}`
+            : '/checkout/guest?type=human-design'
         }
       />
     </div>

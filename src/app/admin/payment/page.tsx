@@ -582,11 +582,26 @@ function ProductsTab() {
           Henüz ürün tanımlı değil. Migration ile birlikte üç rapor türü otomatik eklenir.
         </p>
       )}
-      {rows.map((row) => (
+      {rows.map((row) => {
+        const accessBadge = row.id.startsWith('membership-')
+          ? '30 Gün Akademi Üyeliği'
+          : row.id === 'daily-guide-12m'
+          ? '365 Gün Süreli Erişim'
+          : row.id === 'daily-guide-3m'
+          ? '90 Gün Süreli Erişim'
+          : row.id.startsWith('daily-guide')
+          ? '30 Gün Süreli Erişim'
+          : '24 Saat Sınırsız Analiz & PDF Erişimi';
+        return (
         <div key={row.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <p className="text-sm font-bold text-white">{row.name}</p>
+              <div className="flex items-center gap-2 flex-wrap">
+                <p className="text-sm font-bold text-white">{row.name}</p>
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#FDE68A]">
+                  {accessBadge}
+                </span>
+              </div>
               <code className="text-[10px] text-white/30">{row.id}</code>
             </div>
             <Toggle
@@ -621,6 +636,14 @@ function ProductsTab() {
               />
             </Field>
           </div>
+          <Field label="Ödeme Ekranı & Fatura Açıklaması">
+            <input
+              className={inputCls}
+              value={row.description ?? ''}
+              onChange={(e) => update(row.id, { description: e.target.value })}
+              placeholder="Örn: 24 saat boyunca sınırsız sorgulama ve analiz içi PDF indirme erişimi"
+            />
+          </Field>
           <button
             onClick={() => save(row)}
             disabled={savingId === row.id}
@@ -634,7 +657,8 @@ function ProductsTab() {
             Kaydet
           </button>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -262,22 +262,11 @@ export default function KabbalahAnalysisPage() {
   };
 
   const handlePurchaseKabbalah = () => {
-    const query = new URLSearchParams({
-      type: 'kabbalah',
-      date: dateStr,
-      time: timeStr,
-      city: cityKey?.name || '',
-      lat: (cityKey?.lat || '').toString(),
-      lon: (cityKey?.lon || '').toString(),
-      tz: cityKey?.tz || '',
-      email: user?.email || '',
-    }).toString();
-
     if (!user) {
       setShowAuthModal(true);
       return;
     }
-    router.push(`/checkout/guest?${query}`);
+    router.push('/checkout/guest?type=kabbalah');
   };
 
   if (authLoading || accessLoading) {
@@ -532,24 +521,7 @@ export default function KabbalahAnalysisPage() {
                   </button>
                 ) : (
                   <button
-                    onClick={() => {
-                      const query = new URLSearchParams({
-                        type: 'kabbalah',
-                        date: dateStr,
-                        time: timeStr,
-                        city: cityKey?.name || '',
-                        lat: (cityKey?.lat || '').toString(),
-                        lon: (cityKey?.lon || '').toString(),
-                        tz: cityKey?.tz || '',
-                        email: user?.email || ''
-                      }).toString();
-
-                      if (!user) {
-                        setShowAuthModal(true);
-                        return;
-                      }
-                      router.push(`/checkout/guest?${query}`);
-                    }}
+                    onClick={handlePurchaseKabbalah}
                     className="mt-6 flex items-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-2.5 px-6 rounded-xl transition-all shadow-md shadow-[#D4AF37]/20 cursor-pointer"
                   >
                     <Lock size={16} />
@@ -875,21 +847,7 @@ export default function KabbalahAnalysisPage() {
               <button 
                 onClick={() => {
                   setShowLockModal(false);
-                  const query = new URLSearchParams({
-                    type: 'kabbalah',
-                    date: dateStr,
-                    time: timeStr,
-                    city: cityKey?.name || '',
-                    lat: (cityKey?.lat || '').toString(),
-                    lon: (cityKey?.lon || '').toString(),
-                    tz: cityKey?.tz || '',
-                    email: user?.email || ''
-                  }).toString();
-                  if (!user) {
-                    setShowAuthModal(true);
-                    return;
-                  }
-                  router.push(`/checkout/guest?${query}`);
+                  handlePurchaseKabbalah();
                 }}
                 className="w-full bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/10"
               >
@@ -960,7 +918,7 @@ export default function KabbalahAnalysisPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        redirectUrl={`/checkout/guest?type=kabbalah&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(cityKey?.name || '')}&lat=${cityKey?.lat || ''}&lon=${cityKey?.lon || ''}&tz=${cityKey?.tz || ''}`}
+        redirectUrl="/checkout/guest?type=kabbalah"
       />
     </div>
   );

@@ -1117,11 +1117,7 @@ export default function SevenLayersDailyGuidePage() {
   }
 
   const handleStartCheckout = (planId: 'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m') => {
-    const query = new URLSearchParams({
-      type: planId,
-      email: user?.email || '',
-    }).toString();
-    const targetUrl = `/checkout/guest?${query}`;
+    const targetUrl = `/checkout/guest?type=${planId}`;
     if (!user) {
       setPendingCheckoutUrl(targetUrl);
       setShowAuthModal(true);

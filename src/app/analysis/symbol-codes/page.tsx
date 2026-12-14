@@ -123,19 +123,7 @@ export default function SymbolCodesAnalysisPage() {
   }, [isUnlocked, user, resolvedBirthLocation]);
 
   const handlePurchaseSymbolCodes = () => {
-    const savedName =
-      [firstName.trim(), surname.trim()].filter(Boolean).join(' ') ||
-      birthProfile?.fullName ||
-      (user as any)?.fullName ||
-      '';
-    const query = new URLSearchParams({
-      type: 'symbol-codes',
-      fullName: savedName,
-      date: birthDate || birthProfile?.birthDate || '',
-      time: birthTime || birthProfile?.birthTime || '12:00',
-      email: user?.email || '',
-    }).toString();
-    const targetUrl = `/checkout/guest?${query}`;
+    const targetUrl = '/checkout/guest?type=symbol-codes';
 
     if (!isLoggedIn) {
       setPendingCheckoutUrl(targetUrl);

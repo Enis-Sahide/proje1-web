@@ -35,17 +35,13 @@ export const birthDataSchema = z.object({
 
 export type BirthData = z.infer<typeof birthDataSchema>;
 
-// ── 2. Misafir Satın Alma (Guest Checkout) Şeması ─────────────────────────
+// ── 2. Analiz Erişimi Satın Alma (24 Saat / Süreli Paket Checkout) Şeması ──
 
 export const guestCheckoutSchema = z.object({
   email: z.string()
     .trim()
     .toLowerCase()
     .email('Lütfen geçerli bir e-posta adresi girin'),
-
-  date: birthDataSchema.shape.date,
-  time: birthDataSchema.shape.time,
-  city: cityLocationSchema,
 
   analysisType: z.string().min(2, 'Geçersiz analiz türü'),
 
@@ -54,7 +50,6 @@ export const guestCheckoutSchema = z.object({
   agreedTerms: z.literal(true, {
     message: 'Devam etmek için Mesafeli Satış Sözleşmesi ve İptal/İade Koşullarını kabul etmelisiniz',
   }),
-
 });
 
 export type GuestCheckoutInput = z.infer<typeof guestCheckoutSchema>;

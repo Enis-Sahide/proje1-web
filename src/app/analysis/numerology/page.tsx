@@ -210,18 +210,11 @@ export default function NumerologyPage() {
   };
 
   const handlePurchaseNumerology = () => {
-    const query = new URLSearchParams({
-      type: 'numerology',
-      fullName: combinedFullName || brandName || '',
-      date: birthDate || '',
-      email: user?.email || '',
-    }).toString();
-
     if (!isLoggedIn) {
       saveNumDraftAndPromptAuth('checkout');
       return;
     }
-    router.push(`/checkout/guest?${query}`);
+    router.push('/checkout/guest?type=numerology');
   };
 
   useEffect(() => {
@@ -1854,7 +1847,7 @@ export default function NumerologyPage() {
         redirectUrl={
           authModalIntent === 'preview'
             ? '/analysis/numerology'
-            : `/checkout/guest?type=numerology&fullName=${encodeURIComponent(combinedFullName || brandName || '')}&date=${encodeURIComponent(birthDate || '')}`
+            : '/checkout/guest?type=numerology'
         }
       />
     </div>

@@ -616,22 +616,11 @@ export default function AstrologyPage() {
                      ) : (
                        <button 
                          onClick={() => {
-                           const query = new URLSearchParams({
-                             type: 'astrology',
-                             date: dateStr,
-                             time: timeStr,
-                             city: cityKey?.name || '',
-                             lat: (cityKey?.lat || '').toString(),
-                             lon: (cityKey?.lon || '').toString(),
-                             tz: cityKey?.tz || '',
-                             email: user?.email || ''
-                           }).toString();
-
                            if (!user) {
                              saveAstroDraftAndPromptAuth('checkout');
                              return;
                            }
-                           router.push(`/checkout/guest?${query}`);
+                           router.push('/checkout/guest?type=astrology');
                          }}
                          className="flex-1 sm:flex-initial text-xs sm:text-sm px-4 py-2 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] rounded-full text-black font-bold transition-all whitespace-nowrap flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/20 cursor-pointer"
                        >
@@ -901,21 +890,11 @@ export default function AstrologyPage() {
               <button 
                 onClick={() => {
                   setShowLockModal(false);
-                  const query = new URLSearchParams({
-                    type: 'astrology',
-                    date: dateStr,
-                    time: timeStr,
-                    city: cityKey?.name || '',
-                    lat: (cityKey?.lat || '').toString(),
-                    lon: (cityKey?.lon || '').toString(),
-                    tz: cityKey?.tz || '',
-                    email: user?.email || ''
-                  }).toString();
                   if (!user) {
                     saveAstroDraftAndPromptAuth('checkout');
                     return;
                   }
-                  router.push(`/checkout/guest?${query}`);
+                  router.push('/checkout/guest?type=astrology');
                 }}
                 className="w-full bg-[#D4AF37] hover:bg-[#E5C158] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/10"
               >
@@ -972,7 +951,7 @@ export default function AstrologyPage() {
           redirectUrl={
             authModalIntent === 'preview'
               ? '/analysis/astrology'
-              : `/checkout/guest?type=astrology&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(cityKey?.name || '')}&lat=${cityKey?.lat || ''}&lon=${cityKey?.lon || ''}&tz=${cityKey?.tz || ''}`
+              : '/checkout/guest?type=astrology'
           }
         />
       </div>

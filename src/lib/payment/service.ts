@@ -101,7 +101,7 @@ export async function initiateHPPPayment(params: InitiateParams): Promise<Initia
         {
           productId: productType || 'report',
           category: 'Dijital Hizmet',
-          name: product?.name || 'Analiz Raporu (PDF)',
+          name: product?.name || '7Layers Dijital Analiz Erişimi (24 Saat Sınırsız)',
           price: params.amount,
           quantity: 1,
           description: product?.description || undefined,

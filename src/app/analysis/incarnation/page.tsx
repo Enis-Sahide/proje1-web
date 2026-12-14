@@ -143,17 +143,7 @@ export default function IncarnationAnalysisPage() {
       setShowAuthModal(true);
       return;
     }
-    const query = new URLSearchParams({
-      type: 'incarnation',
-      date: dateStr,
-      time: timeStr,
-      city: cityKey?.name || '',
-      lat: (cityKey?.lat || '').toString(),
-      lon: (cityKey?.lon || '').toString(),
-      tz: cityKey?.tz || '',
-      email: user?.email || ''
-    }).toString();
-    router.push(`/checkout/guest?${query}`);
+    router.push('/checkout/guest?type=incarnation');
   };
 
   // Reusable locked overlay banner inside tabs
@@ -1802,7 +1792,7 @@ export default function IncarnationAnalysisPage() {
         onClose={() => setShowAuthModal(false)}
         title="Giriş Yapın veya Kayıt Olun"
         description="Karmik analiz raporunuzu 888 TL karşılığında satın alıp doğrudan ekranınızdan anında indirmek ve 24 saat boyunca sınırsız erişmek için lütfen giriş yapın."
-        redirectUrl={`/checkout/guest?type=incarnation&date=${dateStr}&time=${timeStr}&city=${encodeURIComponent(cityKey?.name || '')}&lat=${cityKey?.lat || ''}&lon=${cityKey?.lon || ''}&tz=${cityKey?.tz || ''}`}
+        redirectUrl="/checkout/guest?type=incarnation"
       />
 
       {/* Premium Lock Modal */}

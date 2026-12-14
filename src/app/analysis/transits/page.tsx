@@ -82,13 +82,9 @@ const CHART_SIZE = 640;
 const CENTER = CHART_SIZE / 2;
 const RADIUS = CENTER - 85;
 
-import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
-
 export default function TransitsPage() {
   const router = useRouter();
   const { role, user, birthProfile } = useAuth();
-  const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('transits');
-  const isApprenticeOrAbove = role === 'admin' || role === 'master' || isPurchasedOrAdmin;
   const isAdmin = role === 'admin';
   const [igPublishing, setIgPublishing] = useState(false);
   const [igFeedback, setIgFeedback] = useState<{
@@ -138,7 +134,6 @@ export default function TransitsPage() {
 
   // Shared Modals & Feedback
   const [selectedInterp, setSelectedInterp] = useState<{title: string, content: string, extra?: string} | null>(null);
-  const [showLockModal, setShowLockModal] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Common Date defaults
@@ -2791,43 +2786,6 @@ export default function TransitsPage() {
                 <span>{selectedInterp.extra}</span>
               </div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Premium Lock Modal */}
-      {showLockModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setShowLockModal(false)}>
-          <div 
-            className="bg-[#111] border border-[#0EA5E9]/30 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl relative animate-in fade-in zoom-in duration-300"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="text-[#0EA5E9] mx-auto mb-4 flex justify-center"><AlertCircle size={48} /></div>
-            <h3 className="text-xl font-bold text-white mb-2">Detaylı Analiz Kilitli</h3>
-            <p className="text-mystic-text-muted text-sm mb-6 leading-relaxed">
-              Transit geçişlerinin doğum haritanızdaki evlere ve gezegenlerinize yaptığı kadersel etkilerin detaylı yorumları Kapsamlı Gökyüzü & Transit Raporuna özeldir. Satın aldığınız andan itibaren 24 saat boyunca sınırsız sorgulama yapabilir ve PDF indirebilirsiniz.
-            </p>
-            <div className="flex flex-col gap-3">
-              <button 
-                onClick={() => {
-                  setShowLockModal(false);
-                  const query = new URLSearchParams({
-                    type: 'transits',
-                    email: user?.email || ''
-                  }).toString();
-                  router.push(`/checkout/guest?${query}`);
-                }}
-                className="w-full bg-[#0EA5E9] hover:bg-[#38BDF8] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#0EA5E9]/10"
-              >
-                Raporu Satın Al (24 Saat Sınırsız Erişim)
-              </button>
-              <button 
-                onClick={() => setShowLockModal(false)}
-                className="w-full bg-white/5 hover:bg-white/10 text-white/70 py-2.5 px-4 rounded-xl transition-all text-xs"
-              >
-                Kapat
-              </button>
-            </div>
           </div>
         </div>
       )}

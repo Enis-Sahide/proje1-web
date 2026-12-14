@@ -1,29 +1,20 @@
 import { randomBytes } from 'node:crypto';
+import { NextRequest } from 'next/server';
+import { z } from 'zod';
 import { db } from '@/db/client';
 import { guestOrders } from '@/db/schema';
 import { json, errorJson, preflight } from '@/lib/http/cors';
 import { getReportProduct, normalizeProductType } from '@/lib/payment/settings';
-
-import { z } from 'zod';
-import { birthDataSchema, formatZodError } from '@/lib/validation';
+import { getAuthPayload } from '@/lib/auth/session';
+import { verifyAccessToken } from '@/lib/auth/jwt';
+import { getAccount } from '@/lib/auth/account';
+import { formatZodError } from '@/lib/validation';
 
 export const dynamic = 'force-dynamic';
 
-const apiGuestCheckoutSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Geçerli bir e-posta adresi girin'),
+const apiAccessCheckoutSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Geçerli bir e-posta adresi girin').optional(),
   analysisType: z.string().min(2, 'Analiz türü zorunludur'),
-  birthData: z.object({
-    fullName: z.string().trim().max(120).optional(),
-    localDate: birthDataSchema.shape.date,
-    localTime: birthDataSchema.shape.time,
-    cityData: z.object({
-      name: z.string().min(2, 'Şehir adı gereklidir'),
-      lat: z.number().min(-90).max(90),
-      lon: z.number().min(-180).max(180),
-      tz: z.string().optional(),
-      country: z.string().optional(),
-    }),
-  }),
 });
 
 export async function OPTIONS() {
@@ -33,39 +24,65 @@ export async function OPTIONS() {
 /**
  * POST /api/payment/guest-checkout
  *
- * Rapor siparişini oluşturur. Ödeme bu adımda alınmaz; istemci ardından
- * `/api/payment/treps/create-hpp` çağırıp kullanıcıyı Treps'e yönlendirir.
- *
- * Fiyat daima `report_products` tablosundan okunur.
+ * 24 saatlik sınırsız analiz erişimi veya süreli rehber paketi için sipariş kaydı oluşturur.
+ * Doğum verisi veya tek seferlik PDF verisi toplamaz; ödeme tamamlandığında erişim doğrudan
+ * kullanıcının hesabına tanımlanır.
  */
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
+    let payload = await getAuthPayload(request);
+    if (!payload) {
+      const cookieToken = request.cookies.get('access_token')?.value;
+      if (cookieToken) {
+        payload = await verifyAccessToken(cookieToken);
+      }
+    }
+
+    if (!payload?.sub) {
+      return errorJson('Analiz erişiminin hesabınıza tanımlanabilmesi için lütfen giriş yapın.', 401);
+    }
+
+    const account = await getAccount(payload.sub);
     const rawBody = await request.json().catch(() => ({}));
-    const parsed = apiGuestCheckoutSchema.safeParse(rawBody);
+    const parsed = apiAccessCheckoutSchema.safeParse(rawBody);
     if (!parsed.success) {
       return errorJson(formatZodError(parsed.error), 400);
     }
 
-    const { email, analysisType, birthData } = parsed.data;
+    const accountEmail = (account?.email || payload.email || parsed.data.email || '').trim().toLowerCase();
+    if (!accountEmail) {
+      return errorJson('Hesap e-posta adresi doğrulanamadı.', 400);
+    }
 
-    const productType = normalizeProductType(analysisType);
+    const productType = normalizeProductType(parsed.data.analysisType);
     const product = await getReportProduct(productType);
     if (!product || !product.isActive) {
-      return errorJson('Bu rapor türü şu anda satışta değil', 400);
+      return errorJson('Bu analiz paketi şu anda satışta değil.', 400);
     }
 
     const amount = Number(product.price);
     if (!Number.isFinite(amount) || amount <= 0) {
-      return errorJson('Ürün fiyatı tanımlı değil', 500);
+      return errorJson('Ürün fiyatı tanımlı değil.', 500);
     }
 
     const orderId = `GORD_${randomBytes(8).toString('hex')}`;
+    const accessWindow = productType.startsWith('daily-guide')
+      ? productType === 'daily-guide-12m'
+        ? '365d'
+        : productType === 'daily-guide-3m'
+        ? '90d'
+        : '30d'
+      : '24h_unlimited';
 
     await db.insert(guestOrders).values({
       id: orderId,
-      email,
+      email: accountEmail,
       analysisType: productType,
-      birthData,
+      birthData: {
+        source: 'web_access_unlock',
+        userId: account?.id || payload.sub,
+        accessWindow,
+      },
       amount: Math.round(amount),
       paymentStatus: 'pending',
     });
@@ -78,7 +95,7 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'Bilinmeyen hata';
-    console.error('Guest checkout error:', msg);
+    console.error('Access checkout error:', msg);
     return errorJson('Sipariş oluşturulamadı: ' + msg, 500);
   }
 }
