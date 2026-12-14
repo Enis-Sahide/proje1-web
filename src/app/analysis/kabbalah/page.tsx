@@ -49,36 +49,13 @@ const CHART_SIZE = 640;
 const CENTER = CHART_SIZE / 2;
 const RADIUS = CENTER - 85;
 
-const KABBALAH_HD_BRIDGE: Record<string, { title: string; subtitle: string; desc: string }> = {
-  'Assiah': {
-    title: 'Kişilik (Personality - Siyah Kolon)',
-    subtitle: '1. Alem (Fiziksel / Madde) Beden Yansıması',
-    desc: 'Doğum anınızdaki bilincin kapı aktivasyonlarıdır. 12 Evdeki gezegenlerinizin açtığı I Ching kapıları, dış dünyadaki somut yeteneklerinizi, kariyer ve ilişkilerdeki davranış kalıplarınızı yönetir.'
-  },
-  'Yetzirah': {
-    title: 'Tasarım (Design - Kırmızı Kolon)',
-    subtitle: '2. Alem (Duygu / Şekillendirme) Beden Yansıması',
-    desc: 'Doğum öncesinde bedene mühürlenen genetik ve hücresel bilinçdışı hafızadır. Atalardan gelen DNA mirası, hücresel kayıtlar ve duygusal savunma refleksleri bu kapılarda kodlanır.'
-  },
-  'Beriyah': {
-    title: 'Enkarnasyon Haçı & Yaşam Misyonu',
-    subtitle: '3. Alem (Zihin / Yaratım) Beden Yansıması',
-    desc: 'Ruhun bu hayata getirdiği ilahi arketipik misyon ve tanımlı enerji kanallarıdır. Yüksek zihinsel planın, kolektife hizmetin ve kadersel yaşam amacınızın rotasını çizer.'
-  },
-  'Atzilut': {
-    title: 'Manyetik Monopol & Benlik (G) Merkezi',
-    subtitle: '4. Alem (Kudret / Saf Ruh) Beden Yansıması',
-    desc: 'Sizi bu fiziksel beden illüzyonunda bir arada tutan ve koşulsuz sevgiyle yönünüzü tayin eden ilahi çekirdektir. Egonun ve ikiliğin ötesindeki saf kozmik birlik bilincidir.'
-  }
-};
-
 import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 
 export default function KabbalahAnalysisPage() {
   const router = useRouter();
-  const { role, user, birthProfile } = useAuth();
-  const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('kabbalah');
-  const isApprenticeOrAbove = isPurchasedOrAdmin;
+  const { role, user, birthProfile, isLoading: authLoading } = useAuth();
+  const { isUnlocked: isPurchasedOrAdmin, loading: accessLoading } = useAnalysisAccess('kabbalah');
+  const isApprenticeOrAbove = isPurchasedOrAdmin || role === 'master' || role === 'admin';
   const [showLockModal, setShowLockModal] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
 
@@ -283,6 +260,166 @@ export default function KabbalahAnalysisPage() {
       </div>
     );
   };
+
+  const handlePurchaseKabbalah = () => {
+    const query = new URLSearchParams({
+      type: 'kabbalah',
+      date: dateStr,
+      time: timeStr,
+      city: cityKey?.name || '',
+      lat: (cityKey?.lat || '').toString(),
+      lon: (cityKey?.lon || '').toString(),
+      tz: cityKey?.tz || '',
+      email: user?.email || '',
+    }).toString();
+
+    if (!user) {
+      setShowAuthModal(true);
+      return;
+    }
+    router.push(`/checkout/guest?${query}`);
+  };
+
+  if (authLoading || accessLoading) {
+    return (
+      <div className="min-h-screen bg-[#05050A] pt-32 pb-24 px-4 flex items-center justify-center text-white">
+        <Loader2 size={28} className="animate-spin text-[#D4AF37]" />
+      </div>
+    );
+  }
+
+  if (!isApprenticeOrAbove) {
+    return (
+      <div className="min-h-screen bg-[#05050A] text-white pt-24 pb-24 px-4 sm:px-6 relative overflow-x-hidden">
+        <div className="max-w-5xl mx-auto space-y-8">
+          <AnalysisBackButton hasActiveResult={false} />
+
+          {/* ÜST SATIN ALMA & TANITIM KARTI */}
+          <div className="bg-black/75 backdrop-blur-xl border border-[#D4AF37]/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
+            <div className="text-center space-y-3 max-w-3xl mx-auto">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[#FDE68A] text-[11px] font-black uppercase tracking-widest">
+                <Sparkles size={13} /> SEFİROT HAYAT AĞACI • DÖRT BİLİNÇ ÂLEMİ HARİTASI
+              </span>
+              <h1 className="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-amber-100 to-[#D4AF37] tracking-tight">
+                Kabalistik 4 Âlem Analizi
+              </h1>
+              <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                Tek bir doğum haritasının ötesine geçin; varlığınızın <strong className="text-white">Fiziksel (Assiah), Duygusal/Ruhsal (Yetzirah), Yüksek Zihinsel (Beriyah) ve Saf Öz (Atzilut)</strong> olmak üzere dört ayrı âlemde nasıl çalıştığını ve hangi bilinç katmanına doğal sıçrama yeteneğiniz olduğunu keşfedin.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm text-gray-200">
+              {[
+                'Dört ayrı bilinç âleminde (Assiah, Yetzirah, Beriyah, Atzilut) kişisel harita ve yerleşim okumalarınız',
+                'Hangi üst âlemle doğal rezonansta olduğunuzu gösteren Kozmik Sıçrama (Kestirme Yol) teşhisiniz',
+                'Yaşam akışınızda kilitli kalan saklı potansiyeller, gezegen ve ev yerleşimlerinizin derin şifreleri',
+                'İndirilebilir Kapsamlı Türkçe PDF Dosyası + 24 saat boyunca yakınlarınız için sınırsız sorgulama',
+              ].map((feat, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-2.5 bg-white/[0.04] border border-white/10 rounded-2xl p-3.5"
+                >
+                  <CheckCircle2 size={17} className="text-amber-400 shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="bg-gradient-to-r from-[#D4AF37]/15 via-amber-500/10 to-purple-950/30 border border-[#D4AF37]/40 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="text-center md:text-left space-y-1">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
+                  Tek Seferlik Alım • Otomatik Yenilenmez • Web + Mobil Erişim
+                </div>
+                <div className="text-2xl sm:text-3xl font-black text-white">
+                  999 TL{' '}
+                  <span className="text-xs sm:text-sm font-semibold text-gray-300">
+                    / 24 Saat Sınırsız Sorgulama + PDF Rapor İndirme
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                <button
+                  type="button"
+                  onClick={handlePurchaseKabbalah}
+                  className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#F59E0B] to-[#D4AF37] hover:brightness-110 text-black font-extrabold text-sm shadow-lg shadow-[#D4AF37]/25 cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Lock size={16} />
+                  <span>4 Âlem Raporunu Aç (999 TL)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push('/membership')}
+                  className="px-4 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] cursor-pointer text-center"
+                >
+                  👑 Usta (VIP) Üyelikle Ücretsiz Aç
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* BU ANALİZİN İÇİNDE NELER VAR? (ÜSTÜ KAPALI REHBER) */}
+          <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-950/20 border border-[#D4AF37]/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+            <div className="border-b border-white/10 pb-4">
+              <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                <MoonStar size={14} /> RAPOR İÇERİĞİ &amp; KEŞİF REHBERİ
+              </span>
+              <h2 className="text-lg sm:text-2xl font-extrabold text-white mt-1">
+                Kabalistik 4 Âlem Analizinde Neler Var?
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-300 mt-1 leading-relaxed">
+                İnsan bilinci tek bir katmanda yaşamaz. Bu özel çalışma, doğum anınızın dört farklı varoluş düzlemindeki yansımasını açarak <strong className="text-white">maddi dünya ile ruhsal özünüz arasındaki görünmez köprüleri</strong> okumanızı sağlar:
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-black/45 border border-amber-500/25 rounded-2xl p-5 space-y-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
+                  <Triangle size={15} /> 1. Dört Âlem Haritası (Assiah • Yetzirah • Beriyah • Atzilut)
+                </div>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Fiziksel yaşam alışkanlıklarınızdan derin duygusal hafızanıza, yüksek zihinsel tasarımınızdan saf birlik bilincinize uzanan dört katmanın her biri için ayrı görsel çark ve detaylı gezegen-ev yorumları sunulur.
+                </p>
+              </div>
+
+              <div className="bg-black/45 border border-purple-500/25 rounded-2xl p-5 space-y-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-300">
+                  <Star size={15} /> 2. Kozmik Sıçrama Noktanız (Rezonans Katmanı)
+                </div>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Bazı ruhlar üst bilinç katmanları arasında doğuştan açık bir köprüyle doğar. Kendi haritanızda hangi âlemler arasında doğal bir kestirme yol bulunduğunu ve bunu günlük hayatta nasıl kullanacağınızı öğrenirsiniz.
+                </p>
+              </div>
+
+              <div className="bg-black/45 border border-sky-500/25 rounded-2xl p-5 space-y-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-300">
+                  <Compass size={15} /> 3. Saklı Potansiyel Kilitleri &amp; İçsel Evrim Döngüsü
+                </div>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Dışarıdan hemen fark edilmeyen, içeride olgunlaşmayı bekleyen saklı yetenekleriniz ile hayatınızın hangi döneminde hangi içsel kimliğe evrildiğiniz sade ve anlaşılır bir dille çözümlenir.
+                </p>
+              </div>
+
+              <div className="bg-black/45 border border-emerald-500/25 rounded-2xl p-5 space-y-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                  <Download size={15} /> 4. Kapsamlı Türkçe PDF &amp; 24 Saat Sınırsız Sorgulama
+                </div>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Raporunuzu açtığınızda tüm dört âlem analizini <strong className="text-white">kalıcı bir PDF dosyası</strong> olarak indirebilir; 24 saat boyunca hem Web hem Mobil uygulamadan yakınlarınız için de sınırsız sorgulama yapabilirsiniz.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <AuthPromptModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          redirectUrl="/checkout/guest?type=kabbalah"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#05050A] text-white overflow-hidden relative font-sans pt-24 pb-20">
@@ -524,7 +661,7 @@ export default function KabbalahAnalysisPage() {
                           <span className="flex items-center gap-2"><Star size={18} /> Gezegen Yerleşimleri</span>
                           {!hasHouses && (
                             <span className="text-xs font-normal text-mystic-text-muted bg-white/5 px-2.5 py-1 rounded-full border border-white/10">
-                              {selectedWorld === 'beriyah' ? 'Zihin Boyutu (Harmonik Frekanslar)' : 'Kozmik İlahi Boyut (Güneş Merkezli)'}
+                              {selectedWorld === 'beriyah' ? 'Yüksek Zihin Boyutu' : 'Saf Öz & Birlik Boyutu'}
                             </span>
                           )}
                         </h4>
@@ -673,32 +810,6 @@ export default function KabbalahAnalysisPage() {
                         <div><span className="text-mystic-text-muted mr-2">Element:</span><span className="text-white">{world.element}</span></div>
                         <div><span className="text-mystic-text-muted mr-2">Sefirot:</span><span className="text-white">{world.sephirot}</span></div>
                       </div>
-
-                      {(() => {
-                        const hdBridge = KABBALAH_HD_BRIDGE[world.name];
-                        if (!hdBridge) return null;
-                        return (
-                          <div className="mt-4 p-4 rounded-xl bg-gradient-to-r from-emerald-950/30 to-teal-950/20 border border-emerald-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                            <div>
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-[#32D74B] border border-emerald-500/30">
-                                  🧬 Human Design Karşılığı
-                                </span>
-                                <span className="text-xs text-gray-400">{hdBridge.subtitle}</span>
-                              </div>
-                              <h6 className="text-sm font-bold text-white mb-1">{hdBridge.title}</h6>
-                              <p className="text-xs text-gray-300 leading-relaxed max-w-2xl">{hdBridge.desc}</p>
-                            </div>
-                            <button
-                              onClick={() => router.push('/analysis/human-design')}
-                              className="shrink-0 flex items-center gap-1.5 text-xs text-[#32D74B] hover:text-white bg-emerald-500/10 hover:bg-emerald-500/20 px-3.5 py-2 rounded-lg border border-emerald-500/30 font-medium transition-all cursor-pointer"
-                            >
-                              <span>Beden Grafiğini Gör</span>
-                              <ArrowRight size={14} />
-                            </button>
-                          </div>
-                        );
-                      })()}
                     </div>
                   );
                 })}

@@ -26,6 +26,8 @@ export default function AnalysisPage() {
   const { isUnlocked: isCosmicUnlocked } = useAnalysisAccess('cosmic-matrix');
   const { isUnlocked: isIncarnationUnlocked } = useAnalysisAccess('incarnation');
   const { isUnlocked: isDailyGuideUnlocked } = useAnalysisAccess('daily-guide');
+  const { isUnlocked: isKabbalahUnlocked } = useAnalysisAccess('kabbalah');
+  const { isUnlocked: isSymbolUnlocked } = useAnalysisAccess('symbol-codes');
   const [lockedTarget, setLockedTarget] = useState<{ id: string; title: string } | null>(null);
   const [showDailyGuideLockModal, setShowDailyGuideLockModal] = useState(false);
   const [selectedDailyGuidePlan, setSelectedDailyGuidePlan] = useState<'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m'>('daily-guide-12m');
@@ -195,7 +197,9 @@ export default function AnalysisPage() {
             const isItemLocked =
               (tool.id === 'daily-guide' && !isMasterOrAdmin && !isDailyGuideUnlocked) ||
               (tool.id === 'cosmic-matrix' && !isMasterOrAdmin && !isCosmicUnlocked) ||
-              (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked);
+              (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked) ||
+              (tool.id === 'kabbalah' && !isMasterOrAdmin && !isKabbalahUnlocked) ||
+              (tool.id === 'symbol-codes' && !isMasterOrAdmin && !isSymbolUnlocked);
             return (
               <div
                 key={tool.id}
