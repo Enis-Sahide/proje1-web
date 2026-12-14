@@ -673,7 +673,58 @@ export async function publishConceptCarouselToInstagram(params: {
       }
     }
 
+    const publishCarouselFromChildIds = async (
+      childrenIds: string[],
+      isVideoMode: boolean
+    ): Promise<string> => {
+      const carouselForm = new URLSearchParams({
+        media_type: 'CAROUSEL',
+        children: childrenIds.join(','),
+        caption,
+        access_token: accessToken,
+      });
+      const carouselRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: carouselForm.toString(),
+      });
+      const carouselData = await carouselRes.json();
+      if (!carouselRes.ok || !carouselData?.id) {
+        throw new Error(
+          carouselData?.error?.message ||
+            `Kaydırmalı gönderi paketi oluşturulamadı (HTTP ${carouselRes.status}).`
+        );
+      }
+
+      await waitForContainerReady(
+        graphBase,
+        carouselData.id,
+        accessToken,
+        isVideoMode ? 32 : 12,
+        isVideoMode ? 2200 : 1500
+      );
+
+      const pubForm = new URLSearchParams({
+        creation_id: carouselData.id,
+        access_token: accessToken,
+      });
+      const pubRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media_publish`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: pubForm.toString(),
+      });
+      const pubData = await pubRes.json();
+      if (!pubRes.ok || !pubData?.id) {
+        throw new Error(
+          pubData?.error?.message || `Gönderi yayınlanamadı (HTTP ${pubRes.status}).`
+        );
+      }
+
+      return String(pubData.id);
+    };
+
     let publishedWithMusic = false;
+    let igMediaId = '';
 
     if (slideMp4Buffers && slideMp4Buffers.length === slideCount) {
       const uploadedVideoUrls: string[] = [];
@@ -690,41 +741,56 @@ export async function publishConceptCarouselToInstagram(params: {
       }
 
       if (uploadedVideoUrls.length === slideCount) {
-        publishedWithMusic = true;
-        for (let i = 0; i < slideCount; i++) {
-          const slideNum = i + 1;
-          const form = new URLSearchParams({
-            media_type: 'VIDEO',
-            video_url: uploadedVideoUrls[i],
-            is_carousel_item: 'true',
-            access_token: accessToken,
-          });
+        try {
+          const videoChildIds: string[] = [];
+          for (let i = 0; i < slideCount; i++) {
+            const slideNum = i + 1;
+            const form = new URLSearchParams({
+              media_type: 'VIDEO',
+              video_url: uploadedVideoUrls[i],
+              is_carousel_item: 'true',
+              access_token: accessToken,
+            });
 
-          const itemRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: form.toString(),
-          });
-          const itemData = await itemRes.json();
-          if (!itemRes.ok || !itemData?.id) {
-            throw new Error(
-              itemData?.error?.message ||
-                `Müzikli video slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}).`
-            );
+            const itemRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: form.toString(),
+            });
+            const itemData = await itemRes.json();
+            if (!itemRes.ok || !itemData?.id) {
+              throw new Error(
+                itemData?.error?.message ||
+                  `Müzikli video slayt ${slideNum} Meta sunucusuna yüklenemedi (HTTP ${itemRes.status}).`
+              );
+            }
+            videoChildIds.push(itemData.id);
           }
-          childContainerIds.push(itemData.id);
-        }
 
-        // Video slayt konteynerlerinin paralel kodlanmasını bekle (her biri 12sn MP4, ~15-35 sn sürer)
-        await Promise.all(
-          childContainerIds.map((childId) =>
-            waitForContainerReady(graphBase, childId, accessToken, 42, 2500)
-          )
-        );
+          // Video slayt konteynerlerinin paralel kodlanmasını bekle (her biri 12sn MP4, ~15-35 sn sürer)
+          await Promise.all(
+            videoChildIds.map((childId) =>
+              waitForContainerReady(graphBase, childId, accessToken, 42, 2500)
+            )
+          );
+
+          igMediaId = await publishCarouselFromChildIds(videoChildIds, true);
+          childContainerIds.push(...videoChildIds);
+          publishedWithMusic = true;
+        } catch (videoMetaErr) {
+          console.warn(
+            '[instagram] Meta video carousel pipeline failed, falling back to JPEG carousel:',
+            videoMetaErr
+          );
+          childContainerIds.length = 0;
+          publishedWithMusic = false;
+          igMediaId = '';
+        }
       }
     }
 
-    if (!publishedWithMusic) {
+    if (!publishedWithMusic || !igMediaId) {
+      childContainerIds.length = 0;
       for (let i = 0; i < slideCount; i++) {
         const slideNum = i + 1;
         const slideBuffer = slideJpegBuffers[i];
@@ -772,52 +838,9 @@ export async function publishConceptCarouselToInstagram(params: {
       for (const childId of childContainerIds) {
         await waitForContainerReady(graphBase, childId, accessToken);
       }
+
+      igMediaId = await publishCarouselFromChildIds(childContainerIds, false);
     }
-
-    const carouselForm = new URLSearchParams({
-      media_type: 'CAROUSEL',
-      children: childContainerIds.join(','),
-      caption,
-      access_token: accessToken,
-    });
-    const carouselRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: carouselForm.toString(),
-    });
-    const carouselData = await carouselRes.json();
-    if (!carouselRes.ok || !carouselData?.id) {
-      throw new Error(
-        carouselData?.error?.message ||
-          `Kaydırmalı gönderi paketi oluşturulamadı (HTTP ${carouselRes.status}).`
-      );
-    }
-
-    await waitForContainerReady(
-      graphBase,
-      carouselData.id,
-      accessToken,
-      publishedWithMusic ? 32 : 12,
-      publishedWithMusic ? 2200 : 1500
-    );
-
-    const pubForm = new URLSearchParams({
-      creation_id: carouselData.id,
-      access_token: accessToken,
-    });
-    const pubRes = await fetch(`${graphBase}/${encodeURIComponent(igUserId)}/media_publish`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: pubForm.toString(),
-    });
-    const pubData = await pubRes.json();
-    if (!pubRes.ok || !pubData?.id) {
-      throw new Error(
-        pubData?.error?.message || `Gönderi yayınlanamadı (HTTP ${pubRes.status}).`
-      );
-    }
-
-    const igMediaId: string = pubData.id;
     let permalink: string | null = null;
     try {
       const linkRes = await fetch(
@@ -1184,8 +1207,23 @@ export async function publishDailySkyCarouselToInstagram(params: {
 
 let isAutoPostRunning = false;
 const publishedIgCronKeys = new Set<string>();
-const IG_MAX_CRON_ATTEMPTS = 3;
-const IG_RETRY_COOLDOWN_MS = 10 * 60 * 1000;
+const IG_MAX_CRON_ATTEMPTS = 8;
+const IG_SCHEDULE_WINDOW_MINUTES = 240; // 4 saatlik kesinti tolerans penceresi
+
+function getProgressiveRetryCooldownMs(failedCount: number): number {
+  if (failedCount <= 1) return 12 * 60 * 1000; // 1. hatadan sonra 12 dk
+  if (failedCount === 2) return 20 * 60 * 1000; // 2. hatadan sonra 20 dk
+  return 30 * 60 * 1000; // 3+ hatadan sonra 30'ar dk (toplam ~4 saate yayılır)
+}
+
+function isPermanentTokenAuthError(errMsg: string | null | undefined): boolean {
+  const m = String(errMsg || '').toLowerCase();
+  return (
+    m.includes('error validating access token') ||
+    m.includes('session has expired') ||
+    m.includes('invalid oauth access token')
+  );
+}
 
 async function hasConceptAlreadyRunToday(
   dateStr: string,
@@ -1230,10 +1268,16 @@ async function hasConceptAlreadyRunToday(
   }
 
   if (failedCronAttempts.length > 0) {
+    // Kalıcı token süresi dolma hatası varsa boşuna tekrar deneme
+    if (isPermanentTokenAuthError(failedCronAttempts[0].errorMessage)) {
+      return true;
+    }
+
     const lastMs = failedCronAttempts[0].createdAt
       ? new Date(failedCronAttempts[0].createdAt).getTime()
       : 0;
-    if (lastMs > 0 && Date.now() - lastMs < IG_RETRY_COOLDOWN_MS) {
+    const cooldownMs = getProgressiveRetryCooldownMs(failedCronAttempts.length);
+    if (lastMs > 0 && Date.now() - lastMs < cooldownMs) {
       return true;
     }
   }
@@ -1320,7 +1364,8 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
 
         if (
           !morningAlready &&
-          (options?.forceNow || isWithinScheduleWindow(nowIst.timeStr, morningTime, 180))
+          (options?.forceNow ||
+            isWithinScheduleWindow(nowIst.timeStr, morningTime, IG_SCHEDULE_WINDOW_MINUTES))
         ) {
           dueConcepts.push({ concept: 'DAILY_SKY', targetTime: morningTime });
         }
@@ -1360,7 +1405,7 @@ export async function checkAndRunDailyInstagramAutoPost(options?: {
               ? conflictTime
               : offsetHHmmClamped(conflictTime, (idx - 1) * 45);
 
-          if (isWithinScheduleWindow(nowIst.timeStr, slotTime, 180)) {
+          if (isWithinScheduleWindow(nowIst.timeStr, slotTime, IG_SCHEDULE_WINDOW_MINUTES)) {
             const done = await hasConceptAlreadyRunToday(nowIst.dateStr, concept);
             if (!done) {
               dueConcepts.push({ concept, targetTime: slotTime });
