@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, HelpCircle } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 interface TierIntro {
   title: string;
@@ -324,6 +324,13 @@ export default function DisciplineLessonView({
               <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                 {activeIntro.description}
               </p>
+              {activeKeys.length > 0 && (
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, activeKeys)}
+                  label={`${activeTab === 'cirak' ? '1.' : activeTab === 'kalfa' ? '2.' : '3.'} Derecenin Tamamını Sesli Dinle`}
+                  className="mt-5 w-full max-w-2xl"
+                />
+              )}
             </div>
 
             {activeKeys.length === 0 ? (

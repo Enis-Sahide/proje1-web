@@ -104,6 +104,29 @@ export default function NumerolojiPage() {
               <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl mt-4">
                 Bu derste, temel sayıların (1-9) ve yüksek frekanslı Üstat Sayıların (11, 22, 33) ezoterik anlamlarını, yönettikleri elementleri ve temsil ettikleri evrensel ilkeleri öğreneceksiniz.
               </p>
+              {!loading && numbersArray.length > 0 && (
+                <LessonAudioPlayer
+                  label="1. Derecenin Tamamını Sesli Dinle"
+                  className="mt-5 w-full max-w-2xl"
+                  playlist={[
+                    {
+                      title: 'Pisagor ve Hesaplama Yöntemleri',
+                      text: 'Pisagor ve Sayıların Evreni. Evrenin dili matematiktir der Pisagor. Kadim Numeroloji felsefesine göre var olan her şey belirli bir titreşime sahiptir. Birinci yöntem Yaşam Yolu Sayısı: Doğum tarihinizdeki gün, ay ve yıl rakamlarının tek tek toplanmasıyla bulunur; on bir, yirmi iki ve otuz üç üstat sayıları sadeleşmez. İkinci yöntem Kader ve İfade Sayısı: Tam adınızın Pisagor tablosundaki sayısal değerlerinin toplanmasıyla bulunur. Üçüncü yöntem Ruh Güdüsü Sayısı: Yalnızca isminizdeki sesli harflerin sayısal değerlerinin toplanmasıyla bulunur.',
+                    },
+                    ...numbersArray.map((item: any) => ({
+                      title: `${item.number} Sayısı — ${item.title}`,
+                      text: [
+                        `${item.number} sayısı: ${item.title}.`,
+                        item.constructivePotentials ? `Işık yönü: ${item.constructivePotentials}` : '',
+                        item.negativePotentials ? `Gölge yönü: ${item.negativePotentials}` : '',
+                        item.lifePathDetails ? `Kader ve yaşam yolunda ${item.number}: ${item.lifePathDetails}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' '),
+                    })),
+                  ]}
+                />
+              )}
             </div>
 
             {/* Hesaplama Yöntemleri */}
@@ -239,6 +262,24 @@ export default function NumerolojiPage() {
               <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                 Çırak, sayıların sadece ışık yönlerini görür. Bir Kalfa ise gölgelerin içindeki karmik borçları, ruhun eksik frekanslarını ve hayatın 4 büyük &apos;Zirve&apos; (Pinnacle) döngüsünü okuyabilen kişidir.
               </p>
+              <LessonAudioPlayer
+                label="2. Derecenin Tamamını Sesli Dinle"
+                className="mt-5 w-full max-w-2xl"
+                playlist={[
+                  {
+                    title: '1. Karmik Borçlar ve 2. Zirve Döngüleri',
+                    text: 'Gölgeler, Borçlar ve Zirveler. Birinci konu Karmik Borçların Bedelleri: Hesaplamada sadeleştirme öncesinde 13, 14, 16 veya 19 buluyorsanız bu sayılar spesifik bir karmik dersi işaret eder. 13 sorumluluk ve disiplin dersidir. 14 özgürlüğün dengeli kullanımı ve esneklik dersidir. 16 kibri bırakıp teslim olma dersidir. 19 ise kendi ayakları üzerinde durarak sevgiyle liderlik etme dersidir. İkinci konu Zirve Döngüleri: İnsan hayatı dört büyük Zirve dönemine ayrılır. Birinci Zirve doğum ayı artı doğum günüdür; bitiş yaşı otuz altı eksi yaşam yolu sayısıdır. İkinci ve üçüncü zirveler dokuzar yıl sürer, dördüncü zirve ise bilgelik ve ruhsal hasat dönemidir.',
+                  },
+                  {
+                    title: '3. Eksik Sayılar ve 4. Sesin Bedensel Rezonansı',
+                    text: 'Üçüncü konu Eksik Sayılar: Doğum isminizdeki harfler Pisagor tablosuna yerleştirildiğinde hiç bulunmayan sayılar karmik derslerinizdir. Hiç 1 yoksa liderlik ve inisiyatif, hiç 4 yoksa disiplin ve köklenme, hiç 8 yoksa finansal yönetim ve otorite dersidir. Dördüncü konu Sesin Doğduğu Dört Bedensel Rezonans Merkezi: M, A, L, D, V kalp ve göğüs rezonansıdır; sevgi ve bereket taşır. U, Ü, O, Ö, K, Ç, C, T karın ve solar pleksus ateşidir; irade ve eylemi yönetir. E, H, N, B, P boğaz rezonansıdır; ifade ve görünürlük sağlar. I, İ, Y, S, Ş, Z, F, J, R kafa ve zihin rezonansıdır; sezgi ve manyetik kalkan oluşturur.',
+                  },
+                  {
+                    title: '5. İsim Simülasyonu ve 6. Harita Koltukları',
+                    text: 'Beşinci konu İsim Simülasyonu ve Ek İsimle Çakra Dengeleme: Eksik çakralar bilinçli ikinci isim rezonansıyla dengelenebilir; bolluk için 2, 3, 4 ve 8; görünürlük için 1, 5 ve 9; aşk ve uyum için 2, 4 ve 6 frekansları öne çıkar. Altıncı konu Aynı Sayı Neden Her İnsanda Farklı Çalışır: Her sayının evrensel anlamı yanında haritada oturduğu koltuğa göre özel anlamı vardır. Doğum matrisinde hiç bulunmayan bir sayı açık kapı ve sınır koruma uyarısı olarak çalışırken, yaşam yolu koltuğundaki aynı sayı kişinin ana güç merkezini temsil eder.',
+                  },
+                ]}
+              />
             </div>
 
             <div className="bg-mystic-surface/50 p-6 border-l-4 border-mystic-primary rounded-r-2xl border-y border-r border-white/10 backdrop-blur-md">
@@ -343,6 +384,24 @@ export default function NumerolojiPage() {
               <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                 Üstat, zamanın ve kaderin ötesini görür. Keldani sırlarına vakıftır. Zirvelerin aydınlığında değil, &quot;Mücadele Döngülerinin&quot; karanlığında yürümeyi bilir ve zamanın ruhunu okur.
               </p>
+              <LessonAudioPlayer
+                label="3. Derecenin Tamamını Sesli Dinle"
+                className="mt-5 w-full max-w-2xl"
+                playlist={[
+                  {
+                    title: '1. Mücadele Döngüleri ve 2. Keldani Sistemi',
+                    text: 'Okült Geçitler ve Karanlık Döngüler. Birinci konu Mücadele Döngüleri: Toplama ile değil fark alma yani çıkarma ile hesaplanır, kişinin gölge sınavlarını ve kör noktalarını gösterir. İkinci konu Pisagor ve Keldani Sistemi: Antik Babil kaynaklı Keldani sisteminde harfler sese dayalı titreşir ve dokuz kutsal sayı kabul edildiği için hiçbir fani harfe dokuz değeri atanmaz.',
+                  },
+                  {
+                    title: '3. Kişisel Zaman Okuması ve 4. Ouroboros Geometrisi',
+                    text: 'Üçüncü konu Kişisel Zaman Okuması: Evren dokuz yıllık döngülerle hareket eder; doğum gününüz, doğum ayınız ve içinde bulunduğumuz evrensel yılın toplamı kişisel yılınızı verir. Dördüncü konu Temel Taşı, Zirve Taşı ve Ouroboros Geometrisi: Bir ismin ilk harfi temel taşı, son harfi zirve taşıdır; aynı harfle başlayıp biten isimler kapalı bir bereket halkası çizer.',
+                  },
+                  {
+                    title: '5. Marka Akustiği ve 6. Keldani Bileşik Arketipleri',
+                    text: 'Beşinci konu Ticari Şirket ve Marka Akustiği: Finans ve ticarette M, B, L ve 8 frekansları güven ve kalıcılık sağlarken, sanat ve tasarımda 6. ve 2. çakra harfleri estetik çekim üretir. Altıncı konu Keldani 10 ile 52 Arası Bileşik Arketipler ve Üst Haritalara Geçiş: Tek haneli sayı hangi gezegenin çalıştığını, sadeleşmeden önceki iki basamaklı bileşik sayı ise o gezegenin hangi kader senaryosuyla çalışacağını açıklar. Beden haritasındaki temel sorumluluk ve karmik kilitler dengelendiğinde Drakonik, Beriyah ve Atziluth üst haritaları uyanır.',
+                  },
+                ]}
+              />
             </div>
 
             <div className="bg-mystic-surface/50 p-6 border-l-4 border-mystic-primary rounded-r-2xl border-y border-r border-white/10 backdrop-blur-md">

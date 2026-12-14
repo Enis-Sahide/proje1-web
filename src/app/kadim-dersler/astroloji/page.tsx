@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, X, Compass, HelpCircle } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 interface AccordionItemProps {
   lessonKey: string;
@@ -183,6 +183,11 @@ export default function AstrolojiPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base">
                     Sıradan insanların gördüğü dünyevi katmandır. Beden sağlığı, para, iş, eş gibi fiziksel tezahürlerin okunmasını ve haritanın nasıl sentezleneceğini içerir.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['1_nedir', '1_harita_nasil_okunur', '1_evler_katman1', '1_gezegenler'])}
+                    label="1. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="1_nedir" isExpanded={expandedLesson === '1_nedir'} onToggle={() => handleToggle('1_nedir')} lessonsData={lessonsData} />
@@ -200,6 +205,11 @@ export default function AstrolojiPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base">
                     Olayların arkasındaki &quot;Neden?&quot; sorusunu cevaplarız. Ruhun geçmiş yaşam borçları, içsel çatışmalar ve gölge arketiplerin okunduğu derin katmandır.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['2_evler_katman2', '2_karmik_katman', '2_evler_katman3'])}
+                    label="2. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="2_evler_katman2" isExpanded={expandedLesson === '2_evler_katman2'} onToggle={() => handleToggle('2_evler_katman2')} lessonsData={lessonsData} />
@@ -216,6 +226,11 @@ export default function AstrolojiPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base">
                     Ruhun dünyevi acılarından arınıp evrensel bilince ulaştığı en yüksek frekanstır. Sabit yıldızlar ve tekamül kodlarının şifrelerini içerir.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['3_ezoterik_katman', '3_burclar_ezoterik', '3_harita_entegrasyonu'])}
+                    label="3. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="3_ezoterik_katman" isExpanded={expandedLesson === '3_ezoterik_katman'} onToggle={() => handleToggle('3_ezoterik_katman')} lessonsData={lessonsData} />

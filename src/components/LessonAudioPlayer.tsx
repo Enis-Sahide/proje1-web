@@ -1,8 +1,24 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from 'react';
-import { Headphones, Loader2, Pause, Play, RotateCcw, RotateCw, Square, Volume2 } from 'lucide-react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  Headphones,
+  Loader2,
+  Pause,
+  Play,
+  RotateCcw,
+  RotateCw,
+  SkipBack,
+  SkipForward,
+  Square,
+  Volume2,
+} from 'lucide-react';
 import { apiFetch } from '@/lib/apiClient';
+
+export interface AudioPlaylistItem {
+  title: string;
+  text: string;
+}
 
 export function buildLessonSpeechText(lesson: {
   title?: string;
@@ -21,8 +37,29 @@ export function buildLessonSpeechText(lesson: {
   return parts.join('\n\n').trim();
 }
 
+export function buildLessonsPlaylist(
+  lessonsData: Record<string, any> | null | undefined,
+  keys: string[]
+): AudioPlaylistItem[] {
+  if (!lessonsData || !Array.isArray(keys)) return [];
+  const items: AudioPlaylistItem[] = [];
+  for (const key of keys) {
+    const lesson = lessonsData[key];
+    if (!lesson) continue;
+    const text = buildLessonSpeechText(lesson);
+    if (text.length >= 4) {
+      items.push({
+        title: lesson.title || key,
+        text,
+      });
+    }
+  }
+  return items;
+}
+
 interface LessonAudioPlayerProps {
-  text: string;
+  text?: string;
+  playlist?: AudioPlaylistItem[];
   label?: string;
   compact?: boolean;
   className?: string;
@@ -51,24 +88,50 @@ function cleanFallbackText(raw: string): string {
 }
 
 export default function LessonAudioPlayer({
-  text,
+  text = '',
+  playlist,
   label = 'Dersi Sesli Dinle',
   compact = false,
   className = '',
 }: LessonAudioPlayerProps) {
   const playerId = useId();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const urlCacheRef = useRef<Record<string, string>>({});
 
+  const tracks = useMemo<AudioPlaylistItem[]>(() => {
+    if (Array.isArray(playlist) && playlist.length > 0) {
+      return playlist.filter((item) => item?.text && item.text.trim().length >= 4);
+    }
+    if (text && text.trim().length >= 4) {
+      return [{ title: '', text }];
+    }
+    return [];
+  }, [playlist, text]);
+
+  const tracksKey = useMemo(
+    () => tracks.map((t) => `${t.title}:${t.text.length}:${t.text.slice(0, 32)}`).join('|'),
+    [tracks]
+  );
+
+  const [trackIndex, setTrackIndex] = useState(0);
   const [voice, setVoice] = useState<'female' | 'male'>('female');
   const [speed, setSpeed] = useState<number>(1);
   const [status, setStatus] = useState<'idle' | 'loading' | 'playing' | 'paused'>('idle');
   const [usingFallback, setUsingFallback] = useState(false);
-  const [audioUrls, setAudioUrls] = useState<Partial<Record<'female' | 'male', string>>>({});
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const stopAll = () => {
+  const tracksRef = useRef(tracks);
+  const trackIndexRef = useRef(trackIndex);
+  const voiceRef = useRef(voice);
+  const speedRef = useRef(speed);
+  tracksRef.current = tracks;
+  trackIndexRef.current = trackIndex;
+  voiceRef.current = voice;
+  speedRef.current = speed;
+
+  const stopAll = (resetIndex = false) => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -78,8 +141,17 @@ export default function LessonAudioPlayer({
     }
     setUsingFallback(false);
     setCurrentTime(0);
+    setDuration(0);
+    if (resetIndex) setTrackIndex(0);
     setStatus('idle');
   };
+
+  // Derece sekmesi değiştiğinde oynatıcıyı sıfırla
+  useEffect(() => {
+    urlCacheRef.current = {};
+    stopAll(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracksKey]);
 
   useEffect(() => {
     const onOtherStart = (e: Event) => {
@@ -120,23 +192,50 @@ export default function LessonAudioPlayer({
     }
   }, [speed]);
 
-  const startBrowserFallback = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+  const prefetchTrack = (idx: number, targetVoice: 'female' | 'male') => {
+    const item = tracksRef.current[idx];
+    if (!item?.text) return;
+    const cacheKey = `${targetVoice}:${idx}`;
+    if (urlCacheRef.current[cacheKey]) return;
+    apiFetch<{ success?: boolean; audioUrl?: string }>('/api/content/tts', {
+      method: 'POST',
+      body: JSON.stringify({ text: item.text, voice: targetVoice }),
+    })
+      .then((res) => {
+        if (res?.audioUrl) {
+          urlCacheRef.current[cacheKey] = res.audioUrl;
+        }
+      })
+      .catch(() => {
+        // Arka plan önbellekleme hatası sessizce yoksayılır
+      });
+  };
+
+  const startBrowserFallback = (idx: number) => {
+    const item = tracksRef.current[idx];
+    if (!item || typeof window === 'undefined' || !('speechSynthesis' in window)) {
       setErrorMsg('Sesli oynatma bu tarayıcıda desteklenmiyor.');
       setStatus('idle');
       return;
     }
     window.speechSynthesis.cancel();
-    const cleaned = cleanFallbackText(text);
+    const cleaned = cleanFallbackText(item.text);
     const utter = new SpeechSynthesisUtterance(cleaned);
     utter.lang = 'tr-TR';
-    utter.rate = speed;
+    utter.rate = speedRef.current;
     const voices = window.speechSynthesis.getVoices();
     const trVoice = voices.find((v) => v.lang.toLowerCase().startsWith('tr'));
     if (trVoice) utter.voice = trVoice;
     utter.onend = () => {
-      setUsingFallback(false);
-      setStatus('idle');
+      const nextIdx = idx + 1;
+      if (nextIdx < tracksRef.current.length) {
+        setTrackIndex(nextIdx);
+        startBrowserFallback(nextIdx);
+      } else {
+        setUsingFallback(false);
+        setTrackIndex(0);
+        setStatus('idle');
+      }
     };
     utter.onerror = () => {
       setUsingFallback(false);
@@ -147,9 +246,11 @@ export default function LessonAudioPlayer({
     window.speechSynthesis.speak(utter);
   };
 
-  const playWithVoice = async (targetVoice: 'female' | 'male') => {
-    if (!text.trim()) return;
+  const playTrack = async (idx: number, targetVoice: 'female' | 'male') => {
+    const item = tracksRef.current[idx];
+    if (!item?.text?.trim()) return;
     setErrorMsg(null);
+    setTrackIndex(idx);
     window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: playerId }));
 
     if (usingFallback && typeof window !== 'undefined' && 'speechSynthesis' in window) {
@@ -157,43 +258,23 @@ export default function LessonAudioPlayer({
       setUsingFallback(false);
     }
 
-    const existingUrl = audioUrls[targetVoice];
-    if (existingUrl && audioRef.current) {
-      if (audioRef.current.src !== new URL(existingUrl, window.location.origin).href) {
-        audioRef.current.src = existingUrl;
-        audioRef.current.currentTime = 0;
-      }
-      audioRef.current.playbackRate = speed;
-      try {
-        await audioRef.current.play();
-        setStatus('playing');
-        return;
-      } catch {
-        // retry via fetch below
-      }
-    }
-
-    setStatus('loading');
-    try {
-      const res = await apiFetch<{ success?: boolean; audioUrl?: string }>('/api/content/tts', {
-        method: 'POST',
-        body: JSON.stringify({ text, voice: targetVoice }),
-      });
-
-      if (!res?.audioUrl) {
-        throw new Error('Ses URL alınamadı');
-      }
-
-      setAudioUrls((prev) => ({ ...prev, [targetVoice]: res.audioUrl }));
-
+    const ensureAudioElement = () => {
       if (!audioRef.current) {
         const audio = new Audio();
         audio.preload = 'metadata';
         audio.addEventListener('timeupdate', () => setCurrentTime(audio.currentTime || 0));
         audio.addEventListener('loadedmetadata', () => setDuration(audio.duration || 0));
         audio.addEventListener('ended', () => {
-          setStatus('idle');
-          setCurrentTime(0);
+          const nextIdx = trackIndexRef.current + 1;
+          if (nextIdx < tracksRef.current.length) {
+            setCurrentTime(0);
+            setDuration(0);
+            void playTrack(nextIdx, voiceRef.current);
+          } else {
+            setStatus('idle');
+            setCurrentTime(0);
+            setTrackIndex(0);
+          }
         });
         audio.addEventListener('error', () => {
           setErrorMsg('Ses dosyası oynatılamadı.');
@@ -201,13 +282,47 @@ export default function LessonAudioPlayer({
         });
         audioRef.current = audio;
       }
+      return audioRef.current;
+    };
 
-      audioRef.current.src = res.audioUrl;
-      audioRef.current.playbackRate = speed;
-      await audioRef.current.play();
+    const cacheKey = `${targetVoice}:${idx}`;
+    let audioUrl = urlCacheRef.current[cacheKey];
+
+    if (!audioUrl) {
+      setStatus('loading');
+      try {
+        const res = await apiFetch<{ success?: boolean; audioUrl?: string }>('/api/content/tts', {
+          method: 'POST',
+          body: JSON.stringify({ text: item.text, voice: targetVoice }),
+        });
+        if (!res?.audioUrl) {
+          throw new Error('Ses URL alınamadı');
+        }
+        audioUrl = res.audioUrl;
+        urlCacheRef.current[cacheKey] = audioUrl;
+      } catch {
+        startBrowserFallback(idx);
+        return;
+      }
+    }
+
+    try {
+      const audio = ensureAudioElement();
+      const targetHref = new URL(audioUrl, window.location.origin).href;
+      if (audio.src !== targetHref) {
+        audio.src = audioUrl;
+      }
+      audio.currentTime = 0;
+      audio.playbackRate = speedRef.current;
+      await audio.play();
       setStatus('playing');
+
+      // Sıradaki dersi arka planda hazırla (kesintisiz geçiş için)
+      if (idx + 1 < tracksRef.current.length) {
+        prefetchTrack(idx + 1, targetVoice);
+      }
     } catch {
-      startBrowserFallback();
+      startBrowserFallback(idx);
     }
   };
 
@@ -237,7 +352,7 @@ export default function LessonAudioPlayer({
       return;
     }
 
-    await playWithVoice(voice);
+    await playTrack(trackIndex, voice);
   };
 
   const handleSwitchVoice = async (nextVoice: 'female' | 'male') => {
@@ -249,7 +364,19 @@ export default function LessonAudioPlayer({
         audioRef.current.currentTime = 0;
       }
       setCurrentTime(0);
-      await playWithVoice(nextVoice);
+      await playTrack(trackIndex, nextVoice);
+    }
+  };
+
+  const handleStepTrack = async (delta: number) => {
+    const nextIdx = trackIndex + delta;
+    if (nextIdx < 0 || nextIdx >= tracks.length) return;
+    setCurrentTime(0);
+    setDuration(0);
+    if (status === 'playing' || status === 'paused' || status === 'loading') {
+      await playTrack(nextIdx, voice);
+    } else {
+      setTrackIndex(nextIdx);
     }
   };
 
@@ -273,19 +400,21 @@ export default function LessonAudioPlayer({
     setSpeed(next);
   };
 
-  if (!text || text.trim().length < 4) return null;
+  if (tracks.length === 0) return null;
 
+  const isMultiTrack = tracks.length > 1;
+  const activeTrack = tracks[trackIndex] || tracks[0];
   const isActive = status === 'playing' || status === 'paused';
 
   return (
     <div
-      className={`rounded-2xl bg-black/45 border border-[#D4AF37]/30 ${
+      className={`rounded-2xl bg-black/45 border border-[#D4AF37]/30 text-left ${
         compact ? 'px-3.5 py-2.5' : 'px-4 py-3'
       } ${className}`}
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleTogglePlay}
@@ -318,7 +447,7 @@ export default function LessonAudioPlayer({
           {isActive && (
             <button
               type="button"
-              onClick={stopAll}
+              onClick={() => stopAll(true)}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer"
               title="Durdur"
             >
@@ -361,7 +490,39 @@ export default function LessonAudioPlayer({
         </div>
       </div>
 
-      {/* Progress & Seek Controls (shown when MP3 is loaded/active) */}
+      {/* Multi-Track Degree Chapter Bar */}
+      {isMultiTrack && (
+        <div className="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <span className="text-[11px] text-amber-200/90 font-semibold truncate block">
+              Bölüm {trackIndex + 1}/{tracks.length}
+              {activeTrack?.title ? ` • ${activeTrack.title}` : ''}
+            </span>
+          </div>
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleStepTrack(-1)}
+              disabled={trackIndex === 0 || status === 'loading'}
+              className="p-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-amber-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              title="Önceki Ders"
+            >
+              <SkipBack size={12} />
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleStepTrack(1)}
+              disabled={trackIndex >= tracks.length - 1 || status === 'loading'}
+              className="p-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-amber-200 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              title="Sonraki Ders"
+            >
+              <SkipForward size={12} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Progress & Seek Controls */}
       {isActive && !usingFallback && duration > 0 && (
         <div className="mt-2.5 pt-2.5 border-t border-white/10 flex items-center gap-2.5">
           <button

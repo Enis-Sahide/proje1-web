@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, X, Fingerprint, HelpCircle } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 interface AccordionItemProps {
   lessonKey: string;
@@ -184,6 +184,11 @@ export default function HumanDesignPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Human Design sistemi seni &quot;yeni birine&quot; dönüştürmek için değil, <strong className="text-mystic-primary">orijinal, saf genetik kodunu</strong> sana hatırlatmak için tasarlanmıştır.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['1_nedir', '1_tipler', '1_otorite'])}
+                    label="1. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="1_nedir" isExpanded={expandedLesson === '1_nedir'} onToggle={() => handleToggle('1_nedir')} lessonsData={lessonsData} />
@@ -201,6 +206,11 @@ export default function HumanDesignPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Çakra sisteminin daha gelişmiş bir versiyonu olan 9 Merkezli bedenimizde, <strong className="text-mystic-primary">tanımlı (renkli)</strong> olan yerler sabit gücümüzü, <strong className="text-mystic-primary">tanımsız (beyaz)</strong> yerler ise dış dünyadan en çok etkilendiğimiz (ve öğrendiğimiz) sınıflarımızı gösterir.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['2_merkez_mantigi', '2_basinc_farkindalik', '2_motor_yon'])}
+                    label="2. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="2_merkez_mantigi" isExpanded={expandedLesson === '2_merkez_mantigi'} onToggle={() => handleToggle('2_merkez_mantigi')} lessonsData={lessonsData} />
@@ -218,6 +228,11 @@ export default function HumanDesignPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Human Design haritasındaki 64 Kapı, insan DNA&apos;sındaki <strong className="text-mystic-primary">64 Kodon</strong> ile eşleşir. Artık evrensel enerjinin mekaniğini tüm detaylarıyla idrak etme vakti.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['3_kirmizi_siyah', '3_profiller', '3_kanallar', '3_64_kapilar_detay'])}
+                    label="3. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="3_kirmizi_siyah" isExpanded={expandedLesson === '3_kirmizi_siyah'} onToggle={() => handleToggle('3_kirmizi_siyah')} lessonsData={lessonsData} />

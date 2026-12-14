@@ -96,6 +96,23 @@ export default function RunePage() {
               <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                 Kadim bilgelerin kayalara kazıdığı bu sırlar, yalnızca frekansı doğru okuyan gözlere fısıldar. 24 Elder Futhark sembolünün kozmik sırrını, elementlerini ve şifalarını keşfet.
               </p>
+              {!loadingRunes && (runesData ?? []).length > 0 && (
+                <LessonAudioPlayer
+                  label="1. Derecenin Tamamını Sesli Dinle"
+                  className="mt-5 w-full max-w-2xl"
+                  playlist={(runesData ?? []).map((rune: any) => ({
+                    title: `${rune.name} (${rune.symbol})`,
+                    text: [
+                      `${rune.name} runesi.`,
+                      rune.meaning || '',
+                      rune.usage ? `Ritüel ve tılsım kullanımı: ${rune.usage}` : '',
+                      rune.ritual ? `Runenin mesajı: ${rune.ritual}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' '),
+                  }))}
+                />
+              )}
             </div>
 
             {loadingRunes ? (
@@ -173,6 +190,22 @@ export default function RunePage() {
               <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                 Frekansların birbiriyle dansı, tek bir sembolün gücünü kozmik bir şifaya dönüştürür. Uyumlanmış semboller, niyetle birleştiğinde evrenin en güçlü tılsımlarını yaratır.
               </p>
+              {!loadingBindings && (bindingsData ?? []).length > 0 && (
+                <LessonAudioPlayer
+                  label="2. Derecenin Tamamını Sesli Dinle"
+                  className="mt-5 w-full max-w-2xl"
+                  playlist={(bindingsData ?? []).map((binding: any) => ({
+                    title: binding.title || 'Rune Bağlaması',
+                    text: [
+                      binding.title || '',
+                      binding.description || '',
+                      binding.usageInstructions ? `Ritüel uygulaması: ${binding.usageInstructions}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' '),
+                  }))}
+                />
+              )}
             </div>
 
             {loadingBindings ? (

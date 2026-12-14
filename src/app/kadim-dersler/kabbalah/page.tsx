@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, X, Network, HelpCircle } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 // Helper to format/parse markdown text and alerts into beautiful HTML elements
 const formatContentText = (text: string) => {
@@ -315,6 +315,11 @@ export default function KabbalahPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Kabbalah, aklın değil <strong className="text-mystic-primary">evrensel ve ilahi olanın tek dilidir</strong>. Evrenin yaratılışını, kozmik düzeni ve insanın bu düzendeki rolünü anlatan kadim bir bilgeliktir.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ciraklikKeys)}
+                    label="1. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 {ciraklikKeys.map(key => (
@@ -339,6 +344,11 @@ export default function KabbalahPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Pozitif varoluş, Kozmos Tanrıları ve niyetin gücü... Hayatınızı ve auranızı yönetmeyi öğrenerek, bir <strong className="text-mystic-primary">Kozmos Tanrısı</strong> olarak yaratım sürecine aktif katılım vakti.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, kalfalikKeys)}
+                    label="2. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 {kalfalikKeys.map(key => (

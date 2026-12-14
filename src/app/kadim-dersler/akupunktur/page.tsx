@@ -5,7 +5,7 @@ import { ArrowLeft, Lock, Sparkles, X, Activity, HelpCircle, ChevronDown, Chevro
 import { useRouter } from 'next/navigation';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 interface AccordionItemProps {
   lessonKey: string;
@@ -143,6 +143,20 @@ export default function AkupunkturPage() {
           <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
             Bedenimizdeki görünmez enerji otoyolları olan meridyenler, yaşam gücümüzün (Chi) akışını sağlar. Bu akış tıkandığında hastalıklar başlar.
           </p>
+          {!loading && !error && (
+            <LessonAudioPlayer
+              playlist={buildLessonsPlaylist(
+                lessonsData,
+                activeTab === 'cirak'
+                  ? ['1_temel_felsefe', '1_dil_teşhisi', '1_nabiz_teşhisi', '1_meridyen_anatomisi']
+                  : activeTab === 'kalfa'
+                    ? ['2_yin_meridyenleri', '2_yang_meridyenleri', '2_olağanüstü_kanallar']
+                    : ['3_ozel_noktalar', '3_akupresur_formulleri', '3_meridyen_saatleri']
+              )}
+              label={`${activeTab === 'cirak' ? '1.' : activeTab === 'kalfa' ? '2.' : '3.'} Derecenin Tamamını Sesli Dinle`}
+              className="mt-5 w-full max-w-2xl"
+            />
+          )}
         </div>
 
         {loading ? (

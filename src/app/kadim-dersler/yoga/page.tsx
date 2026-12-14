@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles, X, HelpCircle, Activity } from 'lucide-react';
 import { useContent } from '@/lib/useContent';
 import { useAuth } from '@/context/AuthContext';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 interface AccordionItemProps {
   lessonKey: string;
@@ -184,6 +184,11 @@ export default function YogaPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     <strong className="text-mystic-primary">Yoga</strong> kelimesi, Sanskritçe &quot;Yuj&quot; kökünden gelir ve &quot;Bütünleşmek/Birleşmek&quot; anlamına gelir. Bireysel ruhun evrensel ruhla birleştiği, egonun eridiği yerdir.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['1_ashtanga', '1_asana', '1_pranayama'])}
+                    label="1. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="1_ashtanga" isExpanded={expandedLesson === '1_ashtanga'} onToggle={() => handleToggle('1_ashtanga')} lessonsData={lessonsData} />
@@ -201,6 +206,11 @@ export default function YogaPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Hatha Yoga kelimesindeki &quot;Ha&quot; Güneşi, &quot;Tha&quot; Ayı temsil eder. Kalfa, nefes ile hareketi (<strong className="text-mystic-primary">Vinyasa</strong>) mükemmel senkronize eden kişidir.
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['2_surya_namaskar', '2_nadi_vayu', '2_bandhalar'])}
+                    label="2. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="2_surya_namaskar" isExpanded={expandedLesson === '2_surya_namaskar'} onToggle={() => handleToggle('2_surya_namaskar')} lessonsData={lessonsData} />
@@ -218,6 +228,11 @@ export default function YogaPage() {
                   <p className="text-mystic-text-muted leading-relaxed text-sm md:text-base max-w-2xl">
                     Üstat; illüzyon perdesini kaldıran, <strong className="text-mystic-primary">Kundaliniyi</strong> uyandıran ve Samadhi&apos;ye ulaşan ruhani kâşiftir. Tantrik felsefede Güneş ve Ay (Pingala ve Ida) <strong className="text-mystic-primary">3. Gözde (Ajna) birleştiğinde dualite biter.</strong>
                   </p>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, ['3_kundalini', '3_mudra_mantra', '3_samadhi'])}
+                    label="3. Derecenin Tamamını Sesli Dinle"
+                    className="mt-5 w-full max-w-2xl"
+                  />
                 </div>
 
                 <AccordionItem lessonKey="3_kundalini" isExpanded={expandedLesson === '3_kundalini'} onToggle={() => handleToggle('3_kundalini')} lessonsData={lessonsData} />
