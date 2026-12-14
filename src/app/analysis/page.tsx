@@ -154,14 +154,6 @@ export default function AnalysisPage() {
       setShowDailyGuideLockModal(true);
       return;
     }
-    if (tool.id === 'cosmic-matrix' && !isMasterOrAdmin && !isCosmicUnlocked) {
-      setLockedTarget({ id: 'cosmic-matrix', title: tool.title });
-      return;
-    }
-    if (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked) {
-      setLockedTarget({ id: 'incarnation', title: tool.title });
-      return;
-    }
     router.push(tool.link);
   };
 
