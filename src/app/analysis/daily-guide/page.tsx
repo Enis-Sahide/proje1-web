@@ -995,15 +995,15 @@ export default function SevenLayersDailyGuidePage() {
       >
         <div>
           <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-            <Sparkles size={14} /> KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ
+            <Sparkles size={14} /> REHBER İÇERİĞİ &amp; DENEYİM KILAVUZU
           </span>
           <h2 className="text-sm sm:text-lg font-extrabold text-white mt-0.5">
-            Bu Sistem Nasıl Hesaplanır? (6 Kadim Disiplin &amp; Hermetik Mühür)
+            Bu Rehber Size Neler Sunar? (6 Katmanlı Kişisel Pratik Sistemi)
           </h2>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className="hidden sm:inline-block text-[10px] font-extrabold px-3 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#FDE68A]">
-            Tam Astronomik Derece Hesabı
+            7Layers Özel Sentezi
           </span>
           {collapsible && (
             <span className="w-8 h-8 rounded-xl bg-white/5 border border-white/15 flex items-center justify-center text-[#FDE68A]">
@@ -1016,88 +1016,88 @@ export default function SevenLayersDailyGuidePage() {
       {isExpanded && (
       <>
       <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>; gökyüzündeki gerçek astronomik konumları (Swiss Ephemeris &amp; NASA/JPL hassasiyetinde) alarak <strong className="text-white">Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle</strong> senkronize eder:
+        <strong className="text-[#FDE68A]">7Layers Günlük Meditasyon Rehberi</strong>; standart uygulamalar gibi herkese aynı genel egzersizi sunmaz. Doğum verileriniz ile bulunduğunuz şehrin anlık göksel akışını yalnızca 7Layers&apos;a özgü çok katmanlı bir sentezden geçirerek size her gün <strong className="text-white">kişisel ses, nefes, zamanlama ve sembol reçetenizi</strong> hazırlar:
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
         <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
           <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
-            1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+            1. Kişisel Aktif Günler &amp; Doğal Dinlenme Ritmi
           </h3>
           <p className="text-xs text-gray-300 leading-relaxed">
-            Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı <strong className="text-white">24 saat içinde tam 0°00&apos; sıfır noktasında kestiği (Kemâl / Partile)</strong> gündür. Haritanızda tam 0°00&apos; açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi <strong className="text-emerald-300">🌿 Doğal Akış (Sushumna)</strong> dinlenmesine alır.
+            Her gün ağır pratik yapılmaz. Sistem yalnızca kişisel alanınızda gerçek bir dönüşüm kapısının açıldığı özel günleri işaretler; sakin günlerde ise gereksiz yükleme yaptırmak yerine enerji bedeninizi <strong className="text-emerald-300">🌿 Doğal Akış</strong> dinlenmesine yönlendirir.
           </p>
         </div>
 
         <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
           <h3 className="text-xs sm:text-sm font-extrabold text-purple-300">
-            2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
+            2. Dört Bilinç Katmanı Taraması (Beden • Ruh • Zihin • Kudret)
           </h3>
           <p className="text-xs text-gray-300 leading-relaxed">
-            İnsan yalnızca fiziksel bedenden ibaret değildir (Lurianik Kabala <em>ABYA</em> &amp; Alice Bailey <em>Esoteric Astrology</em>). Sistem her gün eşzamanlı olarak <strong className="text-amber-200">1. Beden Haritanızı (Assiah / Tropikal)</strong>, enkarnasyon kontratınızı taşıyan <strong className="text-purple-200">2. Ruh Haritanızı (Yetzirah / Drakonik)</strong>, yüksek bilinç planınızı temsil eden <strong className="text-indigo-200">3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa)</strong> ve merkezinde Güneş&apos;in (İlahi Öz / Monad) yer aldığı <strong className="text-rose-200">4. Kudret Haritanızı (Atziluth / Heliosentrik Güneş Merkezli)</strong> tarar. Fiziksel haritanızda hiçbir açı yokken yaşadığınız derin içsel sıçramaların hangi üst âlemden geldiğini nokta atışı yakalar.
+            Görünür dünyadaki gündelik akışınız kadar derin duygusal hafızanız, yaşam amacınız ve saf yaratıcı irade katmanınız da eşzamanlı izlenir. Böylece dışarıdan sakin görünen bir günde içeride yaşadığınız derin sezgisel açılımların hangi katmandan geldiğini aylık ve yıllık takvimde net biçimde görürsünüz.
           </p>
         </div>
 
         <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
           <h3 className="text-xs sm:text-sm font-extrabold text-amber-300">
-            3. Gerçek Astronomik Keldani Gezegen Saatleri (Hora) &amp; Kraliyet Yıldızları
+            3. Şehrinize Özel Altın Meditasyon Saatleri
           </h3>
           <p className="text-xs text-gray-300 leading-relaxed">
-            Hermetik gelenekte <em>&ldquo;Zamansız yapılan çalışma, anahtarsız kapıyı zorlamaktır.&rdquo;</em> Bu modül günü sabit 60 dakikalık saatlere bölmez; bulunduğunuz şehrin enlem ve boylamına göre o günkü <strong className="text-white">gerçek Güneş doğuş ve batış saatini</strong> hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren <strong className="text-[#FDE68A]">Altın Meditasyon Saatini</strong> çıkarır.
+            Bulunduğunuz şehrin yerel gökyüzü ritmine göre gün içindeki zaman pencereleri taranır ve o günkü aktif enerji merkezinizle en yüksek uyumu yakalayan <strong className="text-[#FDE68A]">Altın Meditasyon Vakitleri</strong> sizin için işaretlenir.
           </p>
         </div>
 
         <div className="bg-black/45 border border-white/10 rounded-2xl p-4 space-y-1.5">
           <h3 className="text-xs sm:text-sm font-extrabold text-cyan-300">
-            4. Çoklu Çakra Devresi, Swara Yoga Nefesi &amp; 3 Boyutlu Sinir Sistemi Kilidi
+            4. Canlı Çakra Frekansı, Nefes Sayacı &amp; Bütünsel Uyumlama
           </h3>
           <p className="text-xs text-gray-300 leading-relaxed">
-            Alice Bailey&apos;nin <em>Esoteric Astrology</em> ve Tantrik <em>Shiva Swarodaya</em> öğretilerine göre çakralar tek başına değil, devre halinde çalışır. Sert 3. boyut açılarında sempatik sinir sistemini soğutan <strong className="text-white">4-4-8 İda Nadi nefesi</strong>, üst harita ve sabit yıldız günlerinde epifizi (nöron aktivasyonunu) açan <strong className="text-white">4-4-6 Pranayama nefesi</strong>; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde tam bir simya kilidi oluşturur.
+            Günün niteliğine göre sinir sistemini yatıştıran veya zihinsel berraklığı uyandıran <strong className="text-white">interaktif Nefes Sayacı</strong>; canlı Hz ses frekansı, el tutuşu (Mudra), odak sesi, yön, renk ve doğal taş önerileriyle tek bir seans ekranında birleşir.
           </p>
         </div>
 
         <div className="bg-red-950/30 border border-red-500/35 rounded-2xl p-4 space-y-2 md:col-span-2">
           <h3 className="text-xs sm:text-sm font-extrabold text-rose-300">
-            5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (4&apos;lü Çapraz Doğrulama &amp; Şevirat Ha-Kelim Güvenlik Yasası)
+            5. Bilinç ve Stres Durumuna Duyarlı Güvenli Seans Koruması
           </h3>
           <p className="text-xs text-gray-200 leading-relaxed">
-            Lurianik Kabala&apos;daki <strong className="text-rose-200">Şevirat Ha-Kelim (Kapların Kırılması)</strong> ve İbn Arabî&apos;nin <em>İstidat (Kapasite)</em> yasasına göre sistem tek başına nefes saniyesine bakmaz; <strong className="text-white">1) Akciğer/Kondisyon Adalet Filtresi</strong> (sporcu veya solunum hassasiyeti düzeltmesi), <strong className="text-white">2) Swara Burun Kanalı &amp; Zorlamasız Vagus/BOLT Nefes Eşiği</strong>, <strong className="text-white">3) Somatik Beden Zırhı (çene/omuz/mide gerilimi)</strong> ve <strong className="text-white">4) Ters Köşe Ruhsal Ego (Klipot) Testi</strong> ile gerçek bilinç katmanınızı doğrular:
+            Her çalışma her ruh halinde aynı etkiyi vermez. Sistem nefes rahatlığınızı, bedensel gerginliğinizi ve zihinsel dinginliğinizi birlikte değerlendirerek sinir sisteminizi koruyan iki ayrı çalışma modu sunar:
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1 text-xs">
             <div className="p-3 rounded-xl bg-black/50 border border-red-500/25 text-red-100/90 leading-relaxed">
               <strong className="text-red-300 block mb-1">
-                ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah) Yapılmaması Gerekenler:
+                ⛔ Stresli ve Yorgun Günlerde Güvenlik Kalkanı:
               </strong>
-              Korku, öfke, panik, bedensel gerilim (çene/mide sıkılığı) veya kondisyon ayarlı Vagus/BOLT nefes eşiğinin <strong className="text-white">&lt; 25 saniye</strong> olduğu sempatik sinir sistemi yükünde; kesinlikle <strong className="text-white">852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi</strong>, uzun nefes tutma (<em>Kumbhaka</em>) ve soyut 4. Kudret (Heliosentrik) sıçrama çalışmaları <u>yapılmamalıdır</u>. Topraklanmamış bedende üst çakra zorlaması baş ağrısı, baş dönmesi, sinirsel tahriş ve duygusal patlama yaratır. Önce <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Modu</strong> (396/528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk topraklanma) uygulanmalıdır.
+              Kaygı, öfke, uykusuzluk veya bedensel gerginlik yoğun olduğunda yüksek frekanslı soyut çalışmalarla zihni zorlamak baş ağrısı ve huzursuzluk yaratabilir. Bu günlerde sistem sizi yormadan <strong className="text-emerald-300">🛡️ 1. Beden &amp; Duygu Dengeleme Moduna</strong> ve topraklanma pratiğine yönlendirir.
             </div>
             <div className="p-3 rounded-xl bg-black/50 border border-indigo-500/25 text-indigo-100/90 leading-relaxed">
               <strong className="text-indigo-300 block mb-1">
-                ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth) Yapılmaması Gerekenler:
+                ⚡ Dingin ve Gözlemci Günlerde Derinleşme Modu:
               </strong>
-              Somatik bedenin tamamen gevşek, çift burun kanalının (<em>Sushumna</em>) dengeli, kondisyon ayarlı Vagus/BOLT nefes eşiğinin <strong className="text-white">40+ saniye</strong> ve ruhsal kibirden arınmış olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, <strong className="text-white">&ldquo;bana zarar gelmesin&rdquo; korkusuna</strong> veya <strong className="text-white">&ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına</strong> odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> seçilmeli, seans sonunda ise o yüksek enerjiyi gerçek hayatınıza ve bedeninize indirmek için 15 dk topraklanma asla atlanmamalıdır.
+              Bedeninizin gevşek, nefesinizin rahat ve zihninizin berrak olduğu günlerde gündelik kaygılara veya aşırı kontrol çabasına takılmadan ilham akışına açılmanız için <strong className="text-indigo-200">⚡ 2. Üst Bilinç &amp; Sıçrama Modu</strong> devreye girer; seans sonunda ise kısa bir topraklanmayla denge mühürlenir.
             </div>
           </div>
         </div>
 
         <div className="bg-gradient-to-br from-[#D4AF37]/10 via-black/55 to-sky-950/30 border border-[#D4AF37]/35 rounded-2xl p-4 space-y-2 md:col-span-2">
           <h3 className="text-xs sm:text-sm font-extrabold text-[#FDE68A]">
-            6. 🗝️ Günün Hermetik Mührü (Kabala • Golden Dawn Tarot Dekan • Elder Futhark Rune • Human Design Kapısı) &amp; ✦ 3 Saniyelik Rezonans Aynası
+            6. 🗝️ Günün Sembolik Mührü &amp; ✦ 3 Saniyelik Kişisel Rezonans Aynası
           </h3>
           <p className="text-xs text-gray-200 leading-relaxed">
-            Tüm semboller o günkü gerçek astronomik derecelerden ve bulunduğunuz şehrin yerel koordinatlarından hesaplanır:
+            Günün ana temasını farklı kadim sembol dilleriyle tek bakışta okumanızı ve kendi deneyiminizle test etmenizi sağlar:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-0.5 text-xs text-gray-300 leading-relaxed">
             <div className="p-2.5 rounded-xl bg-black/45 border border-purple-500/25">
-              <strong className="text-purple-300">• Kabala Sefirot &amp; Sefer Yetzirah:</strong> Haritanızda o gün tetiklenen gezegen kanalından Hayat Ağacı Sefirası (<em>Binah–Yesod</em>) ve 7 Çift İbrani Harfi; Ay&apos;ın geçtiği burç ve kişisel Natal Evinizden 12 Basit Harf yolu eşleştirilir.
+              <strong className="text-purple-300">• Hayat Ağacı &amp; İçsel Erdem Odağı:</strong> O gün kişisel alanınızda çalışan ruhsal merkezin tefekkür sorusu ve denge anahtarı.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-amber-500/25">
-              <strong className="text-amber-300">• Golden Dawn 36 Dekan Tarot:</strong> Aktif 0°00&apos; günlerinde tetiklenen <em>Natal Gezegeninizin</em> gerçek 10° Book T dekanı; Doğal Akış günlerinde Transit Ay dekanının kişisel Natal Evinizdeki yankısı ve Doğum Güneş Dekanınız gösterilir.
+              <strong className="text-amber-300">• Günün Arketip Aynası:</strong> İçinden geçtiğiniz duygu ve olay örgüsünün ışık ve gölge yönünü özetleyen sembolik kart rehberliği.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-cyan-500/25">
-              <strong className="text-cyan-300">• 24 Elder Futhark Rune &amp; 3 Aett:</strong> Geleneksel 15° Güneş Runik Takvimi (0° Yengeç = <em>ᚠ Fehu</em>) üzerinden içinde bulunduğunuz 15 günlük Mevsim Runesi ile <em>Doğum Güneş Runeniz</em> ve 3 Aett ailesi (Freyr, Heimdall, Tyr) etkileşimi sunulur.
+              <strong className="text-cyan-300">• Kadim Rune &amp; Doğa Ritmi:</strong> Mevsim döngüsü ile kişisel öz imzanızın birleşiminden doğan koruyucu sembol mesajı.
             </div>
             <div className="p-2.5 rounded-xl bg-black/45 border border-emerald-500/25">
-              <strong className="text-emerald-300">• Human Design Nötrino Kapısı &amp; Yerel Ufuk:</strong> Bulunduğunuz ilin saat dilimi ve koordinatlarına göre günün Güneş, Dünya ve Yerel Ufuk (Yükselen) I-Ching kapıları, doğum anı + 88° öncesi sabit kapılarınızla eşleştirilerek geçici kanal veya açık kapı etkiniz belirlenir.
+              <strong className="text-emerald-300">• Enerji Kapısı &amp; 3 Saniyelik Rezonans Günlüğü:</strong> Günün karar teması ve her akşam tek dokunuşla kendi deneyim uyumunuzu kaydedebileceğiniz kişisel arşiviniz.
             </div>
           </div>
         </div>
@@ -1147,7 +1147,7 @@ export default function SevenLayersDailyGuidePage() {
                 Günlük Meditasyon Rehberi &amp; 365 Günlük 4 Âlem Takvimi
               </h1>
               <p className="text-xs sm:text-sm text-gray-300 leading-relaxed max-w-2xl mx-auto">
-                Doğum haritanıza özel 4 Âlem (0°00&apos;) aktif günler takviminizi, canlı Çakra Hz sentezleyicinizi, Swara Nefes Sayacınızı ve Keldani Gezegen Saatlerinizi kurucu üyelere özel lansman avantajıyla hemen açın:
+                Doğum verilerinize özel 4 bilinç katmanı aktif günler takviminizi, canlı Çakra Hz sentezleyicinizi, interaktif Nefes Sayacınızı ve Altın Meditasyon Saatlerinizi kurucu üyelere özel lansman avantajıyla hemen açın:
               </p>
             </div>
 
@@ -1169,7 +1169,7 @@ export default function SevenLayersDailyGuidePage() {
                   subPrice: 'Solfeggio 528 TL liste fiyatı yerine lansmana özel',
                   features: [
                     '30 gün boyunca canlı Çakra Hz + Swara Nefes Sayacı',
-                    'Geçmiş & gelecek tüm yaşam döngüsü (120 yıla kadar) 4 Âlem (0°00\') takvimi',
+                    'Geçmiş & gelecek tüm yaşam döngüsü (120 yıla kadar) 4 katmanlı aktif gün takvimi',
                     'Anlık Keldani Gezegen Saatleri (Hora) & 8 sütunlu reçete',
                     'Frekans Aynası & 3 Saniyelik Rezonans Aynası kaydı',
                   ],

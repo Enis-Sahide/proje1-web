@@ -43,7 +43,7 @@ const WORLDS_INFO: Array<{
     number: '1. Âlem',
     name: 'Assiah (Beden)',
     dimension: 'Fiziksel Eylem & Tezahür',
-    tech: 'Standart Tropikal Harita',
+    tech: 'Fiziksel Yaşam Katmanı',
     badge: 'Maddi Dünya & Eylemler',
     icon: '🌍',
     desc: 'Fiziksel bedeninizin dünyevi alışkanlıkları, somut eylem tarzınız ve dünyevi gezegen yerleşimleriniz.',
@@ -54,7 +54,7 @@ const WORLDS_INFO: Array<{
     number: '2. Âlem',
     name: 'Yetzirah (Ruh)',
     dimension: 'Duygusal Şifa & Ruhsal Hafıza',
-    tech: 'Drakonik Harita',
+    tech: 'Ruhsal Hafıza Katmanı',
     badge: 'Ruhsal Hafıza & Düğümler',
     icon: '🌙',
     desc: 'Ruhunuzun derin bilinçaltı hafızası, geçmiş yaşam izleri ve kalbinizin gerçekte hangi enerjilerle şifalanmak istediği.',
@@ -65,7 +65,7 @@ const WORLDS_INFO: Array<{
     number: '3. Âlem',
     name: 'Beriyah (Zihin)',
     dimension: 'Bilge İrade & Yüksek Dharma',
-    tech: '9. Harmonik (Navamsa)',
+    tech: 'Yüksek Bilinç Katmanı',
     badge: 'Yüksek Zihin & Hayat Amacı',
     icon: '☀️',
     desc: 'Yüksek akıl, hayat felsefeniz, kadersel yaşam gayeniz (Dharma) ve zihninizin kurguladığı büyük ilahi mimari.',
@@ -76,10 +76,10 @@ const WORLDS_INFO: Array<{
     number: '4. Âlem',
     name: 'Atzilut (Kudret)',
     dimension: 'Kozmik Birlik & Saf İrade',
-    tech: 'Güneş Merkezli (Heliosentrik)',
+    tech: 'Saf Öz & Birlik Katmanı',
     badge: 'Saf Bilinç & Birlik',
     icon: '👑',
-    desc: 'Dünya egosundan arınmış, Güneş merkezli saf kozmik irade ve evrensel birliğe hizmet eden ilahi potansiyeliniz.',
+    desc: 'Dünya egosundan arınmış, saf kozmik irade ve evrensel birliğe hizmet eden en yüksek potansiyeliniz.',
     activeBg: 'bg-emerald-400 text-black font-bold shadow-[0_0_20px_rgba(52,211,153,0.35)]'
   }
 ];
@@ -356,29 +356,122 @@ export default function CosmicMatrixPage() {
 
         {/* Giriş & Form Alanı */}
         {!isMasterOrAdmin ? (
-          <div className="max-w-md mx-auto my-12 bg-[#0F111A] border border-[#D4AF37]/40 rounded-3xl p-7 text-center shadow-[0_0_40px_rgba(212,175,55,0.2)]">
-            <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#D4AF37] mx-auto mb-4 flex items-center justify-center">
-              <Lock size={28} />
+          <div className="max-w-5xl mx-auto my-6 space-y-8">
+            {/* ÜST SATIN ALMA & TANITIM KARTI */}
+            <div className="bg-black/75 backdrop-blur-xl border border-[#D4AF37]/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
+              <div className="text-center space-y-3 max-w-3xl mx-auto">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[#FDE68A] text-[11px] font-black uppercase tracking-widest">
+                  <Sparkles size={13} /> MASTER SENTEZ DOSYASI • 4 KATMANLI YAŞAM MİMARİSİ
+                </span>
+                <h1 className="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] via-amber-100 to-[#D4AF37] tracking-tight">
+                  7Layers Kozmik Matris Analizi
+                </h1>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Kendinizi tek boyutlu bir burç veya tek bir sistemle sınırlamak yerine; <strong className="text-white">farklı kadim disiplinlerin yalnızca 7Layers&apos;a özgü çapraz senteziyle</strong> enerjinizin hangi yaşam alanında dışa aktığını, hangi alanda içerde kilitlendiğini ve dört bilinç katmanındaki özgün tasarımınızı tek bir bütünsel raporda keşfedin.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm text-gray-200">
+                {[
+                  'Beden, Ruh, Yüksek Zihin ve Öz İrade olmak üzere 4 ayrı bilinç katmanında tam varlık haritanız',
+                  'Yargılayıcı etiketler olmadan yeteneklerinizin içe dönük mü yoksa dışa dönük mü çalıştığının net teşhisi',
+                  'Farklı kadim öğretilerin birbiriyle çelişmeden tek bir kişisel denge reçetesinde buluştuğu derin sentez',
+                  'Ömür boyu saklanabilir çok katmanlı Türkçe PDF Dosyası + 24 saat boyunca yakınlarınız için sınırsız sorgulama',
+                ].map((feat, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2.5 bg-white/[0.04] border border-white/10 rounded-2xl p-3.5"
+                  >
+                    <CheckCircle2 size={17} className="text-amber-400 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="bg-gradient-to-r from-[#D4AF37]/15 via-amber-500/10 to-purple-950/30 border border-[#D4AF37]/40 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="text-center md:text-left space-y-1">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
+                    Tek Seferlik Alım • Otomatik Yenilenmez • 24 Saat Sınırsız Erişim
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white">
+                    1.111 TL{' '}
+                    <span className="text-xs sm:text-sm font-semibold text-gray-300">
+                      / Sınırsız Sorgulama + Kapsamlı PDF İndirme
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={handlePurchaseReport}
+                    className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#F59E0B] to-[#D4AF37] hover:brightness-110 text-black font-extrabold text-sm shadow-lg shadow-[#D4AF37]/25 cursor-pointer inline-flex items-center justify-center gap-2"
+                  >
+                    <Lock size={16} />
+                    <span>Kozmik Matrisi Aç (1.111 TL)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/membership')}
+                    className="px-4 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] cursor-pointer text-center"
+                  >
+                    👑 Usta (VIP) Üyelikle Ücretsiz Aç
+                  </button>
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">7Layers Kozmik Matris</h3>
-            <p className="text-gray-300 text-sm mb-7 leading-relaxed">
-              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Ödeme sonrası 24 saat boyunca kendiniz ve yakınlarınız için sınırsız sorgulama yapıp PDF indirebilirsiniz.
-            </p>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push('/analysis')}
-                className="flex-1 bg-white/5 hover:bg-white/10 border border-white/15 text-gray-300 font-semibold py-3 px-4 rounded-xl transition-all cursor-pointer"
-              >
-                Çık
-              </button>
-              <button
-                type="button"
-                onClick={handlePurchaseReport}
-                className="flex-1 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/20"
-              >
-                Ödeme Yap
-              </button>
+
+            {/* BU RAPORDA SİZİ NELER BEKLİYOR? (ÜSTÜ KAPALI İÇERİK REHBERİ) */}
+            <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-950/20 border border-[#D4AF37]/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+              <div className="border-b border-white/10 pb-4">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                  <Layers size={14} /> RAPOR İÇERİĞİ &amp; KAZANIM REHBERİ
+                </span>
+                <h2 className="text-lg sm:text-2xl font-extrabold text-white mt-1">
+                  7Layers Kozmik Matris İçinde Neler Var?
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-300 mt-1 leading-relaxed">
+                  Bu çalışma tekil analizlerin basit bir toplamı değildir; doğum anınızdaki çok boyutlu verileri birbirine bağlayarak <strong className="text-white">neden bazı alanlarda zahmetsizce akarken bazı alanlarda görünmez duvarlara çarptığınızı</strong> çözen başucu sentez dosyanızdır:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-black/45 border border-amber-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
+                    <Layers size={15} /> 1. Dört Bilinç Katmanının Karşılaştırmalı Haritası
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Dış dünyadaki görünür karakteriniz (<strong className="text-white">Beden</strong>), içsel duygusal hafızanız (<strong className="text-white">Ruh</strong>), yaşam amacınız (<strong className="text-white">Yüksek Zihin</strong>) ve saf yaratıcı çekirdeğiniz (<strong className="text-white">Öz İrade</strong>) ayrı ayrı incelenir; aralarındaki gizli uyum veya gerilim noktaları sade bir dille ortaya konur.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-sky-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-300">
+                    <Compass size={15} /> 2. Enerji Akış Yönü ve Tıkanıklık Teşhisi
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Hiçbir yerleşiminiz &ldquo;iyi&rdquo; veya &ldquo;kötü&rdquo; diye etiketlenmez. Hangi potansiyelinizin dış dünyada görünür üretime, hangisinin ise içsel tefekkür ve sezgiye aktığı belirlenir; yanlış yönde zorladığınız için yorgunluk yaratan alanlar için net dengeleme önerileri sunulur.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-purple-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-300">
+                    <Sparkles size={15} /> 3. Çoklu Kadim Sistemlerin Çapraz Doğrulaması
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Gökyüzü yerleşimleriniz, karar mekanizmanız, kadim sembol arketipleriniz ve doğa kökleriniz tek bir matriste çapraz doğrulanır. Böylece farklı analizlerde parça parça gördüğünüz ipuçları tek bir büyük yaşam tablosunda birleşir.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-emerald-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                    <Download size={15} /> 4. Kapsamlı PDF Arşivi &amp; 24 Saat Sınırsız Erişim
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Analizinizi açtığınızda tüm katmanları <strong className="text-white">özel tasarımlı Türkçe PDF Raporu</strong> olarak cihazınıza indirebilir; ayrıca 24 saat boyunca eşiniz, çocuklarınız veya yakınlarınız için ek ücret ödemeden sınırsız sayıda rapor üretebilirsiniz.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         ) : !report ? (

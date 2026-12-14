@@ -58,7 +58,7 @@ const KABBALAH_HD_BRIDGE: Record<string, { title: string; subtitle: string; desc
   'Yetzirah': {
     title: 'Tasarım (Design - Kırmızı Kolon)',
     subtitle: '2. Alem (Duygu / Şekillendirme) Beden Yansıması',
-    desc: 'Doğumdan 88 gün önce bedene mühürlenen genetik/hücresel bilinçdışı hafızadır. Atalardan gelen DNA mirası, hücresel travmalar ve duygusal savunma refleksleri bu kapılarda kodlanır.'
+    desc: 'Doğum öncesinde bedene mühürlenen genetik ve hücresel bilinçdışı hafızadır. Atalardan gelen DNA mirası, hücresel kayıtlar ve duygusal savunma refleksleri bu kapılarda kodlanır.'
   },
   'Beriyah': {
     title: 'Enkarnasyon Haçı & Yaşam Misyonu',
@@ -490,10 +490,10 @@ export default function KabbalahAnalysisPage() {
 
                 <div className="flex flex-wrap justify-center gap-4 mb-8">
                   {[
-                    { id: 'assiah', label: '1. Assiah (Fiziksel)', tech: 'Tropikal' },
-                    { id: 'yetzirah', label: '2. Yetzirah (Duygusal)', tech: 'Drakonik' },
-                    { id: 'beriyah', label: '3. Beriyah (Zihinsel)', tech: '9. Harmonik' },
-                    { id: 'atzilut', label: '4. Atzilut (Kudret)', tech: 'Güneş Merkezli' }
+                    { id: 'assiah', label: '1. Assiah (Fiziksel)', tech: 'Beden Katmanı' },
+                    { id: 'yetzirah', label: '2. Yetzirah (Duygusal)', tech: 'Ruh Hafızası' },
+                    { id: 'beriyah', label: '3. Beriyah (Zihinsel)', tech: 'Yüksek İdrak' },
+                    { id: 'atzilut', label: '4. Atzilut (Kudret)', tech: 'Saf Öz & Birlik' }
                   ].map((world) => (
                     <button
                       key={world.id}

@@ -388,7 +388,7 @@ export default function NumerologyPage() {
       <Info size={18} className="text-[#D4AF37] shrink-0 mt-0.5" />
       <div className="text-xs text-mystic-text-muted leading-relaxed space-y-1">
         <p>
-          <strong className="text-gray-200">Kaynak &amp; Metodoloji:</strong> Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Karmik Borç (13/4, 14/5, 16/7, 19/1), Pisagor Okları ve Kişisel Yıl hesapları klasik Batı Pisagor numerolojisi (<em>L. Dow Balliett, Juno Jordan, Faith Javane &amp; Dusty Bunker, Matthew O. Goodwin, David A. Phillips</em>) formüllerine; 9 Çakra harf dağılımı, 4 Bedensel Rezonans Merkezi ve Marka Akustiği ise çağdaş fonetik rezonans sentezine dayanır.
+          <strong className="text-gray-200">7Layers Özel Sentezi:</strong> Bu analizdeki yaşam döngüsü, öz kimlik, karmik ders, harf-çakra dağılımı ve akustik rezonans yorumları; klasik sayı bilgeliği ile fonetik enerji ilkelerinin 7Layers&apos;a özgü çok katmanlı senteziyle hazırlanmıştır. Kişisel farkındalık ve potansiyel keşfi amacı taşır.
         </p>
       </div>
     </div>

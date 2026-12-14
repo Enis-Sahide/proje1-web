@@ -182,13 +182,13 @@ export default function SymbolCodesAnalysisPage() {
       >
         <span className="flex items-center gap-2">
           <BookOpen size={15} className="text-[#D4AF37]" />
-          Yararlanılan Kaynaklar ve Ekoller
+          7Layers Özel Sentezi &amp; Rehberlik Notu
         </span>
         {showSources ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
       </button>
       {showSources && (
         <div className="px-5 pb-5 pt-2 text-xs text-gray-400 leading-relaxed border-t border-white/5">
-          Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (<em>Dîvânu Lugâti’t-Türk</em>) ve Yusuf Has Hacib (<em>Kutadgu Bilig</em>) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (<em>Tzolk&apos;in</em>), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri ve Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane &amp; Dusty Bunker, Matthew O. Goodwin, David A. Phillips) bir arada sentezlenerek hazırlanmıştır.
+          Bu rehberdeki sembol, rehber hayvan ve eşzamanlılık mesajları; Doğu, Orta Asya, Mezoamerika ve Akdeniz kadim bilgelik geleneklerinin 7Layers&apos;a özgü çok katmanlı algoritmik senteziyle hazırlanmıştır. Kişisel farkındalık ve tefekkür yolculuğunuz için tasarlanmış özgün bir başucu sözlüğüdür.
         </div>
       )}
     </div>
@@ -229,8 +229,8 @@ export default function SymbolCodesAnalysisPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm text-gray-200">
               {[
                 '4 Kadim Kültürden Kişisel Rehber Erk Hayvanınız ve rüya/karşılaşma mesajları',
-                'Size özel hesaplanan 6 Saat, Sayı ve Sembol İşareti + o an yapılacak somut adım',
-                'Doğduğunuz dakikanın Keldani Gökyüzü Nöbetçi Gezegeni ve mesaj alma kanalınız',
+                'Size özel çözümlenen 6 Saat, Sayı ve Sembol İşareti + o an yapılacak somut adım',
+                'Doğduğunuz anın Gökyüzü Nöbetçi Rehberi ve doğal mesaj alma kanalınız',
                 'Ömür boyu saklanabilir Kişisel PDF Başucu Sözlüğü + 24 saat yakınlarınız için sınırsız sorgulama',
               ].map((feat, idx) => (
                 <div
@@ -296,7 +296,7 @@ export default function SymbolCodesAnalysisPage() {
                   <Compass size={15} /> 1. Dört Kadim Gelenekten Rehber Erk Hayvanlarınız
                 </div>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Doğum anınızdaki gerçek Ay boylamına göre <strong className="text-white">Vedik 27 Ay Durağı (Nakşatra Yoni)</strong> hayvanınız, 21 Mart bahar ekinoksu esaslı <strong className="text-white">12 Hayvanlı Kadim Türk Takvimi (Ongun)</strong> rehberiniz, 260 günlük <strong className="text-white">Maya Kutsal Takvimi (Tzolk&apos;in Nagual)</strong> koruyucunuz ve <strong className="text-white">Hermetik 7 Gezegen Elçiniz</strong> hesaplanır. Her birinin rüyada veya gün içinde karşınıza çıktığında size ne mesaj getirdiği ve hangi gölge tuzağa karşı uyardığı açıkça yazılır.
+                  Doğu, Orta Asya, Mezoamerika ve Akdeniz kadim geleneklerinin kesişiminden doğan <strong className="text-white">4 kişisel rehber erk hayvanınız</strong> belirlenir. Her birinin rüyanızda veya gün içinde karşınıza çıktığında size özel hangi mesajı getirdiği ve hangi gölge tuzağa karşı uyardığı açıkça yazılır.
                 </p>
               </div>
 
@@ -305,16 +305,16 @@ export default function SymbolCodesAnalysisPage() {
                   <KeyRound size={15} /> 2. Size Özel 6 Canlı Saat, Sayı &amp; Sembol Sözlüğü
                 </div>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Öz adınız, soyadınız ve doğum tarihinizin birleşiminden yalnızca size ait 6 eşzamanlılık kodu çıkarılır: <strong className="text-white">1) Onay &amp; Doğru Yoldasın İşareti, 2) Tekrarlayan Yaşam Sınavı Uyarısı, 3) Kişisel Sınır &amp; Alan Koruma Kodu, 4) Saklı Yeteneği Uyandırma Çağrısı, 5) Kalp ve Mantık Uzlaşma Kodu</strong> ve <strong className="text-white">6) Cheiro Kalde İki Basamaklı Özel Sembol İşaretiniz</strong>. Saatte, plakada veya kapı numarasında gördüğünüz an ne yapmanız gerektiğini adım adım söyler.
+                  Öz adınız, soyadınız ve doğum verilerinizin özgün birleşiminden yalnızca size ait 6 eşzamanlılık işareti çıkarılır: <strong className="text-white">Onay &amp; Doğru Yoldasın İşareti, Tekrarlayan Yaşam Sınavı Uyarısı, Kişisel Sınır &amp; Alan Koruma Kodu, Saklı Yeteneği Uyandırma Çağrısı, Kalp–Mantık Uzlaşma Kodu</strong> ve <strong className="text-white">Özel Kader Sembolünüz</strong>. Saatte veya gün içinde gördüğünüz an ne yapmanız gerektiğini adım adım söyler.
                 </p>
               </div>
 
               <div className="bg-black/45 border border-teal-500/25 rounded-2xl p-5 space-y-2">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                  <Clock size={15} /> 3. Doğum Dakikası Gökyüzü Nöbetçisi &amp; Mesaj Kanalı
+                  <Clock size={15} /> 3. Doğum Anı Gökyüzü Nöbetçisi &amp; Sezgisel Mesaj Kanalınız
                 </div>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Doğduğunuz şehrin gerçek astronomik gün doğumu ve gün batımı saatlerine göre o dakika gökyüzünde nöbette olan <strong className="text-white">Keldani Gezegen Saati (Hora)</strong> elçiniz tespit edilir. Ayrıca gündüz veya gece doğumunuza göre Üst Benlik mesajlarının size en çok <strong className="text-white">rüyalar ve içe doğuşlarla mı</strong> yoksa <strong className="text-white">dış dünyadaki karşılaşmalar ve sözlerle mi</strong> geldiği açıklanır.
+                  Doğduğunuz anın yerel göksel muhafızı tespit edilir ve içsel rehberliğin size doğal olarak en çok <strong className="text-white">rüyalar ve içe doğuşlarla mı</strong> yoksa <strong className="text-white">dış dünyadaki karşılaşmalar ve sözlerle mi</strong> ulaştığı çözümlenir.
                 </p>
               </div>
 

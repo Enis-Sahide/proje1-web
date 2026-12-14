@@ -1052,7 +1052,7 @@ export default function FrekansAynasiPage() {
                     Kabalistik 4 Alem Haritanız
                   </h4>
                   <p className="text-xs text-mystic-text-muted mt-0.5">
-                    Tropikal, Drakonik, 9. Harmonik ve Helyosentrik haritalarınızı inceleyin.
+                    Beden, Ruh, Yüksek Zihin ve Öz İrade katmanlarınızdaki 4 ayrı haritanızı inceleyin.
                   </p>
                 </div>
                 <ExternalLink size={18} className="text-[#D4AF37] shrink-0 ml-3 group-hover:translate-x-1 transition-transform" />

@@ -830,7 +830,7 @@ export default function CareerAnalysisPage() {
                             </div>
                           </div>
                           <div className="text-[11px] text-gray-400 bg-white/5 px-3 py-1.5 rounded-xl border border-white/10 shrink-0">
-                            1 Gün = 1 Yıl Formülü (Secondary Progressions)
+                            7Layers Yaşam Döngüsü İlerletimi
                           </div>
                         </div>
 

@@ -205,34 +205,127 @@ export default function IncarnationAnalysisPage() {
             Karmik & Enkarnasyon Analizi
           </h1>
           <p className="text-sm sm:text-base text-mystic-text-muted max-w-2xl mx-auto">
-            Önceki enkarnasyon kimliğiniz, bu hayata taşıdığınız karmik borçlar, Drakonik ruh haritanız ve gelecek enkarnasyon potansiyeliniz.
+            Ruhsal hafızanızın bu hayata taşıdığı kadim izler, tekrarlayan yaşam düğümlerinizin ardındaki derin nedenler ve özgün yaşam misyonunuz.
           </p>
         </div>
 
         {!isMasterOrAdmin ? (
-          <div className="max-w-md mx-auto my-10 bg-[#0F111A] border border-[#D4AF37]/40 rounded-3xl p-7 text-center shadow-[0_0_40px_rgba(212,175,55,0.2)]">
-            <div className="w-14 h-14 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 text-[#D4AF37] mx-auto mb-4 flex items-center justify-center">
-              <Lock size={28} />
+          <div className="max-w-5xl mx-auto my-6 space-y-8">
+            {/* ÜST SATIN ALMA & TANITIM KARTI */}
+            <div className="bg-black/75 backdrop-blur-xl border border-[#D4AF37]/40 rounded-3xl p-6 sm:p-9 shadow-2xl space-y-6">
+              <div className="text-center space-y-3 max-w-3xl mx-auto">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/45 text-[#FDE68A] text-[11px] font-black uppercase tracking-widest">
+                  <Sparkles size={13} /> DERİN RUH HAFIZASI • KARMİK DÜĞÜMLER &amp; YAŞAM MİSYONU
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                  Neden Hep Benzer Sınavlarla Karşılaşıyorsunuz?
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                  Hayatınızda mantıkla açıklayamadığınız tanıdıklık hisleri, ilişkilerde ve seçimlerde tekrar eden döngüler ya da doğuştan getirdiğiniz güçlü sezgiler tesadüf değildir. <strong className="text-white">7Layers Karmik &amp; Enkarnasyon Analizi</strong>, ruhsal hafızanızın geçmişten bugüne taşıdığı yükleri ve bu yaşamda açmanız gereken asıl kapıyı bütüncül bir dosyada çözümler.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm text-gray-200">
+                {[
+                  'Ruhunuzun aşina olduğu geçmiş arketipik roller, doğal yetenekler ve bilinçaltı alışkanlıkları',
+                  'İlişkilerde, ailede ve kariyerde tekrar eden karmik düğümlerin kök nedeni ve dönüşüm reçeteleri',
+                  'Doğum anınızdaki kadersel yıldız izleri, zamanla açılan içsel kilitler ve gelecek potansiyeliniz',
+                  'İndirilebilir Kapsamlı Ruh Dosyası (Türkçe PDF) + 24 saat boyunca yakınlarınız için sınırsız sorgulama',
+                ].map((feat, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2.5 bg-white/[0.04] border border-white/10 rounded-2xl p-3.5"
+                  >
+                    <CheckCircle2 size={17} className="text-amber-400 shrink-0 mt-0.5" />
+                    <span>{feat}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="bg-gradient-to-r from-[#D4AF37]/15 via-amber-500/10 to-purple-950/30 border border-[#D4AF37]/40 rounded-2xl p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="text-center md:text-left space-y-1">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
+                    Tek Seferlik Alım • Otomatik Yenilenmez • 24 Saat Sınırsız Erişim
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white">
+                    888 TL{' '}
+                    <span className="text-xs sm:text-sm font-semibold text-gray-300">
+                      / Sınırsız Sorgulama + Kapsamlı PDF İndirme
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={handlePurchaseReport}
+                    className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#D4AF37] via-[#F59E0B] to-[#D4AF37] hover:brightness-110 text-black font-extrabold text-sm shadow-lg shadow-[#D4AF37]/25 cursor-pointer inline-flex items-center justify-center gap-2"
+                  >
+                    <Lock size={16} />
+                    <span>Enkarnasyon Dosyasını Aç (888 TL)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/membership')}
+                    className="px-4 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] cursor-pointer text-center"
+                  >
+                    👑 Usta (VIP) Üyelikle Ücretsiz Aç
+                  </button>
+                </div>
+              </div>
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Karmik & Enkarnasyon Analizi</h3>
-            <p className="text-mystic-text-muted text-sm mb-7 leading-relaxed">
-              Bu analizi kullanabilmek için ödeme yapmanız gerekir. Ödeme sonrası 24 saat boyunca kendiniz ve yakınlarınız için sınırsız sorgulama yapıp PDF indirebilirsiniz.
-            </p>
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => router.push('/analysis')}
-                className="flex-1 bg-white/5 hover:bg-white/10 border border-white/15 text-gray-300 font-semibold py-3 px-4 rounded-xl transition-all cursor-pointer"
-              >
-                Çık
-              </button>
-              <button
-                type="button"
-                onClick={handlePurchaseReport}
-                className="flex-1 bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-bold py-3 px-4 rounded-xl transition-all cursor-pointer shadow-lg shadow-[#D4AF37]/20"
-              >
-                Ödeme Yap
-              </button>
+
+            {/* BU RAPORUN İÇİNDE NELER VAR? (ÜSTÜ KAPALI İÇERİK REHBERİ) */}
+            <div className="bg-gradient-to-br from-[#D4AF37]/10 via-[#0B0F19]/95 to-purple-950/20 border border-[#D4AF37]/30 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5">
+              <div className="border-b border-white/10 pb-4">
+                <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                  <Scroll size={14} /> RAPOR İÇERİĞİ &amp; KEŞİF REHBERİ
+                </span>
+                <h2 className="text-lg sm:text-2xl font-extrabold text-white mt-1">
+                  Karmik &amp; Enkarnasyon Dosyasında Neler Var?
+                </h2>
+                <p className="text-xs sm:text-sm text-gray-300 mt-1 leading-relaxed">
+                  Standart doğum haritası yorumlarında görünmeyen <strong className="text-white">altı derin ruhsal katman</strong>, korkutucu kehanet dili kullanılmadan yapıcı bir farkındalık ve dönüşüm rehberi olarak sunulur:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="bg-black/45 border border-amber-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-300">
+                    <History size={15} /> 1. Geçmiş Yaşam Arketipi &amp; Tanıdık Konfor Alanınız
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Ruhunuzun geçmişten getirdiği en güçlü deneyim mirası, kriz anlarında otomatik olarak sığındığınız eski savunma kalıpları ve artık aşmanız gereken konfor alanı alışkanlıklarınız detaylandırılır.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-rose-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-300">
+                    <ShieldAlert size={15} /> 2. Karmik Düğümler &amp; Serbest Bırakma Anahtarları
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Hayatınızda sık sık başa saran ilişki, güven, otorite veya öz-değer sınavlarının hangi ruhsal derse işaret ettiği ve bu döngüyü kırmak için uygulayabileceğiniz somut dönüşüm adımları açıklanır.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-purple-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-purple-300">
+                    <Star size={15} /> 3. Kozmik Köken &amp; Kadersel Yıldız İzleri
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Doğum anınızda aktif olan özel yıldız hizalanmaları ve ruhsal hafıza katmanınız incelenerek bu dünyadaki öz mizacınız, sezgisel yetenekleriniz ve ruhsal koruma alanlarınız ortaya çıkarılır.
+                  </p>
+                </div>
+
+                <div className="bg-black/45 border border-emerald-500/25 rounded-2xl p-5 space-y-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-300">
+                    <Compass size={15} /> 4. Yaşam Misyonu (Dharma) &amp; Gelecek Evrim Yönü
+                  </div>
+                  <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                    Yalnızca nereden geldiğiniz değil, <strong className="text-white">nereye evrildiğiniz</strong> ve bu yaşamı en yüksek potansiyelle tamamladığınızda açılacak bir sonraki bilinç ufku kişisel PDF raporunuzla birlikte sunulur.
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         ) : (
