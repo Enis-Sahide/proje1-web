@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Clock, MapPin, Search, Loader2, Calendar, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Clock, MapPin, Search, Loader2, Calendar, Sun, Moon, ChevronLeft, ChevronRight, RotateCcw, Sparkles, X } from 'lucide-react';
 import { getPlanetaryHours, getPlanetInfo, PLANET_DAY_GUIDELINES } from '@/utils/PlanetaryHours';
 import { useAuth } from '@/context/AuthContext';
 
@@ -10,6 +10,8 @@ export default function PlanetaryHoursPage() {
   const router = useRouter();
   const { birthProfile } = useAuth();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [showFutureQuery, setShowFutureQuery] = useState<boolean>(false);
+  const [appointmentTime, setAppointmentTime] = useState<string>('');
   const [location, setLocation] = useState({ lat: 41.0082, lon: 28.9784, name: 'İSTANBUL' });
   const profileLocAppliedRef = useRef(false);
 
@@ -49,21 +51,48 @@ export default function PlanetaryHoursPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Recalculate hours when location or selected date changes
+  const isSameCalendarDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  const formatDateInputValue = (d: Date) => {
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+  const getQueryMoment = (baseDate: Date, timeStr: string): Date => {
+    if (timeStr && /^\d{2}:\d{2}$/.test(timeStr)) {
+      const [hh, mm] = timeStr.split(':').map(Number);
+      return new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), hh, mm, 0, 0);
+    }
+    const now = new Date();
+    if (isSameCalendarDay(baseDate, now)) {
+      return now;
+    }
+    return new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 12, 0, 0, 0);
+  };
+
+  // Recalculate hours when location, selected date, or appointment time changes
   useEffect(() => {
     try {
-      const data = getPlanetaryHours(selectedDate, location.lat, location.lon);
+      const calcMoment = getQueryMoment(selectedDate, appointmentTime);
+      const data = getPlanetaryHours(calcMoment, location.lat, location.lon);
       const hoursWithInfo = data.hours.map((h: any) => ({ ...h, info: getPlanetInfo(h.planet) }));
       setHoursData({
         dayHours: hoursWithInfo.filter((h: any) => h.isDay),
         nightHours: hoursWithInfo.filter((h: any) => !h.isDay),
+        allHours: hoursWithInfo,
         sunrise: data.sunrise,
-        sunset: data.sunset
+        sunset: data.sunset,
+        nextSunrise: data.nextSunrise,
       });
     } catch (e) {
       console.error("Gezegen saatleri hesaplanamadı", e);
     }
-  }, [location, selectedDate]);
+  }, [location, selectedDate, appointmentTime]);
 
   // Geocoding search logic
   const handleSearch = async (query: string) => {
@@ -108,25 +137,55 @@ export default function PlanetaryHoursPage() {
     const days = [];
     const today = new Date();
     for (let i = 0; i < 7; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() + i);
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i, 12, 0, 0, 0);
       days.push(d);
     }
     return days;
   };
   const datesList = getNext7Days();
+  const isIn7DayStrip = datesList.some((d) => isSameCalendarDay(d, selectedDate));
+  const isTodaySelected = isSameCalendarDay(selectedDate, new Date());
 
-  // Selected Day info for ruling planet
-  const selectedDayOfWeek = selectedDate.getDay(); // 0: Sunday, 1: Monday...
+  const shiftSelectedDay = (deltaDays: number) => {
+    setSelectedDate((prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + deltaDays, 12, 0, 0, 0));
+  };
+
+  const handleResetToToday = () => {
+    setSelectedDate(new Date());
+    setAppointmentTime('');
+  };
+
+  // Selected Day info for ruling planet (uses sunrise day when available for pre-sunrise accuracy)
+  const astrologicalDayRef = hoursData?.sunrise ? new Date(hoursData.sunrise) : selectedDate;
+  const selectedDayOfWeek = astrologicalDayRef.getDay(); // 0: Sunday, 1: Monday...
   const planetKeys = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
   const currentPlanetKey = planetKeys[selectedDayOfWeek];
   const dayGuideline = PLANET_DAY_GUIDELINES[currentPlanetKey];
 
+  const appointmentMoment =
+    appointmentTime && /^\d{2}:\d{2}$/.test(appointmentTime)
+      ? getQueryMoment(selectedDate, appointmentTime)
+      : null;
+
+  const matchedAppointmentHour =
+    appointmentMoment && hoursData?.allHours
+      ? hoursData.allHours.find(
+          (h: any) => appointmentMoment >= h.startTime && appointmentMoment < h.endTime
+        ) || null
+      : null;
+
+  const matchedAppointmentGuideline = matchedAppointmentHour
+    ? PLANET_DAY_GUIDELINES[matchedAppointmentHour.planet]
+    : null;
+
   const isCurrentHour = (start: Date, end: Date) => {
     const now = new Date();
-    // Check if selectedDate is today
-    const isToday = selectedDate.toDateString() === now.toDateString();
-    return isToday && currentTime >= start && currentTime < end;
+    return currentTime >= start && currentTime < end && now >= start && now < end;
+  };
+
+  const isAppointmentHour = (start: Date, end: Date) => {
+    if (!appointmentMoment) return false;
+    return appointmentMoment >= start && appointmentMoment < end;
   };
 
   const formatTime = (date: Date) => {
@@ -228,21 +287,50 @@ export default function PlanetaryHoursPage() {
             )}
           </div>
 
-          {/* Date Selector Tabs (7 Days) */}
+          {/* Date Selector Tabs (7 Days + Future Date & Appointment Query) */}
           <div className="lg:col-span-2 bg-mystic-surface/40 backdrop-blur-md rounded-2xl p-6 border border-mystic-surface-light shadow-xl">
-            <h2 className="text-mystic-primary text-xs font-bold uppercase tracking-wider mb-4 flex items-center gap-1.5">
-              <Calendar size={12} /> Tarih Seçimi
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 className="text-mystic-primary text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+                <Calendar size={12} /> Tarih Seçimi
+              </h2>
+              <div className="flex items-center gap-2">
+                {(!isTodaySelected || appointmentTime) && (
+                  <button
+                    type="button"
+                    onClick={handleResetToToday}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white/5 hover:bg-white/10 text-mystic-text-muted hover:text-white border border-white/10 transition-colors"
+                  >
+                    <RotateCcw size={11} />
+                    Bugüne Dön
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowFutureQuery((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                    showFutureQuery || !isIn7DayStrip || Boolean(appointmentTime)
+                      ? 'bg-mystic-primary/20 border-mystic-primary text-mystic-accent'
+                      : 'bg-mystic-primary/10 border-mystic-primary/30 text-mystic-primary hover:bg-mystic-primary/20 hover:text-white'
+                  }`}
+                >
+                  <Clock size={12} />
+                  İleri Tarih & Randevu Sorgula
+                </button>
+              </div>
+            </div>
+
+            {/* 7-Day Foundational Strip */}
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-mystic-surface-light">
               {datesList.map((d, index) => {
-                const isSelected = d.getDate() === selectedDate.getDate() && d.getMonth() === selectedDate.getMonth();
+                const isSelected = isSameCalendarDay(d, selectedDate);
                 const isToday = index === 0;
                 const dateStr = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
                 const dayStr = d.toLocaleDateString('tr-TR', { weekday: 'short' });
                 return (
                   <button
                     key={index}
-                    onClick={() => setSelectedDate(d)}
+                    type="button"
+                    onClick={() => setSelectedDate(isToday && !appointmentTime ? new Date() : d)}
                     className={`flex-1 min-w-[75px] py-2 px-3 rounded-xl border text-center transition-all ${
                       isSelected 
                         ? 'bg-mystic-primary/10 border-mystic-primary text-mystic-accent font-semibold scale-[1.02]' 
@@ -255,6 +343,106 @@ export default function PlanetaryHoursPage() {
                 );
               })}
             </div>
+
+            {/* Active Date Banner when outside 7-day strip */}
+            {!isIn7DayStrip && (
+              <div className="mt-3 flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-mystic-primary/10 border border-mystic-primary/30">
+                <button
+                  type="button"
+                  onClick={() => shiftSelectedDay(-1)}
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-mystic-text-muted hover:text-white transition-colors"
+                  title="Önceki Gün"
+                >
+                  <ChevronLeft size={16} />
+                </button>
+                <div className="text-center">
+                  <span className="text-[10px] uppercase tracking-wider text-mystic-primary font-bold block">
+                    İleri / Özel Tarih Görünümü
+                  </span>
+                  <span className="text-sm font-bold text-white">
+                    {selectedDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => shiftSelectedDay(1)}
+                  className="p-1.5 rounded-lg hover:bg-white/10 text-mystic-text-muted hover:text-white transition-colors"
+                  title="Sonraki Gün"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              </div>
+            )}
+
+            {/* Extra Future Date & Appointment Time Lookup Panel */}
+            {(showFutureQuery || !isIn7DayStrip || Boolean(appointmentTime)) && (
+              <div className="mt-4 pt-4 border-t border-white/10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-mystic-text-muted mb-1.5">
+                      Sorgulanacak Tarih (İleri veya Geçmiş)
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => shiftSelectedDay(-1)}
+                        className="p-2 rounded-lg bg-mystic-dark/60 border border-mystic-surface-light text-mystic-text-muted hover:text-white hover:border-mystic-primary/50 transition-colors"
+                        title="Önceki Gün"
+                      >
+                        <ChevronLeft size={15} />
+                      </button>
+                      <input
+                        type="date"
+                        value={formatDateInputValue(selectedDate)}
+                        onChange={(e) => {
+                          if (!e.target.value) return;
+                          const [y, m, d] = e.target.value.split('-').map(Number);
+                          if (y && m && d) {
+                            setSelectedDate(new Date(y, m - 1, d, 12, 0, 0, 0));
+                          }
+                        }}
+                        className="flex-1 bg-mystic-dark/70 border border-mystic-surface-light rounded-lg py-2 px-3 text-xs text-white focus:outline-none focus:border-mystic-primary [color-scheme:dark]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => shiftSelectedDay(1)}
+                        className="p-2 rounded-lg bg-mystic-dark/60 border border-mystic-surface-light text-mystic-text-muted hover:text-white hover:border-mystic-primary/50 transition-colors"
+                        title="Sonraki Gün"
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-mystic-text-muted mb-1.5">
+                      Randevu / Planlanan Saat (Opsiyonel)
+                    </label>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="time"
+                        value={appointmentTime}
+                        onChange={(e) => setAppointmentTime(e.target.value)}
+                        className="flex-1 bg-mystic-dark/70 border border-mystic-surface-light rounded-lg py-2 px-3 text-xs text-white focus:outline-none focus:border-mystic-primary [color-scheme:dark]"
+                      />
+                      {appointmentTime && (
+                        <button
+                          type="button"
+                          onClick={() => setAppointmentTime('')}
+                          className="p-2 rounded-lg bg-mystic-dark/60 border border-mystic-surface-light text-mystic-text-muted hover:text-rose-400 transition-colors"
+                          title="Saati Temizle"
+                        >
+                          <X size={15} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <p className="text-[11px] text-mystic-text-muted mt-2">
+                  Önemli bir görüşme, randevu veya imza için ileri bir tarih ve saat seçerek tam o dakikaya hangi gezegen saatinin hâkim olduğunu görebilirsiniz.
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -274,8 +462,13 @@ export default function PlanetaryHoursPage() {
                   <div>
                     <h3 className="text-white font-bold text-lg">{dayGuideline.name} Günü Enerjisi</h3>
                     <p className="text-[10px] text-mystic-text-muted uppercase tracking-widest mt-0.5">
-                      {selectedDate.toLocaleDateString('tr-TR', { weekday: 'long' })} Günü Yöneticisi
+                      {astrologicalDayRef.toLocaleDateString('tr-TR', { weekday: 'long' })} Günü Yöneticisi
                     </p>
+                    {hoursData?.sunrise && hoursData?.sunset && (
+                      <p className="text-[11px] text-mystic-text-muted mt-1">
+                        Gün Doğumu: <span className="text-white font-mono">{formatTime(hoursData.sunrise)}</span> • Gün Batımı: <span className="text-white font-mono">{formatTime(hoursData.sunset)}</span>
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -294,9 +487,57 @@ export default function PlanetaryHoursPage() {
             )}
           </div>
 
-          {/* Right Column: Gündüz and Gece Saatleri Side-by-side lists */}
+          {/* Right Column: Matched Appointment Banner + Gündüz and Gece Saatleri Side-by-side lists */}
           <div className="lg:col-span-2">
-            
+            {matchedAppointmentHour && (
+              <div
+                className="mb-6 rounded-2xl p-5 border shadow-xl bg-mystic-surface/60 backdrop-blur-md relative overflow-hidden"
+                style={{ borderColor: matchedAppointmentHour.info.color + '80' }}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-11 h-11 rounded-full flex items-center justify-center text-2xl font-bold shrink-0"
+                      style={{
+                        backgroundColor: matchedAppointmentHour.info.color + '20',
+                        color: matchedAppointmentHour.info.color,
+                        border: `1px solid ${matchedAppointmentHour.info.color}`,
+                      }}
+                    >
+                      {matchedAppointmentHour.info.symbol}
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-extrabold uppercase tracking-widest text-mystic-accent flex items-center gap-1">
+                        <Sparkles size={11} /> Seçilen Randevu Gezegen Saati
+                      </div>
+                      <div className="text-base font-bold text-white mt-0.5">
+                        {selectedDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} • Saat {appointmentTime} →{' '}
+                        <span style={{ color: matchedAppointmentHour.info.color }}>
+                          {matchedAppointmentHour.info.name} Saati
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-xs font-mono px-3 py-1.5 rounded-lg bg-mystic-dark/70 border border-white/10 text-white self-start sm:self-center">
+                    {matchedAppointmentHour.isDay ? 'Gündüz' : 'Gece'} {matchedAppointmentHour.index}. Saat ({formatTime(matchedAppointmentHour.startTime)} - {formatTime(matchedAppointmentHour.endTime)})
+                  </div>
+                </div>
+
+                {matchedAppointmentGuideline && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mt-3">
+                    <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/15">
+                      <strong className="text-emerald-400 block mb-1 text-[11px] uppercase tracking-wider">✓ Bu Saatte Desteklenenler:</strong>
+                      <p className="text-mystic-text leading-relaxed">{matchedAppointmentGuideline.do}</p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-rose-500/5 border border-rose-500/15">
+                      <strong className="text-rose-400 block mb-1 text-[11px] uppercase tracking-wider">✗ Bu Saatte Kaçınılması Gerekenler:</strong>
+                      <p className="text-mystic-text leading-relaxed">{matchedAppointmentGuideline.avoid}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {hoursData ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 {/* Gündüz Saatleri */}
@@ -308,13 +549,16 @@ export default function PlanetaryHoursPage() {
                   <div className="grid grid-cols-1 gap-3">
                     {hoursData.dayHours.map((hour: any, idx: number) => {
                       const isActive = isCurrentHour(hour.startTime, hour.endTime);
+                      const isMatched = isAppointmentHour(hour.startTime, hour.endTime);
                       return (
                         <div 
                           key={idx}
                           className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
-                            isActive 
-                              ? 'bg-mystic-primary/10 border-mystic-primary shadow-[0_0_15px_rgba(212,175,55,0.1)]' 
-                              : 'bg-mystic-surface/40 border-white/5 hover:border-white/10'
+                            isMatched
+                              ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_18px_rgba(245,158,11,0.2)]'
+                              : isActive 
+                                ? 'bg-mystic-primary/10 border-mystic-primary shadow-[0_0_15px_rgba(212,175,55,0.1)]' 
+                                : 'bg-mystic-surface/40 border-white/5 hover:border-white/10'
                           }`}
                           style={{ borderLeftColor: hour.info.color, borderLeftWidth: 4 }}
                         >
@@ -334,7 +578,12 @@ export default function PlanetaryHoursPage() {
                             <span className="text-xs font-mono text-white">
                               {formatTime(hour.startTime)} - {formatTime(hour.endTime)}
                             </span>
-                            {isActive && (
+                            {isMatched && (
+                              <div className="text-[9px] text-amber-300 font-extrabold uppercase tracking-widest mt-0.5">
+                                RANDEVU ({appointmentTime})
+                              </div>
+                            )}
+                            {isActive && !isMatched && (
                               <div className="text-[9px] text-mystic-accent font-extrabold uppercase tracking-widest mt-0.5 animate-pulse">
                                 ŞU AN
                               </div>
@@ -355,13 +604,16 @@ export default function PlanetaryHoursPage() {
                   <div className="grid grid-cols-1 gap-3">
                     {hoursData.nightHours.map((hour: any, idx: number) => {
                       const isActive = isCurrentHour(hour.startTime, hour.endTime);
+                      const isMatched = isAppointmentHour(hour.startTime, hour.endTime);
                       return (
                         <div 
                           key={idx}
                           className={`flex items-center justify-between p-3.5 rounded-xl border transition-all ${
-                            isActive 
-                              ? 'bg-mystic-primary/10 border-mystic-primary shadow-[0_0_15px_rgba(212,175,55,0.1)]' 
-                              : 'bg-mystic-surface/40 border-white/5 hover:border-white/10'
+                            isMatched
+                              ? 'bg-amber-500/15 border-amber-400 shadow-[0_0_18px_rgba(245,158,11,0.2)]'
+                              : isActive 
+                                ? 'bg-mystic-primary/10 border-mystic-primary shadow-[0_0_15px_rgba(212,175,55,0.1)]' 
+                                : 'bg-mystic-surface/40 border-white/5 hover:border-white/10'
                           }`}
                           style={{ borderLeftColor: hour.info.color, borderLeftWidth: 4 }}
                         >
@@ -381,7 +633,12 @@ export default function PlanetaryHoursPage() {
                             <span className="text-xs font-mono text-white">
                               {formatTime(hour.startTime)} - {formatTime(hour.endTime)}
                             </span>
-                            {isActive && (
+                            {isMatched && (
+                              <div className="text-[9px] text-amber-300 font-extrabold uppercase tracking-widest mt-0.5">
+                                RANDEVU ({appointmentTime})
+                              </div>
+                            )}
+                            {isActive && !isMatched && (
                               <div className="text-[9px] text-mystic-accent font-extrabold uppercase tracking-widest mt-0.5 animate-pulse">
                                 ŞU AN
                               </div>
