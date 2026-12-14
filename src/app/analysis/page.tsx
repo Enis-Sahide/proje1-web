@@ -35,26 +35,13 @@ export default function AnalysisPage() {
   const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState('/checkout/guest');
 
   const tools: ToolItem[] = [
-    {
-      id: 'astrology',
-      title: 'Doğum Haritası',
-      icon: <MoonStar size={22} />,
-      color: '#D4AF37',
-      link: '/analysis/astrology'
-    },
+    // 1. TAMAMEN AÇIK & ÜCRETSİZ MODÜLLER
     {
       id: 'transits',
       title: 'Anlık Gökyüzü',
       icon: <Compass size={22} />,
       color: '#32ADE6',
       link: '/analysis/transits'
-    },
-    {
-      id: 'daily-guide',
-      title: 'Günlük Meditasyon Rehberi',
-      icon: <BookOpen size={22} />,
-      color: '#F59E0B',
-      link: '/analysis/daily-guide'
     },
     {
       id: 'moon-cycles',
@@ -64,6 +51,13 @@ export default function AnalysisPage() {
       link: '/analysis/moon-cycles'
     },
     {
+      id: 'frekans-aynasi',
+      title: 'Frekans Aynası (Canlı)',
+      icon: <Sparkles size={22} />,
+      color: '#0EA5E9',
+      link: '/analysis/frekans-aynasi'
+    },
+    {
       id: 'chakra',
       title: 'Çakra Analizi',
       icon: <Sparkles size={22} />,
@@ -71,11 +65,34 @@ export default function AnalysisPage() {
       link: '/analysis/chakra'
     },
     {
-      id: 'frekans-aynasi',
-      title: 'Frekans Aynası (Canlı)',
-      icon: <Sparkles size={22} />,
-      color: '#0EA5E9',
-      link: '/analysis/frekans-aynasi'
+      id: 'druid-tree',
+      title: 'Kelt Druid Ağacı Analizi',
+      icon: <TreePine size={22} />,
+      color: '#10B981',
+      link: '/analysis/druid-tree'
+    },
+    {
+      id: 'schumann',
+      title: 'Schumann Rezonansı',
+      icon: <Activity size={22} />,
+      color: '#00E5FF',
+      link: '/analysis/schumann'
+    },
+    {
+      id: 'rectification',
+      title: 'Doğum Saati Keşfi (Beta)',
+      icon: <Clock size={22} />,
+      color: '#E0AA3E',
+      link: '/analysis/rectification'
+    },
+
+    // 2. ÜCRETSİZ ÖN ÖZETLİ & KAPSAMLI ERİŞİMLİ MODÜLLER
+    {
+      id: 'astrology',
+      title: 'Doğum Haritası',
+      icon: <MoonStar size={22} />,
+      color: '#D4AF37',
+      link: '/analysis/astrology'
     },
     {
       id: 'human-design',
@@ -92,6 +109,22 @@ export default function AnalysisPage() {
       link: '/analysis/numerology'
     },
     {
+      id: 'career',
+      title: 'Mesleki Yatkınlık & Kariyer',
+      icon: <Briefcase size={22} />,
+      color: '#EAB308',
+      link: '/analysis/career'
+    },
+
+    // 3. ÖZEL ANALİZ MODÜLLERİ (EN ALT SIRA)
+    {
+      id: 'daily-guide',
+      title: 'Günlük Meditasyon Rehberi',
+      icon: <BookOpen size={22} />,
+      color: '#F59E0B',
+      link: '/analysis/daily-guide'
+    },
+    {
       id: 'symbol-codes',
       title: 'Üst Benlik Sembol & Mesaj Rehberi',
       icon: <KeyRound size={22} />,
@@ -99,11 +132,12 @@ export default function AnalysisPage() {
       link: '/analysis/symbol-codes'
     },
     {
-      id: 'career',
-      title: 'Mesleki Yatkınlık & Kariyer',
-      icon: <Briefcase size={22} />,
-      color: '#EAB308',
-      link: '/analysis/career'
+      id: 'incarnation',
+      title: 'Karmik & Enkarnasyon',
+      icon: <Scroll size={22} />,
+      color: '#FFD700',
+      link: '/analysis/incarnation',
+      isMasterPreview: true
     },
     {
       id: 'kabbalah',
@@ -113,40 +147,11 @@ export default function AnalysisPage() {
       link: '/analysis/kabbalah'
     },
     {
-      id: 'druid-tree',
-      title: 'Kelt Druid Ağacı Analizi',
-      icon: <TreePine size={22} />,
-      color: '#10B981',
-      link: '/analysis/druid-tree'
-    },
-    {
-      id: 'rectification',
-      title: 'Doğum Saati Keşfi (Beta)',
-      icon: <Clock size={22} />,
-      color: '#E0AA3E',
-      link: '/analysis/rectification'
-    },
-    {
-      id: 'schumann',
-      title: 'Schumann Rezonansı',
-      icon: <Activity size={22} />,
-      color: '#00E5FF',
-      link: '/analysis/schumann'
-    },
-    {
       id: 'cosmic-matrix',
       title: '7Layers Kozmik Matris',
       icon: <Compass size={22} />,
       color: '#F59E0B',
       link: '/analysis/cosmic-matrix',
-      isMasterPreview: true
-    },
-    {
-      id: 'incarnation',
-      title: 'Karmik & Enkarnasyon',
-      icon: <Scroll size={22} />,
-      color: '#FFD700',
-      link: '/analysis/incarnation',
       isMasterPreview: true
     }
   ];
