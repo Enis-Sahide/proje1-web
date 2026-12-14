@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import type { TemperamentPalmistryResult } from '@/features/astrology/engine/TemperamentPalmistryEngine';
+import type { TemperamentPalmistryResult } from '@/features/astrology/engine/PalmAtlasData';
 
 const arrayBufferToBase64 = (buffer: ArrayBuffer): string => {
   let binary = '';

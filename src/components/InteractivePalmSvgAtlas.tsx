@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { PALM_ATLAS_FEATURES, PalmAtlasFeature } from '@/features/astrology/engine/TemperamentPalmistryEngine';
+import { PALM_ATLAS_FEATURES, PalmAtlasFeature } from '@/features/astrology/engine/PalmAtlasData';
 import { Hand, Sparkles } from 'lucide-react';
 
 interface InteractivePalmSvgAtlasProps {

@@ -419,7 +419,7 @@ export default function RuneTalismanPage() {
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-mystic-primary to-emerald-400 text-black font-extrabold text-sm cursor-pointer"
                 >
                   <Sparkles size={16} />
-                  Bindrune &amp; Tam Analizi Aç (24 Saat Sınırsız Erişim)
+                  Bindrune &amp; Tam Analizi Aç (333 TL • 24 Saat Sınırsız Erişim)
                 </button>
               </div>
             )}

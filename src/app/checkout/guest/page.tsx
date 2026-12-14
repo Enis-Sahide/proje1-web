@@ -31,6 +31,10 @@ function normalizeCheckoutType(rawType: string): string {
   if (v === 'career' || v === 'kariyer') return 'career';
   if (v === 'numerology' || v === 'numeroloji') return 'numerology';
   if (v === 'symbol-codes' || v === 'symbol_codes' || v === 'sembol-kodlari') return 'symbol-codes';
+  if (v === 'tarot-arcana' || v === 'tarot_arcana' || v === 'tarot-arkana') return 'tarot-arcana';
+  if (v === 'rune-talisman' || v === 'rune_talisman' || v === 'rune-tilsim') return 'rune-talisman';
+  if (v === 'temperament-palmistry' || v === 'temperament_palmistry' || v === 'beden-mizac-el') return 'temperament-palmistry';
+  if (v === 'synastry' || v === 'sinastri' || v === 'iliski-sinastri') return 'synastry';
   if (v === 'daily-guide-1m' || v === 'daily-guide') return 'daily-guide-1m';
   if (v === 'daily-guide-3m') return 'daily-guide-3m';
   if (v === 'daily-guide-12m') return 'daily-guide-12m';
@@ -54,6 +58,50 @@ const PRODUCT_META: Record<
     highlights: [
       '24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız sorgulama',
       'Analiz ekranı içinden dilediğiniz kadar kişisel PDF sözlük indirme',
+      'Aynı hesapla hem Web hem Mobil uygulamada ortak erişim • Otomatik yenilenmez',
+    ],
+  },
+  'tarot-arcana': {
+    title: 'Tarot Doğum & Yaşam Arkanası Analizi',
+    durationLabel: '24 Saat Sınırsız Erişim',
+    summary:
+      'Ödemeniz onaylandığı anda Tarot Doğum, Öz Ruh, Gölge Sınavı, İsim İfade, Yıllık Dönüşüm Arkanası ve Hayat Ağacı Patika Sentezi hesabınızda 24 saat boyunca tamamen açık görünür.',
+    highlights: [
+      '24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız Arkana sorgulaması',
+      'Analiz ekranı içinden kapsamlı Türkçe PDF rapor indirme',
+      'Aynı hesapla hem Web hem Mobil uygulamada ortak erişim • Otomatik yenilenmez',
+    ],
+  },
+  'rune-talisman': {
+    title: 'Kişisel Rune & Tılsım (Bindrune) Analizi',
+    durationLabel: '24 Saat Sınırsız Erişim',
+    summary:
+      'Ödemeniz onaylandığı anda Kişisel Doğum, Yükselen ve Ay Runeleriniz, 3 Aett dengeniz ve 6 niyet odağına göre oluşturulan vektörel Bindrune mühürleriniz 24 saat boyunca açık görünür.',
+    highlights: [
+      '24 saat boyunca 6 farklı niyet için sınırsız kişisel Bindrune oluşturma',
+      'Analiz ekranı içinden kişisel vektörel Bindrune PDF raporunu indirme',
+      'Aynı hesapla hem Web hem Mobil uygulamada ortak erişim • Otomatik yenilenmez',
+    ],
+  },
+  'temperament-palmistry': {
+    title: 'Beden Mizacı & Kadim El Analizi',
+    durationLabel: '24 Saat Sınırsız Erişim',
+    summary:
+      'Ödemeniz onaylandığı anda İbn Sînâ 4 Mizaç terkibiniz, İlm-i Kef avuç çizgileri okumanız, şifalı beslenme/nefes reçeteniz ve doğum haritası çapraz uyumunuz 24 saat boyunca açık görünür.',
+    highlights: [
+      '24 saat boyunca kendiniz ve yakınlarınız için sınırsız Beden Mizacı & El sorgulaması',
+      'Analiz ekranı içinden kapsamlı Türkçe PDF rapor indirme',
+      'Aynı hesapla hem Web hem Mobil uygulamada ortak erişim • Otomatik yenilenmez',
+    ],
+  },
+  synastry: {
+    title: 'İlişki & Ruhsal Kontrat (Sinastri) Analizi',
+    durationLabel: '24 Saat Sınırsız Erişim',
+    summary:
+      'Ödemeniz onaylandığı anda Astrolojik/Drakonik Sinastri, Human Design Birleşik 9 Merkez Kimyası ve Numeroloji Çakra Tamamlaması çift uyumu modülü 24 saat boyunca açık görünür.',
+    highlights: [
+      '24 saat boyunca dilediğiniz kadar çift, eş, aile veya iş ortaklığı uyumu sorgulama',
+      'Analiz ekranı içinden kapsamlı Türkçe Sinastri PDF raporu indirme',
       'Aynı hesapla hem Web hem Mobil uygulamada ortak erişim • Otomatik yenilenmez',
     ],
   },

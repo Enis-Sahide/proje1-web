@@ -14,7 +14,7 @@ import type {
   TemperamentQuestionnaire,
   PalmElementShape,
   PlanetaryMountId,
-} from '@/features/astrology/engine/TemperamentPalmistryEngine';
+} from '@/features/astrology/engine/PalmAtlasData';
 import { downloadTemperamentPalmistryPDF } from '@/utils/temperamentPalmistryPdfGenerator';
 
 const BODY_FRAME_OPTIONS: { id: TemperamentQuestionnaire['bodyFrame']; label: string }[] = [
