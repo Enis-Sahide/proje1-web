@@ -16,6 +16,7 @@ interface ToolItem {
   link: string;
   isLocked?: boolean;
   isMasterPreview?: boolean;
+  isUnderConstruction?: boolean;
 }
 
 export default function AnalysisPage() {
@@ -157,13 +158,6 @@ export default function AnalysisPage() {
       link: '/analysis/rune-talisman'
     },
     {
-      id: 'temperament-palmistry',
-      title: 'Beden Mizacı & Kadim El Analizi',
-      icon: <Hand size={22} />,
-      color: '#F59E0B',
-      link: '/analysis/temperament-palmistry'
-    },
-    {
       id: 'symbol-codes',
       title: 'Üst Benlik Sembol & Mesaj Rehberi',
       icon: <KeyRound size={22} />,
@@ -193,6 +187,14 @@ export default function AnalysisPage() {
       link: '/analysis/cosmic-matrix',
       isMasterPreview: true
     },
+    {
+      id: 'temperament-palmistry',
+      title: 'Beden Mizacı & Kadim El Analizi',
+      icon: <Hand size={22} />,
+      color: '#F59E0B',
+      link: '/analysis/temperament-palmistry',
+      isUnderConstruction: true
+    },
     ...(isAdmin
       ? [
           {
@@ -207,6 +209,9 @@ export default function AnalysisPage() {
   ];
 
   const handleToolClick = (tool: ToolItem) => {
+    if (tool.isUnderConstruction && !isAdmin) {
+      return;
+    }
     if (tool.id === 'daily-guide' && !isMasterOrAdmin && !isDailyGuideUnlocked) {
       setShowDailyGuideLockModal(true);
       return;
@@ -245,21 +250,26 @@ export default function AnalysisPage() {
         {/* Kompakt ve Net Analiz Izgarası */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
           {tools.map((tool) => {
+            const isConstructionBlocked = Boolean(tool.isUnderConstruction && !isAdmin);
             const isItemLocked =
-              (tool.id === 'daily-guide' && !isMasterOrAdmin && !isDailyGuideUnlocked) ||
-              (tool.id === 'cosmic-matrix' && !isMasterOrAdmin && !isCosmicUnlocked) ||
-              (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked) ||
-              (tool.id === 'kabbalah' && !isMasterOrAdmin && !isKabbalahUnlocked) ||
-              (tool.id === 'symbol-codes' && !isMasterOrAdmin && !isSymbolUnlocked) ||
-              (tool.id === 'synastry' && !isMasterOrAdmin && !isSynastryUnlocked) ||
-              (tool.id === 'tarot-arcana' && !isMasterOrAdmin && !isTarotUnlocked) ||
-              (tool.id === 'rune-talisman' && !isMasterOrAdmin && !isRuneUnlocked) ||
-              (tool.id === 'temperament-palmistry' && !isMasterOrAdmin && !isTemperamentUnlocked);
+              !tool.isUnderConstruction &&
+              ((tool.id === 'daily-guide' && !isMasterOrAdmin && !isDailyGuideUnlocked) ||
+                (tool.id === 'cosmic-matrix' && !isMasterOrAdmin && !isCosmicUnlocked) ||
+                (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked) ||
+                (tool.id === 'kabbalah' && !isMasterOrAdmin && !isKabbalahUnlocked) ||
+                (tool.id === 'symbol-codes' && !isMasterOrAdmin && !isSymbolUnlocked) ||
+                (tool.id === 'synastry' && !isMasterOrAdmin && !isSynastryUnlocked) ||
+                (tool.id === 'tarot-arcana' && !isMasterOrAdmin && !isTarotUnlocked) ||
+                (tool.id === 'rune-talisman' && !isMasterOrAdmin && !isRuneUnlocked));
             return (
               <div
                 key={tool.id}
                 onClick={() => handleToolClick(tool)}
-                className="p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-[#D4AF37]/50 transition-all duration-200 group cursor-pointer flex items-center justify-between gap-3 relative overflow-hidden backdrop-blur-md shadow-sm hover:shadow-[0_0_25px_rgba(212,175,55,0.15)]"
+                className={`p-4 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 relative overflow-hidden backdrop-blur-md shadow-sm ${
+                  isConstructionBlocked
+                    ? 'bg-white/[0.02] border-white/10 opacity-65 cursor-not-allowed'
+                    : 'bg-white/[0.03] hover:bg-white/[0.08] border-white/10 hover:border-[#D4AF37]/50 group cursor-pointer hover:shadow-[0_0_25px_rgba(212,175,55,0.15)]'
+                }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
@@ -274,17 +284,30 @@ export default function AnalysisPage() {
                         {tool.title}
                       </h3>
                     </div>
-                    {isItemLocked && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400/90 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.5 rounded-md mt-0.5">
-                        <Lock size={10} />
-                        Özel Analiz
+                    {tool.isUnderConstruction ? (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-300 bg-white/10 border border-white/15 px-1.5 py-0.5 rounded-md mt-0.5">
+                        <Hourglass size={10} className="text-amber-300" />
+                        {isAdmin ? 'Yapım Aşamasında (Admin Açık)' : 'Yapım Aşamasında'}
                       </span>
+                    ) : (
+                      isItemLocked && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-400/90 bg-amber-400/10 border border-amber-400/20 px-1.5 py-0.5 rounded-md mt-0.5">
+                          <Lock size={10} />
+                          Özel Analiz
+                        </span>
+                      )
                     )}
                   </div>
                 </div>
 
                 <div className="text-white/30 group-hover:text-[#D4AF37] group-hover:translate-x-0.5 transition-all shrink-0">
-                  {isItemLocked ? <Lock size={16} className="text-amber-400/70" /> : <ChevronRight size={18} />}
+                  {isConstructionBlocked ? (
+                    <Hourglass size={16} className="text-slate-400/70" />
+                  ) : isItemLocked ? (
+                    <Lock size={16} className="text-amber-400/70" />
+                  ) : (
+                    <ChevronRight size={18} />
+                  )}
                 </div>
               </div>
             );

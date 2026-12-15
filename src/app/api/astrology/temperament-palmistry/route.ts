@@ -28,6 +28,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    let isAdmin = payload.role === 'admin';
+    try {
+      const account = await getAccount(payload.sub);
+      if (account?.role === 'admin') isAdmin = true;
+    } catch (e) {
+      console.error('Account check error in temperament-palmistry:', e);
+    }
+
+    if (!isAdmin) {
+      return NextResponse.json(
+        { error: 'Beden Mizacı & Kadim El Analizi şu an yapım aşamasındadır.' },
+        { status: 403 }
+      );
+    }
+
     const body = await req.json();
     const { fullName, birthDate, birthTime, birthCity, questionnaire } = body;
 
@@ -64,49 +79,6 @@ export async function POST(req: NextRequest) {
       birthTime ? String(birthTime).trim() : '12:00',
       cityData
     );
-
-    let isMasterOrAdmin = payload.role === 'master' || payload.role === 'admin';
-    let userEmail = payload.email || '';
-
-    try {
-      const account = await getAccount(payload.sub);
-      if (account) {
-        if (account.role === 'master' || account.role === 'admin') isMasterOrAdmin = true;
-        if (account.email) userEmail = account.email;
-      }
-    } catch (e) {
-      console.error('Account check error in temperament-palmistry:', e);
-    }
-
-    let hasActivePurchase = false;
-    if (!isMasterOrAdmin && userEmail) {
-      const cutoff24h = new Date(Date.now() - SINGLE_ANALYSIS_WINDOW_MS);
-      const [order] = await db
-        .select({ id: guestOrders.id })
-        .from(guestOrders)
-        .where(
-          and(
-            eq(guestOrders.email, userEmail.toLowerCase()),
-            eq(guestOrders.paymentStatus, 'success'),
-            gt(guestOrders.createdAt, cutoff24h),
-            or(
-              eq(guestOrders.analysisType, 'temperament-palmistry'),
-              eq(guestOrders.analysisType, 'temperament_palmistry')
-            )
-          )
-        )
-        .limit(1);
-      if (order) hasActivePurchase = true;
-    }
-
-    const isUnlocked = Boolean(isMasterOrAdmin || hasActivePurchase);
-
-    if (!isUnlocked) {
-      return NextResponse.json(
-        { error: 'Beden Mizacı & Kadim El analizine erişmek için 24 saatlik sınırsız erişim paketi veya Usta üyeliği gereklidir.' },
-        { status: 403 }
-      );
-    }
 
     return NextResponse.json({ ...fullResult, isUnlocked: true });
   } catch (error: any) {
