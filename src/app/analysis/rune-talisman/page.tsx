@@ -10,9 +10,14 @@ import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
 import { ASTRO_CITIES, AstroCity } from '@/features/astrology/engine/AstrologyConstants';
 import type {
   RuneTalismanResult,
-  RuneIntentionType,
   RuneItemDetail,
 } from '@/features/astrology/engine/RuneTalismanEngine';
+import {
+  ALL_ELDER_FUTHARK,
+  INTENTION_CONFIG,
+  buildFusedBindruneSegments,
+  type RuneIntentionType,
+} from '@/features/astrology/engine/BindruneGeometry';
 import { downloadRuneTalismanPDF } from '@/utils/runeTalismanPdfGenerator';
 
 const INTENTION_OPTIONS: { id: RuneIntentionType; label: string }[] = [
@@ -26,9 +31,14 @@ const INTENTION_OPTIONS: { id: RuneIntentionType; label: string }[] = [
 
 export default function RuneTalismanPage() {
   const router = useRouter();
-  const { user, isLoading: authLoading, birthProfile } = useAuth();
+  const { user, role, isLoading: authLoading, birthProfile } = useAuth();
+  const isAdmin = role === 'admin';
 
   const [fullName, setFullName] = useState('');
+  const [showAdminLab, setShowAdminLab] = useState(false);
+  const [labRootId, setLabRootId] = useState<number>(6); // Kenaz
+  const [labSolarId, setLabSolarId] = useState<number>(18); // Berkano
+  const [labShowColors, setLabShowColors] = useState<boolean>(true);
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('12:00');
   const [birthCity, setBirthCity] = useState<AstroCity>(ASTRO_CITIES[0]);
@@ -552,6 +562,191 @@ export default function RuneTalismanPage() {
                   <Sparkles size={16} />
                   Bindrune &amp; Tam Analizi Aç (333 TL • 24 Saat Sınırsız Erişim)
                 </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ADMIN-ONLY QUICK BINDRUNE PREVIEW & COMBINATION LABORATORY */}
+        {isAdmin && (
+          <div className="mt-10 rounded-3xl border border-amber-400/35 bg-mystic-surface/60 backdrop-blur-md p-5 md:p-7 shadow-2xl">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+                  🔒 Yalnızca Yöneticiye Görünür (Normal Kullanıcılara Kapalı)
+                </span>
+                <h3 className="text-base md:text-lg font-extrabold text-white">
+                  🔬 Admin Bindrune Hızlı Kombinasyon Önizleme Laboratuvarı
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAdminLab((p) => !p)}
+                className="px-4 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/40 text-xs font-extrabold text-amber-200 cursor-pointer"
+              >
+                {showAdminLab ? 'Laboratuvarı Gizle' : '24×24×6 Kombinasyonları Hızlı İncele'}
+              </button>
+            </div>
+
+            {showAdminLab && (
+              <div className="mt-5 space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-mystic-text-muted">
+                  <span>
+                    Doğum tarihi girmeden istediğiniz <strong>Kök/Aura Rünü</strong> ve <strong>Öz Güneş Rünü</strong> ikilisini seçerek 6 niyet mührünü aynı anda inceleyebilirsiniz.
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const rA = Math.floor(Math.random() * 24) + 1;
+                        const rB = Math.floor(Math.random() * 24) + 1;
+                        setLabRootId(rA);
+                        setLabSolarId(rB);
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer"
+                    >
+                      🎲 Rastgele İkili Getir
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLabShowColors((p) => !p)}
+                      className="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-amber-400/40 text-amber-200 font-bold cursor-pointer"
+                    >
+                      {labShowColors ? '✦ Saf Altın Görünüm' : '🎨 Renkli Katman Görünümü'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="p-3.5 rounded-2xl bg-black/30 border border-white/10">
+                    <div className="text-[11px] font-extrabold text-rose-300 mb-2">
+                      1. Kök / Yükselen-Ay Rünü Seçin:
+                    </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                      {ALL_ELDER_FUTHARK.map((r) => (
+                        <button
+                          key={`root-${r.id}`}
+                          type="button"
+                          onClick={() => setLabRootId(r.id)}
+                          className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                            labRootId === r.id
+                              ? 'bg-rose-500/25 border-rose-400 text-white'
+                              : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white'
+                          }`}
+                        >
+                          <span className="text-sm mr-1 text-amber-200">{r.symbol}</span>
+                          {r.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 rounded-2xl bg-black/30 border border-white/10">
+                    <div className="text-[11px] font-extrabold text-amber-300 mb-2">
+                      2. Öz Güneş (Merkez) Rünü Seçin:
+                    </div>
+                    <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                      {ALL_ELDER_FUTHARK.map((r) => (
+                        <button
+                          key={`solar-${r.id}`}
+                          type="button"
+                          onClick={() => setLabSolarId(r.id)}
+                          className={`px-2 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                            labSolarId === r.id
+                              ? 'bg-amber-500/25 border-amber-400 text-white'
+                              : 'bg-white/[0.03] border-white/10 text-white/70 hover:text-white'
+                          }`}
+                        >
+                          <span className="text-sm mr-1 text-amber-200">{r.symbol}</span>
+                          {r.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                  {INTENTION_OPTIONS.map((opt) => {
+                    const catId = INTENTION_CONFIG[opt.id].catalystRuneId;
+                    const rootR = ALL_ELDER_FUTHARK.find((x) => x.id === labRootId) || ALL_ELDER_FUTHARK[0];
+                    const solarR = ALL_ELDER_FUTHARK.find((x) => x.id === labSolarId) || ALL_ELDER_FUTHARK[0];
+                    const catR = ALL_ELDER_FUTHARK.find((x) => x.id === catId) || ALL_ELDER_FUTHARK[0];
+                    const { segments } = buildFusedBindruneSegments(rootR.id, solarR.id, catR.id);
+                    const sharedEdges = segments.filter((s) => (s.owners?.length || 0) > 1).length;
+                    return (
+                      <div
+                        key={opt.id}
+                        className="p-3 rounded-2xl bg-mystic-dark/90 border border-white/10 flex flex-col items-center text-center"
+                      >
+                        <span className="text-[10px] font-extrabold text-emerald-300 line-clamp-1 mb-1.5">
+                          {opt.label}
+                        </span>
+                        <div className="w-32 h-32 rounded-full bg-black/50 border border-mystic-primary/30 flex items-center justify-center p-2.5">
+                          <svg viewBox="0 0 200 200" className="w-full h-full">
+                            {segments.map((seg, idx) => {
+                              const owners = seg.owners && seg.owners.length > 0 ? seg.owners : [1];
+                              const isShared = owners.length > 1;
+                              const tierWidth =
+                                seg.weightTier === 'stafr'
+                                  ? 4.8
+                                  : seg.weightTier === 'dominant'
+                                  ? 3.6
+                                  : 2.35;
+                              const primaryColor = labShowColors
+                                ? LAYER_PALETTE[owners[0] % 3]
+                                : seg.weightTier === 'stafr'
+                                ? '#FEF08A'
+                                : '#FDE68A';
+                              const secondaryColor =
+                                labShowColors && isShared
+                                  ? LAYER_PALETTE[owners[1] % 3]
+                                  : primaryColor;
+                              return (
+                                <g key={idx}>
+                                  {labShowColors && isShared && (
+                                    <line
+                                      x1={seg.x1}
+                                      y1={seg.y1}
+                                      x2={seg.x2}
+                                      y2={seg.y2}
+                                      stroke={primaryColor}
+                                      strokeWidth={6.8}
+                                      strokeOpacity={0.55}
+                                      strokeLinecap="round"
+                                    />
+                                  )}
+                                  <line
+                                    x1={seg.x1}
+                                    y1={seg.y1}
+                                    x2={seg.x2}
+                                    y2={seg.y2}
+                                    stroke={labShowColors && isShared ? secondaryColor : primaryColor}
+                                    strokeWidth={labShowColors && isShared ? 3.2 : tierWidth}
+                                    strokeDasharray={labShowColors && isShared ? '5 3' : undefined}
+                                    strokeLinecap="round"
+                                  />
+                                </g>
+                              );
+                            })}
+                          </svg>
+                        </div>
+                        <div className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-mystic-accent">
+                          <span>{rootR.symbol}</span>
+                          <span className="text-emerald-400 text-[10px]">•</span>
+                          <span>{solarR.symbol}</span>
+                          <span className="text-emerald-400 text-[10px]">•</span>
+                          <span>{catR.symbol}</span>
+                        </div>
+                        <div className="text-[10px] text-white/80 mt-0.5">
+                          {rootR.name} • {solarR.name} • {catR.name}
+                        </div>
+                        <div className="text-[9.5px] text-amber-300/75 mt-0.5">
+                          {sharedEdges > 0 ? `${sharedEdges} ortak kenar` : 'Köşe kenetli'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>
