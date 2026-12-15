@@ -16,7 +16,7 @@ const sanitize = (raw: string): string =>
     .replace(/\r\n/g, '\n')
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/[\u0590-\u05FF]/g, '')
-    .replace(/[✦•✓✗]/g, '')
+    .replace(/[✦•✓✗⇄→]/g, '-')
     .replace(/−/g, '-')
     .replace(/\*\*/g, '')
     .replace(/\(\s*-\s*/g, '(')
@@ -86,7 +86,8 @@ export async function downloadTarotArcanaPDF(data: TarotArcanaAnalysisResult) {
     doc.setFont('LiberationSans', 'bold');
     doc.setFontSize(10.8);
     doc.setTextColor(146, 108, 21);
-    doc.text(sanitize(`${heading}: ${card.roman} - ${card.name}`), 18, y + 2.5);
+    const effectiveHeading = card.slotBadgeLabel || heading;
+    doc.text(sanitize(`${effectiveHeading}: ${card.roman} - ${card.name}`), 18, y + 2.5);
     y += 11;
 
     doc.setFont('LiberationSans', 'normal');
@@ -121,8 +122,8 @@ export async function downloadTarotArcanaPDF(data: TarotArcanaAnalysisResult) {
   };
 
   renderCardSection('1. Doğum & Dış Kişilik Arkanası', data.personalityArcana);
-  renderCardSection('2. Öz Ruh (İç Oktav) Arkanası', data.soulArcana);
-  renderCardSection('3. Gölge & Karmik Eşik Arkanası', data.shadowArcana);
+  renderCardSection('2. Öz Ruh (Kök) Arkanası', data.soulArcana);
+  renderCardSection('3. Gizli Faktör & Gölge Öğretmen Arkanası', data.shadowArcana);
   renderCardSection('4. İsim İfade Arkanası', data.nameArcana);
   renderCardSection(`5. ${data.personalInfo.targetYear} Yıllık Dönüşüm Arkanası`, data.annualArcana);
 

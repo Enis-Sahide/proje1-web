@@ -113,11 +113,13 @@ export default function TarotArcanaPage() {
               }}
             >
               <span className="text-[10px] tracking-widest opacity-80">ARKANA</span>
-              <span className="text-lg">{card.roman}</span>
+              <span className={`${card.roman.length > 5 ? 'text-xs' : 'text-lg'} leading-tight text-center px-1`}>
+                {card.roman}
+              </span>
             </div>
             <div>
               <span className="text-[10px] font-extrabold uppercase tracking-widest text-mystic-primary">
-                {badge}
+                {card.slotBadgeLabel || badge}
               </span>
               <h3 className="text-lg md:text-xl font-extrabold text-white">{card.name}</h3>
               <p className="text-xs text-mystic-text-muted">{card.subtitle}</p>
@@ -293,8 +295,8 @@ export default function TarotArcanaPage() {
 
             {result.isUnlocked ? (
               <>
-                {result.soulArcana && renderArcanaCard('2. Öz Ruh (İç Oktav) Arkanası', result.soulArcana, true)}
-                {result.shadowArcana && renderArcanaCard('3. Gölge & Karmik Eşik Arkanası', result.shadowArcana, true)}
+                {result.soulArcana && renderArcanaCard('2. Öz Ruh (Kök) Arkanası', result.soulArcana, true)}
+                {result.shadowArcana && renderArcanaCard('3. Gizli Faktör • Gölge Öğretmen Arkanası', result.shadowArcana, true)}
                 {result.nameArcana && renderArcanaCard('4. İsim İfade Arkanası', result.nameArcana, true)}
 
                 {activeAnnualCard && (

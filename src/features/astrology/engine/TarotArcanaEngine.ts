@@ -18,6 +18,7 @@ export interface MajorArcanaCard {
   spiritualPractice: string;
   // Position-contextual fields so every slot renders a distinct, role-specific interpretation
   slotRole?: ArcanaSlotRole;
+  slotBadgeLabel?: string;
   calculationNote?: string;
   resonanceNote?: string;
   positionSummary?: string;
@@ -447,61 +448,127 @@ function reduceToArcana(n: number): number {
 }
 
 /**
- * Authentic Golden Dawn & Mary K. Greer / Angeles Arrien Tarot Soul Octave Pair:
- * Guarantees Soul Arcana is ALWAYS the distinct inner octave partner of Personality Arcana.
+ * Authentic Mary K. Greer Tarot Birth & Growth Number Reduction (Tarot for Your Self, 1984 / Tarot Constellations, 1987):
+ * 1. Format date as 4 two-digit parts: MM + DD + CC + YY = S0
+ * 2. If S0 >= 100 (3-digit total), take the FIRST TWO digits + LAST digit (e.g. 134 -> 13 + 4 = 17; 128 -> 12 + 8 = 20).
+ * 3. If still > 22 (e.g. 23..99), sum its two digits (e.g. 99 -> 9 + 9 = 18; 23 -> 2 + 3 = 5).
+ * Returns primary number in 1..22 (where 22 corresponds to Major Arcana 0 / XXII The Fool) and exact pen-and-paper trace.
  */
-function computeSoulOctaveIdx(personalityIdx: number): { soulIdx: number; note: string } {
-  if (personalityIdx === 0) {
-    return {
-      soulIdx: 4,
-      note: 'XXII (22) Doğum Sayısının İç Oktav Kökü: 2 + 2 = 4 (IV. İmparator)',
-    };
+function computeGreerDateReduction(
+  month: number,
+  day: number,
+  fourDigitYear: number
+): { primaryNum: number; cardIdx: number; trace: string } {
+  const cc = Math.floor(fourDigitYear / 100);
+  const yy = fourDigitYear % 100;
+  const s0 = month + day + cc + yy;
+
+  const steps: string[] = [
+    `${String(month).padStart(2, '0')} + ${String(day).padStart(2, '0')} + ${String(cc).padStart(2, '0')} + ${String(yy).padStart(2, '0')} = ${s0}`,
+  ];
+
+  let cur = s0;
+  if (cur >= 100) {
+    const firstTwo = Math.floor(cur / 10);
+    const lastDigit = cur % 10;
+    const next = firstTwo + lastDigit;
+    steps.push(`${firstTwo} + ${lastDigit} = ${next}`);
+    cur = next;
   }
-  if (personalityIdx >= 10 && personalityIdx <= 21) {
-    const reduced = personalityIdx === 19 ? 10 : sumDigits(personalityIdx);
-    return {
-      soulIdx: reduced,
-      note: `${personalityIdx} Doğum Arkanasının İç Öz İndirgemesi: ${String(personalityIdx).split('').join(' + ')} = ${reduced}`,
-    };
+  while (cur > 22) {
+    const d1 = Math.floor(cur / 10);
+    const d2 = cur % 10;
+    const next = d1 + d2;
+    steps.push(`${d1} + ${d2} = ${next}`);
+    cur = next;
   }
-  // 1..9 -> Upper Soul Octave (+9: 1->10, 2->11, 3->12, 4->13, 5->14, 6->15, 7->16, 8->17, 9->18)
-  const upper = personalityIdx + 9;
+
+  const cardIdx = cur === 22 ? 0 : cur;
   return {
-    soulIdx: upper,
-    note: `${personalityIdx} Doğum Arkanasının Golden Dawn Üst Oktav Ruh Eşi: ${personalityIdx} + 9 = ${upper}`,
+    primaryNum: cur, // 1..22
+    cardIdx, // 0..21
+    trace: steps.join(' → '),
   };
 }
 
 /**
- * Hermetic 22-Arcana Complementary Shadow Mirror (L'Ombre Hermétique):
- * 22 - Personality Arcana, with deterministic non-collision against both Personality and Soul cards.
+ * 9 Tarot Constellations (Mary K. Greer — Tarot Constellations):
+ * Groups all 22 Major Arcana by their single-digit Soul Root (1..9).
+ * Roots 1..4 have 3 cards each; Roots 5..9 have 2 cards each (14..18 are the "Nighttime Cards").
  */
-function computeHermeticShadowIdx(
-  personalityIdx: number,
-  soulIdx: number,
-  day: number,
-  month: number
-): { shadowIdx: number; note: string } {
-  const pVal = personalityIdx === 0 ? 22 : personalityIdx;
-  let candidate = pVal === 22 ? 15 : 22 - pVal;
-  let note =
-    pVal === 22
-      ? 'XXII Özgür Ruhun Hermetik Madde Sınavı Aynası (XV. Arkana)'
-      : `22 Büyük Arkana Tamamlayıcı Gölge Aynası: 22 − ${pVal} = ${candidate}`;
+const TAROT_CONSTELLATIONS: Record<number, number[]> = {
+  1: [1, 10, 19],
+  2: [2, 11, 20],
+  3: [3, 12, 21],
+  4: [4, 13, 0], // 0 = 22 (Mecnun)
+  5: [5, 14],
+  6: [6, 15],
+  7: [7, 16],
+  8: [8, 17],
+  9: [9, 18],
+};
 
-  if (candidate === personalityIdx || candidate === soulIdx) {
-    // Occurs only at p=11 (22-11=11) or p=20 (22-20=2=soulIdx)
-    const dayMonthNode = reduceToArcana(day + month + 7);
-    if (dayMonthNode !== personalityIdx && dayMonthNode !== soulIdx) {
-      candidate = dayMonthNode;
-      note = `Hermetik Eşik & Gün-Ay Karmik Düğümü (${day} + ${month} ekseni → ${candidate})`;
-    } else {
-      candidate = pVal === 11 ? 18 : 11;
-      note = `Hermetik Zıt Kutup Gölge Eşiği (${candidate}. Arkana)`;
-    }
+function getSoulRootFromPrimary(primaryNum: number): { soulRoot: number; soulStepNote: string } {
+  if (primaryNum === 22) {
+    return { soulRoot: 4, soulStepNote: '22 → 2 + 2 = 4 (IV. İmparator Kök Ailesi)' };
   }
+  if (primaryNum === 19) {
+    return {
+      soulRoot: 1,
+      soulStepNote: '19 → 1 + 9 = 10 → 1 + 0 = 1 (Özel 19/10/1 Güneş–Çark–Büyücü Üçlüsü)',
+    };
+  }
+  if (primaryNum >= 10 && primaryNum <= 21) {
+    const d1 = Math.floor(primaryNum / 10);
+    const d2 = primaryNum % 10;
+    const root = d1 + d2;
+    return {
+      soulRoot: root,
+      soulStepNote: `${primaryNum} → ${d1} + ${d2} = ${root}`,
+    };
+  }
+  // primaryNum is already a single digit 1..9
+  return {
+    soulRoot: primaryNum,
+    soulStepNote: `Doğrudan Tek Basamak Öz Kök (${primaryNum}) — Birleşik Kişilik & Ruh Arkanası`,
+  };
+}
 
-  return { shadowIdx: candidate, note };
+function buildNighttimeIntegratedShadowCard(
+  personalityBase: MajorArcanaCard,
+  soulBase: MajorArcanaCard,
+  primaryNum: number,
+  soulRoot: number
+): MajorArcanaCard {
+  const pShort = personalityBase.name.split(' (')[0];
+  const sShort = soulBase.name.split(' (')[0];
+  return {
+    number: personalityBase.number,
+    roman: `${personalityBase.roman}/${soulBase.roman}`,
+    name: `Gece Kuşağı İçselleştirilmiş Gölgesi (${pShort} & ${sShort})`,
+    subtitle: 'XIV–XVIII Gece Kartları Yasası • Dışsal Değil Doğuştan Bütünleşik Gölge',
+    hebrewLetter: `${personalityBase.hebrewLetter.replace('İbrani Harfi: ', '')} & ${soulBase.hebrewLetter.replace('İbrani Harfi: ', '')}`,
+    treeOfLifePath: `${soulRoot}. Takımyıldız Ailesi (${soulBase.roman} – ${personalityBase.roman} İkili Kuşağı)`,
+    astroCorrespondence: `${personalityBase.astroCorrespondence} ⇄ ${soulBase.astroCorrespondence}`,
+    element: `${personalityBase.element} & ${soulBase.element}`,
+    color: '#F43F5E',
+    essence: '',
+    lightGift: '',
+    shadowTrap: `${personalityBase.shadowTrap} / ${soulBase.shadowTrap}`,
+    spiritualPractice: personalityBase.spiritualPractice,
+    slotRole: 'shadow',
+    slotBadgeLabel: '3. Gece Kuşağı (XIV–XVIII) • İçselleştirilmiş Gölge Dinamiği',
+    calculationNote: `${soulRoot}. Takımyıldız Ailesi yalnızca 2 karttan (${soulBase.roman} ve ${personalityBase.roman}) oluşur; ikisi de doğum çiftinizde aktiftir`,
+    positionSummary: `Kadim Tarot Takımyıldızları (Tarot Constellations) sisteminde 14 (Denge) ile 18 (Ay) arasındaki 5 karta "Gece Kartları" denir; Güneş sembolik olarak 14'te batar, bilinçdışı gece kuşağından geçip 19'da yeniden doğar. ${soulRoot} kök ailesinde 22 Büyük Arkana içinde üçüncü bir gizli kart bulunmadığı için ayrı bir dışsal gölge kartınız yoktur; gölge sınavınız dışarıya bastırılmak yerine doğrudan ${personalityBase.roman} ${pShort} ve ${soulBase.roman} ${sShort} çiftinizin içinde doğuştan bütünleşik çalışır. Bu yapı size insan psikolojisinin derinliklerine ve yaşamın gizemli yönlerine karşı doğal bir aşinalık verir.`,
+    primaryBoxTitle: `⚠️ Çift Kutuplu İçsel Gölge Eşiği (${personalityBase.roman} & ${soulBase.roman})`,
+    primaryBoxTone: 'rose',
+    primaryBoxText: `Stres ve yorgunluk anlarında dış dünyadaki ${pShort} kutbunda "${personalityBase.shadowTrap.toLowerCase().replace(/\.$/, '')}", iç dünyadaki ${sShort} kutbunda ise "${soulBase.shadowTrap.toLowerCase().replace(/\.$/, '')}" eğilimi aynı anda tetiklenebilir.`,
+    secondaryBoxTitle: '⚡ Gece Kuşağının Simyasal Ustalık Hediyesi',
+    secondaryBoxTone: 'emerald',
+    secondaryBoxText: `Gölgenizden kaçmak yerine onu tanıdığınızda; ${pShort} kartının vizyonu (${personalityBase.lightGift.toLowerCase().replace(/\.$/, '')}) ile ${sShort} kartının kök kudreti (${soulBase.lightGift.toLowerCase().replace(/\.$/, '')}) tek bir sarsılmaz bilgelikte birleşir.`,
+    practiceTitle: 'Gece Kuşağı Dengeleme Anahtarı',
+    practiceText: `${personalityBase.spiritualPractice} Aynı zamanda kök gücünüzü korumak için: ${soulBase.spiritualPractice}`,
+  };
 }
 
 function buildContextualSlotCard(
@@ -553,16 +620,17 @@ function buildContextualSlotCard(
     return {
       ...base,
       slotRole: role,
+      slotBadgeLabel: opts.resonanceNote || '3. Gizli Faktör • Gölge Öğretmen Arkanası',
       calculationNote,
-      positionSummary: `3. Gölge & Karmik Eşik Arkananız olan ${base.roman} – ${shortName}; yorgunluk, kaygı, belirsizlik veya duygusal baskı anlarında bilinçdışı olarak devreye giren savunma mekanizmanızı gösterir. Bu kart bir kusur değil; fark edildiği anda en büyük ruhsal dayanıklılığınıza dönüşen simyasal eşik kapınızdır.`,
-      primaryBoxTitle: '⚠️ Stres Altında Tetiklenen Gölge Tuzak',
+      positionSummary: `3. Gizli Faktör (Gölge Öğretmen) Arkananız olan ${base.roman} – ${shortName}; kendi doğum takımyıldız ailenizde yer aldığı halde birincil Kişilik/Ruh hesabınızda görünmeyen üçüncü arketiptir. Jungcu Tarot geleneğinde bu kart, ilk başta kendinizde görmekte zorlandığınız veya dış dünyadaki insanlara yansıttığınız kör noktayı; fakat kucakladığınız anda en büyük öğretmeninize dönüşen gizli gücü temsil eder.`,
+      primaryBoxTitle: '⚠️ Kör Nokta & Gölge Projeksiyon Sınavı',
       primaryBoxTone: 'rose',
-      primaryBoxText: `Zorlayıcı dönemlerde otomatikleşebilen karmik sınav kalıbı: ${base.shadowTrap}`,
-      secondaryBoxTitle: '⚡ Gölgeyi Simyasal Güce Çevirme Anahtarı',
+      primaryBoxText: `Farkındalık dışı kaldığında başkalarında sizi en çok tetikleyen veya stres anında düşülen gölge kalıp: ${base.shadowTrap}`,
+      secondaryBoxTitle: '⚡ Gizli Öğretmenin Ustalık Hediyesi',
       secondaryBoxTone: 'emerald',
-      secondaryBoxText: `Bu gölgeyle savaşmak yerine onu bilinçle yönettiğinizde açığa çıkan gizli hazine: ${base.lightGift}`,
-      practiceTitle: 'Kriz & Eşik Anı Uygulaması',
-      practiceText: `Bu tetiklenme belirdiğinde durup nefes alın ve şu denge anahtarını uygulayın: ${base.spiritualPractice}`,
+      secondaryBoxText: `Takımyıldız ailenizin bu görünmeyen halkasını sahiplendiğinizde açılan yüksek kapasite: ${base.lightGift}`,
+      practiceTitle: 'Gölge Öğretmenle Bütünleşme Pratiği',
+      practiceText: base.spiritualPractice,
     };
   }
 
@@ -618,32 +686,72 @@ export class TarotArcanaEngine {
     const month = parseInt(parts[1] || '1', 10);
     const day = parseInt(parts[2] || '1', 10);
 
-    // 1. Personality (Outer Birth) Arcana
-    const lp = calculateLifePath(birthDate);
-    const personalityIdx = reduceToArcana(lp.rawSum);
+    // 1. Authentic Mary K. Greer Birth Reduction (MM + DD + CC + YY, 3-digit -> firstTwo + lastOne)
+    const birthRed = computeGreerDateReduction(month, day, year);
+    const personalityIdx = birthRed.cardIdx;
     const personalityBase = MAJOR_ARCANA_DATA[personalityIdx];
+    const isSingleDigitBirth = birthRed.primaryNum >= 1 && birthRed.primaryNum <= 9;
+
     const personalityArcana = buildContextualSlotCard(
       personalityBase,
       'personality',
-      `Doğum Tarihi Rakam Toplamı: ${lp.rawSum} → ${personalityBase.roman}`
+      `Doğum Hesabı (AA + GG + Yüzyıl + YY): ${birthRed.trace} (${personalityBase.roman})`
     );
 
-    // 2. Soul (Inner Essence) Arcana — Guaranteed distinct Golden Dawn Octave Pair
-    const { soulIdx, note: soulCalcNote } = computeSoulOctaveIdx(personalityIdx);
-    const soulBase = MAJOR_ARCANA_DATA[soulIdx];
-    const soulArcana = buildContextualSlotCard(soulBase, 'soul', soulCalcNote);
+    // 2. Authentic Soul Card (Single-digit root 1..9 of the primary birth number)
+    const { soulRoot, soulStepNote } = getSoulRootFromPrimary(birthRed.primaryNum);
+    const soulBase = MAJOR_ARCANA_DATA[soulRoot];
+    const soulArcana: MajorArcanaCard = isSingleDigitBirth
+      ? {
+          ...buildContextualSlotCard(soulBase, 'soul', soulStepNote),
+          slotBadgeLabel: '2. Öz Ruh Arkanası (Saf Tek Basamaklı Birleşik Öz Kök)',
+          positionSummary: `Doğum toplamınız doğrudan tek basamaklı ${soulBase.roman} – ${soulBase.name.split(' (')[0]} köküne indiği için, klasik Tarot sisteminde Kişilik ve Öz Ruh kartınız aynı saf çekirdekte birleşir. Bu nadir yapı, dışarıya gösterdiğiniz kimlik ile ruhunuzun en derin amacı arasında hiçbir bölünme olmadığını; hayat boyu tek ve yoğunlaştırılmış bir arketipsel uzmanlık üzerinde yürüdüğünüzü gösterir.`,
+        }
+      : buildContextualSlotCard(soulBase, 'soul', `Öz Ruh Kök İndirgemesi: ${soulStepNote} (${soulBase.roman})`);
 
-    // 3. Shadow / Threshold Arcana — Guaranteed distinct Hermetic 22 Complementary Mirror
-    const { shadowIdx, note: shadowCalcNote } = computeHermeticShadowIdx(
-      personalityIdx,
-      soulIdx,
-      day,
-      month
+    // 3. Authentic Hidden Factor / Shadow Teacher OR Nighttime Integrated Shadow (14..18)
+    const constellation = TAROT_CONSTELLATIONS[soulRoot] || [soulRoot];
+    const unseenInConstellation = constellation.filter(
+      (cIdx) => cIdx !== personalityIdx && cIdx !== soulRoot
     );
-    const shadowBase = MAJOR_ARCANA_DATA[shadowIdx];
-    const shadowArcana = buildContextualSlotCard(shadowBase, 'shadow', shadowCalcNote);
 
-    // 4. Name Expression Arcana (with resonance detection if matching Birth/Soul/Shadow)
+    let shadowArcana: MajorArcanaCard;
+    if (birthRed.primaryNum === 19) {
+      // Famous 19 / 10 / 1 Trio: 10 (Wheel of Fortune) is the middle catalyst & cyclical shadow/teacher factor
+      const wheelBase = MAJOR_ARCANA_DATA[10];
+      shadowArcana = buildContextualSlotCard(
+        wheelBase,
+        'shadow',
+        'Özel 19 / 10 / 1 Üçlüsü Ara Basamağı: 1 + 9 = 10 (X. Kader Çarkı)',
+        { resonanceNote: '3. Ara Köprü & Döngüsel Öğretmen Arkanası (19 / 10 / 1 Üçlüsü)' }
+      );
+    } else if (unseenInConstellation.length > 0) {
+      // Standard Hidden Factor / Shadow Teacher: the unseen card(s) of your Soul Constellation!
+      // (For double-digit 10..13 & 20..22 there is exactly 1 unseen card; for single-digit 1..4 there are 2 unseen cards, primary hidden factor is the mid-octave P+9 with upper octave noted)
+      const hiddenIdx = unseenInConstellation[0];
+      const hiddenBase = MAJOR_ARCANA_DATA[hiddenIdx];
+      const extraNote =
+        unseenInConstellation.length > 1
+          ? ` (Ailenin üst oktav tamamlayıcısı: ${MAJOR_ARCANA_DATA[unseenInConstellation[1]].roman} ${MAJOR_ARCANA_DATA[unseenInConstellation[1]].name.split(' (')[0]})`
+          : '';
+      const famLabels = constellation.map((id) => MAJOR_ARCANA_DATA[id].roman).join(' – ');
+      shadowArcana = buildContextualSlotCard(
+        hiddenBase,
+        'shadow',
+        `${soulRoot}. Takımyıldız Ailesi [${famLabels}] içinde görünmeyen kart: ${hiddenBase.roman}${extraNote}`
+      );
+    } else {
+      // Primary is 14, 15, 16, 17, or 18 ("Nighttime Cards"): 2-card constellation is already 100% present!
+      shadowArcana = buildNighttimeIntegratedShadowCard(
+        personalityBase,
+        soulBase,
+        birthRed.primaryNum,
+        soulRoot
+      );
+    }
+
+    // 4. Name Expression Arcana (Pythagorean full name vibration)
+    const lp = calculateLifePath(birthDate);
     const nameMetrics = calculateNameAnalysis(fullName, lp.number);
     const rawNameSum = nameMetrics.destinySum || nameMetrics.destiny;
     const nameIdx = reduceToArcana(rawNameSum);
@@ -652,12 +760,12 @@ export class TarotArcanaEngine {
     if (nameIdx === personalityIdx) {
       nameResonance =
         'Özel Çift Mühür Rezonansı: İsim frekansınız doğrudan Doğum Kişilik Arkananızla aynı kapıyı paylaşıyor; dış kimliğiniz ile isminizin ses titreşimi tam bir bütünlük içinde çalışır.';
-    } else if (nameIdx === soulIdx) {
+    } else if (nameIdx === soulRoot) {
       nameResonance =
         'Özel Ruhsal İsim Rezonansı: İsim frekansınız doğrudan Öz Ruh Arkananızla aynı kapıyı açıyor; mesleğiniz ve sözünüz kalbinizin en derin ruhsal misyonuna doğrudan kanal olur.';
-    } else if (nameIdx === shadowIdx) {
+    } else if (unseenInConstellation.includes(nameIdx)) {
       nameResonance =
-        'Özel Simyasal İsim Rezonansı: İsim frekansınız Gölge Eşik Arkananızla birleşiyor; iletişim ve meslek hayatınız karmik eşiğinizi ustalığa dönüştüren en güçlü çalışma alanınızdır.';
+        'Özel Takımyıldız Tamamlaması: İsminizin frekansı, doğum hesabınızda gizli kalan Gölge Öğretmen kartınızı açığa çıkararak takımyıldız ailenizin tüm halkalarını tamamlıyor!';
     }
     const nameArcana = buildContextualSlotCard(
       nameBase,
@@ -666,23 +774,23 @@ export class TarotArcanaEngine {
       { resonanceNote: nameResonance }
     );
 
-    // 5. Build 6-Year Instant Annual Timeline [targetYear - 1 .. targetYear + 4]
+    // 5. Authentic Annual Growth Card Timeline (MM + DD + TargetCentury + TargetYY)
     const buildYearCard = (yr: number): MajorArcanaCard => {
-      const annualRaw = sumDigits(day) + sumDigits(month) + sumDigits(yr);
-      const annualIdx = reduceToArcana(annualRaw);
+      const yrRed = computeGreerDateReduction(month, day, yr);
+      const annualIdx = yrRed.cardIdx;
       const annualBase = MAJOR_ARCANA_DATA[annualIdx];
       let yrResonance: string | undefined;
       if (annualIdx === personalityIdx) {
-        yrResonance = `Büyük Öz-Arkana Kavşak Yılı: ${yr} yılı doğrudan kendi Doğum Kişilik Arkananızla birleşiyor; 9 yıllık yeni bir yaşam döngüsünün kurucu başlangıç eşiğindesiniz.`;
-      } else if (annualIdx === soulIdx) {
-        yrResonance = `Ruhsal Uyanış Kavşağı: ${yr} yılı doğrudan kendi Öz Ruh Arkananızla aynı frekansta çalışıyor; kalbinizin asıl çağrısına yönelmek için çok güçlü bir içsel hizalanma yılıdır.`;
-      } else if (annualIdx === shadowIdx) {
-        yrResonance = `Karmik Ustalık Sınavı Yılı: ${yr} yılı Gölge Eşik Arkananızı aktive ediyor; eski savunma kalıplarını bırakıp kalıcı özgürleşme kazanacağınız dönüştürücü bir yıldasınız.`;
+        yrResonance = `Büyük Öz-Arkana Kavşak Yılı: ${yr} yılı doğrudan kendi Doğum Kişilik Arkananızla birleşiyor; kendi öz kimliğinizi yenilediğiniz kurucu bir eşik yılındasınız.`;
+      } else if (annualIdx === soulRoot) {
+        yrResonance = `Ruhsal Kök Yılı: ${yr} yılı doğrudan Öz Ruh Arkananızla aynı frekansta çalışıyor; kalbinizin asıl çağrısına yönelmek için çok güçlü bir içsel hizalanma dönemidir.`;
+      } else if (unseenInConstellation.includes(annualIdx)) {
+        yrResonance = `Gizli Öğretmen Yılı: ${yr} yılı doğum ailenizin görünmeyen halkası olan Gölge Öğretmen kartınızı aktive ediyor; kör noktalarınızı ustalığa çevireceğiniz özel bir sıçrama yılıdır.`;
       }
       return buildContextualSlotCard(
         annualBase,
         'annual',
-        `Gün + Ay + ${yr} Rakam Toplamı: ${annualRaw} → ${annualBase.roman}`,
+        `Yıllık Büyüme Hesabı (AA + GG + Yüzyıl + YY): ${yrRed.trace} (${annualBase.roman})`,
         { targetYear: yr, resonanceNote: yrResonance }
       );
     };
@@ -702,7 +810,12 @@ export class TarotArcanaEngine {
     const annualArcana =
       annualTimeline.find((item) => item.year === targetYear)?.arcana || buildYearCard(targetYear);
 
-    const trinitySynthesis = `Doğum kodunuzda dış dünyaya ${personalityArcana.roman} – ${personalityArcana.name} (${personalityArcana.treeOfLifePath}) kapısından adım atarken, kalbinizin içsel oktavında ${soulArcana.roman} – ${soulArcana.name} bilgeliği çalışıyor. İsim titreşiminiz bu yürüyüşe ${nameArcana.roman} – ${nameArcana.name} imzasıyla eşlik ediyor. Zorlanma anlarında tetiklenen tamamlayıcı ayna eşiğiniz ${shadowArcana.roman} – ${shadowArcana.name} gölgesini bilinçli farkındalığa çevirdiğinizde; ${targetYear} yılının aktif kapısı olan ${annualArcana.roman} – ${annualArcana.name} döngüsünü en yüksek ustalıkla yönetebilirsiniz.`;
+    const shadowSynthesisPhrase =
+      unseenInConstellation.length === 0 && birthRed.primaryNum >= 14 && birthRed.primaryNum <= 18
+        ? `Doğum toplamınız Gece Kartları kuşağında (${personalityArcana.roman}/${soulArcana.roman}) yer aldığı için gölge öğretmeniniz dışarıda değil, bu iki kartın içsel dengesinde doğuştan bütünleşik çalışıyor.`
+        : `Takımyıldız ailenizin gizli halkası olan ${shadowArcana.roman} – ${shadowArcana.name.split(' (')[0]} öğretisini farkındalıkla kucakladığınızda kör noktalarınız en büyük ustalığınıza dönüşür.`;
+
+    const trinitySynthesis = `Klasik Tarot Takımyıldızları hesabına (${birthRed.trace}) göre dış dünyaya ${personalityArcana.roman} – ${personalityArcana.name} (${personalityArcana.treeOfLifePath}) kapısından adım atarken, içsel kökünüzde ${soulArcana.roman} – ${soulArcana.name} bilgeliği çalışıyor. ${shadowSynthesisPhrase} İsim titreşiminiz bu yürüyüşe ${nameArcana.roman} – ${nameArcana.name} imzasıyla eşlik ederken, ${targetYear} yılında aktif büyüme kapınız ${annualArcana.roman} – ${annualArcana.name} olarak açılıyor.`;
 
     const actionGuidance = [
       `1. Kişilik Pusulası (${personalityArcana.roman} ${personalityArcana.name.split(' (')[0]}): ${personalityArcana.spiritualPractice}`,
