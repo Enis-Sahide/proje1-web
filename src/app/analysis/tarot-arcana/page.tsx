@@ -2,23 +2,49 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Layers, Sparkles, Lock, Loader2, Download, ShieldAlert, CheckCircle2, Eye } from 'lucide-react';
+import { Layers, Sparkles, Lock, Loader2, Download, CheckCircle2, Eye } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import { apiFetch } from '@/lib/apiClient';
 import AuthPromptModal from '@/components/AuthPromptModal';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
-import type { TarotArcanaAnalysisResult, MajorArcanaCard } from '@/features/astrology/engine/TarotArcanaEngine';
+import type {
+  TarotArcanaAnalysisResult,
+  MajorArcanaCard,
+} from '@/features/astrology/engine/TarotArcanaEngine';
 import { downloadTarotArcanaPDF } from '@/utils/tarotArcanaPdfGenerator';
+
+const BOX_TONE_CLASSES: Record<string, { wrap: string; title: string }> = {
+  emerald: {
+    wrap: 'bg-emerald-500/5 border-emerald-500/25',
+    title: 'text-emerald-400',
+  },
+  rose: {
+    wrap: 'bg-rose-500/10 border-rose-500/30',
+    title: 'text-rose-400',
+  },
+  indigo: {
+    wrap: 'bg-indigo-500/10 border-indigo-400/25',
+    title: 'text-indigo-300',
+  },
+  amber: {
+    wrap: 'bg-amber-500/10 border-amber-400/25',
+    title: 'text-amber-300',
+  },
+  slate: {
+    wrap: 'bg-white/[0.04] border-white/15',
+    title: 'text-sky-300',
+  },
+};
 
 export default function TarotArcanaPage() {
   const router = useRouter();
   const { user, isLoading: authLoading, birthProfile } = useAuth();
-  const { isUnlocked: hasPurchased } = useAnalysisAccess('tarot-arcana');
 
+  const currentYear = new Date().getFullYear();
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
-  const [targetYear, setTargetYear] = useState(new Date().getFullYear());
+  const [targetYear, setTargetYear] = useState(currentYear);
+  const [activeTimelineYear, setActiveTimelineYear] = useState(currentYear);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TarotArcanaAnalysisResult | null>(null);
@@ -50,6 +76,7 @@ export default function TarotArcanaPage() {
         body: JSON.stringify({ fullName, birthDate, targetYear }),
       });
       setResult(res);
+      setActiveTimelineYear(res.personalInfo.targetYear);
     } catch (err: any) {
       setError(err?.message || 'Analiz hesaplanırken bir hata oluştu.');
     } finally {
@@ -57,69 +84,89 @@ export default function TarotArcanaPage() {
     }
   };
 
-  const renderArcanaCard = (badge: string, card: MajorArcanaCard, showFull: boolean) => (
-    <div
-      className="bg-mystic-surface/50 backdrop-blur-md rounded-3xl p-6 border shadow-xl relative overflow-hidden"
-      style={{ borderColor: card.color + '55' }}
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-        <div className="flex items-center gap-3.5">
-          <div
-            className="w-14 h-16 rounded-2xl flex flex-col items-center justify-center font-extrabold border shadow-md shrink-0"
-            style={{
-              backgroundColor: card.color + '18',
-              borderColor: card.color,
-              color: card.color,
-            }}
-          >
-            <span className="text-[10px] tracking-widest opacity-80">ARKANA</span>
-            <span className="text-lg">{card.roman}</span>
-          </div>
-          <div>
-            <span className="text-[10px] font-extrabold uppercase tracking-widest text-mystic-primary">
-              {badge}
-            </span>
-            <h3 className="text-lg md:text-xl font-extrabold text-white">{card.name}</h3>
-            <p className="text-xs text-mystic-text-muted">{card.subtitle}</p>
-          </div>
-        </div>
-        {showFull && (
-          <div className="text-right text-[11px] text-mystic-text-muted space-y-0.5">
-            <div className="text-mystic-accent font-bold">{card.hebrewLetter}</div>
-            <div>{card.treeOfLifePath}</div>
-          </div>
-        )}
-      </div>
+  const renderArcanaCard = (badge: string, card: MajorArcanaCard, showFull: boolean) => {
+    const summaryText = card.positionSummary || card.essence;
+    const primaryTitle = card.primaryBoxTitle || '✓ Işık & Üstatlık Hediyesi';
+    const primaryText = card.primaryBoxText || card.lightGift;
+    const primaryStyle = BOX_TONE_CLASSES[card.primaryBoxTone || 'emerald'] || BOX_TONE_CLASSES.emerald;
 
-      <p className="text-xs md:text-sm text-mystic-text leading-relaxed mb-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-        {card.essence}
-      </p>
+    const secondaryTitle = card.secondaryBoxTitle || '✗ Gölge & Eşik Sınavı';
+    const secondaryText = card.secondaryBoxText ?? card.shadowTrap;
+    const secondaryStyle = BOX_TONE_CLASSES[card.secondaryBoxTone || 'rose'] || BOX_TONE_CLASSES.rose;
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div className="p-3.5 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
-          <strong className="text-emerald-400 block mb-1 uppercase tracking-wider text-[11px]">
-            ✓ Işık &amp; Üstatlık Hediyesi
-          </strong>
-          <p className="text-mystic-text leading-relaxed">{card.lightGift}</p>
+    const practiceTitle = card.practiceTitle || 'Kadim Uygulama Anahtarı';
+    const practiceText = card.practiceText ?? card.spiritualPractice;
+
+    return (
+      <div
+        className="bg-mystic-surface/50 backdrop-blur-md rounded-3xl p-6 border shadow-xl relative overflow-hidden"
+        style={{ borderColor: card.color + '55' }}
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-3.5">
+            <div
+              className="w-14 h-16 rounded-2xl flex flex-col items-center justify-center font-extrabold border shadow-md shrink-0"
+              style={{
+                backgroundColor: card.color + '18',
+                borderColor: card.color,
+                color: card.color,
+              }}
+            >
+              <span className="text-[10px] tracking-widest opacity-80">ARKANA</span>
+              <span className="text-lg">{card.roman}</span>
+            </div>
+            <div>
+              <span className="text-[10px] font-extrabold uppercase tracking-widest text-mystic-primary">
+                {badge}
+              </span>
+              <h3 className="text-lg md:text-xl font-extrabold text-white">{card.name}</h3>
+              <p className="text-xs text-mystic-text-muted">{card.subtitle}</p>
+              {card.calculationNote && (
+                <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-white/[0.05] border border-white/10 text-[10.5px] text-amber-200/90 font-semibold">
+                  {card.calculationNote}
+                </span>
+              )}
+            </div>
+          </div>
+          {showFull && (
+            <div className="sm:text-right text-[11px] text-mystic-text-muted space-y-0.5">
+              <div className="text-mystic-accent font-bold">{card.hebrewLetter}</div>
+              <div>{card.treeOfLifePath}</div>
+              <div className="text-white/75">Astroloji: {card.astroCorrespondence}</div>
+            </div>
+          )}
         </div>
-        {showFull && card.shadowTrap && (
-          <div className="p-3.5 rounded-xl bg-rose-500/5 border border-rose-500/20">
-            <strong className="text-rose-400 block mb-1 uppercase tracking-wider text-[11px]">
-              ✗ Gölge &amp; Eşik Sınavı
+
+        <p className="text-xs md:text-sm text-mystic-text leading-relaxed mb-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+          {summaryText}
+        </p>
+
+        <div className={`grid grid-cols-1 ${showFull && secondaryText ? 'md:grid-cols-2' : ''} gap-3 text-xs`}>
+          <div className={`p-3.5 rounded-xl border ${primaryStyle.wrap}`}>
+            <strong className={`${primaryStyle.title} block mb-1 uppercase tracking-wider text-[11px]`}>
+              {primaryTitle}
             </strong>
-            <p className="text-mystic-text leading-relaxed">{card.shadowTrap}</p>
+            <p className="text-mystic-text leading-relaxed">{primaryText}</p>
+          </div>
+          {showFull && secondaryText && (
+            <div className={`p-3.5 rounded-xl border ${secondaryStyle.wrap}`}>
+              <strong className={`${secondaryStyle.title} block mb-1 uppercase tracking-wider text-[11px]`}>
+                {secondaryTitle}
+              </strong>
+              <p className="text-mystic-text leading-relaxed">{secondaryText}</p>
+            </div>
+          )}
+        </div>
+
+        {showFull && practiceText && (
+          <div className="mt-3 p-3.5 rounded-xl bg-mystic-primary/5 border border-mystic-primary/20 text-xs">
+            <strong className="text-mystic-accent">{practiceTitle}: </strong>
+            <span className="text-mystic-text">{practiceText}</span>
           </div>
         )}
       </div>
-
-      {showFull && card.spiritualPractice && (
-        <div className="mt-3 p-3.5 rounded-xl bg-mystic-primary/5 border border-mystic-primary/20 text-xs">
-          <strong className="text-mystic-accent">Kadim Uygulama Anahtarı: </strong>
-          <span className="text-mystic-text">{card.spiritualPractice}</span>
-        </div>
-      )}
-    </div>
-  );
+    );
+  };
 
   if (authLoading) {
     return (
@@ -128,6 +175,9 @@ export default function TarotArcanaPage() {
       </div>
     );
   }
+
+  const activeAnnualCard =
+    result?.annualTimeline?.find((x) => x.year === activeTimelineYear)?.arcana || result?.annualArcana;
 
   return (
     <div className="min-h-screen bg-mystic-dark text-mystic-text pt-28 pb-20 px-4 relative overflow-hidden">
@@ -145,11 +195,10 @@ export default function TarotArcanaPage() {
             Tarot Doğum &amp; Yaşam Arkanası Analizi
           </h1>
           <p className="text-mystic-text-muted text-sm md:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
-            Doğum tarihiniz ve isminizde mühürlü olan Kişilik, Öz Ruh, Gölge Sınavı ve Aktif Yıl Büyük Arkanalarınızı Hayat Ağacı patikalarıyla birlikte keşfedin.
+            Doğum tarihiniz ve isminizde mühürlü olan Kişilik, Öz Ruh, Tamamlayıcı Gölge Sınavı, İsim İfade ve Aktif Yıl Büyük Arkanalarınızı Hayat Ağacı patikalarıyla birlikte keşfedin.
           </p>
         </div>
 
-        {/* Visitor Veiled Prompt */}
         {!user ? (
           <div className="bg-mystic-surface/50 backdrop-blur-md border border-mystic-primary/30 rounded-3xl p-8 text-center shadow-2xl">
             <Layers className="text-pink-400 mx-auto mb-3" size={36} />
@@ -157,7 +206,7 @@ export default function TarotArcanaPage() {
               Ücretsiz Üye Önizlemesi İçin Giriş Yapın
             </h2>
             <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
-              Ücretsiz hesabınızla giriş yaparak **Doğum &amp; Kişilik Arkananızı** hemen görebilir; Öz Ruh, Gölge Sınavı, İsim İfade, Yıllık Dönüşüm Arkanaları ve PDF raporunu ise 24 saatlik tam erişimle açabilirsiniz.
+              Ücretsiz hesabınızla giriş yaparak Doğum &amp; Kişilik Arkananızı hemen görebilir; Öz Ruh, Gölge Sınavı, İsim İfade, 6 Yıllık Dönüşüm Takvimi ve PDF raporunu 24 saatlik tam erişimle açabilirsiniz.
             </p>
             <button
               type="button"
@@ -192,13 +241,13 @@ export default function TarotArcanaPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Dönüşüm Yılı</label>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Başlangıç Dönüşüm Yılı</label>
                 <input
                   type="number"
                   min={2020}
                   max={2040}
                   value={targetYear}
-                  onChange={(e) => setTargetYear(Number(e.target.value) || new Date().getFullYear())}
+                  onChange={(e) => setTargetYear(Number(e.target.value) || currentYear)}
                   className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
                 />
               </div>
@@ -221,8 +270,15 @@ export default function TarotArcanaPage() {
           </form>
         ) : (
           <div className="space-y-6">
-            {result.isUnlocked && (
-              <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setResult(null)}
+                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-white/80 cursor-pointer"
+              >
+                ← Farklı Doğum Bilgisi Hesapla
+              </button>
+              {result.isUnlocked && (
                 <button
                   type="button"
                   onClick={() => downloadTarotArcanaPDF(result)}
@@ -230,18 +286,51 @@ export default function TarotArcanaPage() {
                 >
                   <Download size={15} /> Tam PDF Raporu İndir
                 </button>
-              </div>
-            )}
+              )}
+            </div>
 
-            {renderArcanaCard('1. Doğum & Kişilik Arkanası', result.personalityArcana, Boolean(result.isUnlocked))}
+            {renderArcanaCard('1. Doğum & Dış Kişilik Arkanası', result.personalityArcana, Boolean(result.isUnlocked))}
 
             {result.isUnlocked ? (
               <>
-                {result.soulArcana && renderArcanaCard('2. Öz Ruh Arkanası', result.soulArcana, true)}
+                {result.soulArcana && renderArcanaCard('2. Öz Ruh (İç Oktav) Arkanası', result.soulArcana, true)}
                 {result.shadowArcana && renderArcanaCard('3. Gölge & Karmik Eşik Arkanası', result.shadowArcana, true)}
                 {result.nameArcana && renderArcanaCard('4. İsim İfade Arkanası', result.nameArcana, true)}
-                {result.annualArcana &&
-                  renderArcanaCard(`5. ${result.personalInfo.targetYear} Yıllık Dönüşüm Arkanası`, result.annualArcana, true)}
+
+                {activeAnnualCard && (
+                  <div className="space-y-3">
+                    {result.annualTimeline && result.annualTimeline.length > 1 && (
+                      <div className="bg-mystic-surface/40 border border-white/10 rounded-2xl p-4">
+                        <span className="block text-[11px] font-extrabold uppercase tracking-wider text-mystic-primary mb-2.5">
+                          ✦ Yıllık Dönüşüm Takvimi — Yılı Seçerek Dönemsel Arkananızı İnceleyin
+                        </span>
+                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                          {result.annualTimeline.map((item) => (
+                            <button
+                              key={item.year}
+                              type="button"
+                              onClick={() => setActiveTimelineYear(item.year)}
+                              className={`py-2 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                                activeTimelineYear === item.year
+                                  ? 'bg-mystic-primary/20 border-mystic-primary text-amber-200 shadow-md'
+                                  : 'bg-white/[0.03] border-white/10 text-mystic-text-muted hover:text-white'
+                              }`}
+                            >
+                              <div>{item.year}</div>
+                              <div className="text-[10px] opacity-80">{item.arcana.roman}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {renderArcanaCard(
+                      `5. ${activeTimelineYear} Yıllık Dönüşüm Arkanası`,
+                      activeAnnualCard,
+                      true
+                    )}
+                  </div>
+                )}
 
                 <div className="bg-mystic-surface/50 rounded-3xl p-6 border border-mystic-primary/40 space-y-4">
                   <h3 className="text-lg font-extrabold text-mystic-accent">
@@ -261,14 +350,13 @@ export default function TarotArcanaPage() {
                 </div>
               </>
             ) : (
-              /* Free Member Upgrade Card */
               <div className="rounded-3xl bg-gradient-to-br from-mystic-surface/80 to-pink-500/10 border border-mystic-primary/40 p-7 text-center shadow-2xl">
                 <Lock className="text-mystic-accent mx-auto mb-3" size={28} />
                 <h3 className="text-xl font-extrabold text-white mb-2">
-                  Öz Ruh, Gölge Sınavı, Yıllık Dönüşüm &amp; Hayat Ağacı Patikaları Kilitli
+                  Öz Ruh, Gölge Sınavı, 6 Yıllık Dönüşüm &amp; Hayat Ağacı Patikaları Kilitli
                 </h3>
                 <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto mb-5 leading-relaxed">
-                  Ücretsiz önizlemede yalnızca 1. Kişilik Arkananızın özet başlığı gösterilir. 24 saat boyunca hem kendiniz hem yakınlarınız için 5 katmanlı tam Arkana sentezini ve PDF raporunu açabilirsiniz.
+                  Ücretsiz önizlemede yalnızca 1. Kişilik Arkananızın özet başlığı gösterilir. 24 saat boyunca hem kendiniz hem yakınlarınız için 5 katmanlı tam Arkana sentezini, 6 yıllık dönüşüm takvimini ve PDF raporunu açabilirsiniz.
                 </p>
                 <button
                   type="button"
