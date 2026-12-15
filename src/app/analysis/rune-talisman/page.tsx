@@ -262,28 +262,6 @@ export default function RuneTalismanPage() {
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-mystic-primary uppercase tracking-wider mb-2">
-                Bindrune (Bağlı Tılsım) Niyet Odağı
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {INTENTION_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setIntention(opt.id)}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                      intention === opt.id
-                        ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
-                        : 'bg-white/[0.03] border-white/10 text-mystic-text-muted hover:text-white'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
                 {error}
@@ -301,160 +279,194 @@ export default function RuneTalismanPage() {
           </form>
         ) : (
           <div className="space-y-6">
-            {result.isUnlocked && (
-              <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setResult(null)}
+                className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-white/80 cursor-pointer"
+              >
+                ← Farklı Doğum Bilgisi Hesapla
+              </button>
+              {result.isUnlocked && (
                 <button
                   type="button"
                   onClick={() => downloadRuneTalismanPDF(result)}
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-mystic-primary text-black font-extrabold text-xs cursor-pointer"
                 >
-                  <Download size={15} /> Bindrune &amp; Tam PDF Raporu İndir
+                  <Download size={15} /> 6 Bindrune &amp; Tam PDF Raporu İndir
                 </button>
-              </div>
-            )}
+              )}
+            </div>
 
-            {/* Dynamic SVG Bindrune Seal (Unlocked Only) */}
-            {result.isUnlocked && result.bindrune && (
-              <div className="bg-mystic-surface/60 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-primary/50 shadow-2xl">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
-                  <div className="flex flex-col items-center">
-                    <div className="w-52 h-52 rounded-full bg-mystic-dark border-2 border-mystic-primary/60 shadow-[0_0_35px_rgba(212,175,55,0.2)] flex items-center justify-center p-4">
-                      <svg viewBox="0 0 200 200" className="w-full h-full">
-                        <circle
-                          cx="100"
-                          cy="100"
-                          r="88"
-                          fill="none"
-                          stroke="rgba(212,175,55,0.28)"
-                          strokeWidth="1.5"
-                          strokeDasharray="4 4"
-                        />
-                        {result.bindrune.segments.map((seg, idx) => {
-                          const owners = seg.owners && seg.owners.length > 0 ? seg.owners : [1];
-                          const isShared = owners.length > 1;
-                          const tierWidth =
-                            seg.weightTier === 'stafr'
-                              ? 4.8
-                              : seg.weightTier === 'dominant'
-                              ? 3.6
-                              : 2.35;
-                          const primaryColor = showLayerColors
-                            ? LAYER_PALETTE[owners[0] % 3]
-                            : seg.weightTier === 'stafr'
-                            ? '#FEF08A'
-                            : '#FDE68A';
-                          const secondaryColor =
-                            showLayerColors && isShared
-                              ? LAYER_PALETTE[owners[1] % 3]
-                              : primaryColor;
-                          return (
-                            <g key={idx}>
-                              {showLayerColors && isShared && (
+            {/* Dynamic SVG Bindrune Seal with Instant 6-Intention Switcher (Unlocked Only) */}
+            {(() => {
+              const activeSeal =
+                result.allBindrunes?.find((b) => b.intention === intention) || result.bindrune;
+              if (!result.isUnlocked || !activeSeal) return null;
+              return (
+                <div className="bg-mystic-surface/60 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-primary/50 shadow-2xl space-y-6">
+                  <div>
+                    <span className="block text-[11px] font-extrabold uppercase tracking-wider text-mystic-primary mb-2.5">
+                      ✦ Kişisel Bindrune (Bağlı Tılsım) Niyet Odağını Seçin (6 Kişisel Mührünüz Hazır)
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                      {INTENTION_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setIntention(opt.id)}
+                          className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                            activeSeal.intention === opt.id
+                              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-md'
+                              : 'bg-white/[0.03] border-white/10 text-mystic-text-muted hover:text-white'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                    <div className="flex flex-col items-center">
+                      <div className="w-52 h-52 rounded-full bg-mystic-dark border-2 border-mystic-primary/60 shadow-[0_0_35px_rgba(212,175,55,0.2)] flex items-center justify-center p-4">
+                        <svg viewBox="0 0 200 200" className="w-full h-full">
+                          <circle
+                            cx="100"
+                            cy="100"
+                            r="88"
+                            fill="none"
+                            stroke="rgba(212,175,55,0.28)"
+                            strokeWidth="1.5"
+                            strokeDasharray="4 4"
+                          />
+                          {activeSeal.segments.map((seg, idx) => {
+                            const owners = seg.owners && seg.owners.length > 0 ? seg.owners : [1];
+                            const isShared = owners.length > 1;
+                            const tierWidth =
+                              seg.weightTier === 'stafr'
+                                ? 4.8
+                                : seg.weightTier === 'dominant'
+                                ? 3.6
+                                : 2.35;
+                            const primaryColor = showLayerColors
+                              ? LAYER_PALETTE[owners[0] % 3]
+                              : seg.weightTier === 'stafr'
+                              ? '#FEF08A'
+                              : '#FDE68A';
+                            const secondaryColor =
+                              showLayerColors && isShared
+                                ? LAYER_PALETTE[owners[1] % 3]
+                                : primaryColor;
+                            return (
+                              <g key={idx}>
+                                {showLayerColors && isShared && (
+                                  <line
+                                    x1={seg.x1}
+                                    y1={seg.y1}
+                                    x2={seg.x2}
+                                    y2={seg.y2}
+                                    stroke={primaryColor}
+                                    strokeWidth={6.8}
+                                    strokeOpacity={0.55}
+                                    strokeLinecap="round"
+                                  />
+                                )}
                                 <line
                                   x1={seg.x1}
                                   y1={seg.y1}
                                   x2={seg.x2}
                                   y2={seg.y2}
-                                  stroke={primaryColor}
-                                  strokeWidth={6.8}
-                                  strokeOpacity={0.55}
+                                  stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
+                                  strokeWidth={showLayerColors && isShared ? 3.2 : tierWidth}
+                                  strokeOpacity={!showLayerColors && seg.weightTier === 'kvistr' ? 0.88 : 1}
+                                  strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
                                   strokeLinecap="round"
                                 />
-                              )}
-                              <line
-                                x1={seg.x1}
-                                y1={seg.y1}
-                                x2={seg.x2}
-                                y2={seg.y2}
-                                stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
-                                strokeWidth={showLayerColors && isShared ? 3.2 : tierWidth}
-                                strokeOpacity={!showLayerColors && seg.weightTier === 'kvistr' ? 0.88 : 1}
-                                strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
-                                strokeLinecap="round"
-                              />
-                            </g>
-                          );
-                        })}
-                      </svg>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowLayerColors((prev) => !prev)}
-                      className="mt-3 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#D4AF37]/40 text-[11px] font-bold text-[#FDE68A] transition cursor-pointer"
-                    >
-                      {showLayerColors ? '✦ Saf Altın Mühür Görünümü' : '🎨 Birleşim Hatlarını Renkli Göster'}
-                    </button>
-                    {showLayerColors && (
-                      <div className="mt-2 flex flex-wrap justify-center gap-2 text-[10px] font-bold">
-                        <span className="text-rose-400">● {result.bindrune.formulaNames[0]}</span>
-                        <span className="text-amber-400">● {result.bindrune.formulaNames[1]}</span>
-                        <span className="text-sky-400">● {result.bindrune.formulaNames[2]}</span>
-                        <span className="text-white/75">(Çift renkli hat = Ortak Kenar)</span>
+                              </g>
+                            );
+                          })}
+                        </svg>
                       </div>
-                    )}
-                    <div className="mt-2.5 text-center">
-                      <span className="text-lg tracking-widest text-mystic-accent font-bold">
-                        {result.bindrune.formulaSymbols.join('  ↑  ')}
+                      <button
+                        type="button"
+                        onClick={() => setShowLayerColors((prev) => !prev)}
+                        className="mt-3 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#D4AF37]/40 text-[11px] font-bold text-[#FDE68A] transition cursor-pointer"
+                      >
+                        {showLayerColors ? '✦ Saf Altın Mühür Görünümü' : '🎨 Birleşim Hatlarını Renkli Göster'}
+                      </button>
+                      {showLayerColors && (
+                        <div className="mt-2 flex flex-wrap justify-center gap-2 text-[10px] font-bold">
+                          <span className="text-rose-400">● {activeSeal.formulaNames[0]}</span>
+                          <span className="text-amber-400">● {activeSeal.formulaNames[1]}</span>
+                          <span className="text-sky-400">● {activeSeal.formulaNames[2]}</span>
+                          <span className="text-white/75">(Çift renkli hat = Ortak Kenar)</span>
+                        </div>
+                      )}
+                      <div className="mt-2.5 text-center">
+                        <span className="text-lg tracking-widest text-mystic-accent font-bold">
+                          {activeSeal.formulaSymbols.join('  ↑  ')}
+                        </span>
+                        <div className="text-[11px] text-mystic-text-muted mt-0.5">
+                          {activeSeal.formulaNames.join(' → ')} (Kök → Kalp → Taç)
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="md:col-span-2 space-y-3">
+                      <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
+                        Kişisel Vektörel Bindrune Mührünüz • {activeSeal.intentionLabel}
                       </span>
-                      <div className="text-[11px] text-mystic-text-muted mt-0.5">
-                        {result.bindrune.formulaNames.join(' → ')} (Kök → Kalp → Taç)
-                      </div>
-                    </div>
-                  </div>
+                      <h2 className="text-xl md:text-2xl font-extrabold text-white">
+                        {activeSeal.title}
+                      </h2>
+                      <p className="text-xs md:text-sm text-mystic-text leading-relaxed">
+                        {activeSeal.consecrationGuide.replace(/\*\*/g, '')}
+                      </p>
+                      {activeSeal.jointFlowSteps && (
+                        <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs space-y-1.5">
+                          <strong className="text-amber-300 uppercase tracking-wider block text-[11px] mb-1">
+                            ↑ Boğum Bağlantıları &amp; Enerji Hareket Sırası (Aşağıdan Yukarıya)
+                          </strong>
+                          {activeSeal.jointFlowSteps.map((step, sIdx) => (
+                            <p key={sIdx} className="text-white/85 leading-relaxed">
+                              {step}
+                            </p>
+                          ))}
+                        </div>
+                      )}
 
-                  <div className="md:col-span-2 space-y-3">
-                    <span className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400">
-                      Kişisel Vektörel Bindrune Mührünüz
-                    </span>
-                    <h2 className="text-xl md:text-2xl font-extrabold text-white">
-                      {result.bindrune.title}
-                    </h2>
-                    <p className="text-xs md:text-sm text-mystic-text leading-relaxed">
-                      {result.bindrune.consecrationGuide.replace(/\*\*/g, '')}
-                    </p>
-                    {result.bindrune.jointFlowSteps && (
-                      <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs space-y-1.5">
-                        <strong className="text-amber-300 uppercase tracking-wider block text-[11px] mb-1">
-                          ↑ Boğum Bağlantıları &amp; Enerji Hareket Sırası (Aşağıdan Yukarıya)
-                        </strong>
-                        {result.bindrune.jointFlowSteps.map((step, sIdx) => (
-                          <p key={sIdx} className="text-white/85 leading-relaxed">
-                            {step}
+                      <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+                        <strong className="text-emerald-300 block mb-1">Uygulama &amp; Taşıma Rehberi:</strong>
+                        <span className="text-mystic-text">{activeSeal.carryingAdvice}</span>
+                      </div>
+
+                      {activeSeal.drawingDoctrine && (
+                        <div className="p-4 rounded-2xl bg-amber-500/10 border border-[#D4AF37]/35 text-xs space-y-2">
+                          <strong className="text-[#D4AF37] uppercase tracking-wider block text-[11px]">
+                            ⚖️ {activeSeal.drawingDoctrine.heading}
+                          </strong>
+                          <p className="text-white/85 leading-relaxed">
+                            {activeSeal.drawingDoctrine.rootToCrownRule}
                           </p>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
-                      <strong className="text-emerald-300 block mb-1">Uygulama &amp; Taşıma Rehberi:</strong>
-                      <span className="text-mystic-text">{result.bindrune.carryingAdvice}</span>
-                    </div>
-
-                    {result.bindrune.drawingDoctrine && (
-                      <div className="p-4 rounded-2xl bg-amber-500/10 border border-[#D4AF37]/35 text-xs space-y-2">
-                        <strong className="text-[#D4AF37] uppercase tracking-wider block text-[11px]">
-                          ⚖️ {result.bindrune.drawingDoctrine.heading}
-                        </strong>
-                        <p className="text-white/85 leading-relaxed">
-                          {result.bindrune.drawingDoctrine.rootToCrownRule}
-                        </p>
-                        <p className="text-white/80 leading-relaxed">
-                          {result.bindrune.drawingDoctrine.crownToRootMasterRule}
-                        </p>
-                        <p className="text-amber-200/95 leading-relaxed pt-1 border-t border-[#D4AF37]/20 font-medium">
-                          ⚠️ {result.bindrune.drawingDoctrine.egoInertWarning}
-                        </p>
-                        {result.bindrune.drawingDoctrine.thicknessHierarchyRule && (
-                          <p className="text-emerald-200/90 leading-relaxed pt-1 border-t border-[#D4AF37]/20">
-                            ✒️ {result.bindrune.drawingDoctrine.thicknessHierarchyRule}
+                          <p className="text-white/80 leading-relaxed">
+                            {activeSeal.drawingDoctrine.crownToRootMasterRule}
                           </p>
-                        )}
-                      </div>
-                    )}
+                          <p className="text-amber-200/95 leading-relaxed pt-1 border-t border-[#D4AF37]/20 font-medium">
+                            ⚠️ {activeSeal.drawingDoctrine.egoInertWarning}
+                          </p>
+                          {activeSeal.drawingDoctrine.thicknessHierarchyRule && (
+                            <p className="text-emerald-200/90 leading-relaxed pt-1 border-t border-[#D4AF37]/20">
+                              ✒️ {activeSeal.drawingDoctrine.thicknessHierarchyRule}
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {renderRuneCard('1. Öz Güneş (Doğum) Runeniz', result.birthSolarRune, Boolean(result.isUnlocked))}
 

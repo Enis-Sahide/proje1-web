@@ -37,6 +37,26 @@ export interface RuneItemDetail {
   ritual: string;
 }
 
+export interface BindruneSealItem {
+  intention: RuneIntentionType;
+  intentionLabel: string;
+  title: string;
+  formulaNames: [string, string, string];
+  formulaSymbols: [string, string, string];
+  segments: BindruneSegment[];
+  jointNodes: { x: number; y: number }[];
+  jointFlowSteps: [string, string, string];
+  consecrationGuide: string;
+  carryingAdvice: string;
+  drawingDoctrine: {
+    heading: string;
+    rootToCrownRule: string;
+    crownToRootMasterRule: string;
+    egoInertWarning: string;
+    thicknessHierarchyRule: string;
+  };
+}
+
 export interface RuneTalismanResult {
   personalInfo: {
     fullName: string;
@@ -56,23 +76,8 @@ export interface RuneTalismanResult {
     dominantAettTitle: string;
     dominantAettSummary: string;
   } | null;
-  bindrune: {
-    title: string;
-    formulaNames: [string, string, string];
-    formulaSymbols: [string, string, string];
-    segments: BindruneSegment[];
-    jointNodes: { x: number; y: number }[];
-    jointFlowSteps: [string, string, string];
-    consecrationGuide: string;
-    carryingAdvice: string;
-    drawingDoctrine: {
-      heading: string;
-      rootToCrownRule: string;
-      crownToRootMasterRule: string;
-      egoInertWarning: string;
-      thicknessHierarchyRule: string;
-    };
-  } | null;
+  bindrune: BindruneSealItem | null;
+  allBindrunes: BindruneSealItem[] | null;
   isUnlocked: boolean;
 }
 
@@ -797,18 +802,57 @@ export class RuneTalismanEngine {
       dominantAettSummary = 'Gezegenleriniz üçüncü 8 Rune halkasında yoğunlaşıyor; toplumsal sorumluluk, ruhsal olgunluk, aile mirası ve yüksek adalet bilinciniz baskın.';
     }
 
-    const intentMeta = INTENTION_CONFIG[intention] || INTENTION_CONFIG.abundance;
-    const catalystRune = toDetail(intentMeta.catalystRuneId);
+    const orderedIntentions: RuneIntentionType[] = [
+      'abundance',
+      'protection',
+      'love_harmony',
+      'wisdom_clarity',
+      'healing_vitality',
+      'victory_career',
+    ];
+
     const secondBindId = ascRuneId !== solarRuneId ? ascRuneId : lunarRuneId;
     const secondRune = toDetail(secondBindId);
 
-    const { segments, jointNodes } = buildFusedBindruneSegments(secondBindId, solarRuneId, catalystRune.id);
-    const sharedCount = segments.filter((s) => (s.owners?.length || 0) > 1).length;
-    const jointFlowSteps: [string, string, string] = [
-      `1. Kök Katmanı (${secondRune.symbol} ${secondRune.name}): Çıtasız veya çıtalı kendi özgün geometrisiyle tabandan enerjiyi başlatır; arkasına fazladan dikey (Isa) çubuğu eklenmez.`,
-      `2. Merkez Gövde (${birthSolarRune.symbol} ${birthSolarRune.name}): Kök katmanının üst kenarına/köşesine doğrudan ortak açıyla kenetlenerek Öz Doğum fıtratınızı merkezde çalıştırır.`,
-      `3. Taç Filizi (${catalystRune.symbol} ${catalystRune.name}): Merkez gövdenin tepe noktasından fazlalık çıkıntı bırakmadan filizlenerek gücü "${intentMeta.label}" niyetine mühürler${sharedCount > 0 ? ` (${sharedCount} ortak paylaşılan ligatür kenarı aktif)` : ''}.`,
-    ];
+    const buildSealForIntention = (intKey: RuneIntentionType): BindruneSealItem => {
+      const iMeta = INTENTION_CONFIG[intKey] || INTENTION_CONFIG.abundance;
+      const catRune = toDetail(iMeta.catalystRuneId);
+      const { segments, jointNodes } = buildFusedBindruneSegments(secondBindId, solarRuneId, catRune.id);
+      const sharedCount = segments.filter((s) => (s.owners?.length || 0) > 1).length;
+      const jointFlowSteps: [string, string, string] = [
+        `1. Kök Katmanı (${secondRune.symbol} ${secondRune.name}): Çıtasız veya çıtalı kendi özgün geometrisiyle tabandan enerjiyi başlatır; arkasına fazladan dikey (Isa) çubuğu eklenmez.`,
+        `2. Merkez Gövde (${birthSolarRune.symbol} ${birthSolarRune.name}): Kök katmanının üst kenarına/köşesine doğrudan ortak açıyla kenetlenerek Öz Doğum fıtratınızı merkezde çalıştırır.`,
+        `3. Taç Filizi (${catRune.symbol} ${catRune.name}): Merkez gövdenin tepe noktasından fazlalık çıkıntı bırakmadan filizlenerek gücü "${iMeta.label}" niyetine mühürler${
+          sharedCount > 0 ? ` (${sharedCount} ortak paylaşılan ligatür kenarı aktif)` : ''
+        }.`,
+      ];
+
+      return {
+        intention: intKey,
+        intentionLabel: iMeta.label,
+        title: iMeta.titlePrefix,
+        formulaNames: [secondRune.name, birthSolarRune.name, catRune.name],
+        formulaSymbols: [secondRune.symbol, birthSolarRune.symbol, catRune.symbol],
+        segments,
+        jointNodes,
+        jointFlowSteps,
+        consecrationGuide: `Bu kişisel Bindrune, rastgele üst üste bindirme yerine kadim **Samstavsrunor / Bandrúnir** eklem yasasıyla; alt kök boğumunda **${secondRune.name} (${secondRune.symbol})**, merkez kalp boğumunda Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})** ve tepe taç boğumunda hedef anahtarınız **${catRune.name} (${catRune.symbol})** ortak 45° rün açılarıyla uç uca kenetlenerek oluşturulmuştur.`,
+        carryingAdvice: iMeta.advice,
+        drawingDoctrine: {
+          heading: 'Kadim Çizim Yönü & Bilinç Frekansı Yasası',
+          rootToCrownRule:
+            '1. Kökten Göğe Çizim (Aşağıdan Yukarıya • Önerilen Güvenli Akış): Günlük yaşam stresinde olan, çakra ve nefes inisiyasyonunu henüz tamamlamamış veya frekansı dalgalanan kişiler sembolü mutlaka Kök Çakra’dan Taç Çakra’ya (önce merkez çıtayı, ardından dalları aşağıdan yukarıya) çizmelidir. Ağacın topraktan filizlenmesi gibi mevcut yaşam enerjinizi uyandırır ve her seviyede güvenle çalışır.',
+          crownToRootMasterRule:
+            '2. Gökten Yere Mühürleme (Yukarıdan Aşağıya • Üstat / Yüksek Frekans Ehliyeti): Yukarıdan aşağıya çizim; yalnızca üst çakraları ve kanal iletkenliği tam açılmış, nefs/ego tepkilerinden arınmış ve yüksek kozmik akımı bedeninde taşıma kapasitesine ulaşmış Üstat (3. Derece Erilaz) bilincindeki uygulayıcılara tavsiye edilir.',
+          egoInertWarning:
+            '3. Önemli Ego & İşlevsizlik Uyarısı: Henüz bu üst bilinç yetisi ve kanal açıklığı oluşmadığı halde "Ben yukarıdaki gücü aşağı indireyim" düşüncesiyle yukarıdan aşağıya çizim yapılması hiçbir kozmik enerji indirmez; yukarıda temas kurulan açık bir kanal bulunmadığı için yapılan çizim enerjisiz (ölü mürekkep izi) kalır ve hiçbir etki üretmez. Tereddüt ettiğiniz her durumda aşağıdan yukarıya çizim uygulayın.',
+          thicknessHierarchyRule: `4. Kadim Çizgi Kalınlığı Yasası (Stafr & Kvistr): İskandinav Erilaz kazıma geleneğinde dikey ana çıta (Stafr), ortak birleşim kenarı ve hedef niyet runeniz (${catRune.name} ${catRune.symbol}) tılsımın ana nehir yatağı olduğu için kalemle üzerinden iki kez geçilerek daha kalın/belirgin; destekleyici yan dallar (Kvistr) ise tek ve daha zarif çizgiyle işlenir.`,
+        },
+      };
+    };
+
+    const allBindrunes = orderedIntentions.map((k) => buildSealForIntention(k));
+    const activeSeal = allBindrunes.find((b) => b.intention === intention) || allBindrunes[0];
 
     return {
       personalInfo: {
@@ -816,8 +860,8 @@ export class RuneTalismanEngine {
         birthDate,
         birthTime: birthTime || '12:00',
         cityName: birthCity.name,
-        intention,
-        intentionLabel: intentMeta.label,
+        intention: activeSeal.intention,
+        intentionLabel: activeSeal.intentionLabel,
       },
       birthSolarRune,
       soulLunarRune,
@@ -829,26 +873,8 @@ export class RuneTalismanEngine {
         dominantAettTitle,
         dominantAettSummary,
       },
-      bindrune: {
-        title: intentMeta.titlePrefix,
-        formulaNames: [secondRune.name, birthSolarRune.name, catalystRune.name],
-        formulaSymbols: [secondRune.symbol, birthSolarRune.symbol, catalystRune.symbol],
-        segments,
-        jointNodes,
-        jointFlowSteps,
-        consecrationGuide: `Bu kişisel Bindrune, rastgele üst üste bindirme yerine kadim **Samstavsrunor / Bandrúnir** eklem yasasıyla; alt kök boğumunda **${secondRune.name} (${secondRune.symbol})**, merkez kalp boğumunda Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})** ve tepe taç boğumunda hedef anahtarınız **${catalystRune.name} (${catalystRune.symbol})** ortak 45° rün açılarıyla uç uca kenetlenerek oluşturulmuştur.`,
-        carryingAdvice: intentMeta.advice,
-        drawingDoctrine: {
-          heading: 'Kadim Çizim Yönü & Bilinç Frekansı Yasası',
-          rootToCrownRule:
-            '1. Kökten Göğe Çizim (Aşağıdan Yukarıya • Önerilen Güvenli Akış): Günlük yaşam stresinde olan, çakra ve nefes inisiyasyonunu henüz tamamlamamış veya frekansı dalgalanan kişiler sembolü mutlaka Kök Çakra’dan Taç Çakra’ya (önce merkez çıtayı, ardından dalları aşağıdan yukarıya) çizmelidir. Ağacın topraktan filizlenmesi gibi mevcut yaşam enerjinizi uyandırır ve her seviyede güvenle çalışır.',
-          crownToRootMasterRule:
-            '2. Gökten Yere Mühürleme (Yukarıdan Aşağıya • Üstat / Yüksek Frekans Ehliyeti): Yukarıdan aşağıya çizim; yalnızca üst çakraları ve kanal iletkenliği tam açılmış, nefs/ego tepkilerinden arınmış ve yüksek kozmik akımı bedeninde taşıma kapasitesine ulaşmış Üstat (3. Derece Erilaz) bilincindeki uygulayıcılara tavsiye edilir.',
-          egoInertWarning:
-            '3. Önemli Ego & İşlevsizlik Uyarısı: Henüz bu üst bilinç yetisi ve kanal açıklığı oluşmadığı halde "Ben yukarıdaki gücü aşağı indireyim" düşüncesiyle yukarıdan aşağıya çizim yapılması hiçbir kozmik enerji indirmez; yukarıda temas kurulan açık bir kanal bulunmadığı için yapılan çizim enerjisiz (ölü mürekkep izi) kalır ve hiçbir etki üretmez. Tereddüt ettiğiniz her durumda aşağıdan yukarıya çizim uygulayın.',
-          thicknessHierarchyRule: `4. Kadim Çizgi Kalınlığı Yasası (Stafr & Kvistr): İskandinav Erilaz kazıma geleneğinde dikey ana çıta (Stafr), ortak birleşim kenarı ve hedef niyet runeniz (${catalystRune.name} ${catalystRune.symbol}) tılsımın ana nehir yatağı olduğu için kalemle üzerinden iki kez geçilerek daha kalın/belirgin; destekleyici yan dallar (Kvistr) ise tek ve daha zarif çizgiyle işlenir.`,
-        },
-      },
+      bindrune: activeSeal,
+      allBindrunes,
     };
   }
 }

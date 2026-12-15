@@ -112,6 +112,7 @@ export async function POST(req: NextRequest) {
       ascendantHourRune: null,
       aettBalance: null,
       bindrune: null,
+      allBindrunes: null,
       isUnlocked: false,
     });
   } catch (error: any) {
