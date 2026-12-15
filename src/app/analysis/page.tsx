@@ -137,13 +137,6 @@ export default function AnalysisPage() {
       link: '/analysis/daily-guide'
     },
     {
-      id: 'synastry',
-      title: 'İlişki & Ruhsal Kontrat (Sinastri)',
-      icon: <Heart size={22} />,
-      color: '#FB7185',
-      link: '/analysis/synastry'
-    },
-    {
       id: 'tarot-arcana',
       title: 'Tarot Doğum & Yaşam Arkanası',
       icon: <Layers size={22} />,
@@ -186,6 +179,14 @@ export default function AnalysisPage() {
       color: '#F59E0B',
       link: '/analysis/cosmic-matrix',
       isMasterPreview: true
+    },
+    {
+      id: 'synastry',
+      title: 'İlişki & Ruhsal Kontrat (Sinastri)',
+      icon: <Heart size={22} />,
+      color: '#FB7185',
+      link: '/analysis/synastry',
+      isUnderConstruction: true
     },
     {
       id: 'temperament-palmistry',

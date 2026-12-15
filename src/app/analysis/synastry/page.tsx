@@ -15,9 +15,9 @@ import {
   ShieldAlert,
   CheckCircle2,
   MapPin,
+  Hourglass,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import { apiFetch } from '@/lib/apiClient';
 import AuthPromptModal from '@/components/AuthPromptModal';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
@@ -35,8 +35,8 @@ const CONTEXT_OPTIONS: { id: SynastryContextType; label: string }[] = [
 
 export default function SynastryPage() {
   const router = useRouter();
-  const { user, birthProfile } = useAuth();
-  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('synastry');
+  const { user, role, isLoading: authLoading, birthProfile } = useAuth();
+  const isAdmin = role === 'admin';
 
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [contextType, setContextType] = useState<SynastryContextType>('romantic');
@@ -163,7 +163,7 @@ export default function SynastryPage() {
     }
   };
 
-  if (accessLoading) {
+  if (authLoading) {
     return (
       <div className="min-h-screen bg-mystic-dark flex items-center justify-center pt-24">
         <Loader2 className="animate-spin text-mystic-primary" size={32} />
@@ -194,50 +194,28 @@ export default function SynastryPage() {
           </p>
         </div>
 
-        {/* Veiled Locked Showcase */}
-        {!isUnlocked ? (
-          <div className="bg-mystic-surface/50 backdrop-blur-md border border-mystic-primary/30 rounded-3xl p-6 md:p-10 shadow-2xl">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
-              <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
-                <Compass className="text-rose-400 mb-3" size={24} />
-                <h3 className="text-white font-bold text-sm mb-1.5">1. Ruhsal Kontrat &amp; Karmik Bağ</h3>
-                <p className="text-xs text-mystic-text-muted leading-relaxed">
-                  Karşılaşmanızın ardındaki geçmiş aşinalık izlerini, öz ruh katmanı temaslarını ve ilişkinizin tekamül ödevini ortaya koyar.
-                </p>
-              </div>
-              <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
-                <Fingerprint className="text-amber-400 mb-3" size={24} />
-                <h3 className="text-white font-bold text-sm mb-1.5">2. Birleşik Enerji &amp; Çekim Mekaniği</h3>
-                <p className="text-xs text-mystic-text-muted leading-relaxed">
-                  Yan yana geldiğinizde hangi enerji kanallarının kıvılcım çaktığını, hangi alanlarda doğal yoldaşlık ve hangi noktalarda uzlaşma gerektiğini haritalar.
-                </p>
-              </div>
-              <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10">
-                <Hexagon className="text-emerald-400 mb-3" size={24} />
-                <h3 className="text-white font-bold text-sm mb-1.5">3. İsim &amp; Çakra Tamamlaması</h3>
-                <p className="text-xs text-mystic-text-muted leading-relaxed">
-                  İsim titreşimlerinizin birbirinizdeki hangi eksik enerji halkalarını şifalandırdığını ve ortak yaşam yolu sinerjinizi gösterir.
-                </p>
-              </div>
+        {/* Under Construction Gate for Non-Admins */}
+        {!isAdmin ? (
+          <div className="bg-mystic-surface/50 backdrop-blur-md border border-mystic-primary/35 rounded-3xl p-8 md:p-12 text-center shadow-2xl max-w-2xl mx-auto space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-400/35 flex items-center justify-center mx-auto text-rose-300">
+              <Hourglass size={30} />
             </div>
-
-            <div className="rounded-2xl bg-gradient-to-r from-mystic-primary/15 via-rose-500/10 to-mystic-primary/15 border border-mystic-primary/40 p-6 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-mystic-primary/20 border border-mystic-primary/40 flex items-center justify-center mx-auto mb-3 text-mystic-accent">
-                <Lock size={22} />
-              </div>
-              <h2 className="text-xl font-bold text-white mb-2">
-                24 Saat Sınırsız İlişki &amp; Ortaklık Sorgulaması
-              </h2>
-              <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto mb-5 leading-relaxed">
-                Tek seferlik erişimle 24 saat boyunca eşiniz, partneriniz, iş ortağınız veya aile bireylerinizle istediğiniz kadar ikili uyum analizi yapabilir ve her biri için kapsamlı PDF raporu indirebilirsiniz.
-              </p>
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-amber-200 text-xs font-extrabold uppercase tracking-wider">
+              Yapım Aşamasında
+            </span>
+            <h2 className="text-2xl md:text-3xl font-extrabold text-white">
+              Bu Analiz Modülü Şu An Yapım Aşamasındadır
+            </h2>
+            <p className="text-mystic-text-muted text-sm leading-relaxed max-w-xl mx-auto">
+              İlişki &amp; Ruhsal Kontrat (Sinastri) üçlü sentez modülümüzün kadim kaynak ve hesaplama doğrulama çalışmaları devam etmektedir. Tamamlandığında kullanıma açılacaktır.
+            </p>
+            <div className="pt-2">
               <button
                 type="button"
-                onClick={handleUnlockClick}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-gradient-to-r from-mystic-primary to-amber-500 text-black font-extrabold text-sm shadow-lg hover:brightness-110 transition-all cursor-pointer"
+                onClick={() => router.push('/analysis')}
+                className="px-6 py-3 rounded-xl bg-mystic-primary text-black font-extrabold text-sm hover:brightness-110 transition cursor-pointer"
               >
-                <Sparkles size={16} />
-                Analizi Aç (24 Saat Sınırsız Erişim)
+                ← Ruhsal Analiz Merkezine Dön
               </button>
             </div>
           </div>

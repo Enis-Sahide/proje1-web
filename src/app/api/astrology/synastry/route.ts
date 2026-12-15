@@ -45,47 +45,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let isMasterOrAdmin = payload.role === 'master' || payload.role === 'admin';
-    let userEmail = payload.email || '';
+    let isAdmin = payload.role === 'admin';
 
     try {
       const account = await getAccount(payload.sub);
-      if (account) {
-        if (account.role === 'master' || account.role === 'admin') {
-          isMasterOrAdmin = true;
-        }
-        if (account.email) {
-          userEmail = account.email;
-        }
+      if (account?.role === 'admin') {
+        isAdmin = true;
       }
     } catch (e) {
       console.error('Account check error in synastry route:', e);
     }
 
-    let hasActivePurchase = false;
-    if (!isMasterOrAdmin && userEmail) {
-      const cutoff24h = new Date(Date.now() - SINGLE_ANALYSIS_WINDOW_MS);
-      const [order] = await db
-        .select({ id: guestOrders.id })
-        .from(guestOrders)
-        .where(
-          and(
-            eq(guestOrders.email, userEmail.toLowerCase()),
-            eq(guestOrders.paymentStatus, 'success'),
-            gt(guestOrders.createdAt, cutoff24h),
-            or(
-              eq(guestOrders.analysisType, 'synastry'),
-              eq(guestOrders.analysisType, 'iliski-sinastri')
-            )
-          )
-        )
-        .limit(1);
-      if (order) hasActivePurchase = true;
-    }
-
-    if (!isMasterOrAdmin && !hasActivePurchase) {
+    if (!isAdmin) {
       return NextResponse.json(
-        { error: 'Bu özel analize erişmek için 24 saatlik sınırsız erişim paketi gereklidir.' },
+        { error: 'İlişki & Ruhsal Kontrat (Sinastri) analizi şu an yapım aşamasındadır.' },
         { status: 403 }
       );
     }
