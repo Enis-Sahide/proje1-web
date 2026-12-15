@@ -115,7 +115,7 @@ export const GOOGLE_PLAY_CATALOG: GooglePlayCatalogItem[] = [
     analysisType: 'temperament-palmistry',
     title: 'Beden Mizacı & Kadim El Analizi',
     subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
-    defaultPriceTry: 444,
+    defaultPriceTry: 333,
     durationLabel: '24 Saat Sınırsız',
   },
   {
@@ -508,6 +508,26 @@ const ENGLISH_LISTING_META: Record<
     title: 'Higher Self Symbol & Message Guide',
     description:
       '24-hour unlimited 4 ancient power animals, 6 personal synchronicity number codes & planetary hour guardian.',
+  },
+  gp_analysis_tarot_arcana: {
+    title: 'Tarot Birth & Life Arcana Analysis',
+    description:
+      '24-hour unlimited 22 Major Arcana Personality, Soul, Shadow Teacher, Name & 3-Year Trilogy analysis.',
+  },
+  gp_analysis_rune_talisman: {
+    title: 'Personal Rune & Bindrune Talisman Analysis',
+    description:
+      '24-hour unlimited Elder Futhark Solar, Lunar & Ascendant runes, 3 Aett balance & 6 vector Bindrunes.',
+  },
+  gp_analysis_temperament_palmistry: {
+    title: 'Body Temperament & Ancient Palmistry',
+    description:
+      '24-hour unlimited Avicenna 4 Humors temperament, 7 planetary palm mounts & natal element harmony.',
+  },
+  gp_analysis_synastry: {
+    title: 'Relationship & Soul Contract (Synastry)',
+    description:
+      '24-hour unlimited Astrology, Human Design & Numerology relationship compatibility and soul contract.',
   },
   gp_analysis_astrology: {
     title: 'Comprehensive Natal Chart Analysis',
