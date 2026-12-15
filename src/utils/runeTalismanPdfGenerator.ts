@@ -88,7 +88,12 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFont('LiberationSans', 'normal');
     doc.setFontSize(9.1);
     doc.setTextColor(71, 85, 105);
-    writeLines(`Element: ${r.element} | Tas: ${r.stone} | Bitki: ${r.plant} | Erk Hayvani: ${r.animal}`);
+    writeLines(
+      `Element: ${r.element} | Tas: ${r.stone} | Bitki: ${r.plant}${r.tarot ? ` | Buyuk Arkana: ${r.tarot}` : ''}`
+    );
+    if (r.astrology) {
+      writeLines(`Astronomik & Gezegensel Karsilik: ${r.astrology}`);
+    }
     doc.setTextColor(15, 23, 42);
     writeLines(`Oz Anlam: ${r.meaning}`);
     if (r.usage) {

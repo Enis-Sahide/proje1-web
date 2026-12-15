@@ -32,6 +32,7 @@ export interface RuneItemDetail {
   plant: string;
   animal: string;
   astrology: string;
+  tarot: string;
   meaning: string;
   usage: string;
   ritual: string;
@@ -414,6 +415,7 @@ function toDetail(id: number): RuneItemDetail {
     plant: r.plant,
     animal: r.animal,
     astrology: r.astrology,
+    tarot: (r as any).tarot || '',
     meaning: r.meaning,
     usage: r.usage,
     ritual: r.ritual,

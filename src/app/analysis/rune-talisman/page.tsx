@@ -117,8 +117,19 @@ export default function RuneTalismanPage() {
           <span className="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-white">
             Taş: {r.stone}
           </span>
+          {r.tarot && (
+            <span className="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-400/25 text-amber-200">
+              Büyük Arkana: {r.tarot}
+            </span>
+          )}
         </div>
       </div>
+
+      {r.astrology && (
+        <div className="text-[11px] text-emerald-300/90 font-medium px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 mb-3">
+          🪐 {r.astrology}
+        </div>
+      )}
 
       <p className="text-xs md:text-sm text-mystic-text leading-relaxed p-3.5 rounded-xl bg-white/[0.03] border border-white/10 mb-3">
         {r.meaning}
