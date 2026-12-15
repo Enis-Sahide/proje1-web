@@ -40,6 +40,9 @@ export default function RuneTalismanPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RuneTalismanResult | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showLayerColors, setShowLayerColors] = useState(false);
+
+  const LAYER_PALETTE = ['#F43F5E', '#F59E0B', '#38BDF8'] as const;
 
   const profileAppliedRef = useRef(false);
   useEffect(() => {
@@ -326,32 +329,61 @@ export default function RuneTalismanPage() {
                           strokeWidth="1.5"
                           strokeDasharray="4 4"
                         />
-                        {result.bindrune.segments.map((seg, idx) => (
-                          <line
-                            key={idx}
-                            x1={seg.x1}
-                            y1={seg.y1}
-                            x2={seg.x2}
-                            y2={seg.y2}
-                            stroke="#FDE68A"
-                            strokeWidth={idx === 0 ? 4.2 : 3.2}
-                            strokeLinecap="round"
-                          />
-                        ))}
-                        {(result.bindrune.jointNodes || []).map((nd, nIdx) => (
-                          <circle
-                            key={`nd-${nIdx}`}
-                            cx={nd.x}
-                            cy={nd.y}
-                            r="3.2"
-                            fill="#D4AF37"
-                            stroke="#0B0F19"
-                            strokeWidth="1"
-                          />
-                        ))}
+                        {result.bindrune.segments.map((seg, idx) => {
+                          const owners = seg.owners && seg.owners.length > 0 ? seg.owners : [1];
+                          const isShared = owners.length > 1;
+                          const primaryColor = showLayerColors
+                            ? LAYER_PALETTE[owners[0] % 3]
+                            : '#FDE68A';
+                          const secondaryColor =
+                            showLayerColors && isShared
+                              ? LAYER_PALETTE[owners[1] % 3]
+                              : primaryColor;
+                          return (
+                            <g key={idx}>
+                              {showLayerColors && isShared && (
+                                <line
+                                  x1={seg.x1}
+                                  y1={seg.y1}
+                                  x2={seg.x2}
+                                  y2={seg.y2}
+                                  stroke={primaryColor}
+                                  strokeWidth={6.5}
+                                  strokeOpacity={0.55}
+                                  strokeLinecap="round"
+                                />
+                              )}
+                              <line
+                                x1={seg.x1}
+                                y1={seg.y1}
+                                x2={seg.x2}
+                                y2={seg.y2}
+                                stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
+                                strokeWidth={showLayerColors && isShared ? 3 : 3.6}
+                                strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
+                                strokeLinecap="round"
+                              />
+                            </g>
+                          );
+                        })}
                       </svg>
                     </div>
-                    <div className="mt-3 text-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowLayerColors((prev) => !prev)}
+                      className="mt-3 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#D4AF37]/40 text-[11px] font-bold text-[#FDE68A] transition cursor-pointer"
+                    >
+                      {showLayerColors ? '✦ Saf Altın Mühür Görünümü' : '🎨 Birleşim Hatlarını Renkli Göster'}
+                    </button>
+                    {showLayerColors && (
+                      <div className="mt-2 flex flex-wrap justify-center gap-2 text-[10px] font-bold">
+                        <span className="text-rose-400">● {result.bindrune.formulaNames[0]}</span>
+                        <span className="text-amber-400">● {result.bindrune.formulaNames[1]}</span>
+                        <span className="text-sky-400">● {result.bindrune.formulaNames[2]}</span>
+                        <span className="text-white/75">(Çift renkli hat = Ortak Kenar)</span>
+                      </div>
+                    )}
+                    <div className="mt-2.5 text-center">
                       <span className="text-lg tracking-widest text-mystic-accent font-bold">
                         {result.bindrune.formulaSymbols.join('  ↑  ')}
                       </span>

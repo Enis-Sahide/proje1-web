@@ -14,6 +14,8 @@ export interface BindruneSegment {
   y1: number;
   x2: number;
   y2: number;
+  /** Indices (0 = Kök, 1 = Kalp, 2 = Taç) of formula runes that own or share this stroke */
+  owners?: number[];
 }
 
 export interface RuneItemDetail {
@@ -108,159 +110,261 @@ const INTENTION_CONFIG: Record<RuneIntentionType, { label: string; catalystRuneI
   },
 };
 
-/**
- * Renders any of the 24 Elder Futhark runes inside a dedicated vertical Stave joint [yTop..yBot]
- * using a unified 45-degree harmonic lattice (x=74..100..126), strictly upright & un-mirrored,
- * with strokes oriented bottom-to-top.
- */
-function buildRuneZoneStrokes(runeId: number, yTop: number, yBot: number): BindruneSegment[] {
-  const H = yBot - yTop;
-  const yMid = Math.round((yTop + yBot) / 2);
-  const seg = (x1: number, y1: number, x2: number, y2: number): BindruneSegment => ({
-    x1: Math.round(x1),
-    y1: Math.round(y1),
-    x2: Math.round(x2),
-    y2: Math.round(y2),
-  });
+interface GridSeg {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  owners: number[];
+}
 
-  switch (runeId) {
-    case 1: // Fehu ᚠ (two parallel upward-right 45° branches, never crossing adjacent loops)
-      return [
-        seg(100, yBot - 4, 126, yMid - 4),
-        seg(100, yMid + 2, 126, yTop + 2),
-      ];
-    case 2: // Uruz ᚢ
-      return [
-        seg(126, yBot - 2, 126, yMid - 2),
-        seg(100, yTop + 2, 126, yMid - 2),
-      ];
-    case 3: // Thurisaz ᚦ
-      return [
-        seg(100, yBot - 7, 124, yMid),
-        seg(124, yMid, 100, yTop + 7),
-      ];
-    case 4: // Ansuz ᚨ
-      return [
-        seg(100, yMid - 3, 126, yBot - 5),
-        seg(100, yTop + 2, 126, yMid - 2),
-      ];
-    case 5: // Raidho ᚱ
-      return [
-        seg(100, yMid + 2, 126, yBot - 2),
-        seg(100, yMid + 2, 125, yTop + H * 0.27),
-        seg(125, yTop + H * 0.27, 100, yTop),
-      ];
-    case 6: // Kenaz ᚲ (strictly right-opening '<' anchored to central Stave node)
-      return [
-        seg(125, yBot - 7, 100, yMid),
-        seg(100, yMid, 125, yTop + 7),
-      ];
-    case 7: // Gebo ᚷ
-      return [
-        seg(76, yBot - 4, 124, yTop + 4),
-        seg(124, yBot - 4, 76, yTop + 4),
-      ];
-    case 8: // Wunjo ᚹ
-      return [
-        seg(100, yMid + 4, 125, yTop + H * 0.27),
-        seg(125, yTop + H * 0.27, 100, yTop),
-      ];
-    case 9: // Hagalaz ᚺ
-      return [
-        seg(76, yBot - 3, 76, yTop + 3),
-        seg(124, yBot - 3, 124, yTop + 3),
-        seg(76, yTop + 10, 124, yBot - 10),
-      ];
-    case 10: // Nauthiz ᚾ
-      return [seg(76, yTop + 10, 124, yBot - 10)];
-    case 11: // Isa ᛁ (concentrated crystal focus diamond on the shared Stave)
-      return [
-        seg(100, yMid + 7, 107, yMid),
-        seg(107, yMid, 100, yMid - 7),
-        seg(100, yMid - 7, 93, yMid),
-        seg(93, yMid, 100, yMid + 7),
-      ];
-    case 12: // Jera ᛃ
-      return [
-        seg(98, yBot - 4, 124, yMid + 3),
-        seg(124, yMid + 3, 104, yMid - 7),
-        seg(96, yMid + 7, 76, yMid - 3),
-        seg(76, yMid - 3, 102, yTop + 4),
-      ];
-    case 13: // Eihwaz ᛇ
-      return [
-        seg(76, yBot - 20, 100, yBot - 2),
-        seg(100, yTop + 2, 124, yTop + 20),
-      ];
-    case 14: // Perthro ᛈ
-      return [
-        seg(100, yBot - 2, 124, yBot - 12),
-        seg(124, yBot - 12, 110, yMid),
-        seg(110, yMid, 124, yTop + 12),
-        seg(124, yTop + 12, 100, yTop + 2),
-      ];
-    case 15: // Algiz ᛉ
-      return [
-        seg(100, yMid + 4, 74, yTop + 2),
-        seg(100, yMid + 4, 126, yTop + 2),
-      ];
-    case 16: // Sowilo ᛊ
-      return [
-        seg(80, yBot - 3, 120, yMid),
-        seg(120, yMid, 80, yMid),
-        seg(80, yMid, 120, yTop + 3),
-      ];
-    case 17: // Tiwaz ᛏ
-      return [
-        seg(74, yTop + 21, 100, yTop),
-        seg(126, yTop + 21, 100, yTop),
-      ];
-    case 18: // Berkano ᛒ
-      return [
-        seg(100, yBot, 125, yTop + H * 0.75),
-        seg(125, yTop + H * 0.75, 100, yMid),
-        seg(100, yMid, 125, yTop + H * 0.25),
-        seg(125, yTop + H * 0.25, 100, yTop),
-      ];
-    case 19: // Ehwaz ᛖ
-      return [
-        seg(76, yBot - 3, 76, yTop + 4),
-        seg(124, yBot - 3, 124, yTop + 4),
-        seg(76, yTop + 4, 100, yMid + 2),
-        seg(100, yMid + 2, 124, yTop + 4),
-      ];
-    case 20: // Mannaz ᛗ
-      return [
-        seg(76, yBot - 3, 76, yTop + 4),
-        seg(124, yBot - 3, 124, yTop + 4),
-        seg(76, yTop + 4, 124, yMid + 4),
-        seg(124, yTop + 4, 76, yMid + 4),
-      ];
-    case 21: // Laguz ᛚ
-      return [seg(100, yTop, 126, yTop + 23)];
-    case 22: // Ingwaz ᛜ
-      return [
-        seg(100, yBot - 4, 122, yMid),
-        seg(122, yMid, 100, yTop + 4),
-        seg(100, yTop + 4, 78, yMid),
-        seg(78, yMid, 100, yBot - 4),
-      ];
-    case 23: // Dagaz ᛞ
-      return [
-        seg(76, yBot - 4, 76, yTop + 4),
-        seg(124, yBot - 4, 124, yTop + 4),
-        seg(76, yBot - 4, 124, yTop + 4),
-        seg(124, yBot - 4, 76, yTop + 4),
-      ];
-    case 24: // Othala ᛟ
-    default:
-      return [
-        seg(78, yBot - 2, 122, yMid - 4),
-        seg(122, yMid - 4, 100, yTop + 3),
-        seg(100, yTop + 3, 78, yMid - 4),
-        seg(78, yMid - 4, 122, yBot - 2),
-      ];
+interface CanonicalRuneDef {
+  /** Segments in integer grid coords where gy increases UPWARD from 0 */
+  segs: Array<[number, number, number, number]>;
+  /** True when the rune has a hollow interior (diamonds / twin outer staves) that no vertical line may pierce */
+  hollowInterior?: boolean;
+}
+
+/**
+ * All 24 Elder Futhark glyphs defined ONLY by their authentic strokes on an integer 45° grid (gy upward).
+ * Staveless runes (Kenaz, Gebo, Jera, Sowilo, Ingwaz, Othala) and twin-stave runes (Hagalaz, Ehwaz, Mannaz, Dagaz)
+ * have ZERO central vertical stave, completely eliminating phantom Isa lines.
+ * Staved runes terminate their stave strictly at their top/bottom branch vertices (zero protruding stick).
+ */
+const CANONICAL_RUNES: Record<number, CanonicalRuneDef> = {
+  1: {
+    // Fehu ᚠ
+    segs: [
+      [0, 0, 0, 4],
+      [0, 2, 2, 4],
+      [0, 4, 2, 6],
+    ],
+  },
+  2: {
+    // Uruz ᚢ
+    segs: [
+      [0, 0, 0, 6],
+      [0, 6, 2, 4],
+      [2, 0, 2, 4],
+    ],
+    hollowInterior: true,
+  },
+  3: {
+    // Thurisaz ᚦ
+    segs: [
+      [0, 0, 0, 6],
+      [0, 1, 2, 3],
+      [2, 3, 0, 5],
+    ],
+  },
+  4: {
+    // Ansuz ᚨ
+    segs: [
+      [0, 0, 0, 5],
+      [0, 3, 2, 1],
+      [0, 5, 2, 3],
+    ],
+  },
+  5: {
+    // Raidho ᚱ
+    segs: [
+      [0, 0, 0, 7],
+      [0, 7, 2, 5],
+      [2, 5, 0, 3],
+      [0, 3, 2, 1],
+    ],
+  },
+  6: {
+    // Kenaz ᚲ (strictly staveless '<' opening right)
+    segs: [
+      [2, 0, 0, 2],
+      [0, 2, 2, 4],
+    ],
+  },
+  7: {
+    // Gebo ᚷ (staveless X)
+    segs: [
+      [-2, 0, 0, 2],
+      [0, 2, 2, 4],
+      [2, 0, 0, 2],
+      [0, 2, -2, 4],
+    ],
+  },
+  8: {
+    // Wunjo ᚹ
+    segs: [
+      [0, 0, 0, 6],
+      [0, 2, 2, 4],
+      [2, 4, 0, 6],
+    ],
+  },
+  9: {
+    // Hagalaz ᚺ (twin outer staves, no center line)
+    segs: [
+      [-2, 0, -2, 6],
+      [2, 0, 2, 6],
+      [-2, 5, 0, 3],
+      [0, 3, 2, 1],
+    ],
+    hollowInterior: true,
+  },
+  10: {
+    // Nauthiz ᚾ
+    segs: [
+      [0, 0, 0, 6],
+      [-2, 5, 0, 3],
+      [0, 3, 2, 1],
+    ],
+  },
+  11: {
+    // Isa ᛁ (pure vertical stave ONLY when Isa itself is in the formula)
+    segs: [[0, 0, 0, 4]],
+  },
+  12: {
+    // Jera ᛃ (staveless interlocking harvest chevrons)
+    segs: [
+      [0, 0, 2, 2],
+      [2, 2, 1, 3],
+      [-1, 3, -2, 4],
+      [-2, 4, 0, 6],
+    ],
+    hollowInterior: true,
+  },
+  13: {
+    // Eihwaz ᛇ
+    segs: [
+      [0, 0, 0, 6],
+      [0, 0, -2, 2],
+      [0, 6, 2, 4],
+    ],
+  },
+  14: {
+    // Perthro ᛈ
+    segs: [
+      [0, 0, 0, 6],
+      [0, 0, 2, 2],
+      [2, 2, 1, 3],
+      [1, 3, 2, 4],
+      [2, 4, 0, 6],
+    ],
+    hollowInterior: true,
+  },
+  15: {
+    // Algiz ᛉ
+    segs: [
+      [0, 0, 0, 5],
+      [0, 3, -2, 5],
+      [0, 3, 2, 5],
+    ],
+  },
+  16: {
+    // Sowilo ᛊ (staveless S-lightning)
+    segs: [
+      [-1, 0, 0, 1],
+      [0, 1, 1, 2],
+      [1, 2, 0, 3],
+      [0, 3, -1, 4],
+      [-1, 4, 0, 5],
+      [0, 5, 1, 6],
+    ],
+  },
+  17: {
+    // Tiwaz ᛏ
+    segs: [
+      [0, 0, 0, 6],
+      [-2, 4, 0, 6],
+      [2, 4, 0, 6],
+    ],
+  },
+  18: {
+    // Berkano ᛒ
+    segs: [
+      [0, 0, 0, 8],
+      [0, 0, 2, 2],
+      [2, 2, 0, 4],
+      [0, 4, 2, 6],
+      [2, 6, 0, 8],
+    ],
+  },
+  19: {
+    // Ehwaz ᛖ
+    segs: [
+      [-2, 0, -2, 6],
+      [2, 0, 2, 6],
+      [-2, 6, 0, 4],
+      [0, 4, 2, 6],
+    ],
+    hollowInterior: true,
+  },
+  20: {
+    // Mannaz ᛗ
+    segs: [
+      [-2, 0, -2, 6],
+      [2, 0, 2, 6],
+      [-2, 6, 0, 4],
+      [0, 4, 2, 2],
+      [2, 6, 0, 4],
+      [0, 4, -2, 2],
+    ],
+    hollowInterior: true,
+  },
+  21: {
+    // Laguz ᛚ
+    segs: [
+      [0, 0, 0, 5],
+      [0, 5, 2, 3],
+    ],
+  },
+  22: {
+    // Ingwaz ᛜ (staveless diamond)
+    segs: [
+      [0, 0, 2, 2],
+      [2, 2, 0, 4],
+      [0, 4, -2, 2],
+      [-2, 2, 0, 0],
+    ],
+    hollowInterior: true,
+  },
+  23: {
+    // Dagaz ᛞ (twin staves + hourglass)
+    segs: [
+      [-2, 0, -2, 4],
+      [2, 0, 2, 4],
+      [-2, 0, 0, 2],
+      [0, 2, 2, 4],
+      [2, 0, 0, 2],
+      [0, 2, -2, 4],
+    ],
+    hollowInterior: true,
+  },
+  24: {
+    // Othala ᛟ (staveless heritage diamond + legs)
+    segs: [
+      [-2, 0, 0, 2],
+      [2, 0, 0, 2],
+      [0, 2, 2, 4],
+      [2, 4, 0, 6],
+      [0, 6, -2, 4],
+      [-2, 4, 0, 2],
+    ],
+    hollowInterior: true,
+  },
+};
+
+function expandUnitStaves(raw: Array<[number, number, number, number]>, ownerIdx: number): GridSeg[] {
+  const out: GridSeg[] = [];
+  for (const [x1, y1, x2, y2] of raw) {
+    if (x1 === x2 && Math.abs(y2 - y1) > 1) {
+      const lo = Math.min(y1, y2);
+      const hi = Math.max(y1, y2);
+      for (let y = lo; y < hi; y++) {
+        out.push({ x1, y1: y, x2, y2: y + 1, owners: [ownerIdx] });
+      }
+    } else {
+      out.push({ x1, y1, x2, y2, owners: [ownerIdx] });
+    }
   }
+  return out;
 }
 
 function mod360(x: number): number {
@@ -301,28 +405,332 @@ function toDetail(id: number): RuneItemDetail {
   };
 }
 
+function sameEdge(a: GridSeg, b: GridSeg): boolean {
+  return (
+    (a.x1 === b.x1 && a.y1 === b.y1 && a.x2 === b.x2 && a.y2 === b.y2) ||
+    (a.x1 === b.x2 && a.y1 === b.y2 && a.x2 === b.x1 && a.y2 === b.y1)
+  );
+}
+
+function ccw(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+
+function ptOnSeg(px: number, py: number, s: GridSeg): boolean {
+  if (ccw(s.x1, s.y1, s.x2, s.y2, px, py) !== 0) return false;
+  return (
+    px >= Math.min(s.x1, s.x2) &&
+    px <= Math.max(s.x1, s.x2) &&
+    py >= Math.min(s.y1, s.y2) &&
+    py <= Math.max(s.y1, s.y2)
+  );
+}
+
+function classifyPair(
+  a: GridSeg,
+  b: GridSeg
+): 'identical' | 'vertex_touch' | 'disjoint' | 'illegal' {
+  if (sameEdge(a, b)) return 'identical';
+
+  const shareEndpoint =
+    (a.x1 === b.x1 && a.y1 === b.y1) ||
+    (a.x1 === b.x2 && a.y1 === b.y2) ||
+    (a.x2 === b.x1 && a.y2 === b.y1) ||
+    (a.x2 === b.x2 && a.y2 === b.y2);
+
+  const d1 = ccw(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1);
+  const d2 = ccw(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2);
+  const d3 = ccw(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1);
+  const d4 = ccw(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2);
+
+  if (d1 === 0 && d2 === 0 && d3 === 0 && d4 === 0) {
+    const overlapX =
+      Math.min(Math.max(a.x1, a.x2), Math.max(b.x1, b.x2)) -
+      Math.max(Math.min(a.x1, a.x2), Math.min(b.x1, b.x2));
+    const overlapY =
+      Math.min(Math.max(a.y1, a.y2), Math.max(b.y1, b.y2)) -
+      Math.max(Math.min(a.y1, a.y2), Math.min(b.y1, b.y2));
+    if (overlapX < 0 || overlapY < 0) return 'disjoint';
+    if (overlapX === 0 && overlapY === 0) return 'vertex_touch';
+    return 'illegal';
+  }
+
+  if (shareEndpoint) return 'vertex_touch';
+
+  if (
+    ptOnSeg(a.x1, a.y1, b) ||
+    ptOnSeg(a.x2, a.y2, b) ||
+    ptOnSeg(b.x1, b.y1, a) ||
+    ptOnSeg(b.x2, b.y2, a)
+  ) {
+    return 'illegal';
+  }
+
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+    return 'illegal';
+  }
+
+  return 'disjoint';
+}
+
+interface PlacedRuneBox {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+  hollow: boolean;
+}
+
+function coalesceUnitStaves(segs: GridSeg[]): GridSeg[] {
+  const verticals = segs
+    .filter((s) => s.x1 === s.x2)
+    .map((s) => ({
+      x1: s.x1,
+      y1: Math.min(s.y1, s.y2),
+      x2: s.x2,
+      y2: Math.max(s.y1, s.y2),
+      owners: [...s.owners].sort(),
+    }))
+    .sort((a, b) => (a.x1 !== b.x1 ? a.x1 - b.x1 : a.y1 - b.y1));
+
+  const mergedVerts: GridSeg[] = [];
+  for (const v of verticals) {
+    const prev = mergedVerts[mergedVerts.length - 1];
+    if (
+      prev &&
+      prev.x1 === v.x1 &&
+      prev.y2 === v.y1 &&
+      prev.owners.join(',') === v.owners.join(',')
+    ) {
+      prev.y2 = v.y2;
+    } else {
+      mergedVerts.push(v);
+    }
+  }
+
+  const nonVerticals = segs.filter((s) => s.x1 !== s.x2);
+  return [...mergedVerts, ...nonVerticals];
+}
+
 /**
- * Authentic Samstavsrunor / Bandrúnir 3-Joint Ligature:
- * Connects [rootSupportRuneId, heartSolarRuneId, crownCatalystRuneId] sequentially bottom-to-top
- * at shared Stave nodes (100, 126) and (100, 74) with zero mirroring and zero overlapping clutter.
+ * True Topological Bandrúnir Solver:
+ * Connects 3 runes bottom-to-top via shared diagonal edges or shared vertices,
+ * with zero phantom Isa staves, zero mirroring, and zero messy crossings.
  */
-function buildFusedBindruneSegments(
+const STAVELESS_RUNES = new Set([6, 7, 12, 16, 22, 24]);
+
+export function buildFusedBindruneSegments(
   rootRuneId: number,
   heartSolarRuneId: number,
   crownCatalystRuneId: number
-): BindruneSegment[] {
-  const segments: BindruneSegment[] = [
-    // Central backbone Stave drawn bottom-to-top (y=178 -> y=22)
-    { x1: 100, y1: 178, x2: 100, y2: 22 },
-    // 1. Kök Boğumu (Bottom Joint: y=126..172)
-    ...buildRuneZoneStrokes(rootRuneId, 126, 172),
-    // 2. Kalp Boğumu (Center Joint: y=74..126)
-    ...buildRuneZoneStrokes(heartSolarRuneId, 74, 126),
-    // 3. Taç Boğumu (Crown Joint: y=26..74)
-    ...buildRuneZoneStrokes(crownCatalystRuneId, 26, 74),
-  ];
+): { segments: BindruneSegment[]; jointNodes: { x: number; y: number }[] } {
+  const ids = [rootRuneId, heartSolarRuneId, crownCatalystRuneId];
+  const acc: GridSeg[] = [];
+  const boxes: PlacedRuneBox[] = [];
 
-  return segments;
+  ids.forEach((runeId, ownerIdx) => {
+    const def = CANONICAL_RUNES[runeId] || CANONICAL_RUNES[1];
+    const baseSegs = expandUnitStaves(def.segs, ownerIdx);
+
+    if (acc.length === 0) {
+      acc.push(...baseSegs);
+      const xs = baseSegs.flatMap((s) => [s.x1, s.x2]);
+      const ys = baseSegs.flatMap((s) => [s.y1, s.y2]);
+      boxes.push({
+        minX: Math.min(...xs),
+        maxX: Math.max(...xs),
+        minY: Math.min(...ys),
+        maxY: Math.max(...ys),
+        hollow: Boolean(def.hollowInterior),
+      });
+      return;
+    }
+
+    const prevBox = boxes[boxes.length - 1];
+    const accMaxY = Math.max(...acc.flatMap((s) => [s.y1, s.y2]));
+    const candYs = baseSegs.flatMap((s) => [s.y1, s.y2]);
+    const candHeight = Math.max(1, Math.max(...candYs) - Math.min(...candYs));
+
+    let bestScore = -Infinity;
+    let bestShifted: GridSeg[] | null = null;
+
+    const minDy = Math.max(1, prevBox.maxY - Math.min(3, candHeight));
+    const maxDy = accMaxY;
+
+    for (const dx of [0, 2, -2, 1, -1]) {
+      for (let dy = minDy; dy <= maxDy; dy++) {
+        const shifted: GridSeg[] = baseSegs.map((s) => ({
+          x1: s.x1 + dx,
+          y1: s.y1 + dy,
+          x2: s.x2 + dx,
+          y2: s.y2 + dy,
+          owners: [ownerIdx],
+        }));
+
+        const sXs = shifted.flatMap((s) => [s.x1, s.x2]);
+        const sYs = shifted.flatMap((s) => [s.y1, s.y2]);
+        const sBox: PlacedRuneBox = {
+          minX: Math.min(...sXs),
+          maxX: Math.max(...sXs),
+          minY: Math.min(...sYs),
+          maxY: Math.max(...sYs),
+          hollow: Boolean(def.hollowInterior),
+        };
+
+        if (sBox.maxY <= prevBox.maxY) continue;
+
+        let violatesHollow = false;
+        for (const b of boxes) {
+          if (!b.hollow) continue;
+          for (const seg of shifted) {
+            const midX = (seg.x1 + seg.x2) / 2;
+            const midY = (seg.y1 + seg.y2) / 2;
+            if (midX > b.minX && midX < b.maxX && midY > b.minY && midY < b.maxY) {
+              violatesHollow = true;
+              break;
+            }
+          }
+        }
+        if (violatesHollow) continue;
+        if (sBox.hollow) {
+          for (const seg of acc) {
+            const midX = (seg.x1 + seg.x2) / 2;
+            const midY = (seg.y1 + seg.y2) / 2;
+            if (midX > sBox.minX && midX < sBox.maxX && midY > sBox.minY && midY < sBox.maxY) {
+              violatesHollow = true;
+              break;
+            }
+          }
+          if (violatesHollow) continue;
+        }
+
+        let illegal = false;
+        let sharedDiagonals = 0;
+        let sharedVerticals = 0;
+        let vertexTouches = 0;
+        let minTouchY = Infinity;
+
+        for (const ns of shifted) {
+          for (const es of acc) {
+            const rel = classifyPair(ns, es);
+            if (rel === 'illegal') {
+              illegal = true;
+              break;
+            }
+            if (rel === 'identical') {
+              if (ns.x1 !== ns.x2) sharedDiagonals++;
+              else sharedVerticals++;
+              minTouchY = Math.min(minTouchY, ns.y1, ns.y2);
+            } else if (rel === 'vertex_touch') {
+              vertexTouches++;
+              if ((ns.x1 === es.x1 && ns.y1 === es.y1) || (ns.x1 === es.x2 && ns.y1 === es.y2)) {
+                minTouchY = Math.min(minTouchY, ns.y1);
+              }
+              if ((ns.x2 === es.x1 && ns.y2 === es.y1) || (ns.x2 === es.x2 && ns.y2 === es.y2)) {
+                minTouchY = Math.min(minTouchY, ns.y2);
+              }
+            }
+          }
+          if (illegal) break;
+        }
+
+        if (illegal || sharedVerticals > 2) continue;
+        if (sharedDiagonals === 0 && sharedVerticals === 0 && vertexTouches === 0) continue;
+
+        // Prevent a vertical spine from dangling below its weld point onto a staveless rune (eliminates phantom Isa tails)
+        const prevRuneId = ids[ownerIdx - 1];
+        if (STAVELESS_RUNES.has(prevRuneId) && Number.isFinite(minTouchY)) {
+          const minVertY = Math.min(
+            ...shifted.filter((s) => s.x1 === s.x2).map((s) => Math.min(s.y1, s.y2)),
+            Infinity
+          );
+          if (minVertY < minTouchY) continue;
+        }
+
+        const score =
+          sharedDiagonals * 140 +
+          sharedVerticals * 65 +
+          Math.min(vertexTouches, 4) * 35 -
+          Math.abs(dx) * 20 -
+          dy * 2;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestShifted = shifted;
+        }
+      }
+    }
+
+    if (!bestShifted) {
+      let topPt = { x: 0, y: accMaxY };
+      for (const es of acc) {
+        if (es.y1 === accMaxY) topPt = { x: es.x1, y: es.y1 };
+        if (es.y2 === accMaxY) topPt = { x: es.x2, y: es.y2 };
+      }
+      let botPt = { x: baseSegs[0].x1, y: baseSegs[0].y1 };
+      for (const ns of baseSegs) {
+        if (ns.y1 < botPt.y) botPt = { x: ns.x1, y: ns.y1 };
+        if (ns.y2 < botPt.y) botPt = { x: ns.x2, y: ns.y2 };
+      }
+      const fDx = topPt.x - botPt.x;
+      const fDy = topPt.y - botPt.y;
+      bestShifted = baseSegs.map((s) => ({
+        x1: s.x1 + fDx,
+        y1: s.y1 + fDy,
+        x2: s.x2 + fDx,
+        y2: s.y2 + fDy,
+        owners: [ownerIdx],
+      }));
+    }
+
+    for (const ns of bestShifted) {
+      const match = acc.find((es) => sameEdge(es, ns));
+      if (match) {
+        if (!match.owners.includes(ownerIdx)) match.owners.push(ownerIdx);
+      } else {
+        acc.push(ns);
+      }
+    }
+
+    const bXs = bestShifted.flatMap((s) => [s.x1, s.x2]);
+    const bYs = bestShifted.flatMap((s) => [s.y1, s.y2]);
+    boxes.push({
+      minX: Math.min(...bXs),
+      maxX: Math.max(...bXs),
+      minY: Math.min(...bYs),
+      maxY: Math.max(...bYs),
+      hollow: Boolean(def.hollowInterior),
+    });
+  });
+
+  const merged = coalesceUnitStaves(acc);
+
+  const allXs = merged.flatMap((s) => [s.x1, s.x2]);
+  const allYs = merged.flatMap((s) => [s.y1, s.y2]);
+  const minX = Math.min(...allXs);
+  const maxX = Math.max(...allXs);
+  const minY = Math.min(...allYs);
+  const maxY = Math.max(...allYs);
+
+  const spanX = Math.max(1, maxX - minX);
+  const spanY = Math.max(1, maxY - minY);
+  const scale = Math.min(24, 138 / Math.max(spanX, spanY));
+
+  const cxGrid = (minX + maxX) / 2;
+  const cyGrid = (minY + maxY) / 2;
+
+  const toSvgX = (gx: number) => Math.round((100 + (gx - cxGrid) * scale) * 10) / 10;
+  const toSvgY = (gy: number) => Math.round((100 - (gy - cyGrid) * scale) * 10) / 10;
+
+  const segments: BindruneSegment[] = merged.map((s) => ({
+    x1: toSvgX(s.x1),
+    y1: toSvgY(s.y1),
+    x2: toSvgX(s.x2),
+    y2: toSvgY(s.y2),
+    owners: s.owners,
+  }));
+
+  return { segments, jointNodes: [] };
 }
 
 export class RuneTalismanEngine {
@@ -381,15 +789,12 @@ export class RuneTalismanEngine {
     const secondBindId = ascRuneId !== solarRuneId ? ascRuneId : lunarRuneId;
     const secondRune = toDetail(secondBindId);
 
-    const segments = buildFusedBindruneSegments(secondBindId, solarRuneId, catalystRune.id);
-    const jointNodes = [
-      { x: 100, y: 126 },
-      { x: 100, y: 74 },
-    ];
+    const { segments, jointNodes } = buildFusedBindruneSegments(secondBindId, solarRuneId, catalystRune.id);
+    const sharedCount = segments.filter((s) => (s.owners?.length || 0) > 1).length;
     const jointFlowSteps: [string, string, string] = [
-      `1. Kök Boğumu (Alt Eklem • ${secondRune.symbol} ${secondRune.name}): Enerjiyi dış auradan ve topraktan yakalayarak merkez çıtaya yükleyen başlatıcı eklemdir.`,
-      `2. Kalp Boğumu (Merkez Eklem • ${birthSolarRune.symbol} ${birthSolarRune.name}): Alt boğumun (100,126) düğümünden yükselen akımı Öz Doğum fıtratınızla yoğurup güçlendiren ana gövdedir.`,
-      `3. Taç Boğumu (Üst Filiz • ${catalystRune.symbol} ${catalystRune.name}): Merkez boğumun tepe düğümünden hiçbir hattı kesmeden filizlenerek gücü "${intentMeta.label}" hedefine açıp mühürler.`,
+      `1. Kök Katmanı (${secondRune.symbol} ${secondRune.name}): Çıtasız veya çıtalı kendi özgün geometrisiyle tabandan enerjiyi başlatır; arkasına fazladan dikey (Isa) çubuğu eklenmez.`,
+      `2. Merkez Gövde (${birthSolarRune.symbol} ${birthSolarRune.name}): Kök katmanının üst kenarına/köşesine doğrudan ortak açıyla kenetlenerek Öz Doğum fıtratınızı merkezde çalıştırır.`,
+      `3. Taç Filizi (${catalystRune.symbol} ${catalystRune.name}): Merkez gövdenin tepe noktasından fazlalık çıkıntı bırakmadan filizlenerek gücü "${intentMeta.label}" niyetine mühürler${sharedCount > 0 ? ` (${sharedCount} ortak paylaşılan ligatür kenarı aktif)` : ''}.`,
     ];
 
     return {
