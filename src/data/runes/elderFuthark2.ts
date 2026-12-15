@@ -3,17 +3,17 @@ export const elderFuthark2 = [
     id: 9,
     name: 'Hagalaz',
     symbol: 'ᚺ',
-    element: 'Su (Kristal Dolu)',
+    element: 'Su • Kristal Dolu',
     color: '#38BDF8',
     stone: 'Oniks • Kaya Kristali',
     astrology: '7.5°–22.5° Akrep • Uranüs & Plüton',
-    polarite: 'Dişil (Arındırıcı Kırılma & Kristal Tohum)',
+    polarite: 'Dişil • Arındırıcı Kırılma ve Kristal Tohum',
     tarot: 'Yıkılan Kule',
-    mythology: 'Urd & Ymir’in Buz Kırağısı (Eskiyi Yıkıp Özü Açan Dolu Tanesi)',
-    plant: 'Dişbudak • Ardıç',
+    mythology: 'Urd • Eskiyi Yıkıp Özü Açan Kristal Dolu',
+    plant: 'Dişbudak Ağacı • Ardıç',
     animal: 'Kar Fırtınası Şahini',
     meaning:
-      'Proto-Cermen *Hagalaz ("dolu tanesi ve kozmik kristal tohum") kökünden gelir. Anglo-Sakson Rune Şiirinde gökten en beyaz tane olarak düşüp sonradan hayat veren suya dönüşen dolu fırtınasıdır. İkinci kuşağın (Sınav ve Dönüşüm Ailesi) giriş kapısı olarak; sahte kalıpları kıran, kısıtlayıcı yapıları temizleyen ve krizin içinden saf yaşam suyunu çıkaran ani uyanışı temsil eder.',
+      'Kadim Kuzey geleneğinde "dolu tanesi ve kozmik kristal tohum" anlamına gelen Hagalaz; eski Rune şiirlerinde gökten en beyaz tane olarak düşüp sonradan hayat veren suya dönüşen dolu yağışı olarak anlatılır. İkinci kuşağın giriş kapısı olarak; sahte kalıpları kıran, kısıtlayıcı yapıları temizleyen ve krizin içinden saf yaşam suyunu çıkaran ani uyanışı temsil eder.',
     usage:
       'Kemikleşmiş toksik döngülerin çözülmesini anlamlandırmak, kriz anlarında merkezde kalmak ve dışsal baskıların aurada birikmesini önlemek için bilinçli dönüşüm çalışmalarında kullanılır.',
     ritual:
@@ -27,13 +27,13 @@ export const elderFuthark2 = [
     color: '#475569',
     stone: 'Obsidyen • Dumanlı Kuvars',
     astrology: '22.5° Akrep – 7.5° Yay • Satürn',
-    polarite: 'Dişil (Sürtünmeden Doğan Kıvılcım)',
+    polarite: 'Dişil • Sürtünmeden Doğan Kıvılcım',
     tarot: 'Kader Çarkı • Sabır',
-    mythology: 'Nornlar (Verdandi & Skuld • Zaruret Çıkrığı ve İrade Ateşi)',
+    mythology: 'Üç Kader Rahibesi • Zaruret Çıkrığı ve İrade Ateşi',
     plant: 'Üvez Ağacı • Karakafes Otu',
-    animal: 'Bozkurt (Kış Dayanıklılığı)',
+    animal: 'Bozkurt',
     meaning:
-      'Proto-Cermen *Naudiz ("zaruret, dar geçit ve sürtünmeyle yakılan ihtiyaç ateşi") kökünden gelir. İki kuru odunun birbirine sürtülmesiyle karanlık kışta ateş yakılmasını simgeler. Haritada kısıtlamaların kişiyi nasıl ustalaştırdığını, sabır ve öz-disiplinle en dar boğazdan en parlak öz-yeterlilik ateşinin çıkarıldığını gösterir.',
+      'Kadim Kuzey geleneğinde "zaruret, dar geçit ve sürtünmeyle yakılan ihtiyaç ateşi" anlamına gelen Nauthiz; iki kuru odunun birbirine sürtülmesiyle karanlık kışta ateş yakılmasını simgeler. Haritada kısıtlamaların kişiyi nasıl ustalaştırdığını, sabır ve öz-disiplinle en dar boğazdan en parlak öz-yeterlilik ateşinin çıkarıldığını gösterir.',
     usage:
       'Bağımlılık kalıplarını aşmak, sabır ve öz-disiplini güçlendirmek, zorlu sınav dönemlerinde panik yerine odaklı direnç geliştirmek için dikkatle ve dengeleyici rünlerle birlikte kullanılır.',
     ritual:
@@ -43,21 +43,21 @@ export const elderFuthark2 = [
     id: 11,
     name: 'Isa',
     symbol: 'ᛁ',
-    element: 'Su (Buz)',
+    element: 'Su • Buz',
     color: '#93C5FD',
     stone: 'Akuamarin • Kuvars Kristali',
     astrology: '7.5°–22.5° Yay • Satürn & Ay',
-    polarite: 'Dişil (Dinginlik & Saf Eksende Durma)',
+    polarite: 'Dişil • Dinginlik ve Saf Eksende Durma',
     tarot: 'Asılan Adam',
-    mythology: 'Niflheim (Yaratılış Öncesi Saf Buz ve Dingin Merkez)',
+    mythology: 'Kuzey Buz Diyarı • Yaratılış Öncesi Dingin Merkez',
     plant: 'Kızılağaç • Beyaz Huş',
     animal: 'Kutup Ayısı • Kuğu',
     meaning:
-      'Proto-Cermen *Īsaz ("saf buz, dingin dikey eksen ve duruluk") kökünden gelir. Tek bir dikey omurgadan oluşan bu sembol, tüm diğer dikmeli rünlerin içinde gizli duran "benlik eksenidir". Dağınık duyguları soğutup berraklaştırmayı, fırtınada savrulmadan kendi merkezinde sabit kalmayı ve zamanı gelmemiş eylemi sükûnetle bekletmeyi temsil eder.',
+      'Kadim Kuzey geleneğinde "saf buz, dingin dikey eksen ve duruluk" anlamına gelen Isa; tek bir dikey omurgadan oluşur ve tüm dikmeli rünlerin içinde gizli duran benlik eksenini simgeler. Dağınık duyguları soğutup berraklaştırmayı, fırtınada savrulmadan kendi merkezinde sabit kalmayı ve zamanı gelmemiş eylemi sükûnetle bekletmeyi temsil eder.',
     usage:
       'Aşırı duygusal çalkantıları yatıştırmak, odaklanmayı tek bir eksende toplamak ve aceleci kararları soğukkanlılıkla durdurmak için kullanılır; akışı dondurmamak adına tek başına uzun süre taşınmaz.',
     ritual:
-      'Kışın nehrin üzerini örten buz, altındaki suyun bahara kadar korunmasını sağlar. Dış dünyada ilerleme durmuş göründüğünde zorlamak yerine içsel berraklığınızı ve öz ekseninizi tahkim edin.'
+      'Kışın nehrin üzerini örten buz, altındaki suyun bahara kadar korunmasını sağlar. Dış dünyada ilerleme durmuş göründüğünde zorlamak yerine içsel berraklığınızı ve öz ekseninizi güçlendirin.'
   },
   {
     id: 12,
@@ -66,16 +66,16 @@ export const elderFuthark2 = [
     element: 'Toprak',
     color: '#65A30D',
     stone: 'Yeşim • Yosunlu Akik',
-    astrology: '22.5° Yay – 7.5° Oğlak (Kış Gündönümü) • Güneş & Satürn',
+    astrology: '22.5° Yay – 7.5° Oğlak • Güneş & Satürn',
     polarite: 'Eril ve Dişil Döngüsel Uyum',
     tarot: 'Adalet • Dünya',
-    mythology: 'Freyr & Sif (Mevsimlerin Kutsal Çarkı ve Hak Edilmiş Hasat)',
-    plant: 'Meşe • Biberiye • Başak',
-    animal: 'Kırlangıç • Arı',
+    mythology: 'Freyr ve Sif • Mevsimlerin Kutsal Çarkı ve Hasat',
+    plant: 'Meşe Ağacı • Biberiye • Buğday Başağı',
+    animal: 'Kırlangıç • Bal Arısı',
     meaning:
-      'Proto-Cermen *Jēran ("bereketli yıl, mevsim döngüsü ve emeğin olgunlaşan hasadı") kökünden gelir. Birbirini kesmeden dönen iki kavisli orak/mevsim kanadı; doğada hiçbir tohumun vaktinden önce zorla açmayacağını, ancak doğru ekilen her emeğin şaşmaz kozmik adaletle meyve vereceğini simgeler.',
+      'Kadim Kuzey geleneğinde "bereketli yıl, mevsim döngüsü ve emeğin olgunlaşan hasadı" anlamına gelen Jera; birbirini kesmeden dönen iki mevsim kanadıyla doğada hiçbir tohumun vaktinden önce zorla açmayacağını, ancak doğru ekilen her emeğin şaşmaz kozmik adaletle meyve vereceğini simgeler.',
     usage:
-      'Uzun vadeli projelerin, tarım/ticaret girişimlerinin ve sabır isteyen çalışmaların doğal vaktinde bereketle sonuçlanması için tılsımlarda döngüsel denge mührü olarak kullanılır.',
+      'Uzun vadeli projelerin, ticari girişimlerin ve sabır isteyen çalışmaların doğal vaktinde bereketle sonuçlanması için tılsımlarda döngüsel denge mührü olarak kullanılır.',
     ritual:
       'Tohumu toprağa verdikten sonra her gün kazıp bakmak büyümeyi bozar. Üzerinize düşen emeği özenle tamamladıysanız doğanın mevsim yasasına güvenin; hak edilmiş hasat tam vaktinde olgunlaşır.'
   },
@@ -83,17 +83,17 @@ export const elderFuthark2 = [
     id: 13,
     name: 'Eihwaz',
     symbol: 'ᛇ',
-    element: 'Toprak ve Hava (Dünya Ekseni)',
+    element: 'Toprak ve Hava • Dünya Ekseni',
     color: '#7C3AED',
     stone: 'Ametist • Dumanlı Kuvars',
     astrology: '7.5°–22.5° Oğlak • Satürn & Plüton',
-    polarite: 'Eril ve Dişil (Gök-Yer Köprüsü)',
-    tarot: 'Ölüm (Yeniden Doğuş) • Denge',
-    mythology: 'Yggdrasil’in Porsuk Ağacı Gövdesi & Ullr (Kış Okçusu)',
-    plant: 'Porsuk Ağacı (Taxus baccata)',
-    animal: 'Kartal ve Kök Ejderi (Ekseni Tutan İkili)',
+    polarite: 'Eril ve Dişil • Gök-Yer Köprüsü',
+    tarot: 'Yeniden Doğuş • Denge',
+    mythology: 'Yaşam Ağacı Yggdrasil’in Gövdesi ve Kış Okçusu Ullr',
+    plant: 'Porsuk Ağacı',
+    animal: 'Kartal',
     meaning:
-      'Proto-Cermen *Iwaz ("bin yıllık porsuk ağacı ve âlemleri bağlayan dikey omurga") kökünden gelir. Hem göğe uzanan üst kancası hem toprağın derinliğine inen kök kancasıyla 24 Elder Futhark dizisinin tam orta menteşesidir (13. rün). Korkuyla yüzleşip ruhsal esneklik kazanmayı, ölüm-yeniden doğuş eşiklerinden sarsılmadan geçmeyi ve derin dayanıklılığı temsil eder.',
+      'Kadim Kuzey geleneğinde "bin yıllık porsuk ağacı ve âlemleri bağlayan dikey omurga" anlamına gelen Eihwaz; hem göğe uzanan üst kancası hem toprağın derinliğine inen kök kancasıyla 24 Elder Futhark dizisinin tam orta menteşesidir. Korkuyla yüzleşip ruhsal esneklik kazanmayı, büyük yaşam eşiklerinden sarsılmadan geçmeyi ve derin dayanıklılığı temsil eder.',
     usage:
       'Köklü yaşam dönüşümlerinde ruhsal omurgayı dik tutmak, derin sezgisel dayanıklılık kazanmak ve görünmeyen enerjetik etkilere karşı köklü bir kalkan kurmak için kullanılır.',
     ritual:
@@ -106,14 +106,14 @@ export const elderFuthark2 = [
     element: 'Su',
     color: '#1E293B',
     stone: 'Ay Taşı • Labradorit',
-    astrology: '22.5° Oğlak – 7.5° Kova • Satürn & Ay (Urd Kuyusu)',
-    polarite: 'Dişil (Kozmik Rahim & Kader Sırrı)',
-    tarot: 'Azize (Baş Rahibe)',
-    mythology: 'Frigg & Üç Norn (Urd Kuyusu ve Ørlög Kader Dokuması)',
-    plant: 'Titrek Kavak • Pelin',
+    astrology: '22.5° Oğlak – 7.5° Kova • Satürn & Ay',
+    polarite: 'Dişil • Kozmik Rahim ve Kader Sırrı',
+    tarot: 'Azize',
+    mythology: 'Frigg ve Kader Kuyusu Urd',
+    plant: 'Titrek Kavak • Pelin Otu',
     animal: 'Gece Baykuşu',
     meaning:
-      'Proto-Cermen *Perþō ("kader kadehi, gizli potansiyel rahmi ve Urd kuyusu") kökünden gelir. Henüz görünür olmamış olasılıkların demlendiği derin hafıza katmanıdır. Haritada okült ve ezoterik ilimlere doğal yatkınlığı, eşzamanlılıkları okuma sezgisini ve geçmişten gelen karmik kayıtları bilinçli seçimle dönüştürme yetisini gösterir.',
+      'Kadim Kuzey geleneğinde "kader kadehi, gizli potansiyel rahmi ve hafıza kuyusu" anlamına gelen Perthro; henüz görünür olmamış olasılıkların demlendiği derin bilinç katmanıdır. Haritada kadim ve ezoterik ilimlere doğal yatkınlığı, eşzamanlılıkları okuma sezgisini ve geçmişten gelen karmik kayıtları bilinçli seçimle dönüştürme yetisini gösterir.',
     usage:
       'Derin içgörü, rüya ve bilinçaltı çözümlemeleri, saklı gerçeklerin anlaşılması ve ruhsal araştırmalarda berrak sezgi için kullanılır.',
     ritual:
@@ -127,13 +127,13 @@ export const elderFuthark2 = [
     color: '#F59E0B',
     stone: 'Ametist • Siyah Turmalin',
     astrology: '7.5°–22.5° Kova • Uranüs & Jüpiter',
-    polarite: 'Eril (Uyanık Korunma & Yüksek Bağlantı)',
+    polarite: 'Eril • Uyanık Korunma ve Yüksek Bağlantı',
     tarot: 'Yıldız',
-    mythology: 'Heimdall & Valkürler (Göklerle Bağlantılı Kutsal Sığınak)',
-    plant: 'Keskin Sazlık Kamışı (Elk-Sedge) • Üvez',
+    mythology: 'Heimdall ve Göksel Muhafızlar',
+    plant: 'Keskin Sazlık Kamışı • Üvez Ağacı',
     animal: 'Kuzey Geyiği • Kuğu',
     meaning:
-      'Proto-Cermen *Algiz ("koruyucu geyik boynuzu, keskin sazlık ve göğe açılan eller") kökünden gelir. Hem kollarını göğe kaldırarak yüksek bilinçle temas kuran insanı hem de bataklık sazlığının yaklaşılmaz koruyucu sınırını simgeler. Elder Futhark sisteminin en saf aura kalkanı, erken sezgi anteni ve ilahi sığınak frekansıdır.',
+      'Kadim Kuzey geleneğinde "koruyucu geyik boynuzu, keskin sazlık ve göğe açılan eller" anlamına gelen Algiz; hem kollarını göğe kaldırarak yüksek bilinçle temas kuran insanı hem de yaklaşılmaz koruyucu sınırı simgeler. Elder Futhark sisteminin en saf aura kalkanı, erken sezgi anteni ve ilahi sığınak frekansıdır.',
     usage:
       'Kişisel enerji alanını ve yaşam mekânını düşük titreşimli tesirlerden korumak, ruhsal çalışmalarda güvenli bir kalkan kurmak ve sezgisel uyanıklığı artırmak için Bindrune mühürlerinin baş koruyucusudur.',
     ritual:
@@ -147,15 +147,15 @@ export const elderFuthark2 = [
     color: '#FACC15',
     stone: 'Güneş Taşı • Yakut',
     astrology: '22.5° Kova – 7.5° Balık • Güneş',
-    polarite: 'Eril (Yaşam Güneşi & Bütünlük)',
+    polarite: 'Eril • Yaşam Güneşi ve Bütünlük',
     tarot: 'Güneş',
-    mythology: 'Sól & Baldr (Sisleri Dağıtan Kozmik Güneş Şimşeği)',
-    plant: 'Ardıç • Sarı Kantaron',
+    mythology: 'Baldr ve Sisleri Dağıtan Güneş Işığı',
+    plant: 'Ardıç Ağacı • Sarı Kantaron',
     animal: 'Altın Kartal',
     meaning:
-      'Proto-Cermen *Sōwilō ("yol gösteren güneş ışığı ve göksel şimşek") kökünden gelir. Eski Rune Şiirlerinde açık denizdeki gemicilere yön veren kurtarıcı yıldız olarak övülür. İkinci kuşağın tüm sınavlarını aydınlatıp tamamlayan saf yaşam kudretini, öz-bütünlüğü, berrak hedef bilincini ve karanlığı dağıtan ruhsal zaferi temsil eder.',
+      'Kadim Kuzey geleneğinde "yol gösteren güneş ışığı ve göksel şimşek" anlamına gelen Sowilo; eski Rune şiirlerinde açık denizdeki gemicilere yön veren kurtarıcı yıldız olarak övülür. İkinci kuşağın tüm sınavlarını aydınlatıp tamamlayan saf yaşam kudretini, öz-bütünlüğü, berrak hedef bilincini ve karanlığı dağıtan ruhsal zaferi temsil eder.',
     usage:
-      'Yaşam sevincini ve özgüveni tazelemek, sisli süreçlerde yön netliği kazanmak ve şifa/başarı mühürlerine berrak ışık enerjisi katmak için kullanılır.',
+      'Yaşam sevincini ve özgüveni tazelemek, sisli süreçlerde yön netliği kazanmak ve şifa veya başarı mühürlerine berrak ışık enerjisi katmak için kullanılır.',
     ritual:
       'Güneş karanlıkla savaşmaz; yalnızca doğar ve karanlık kendiliğinden çekilir. Kendi öz ışığınızı kibirle yakmadan, doğal sıcaklığıyla ortaya koyduğunuzda yolunuz kendiliğinden aydınlanır.'
   }
