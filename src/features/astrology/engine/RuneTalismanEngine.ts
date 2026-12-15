@@ -54,6 +54,7 @@ export interface BindruneSealItem {
     crownToRootMasterRule: string;
     egoInertWarning: string;
     thicknessHierarchyRule: string;
+    openFieldNoCircleRule: string;
   };
 }
 
@@ -994,6 +995,8 @@ export class RuneTalismanEngine {
           egoInertWarning:
             '3. Önemli Ego & İşlevsizlik Uyarısı: Henüz bu üst bilinç yetisi ve kanal açıklığı oluşmadığı halde "Ben yukarıdaki gücü aşağı indireyim" düşüncesiyle yukarıdan aşağıya çizim yapılması hiçbir kozmik enerji indirmez; yukarıda temas kurulan açık bir kanal bulunmadığı için yapılan çizim enerjisiz (ölü mürekkep izi) kalır ve hiçbir etki üretmez. Tereddüt ettiğiniz her durumda aşağıdan yukarıya çizim uygulayın.',
           thicknessHierarchyRule: `4. Kadim Çizgi Kalınlığı Yasası (Ana Omurga & Yan Dallar): Kadim Rune kazıma geleneğinde dikey ana çıta, iki runenin ortak birleşim kenarı ve hedef niyet runeniz (${catRune.name} ${catRune.symbol}) tılsımın ana nehir yatağı olduğu için kalemle üzerinden iki kez geçilerek daha kalın/belirgin; destekleyici yan dallar ise tek ve daha zarif çizgiyle işlenir.`,
+          openFieldNoCircleRule:
+            '5. Çembersiz Açık Çizim Yasası: Ekrandaki yuvarlak madalyon yalnızca görsel sunum çerçevesidir. Kağıda, ahşaba veya doğal taşa işlerken sembolün etrafına kapalı çember/daire çizmeyin; kapalı daire frekansı kendi içine hapseder. Enerjinin auranıza ve yaşam alanınıza serbestçe yayılması için yalnızca merkezdeki birleşik rün çizgilerini açık olarak çizin.',
         },
       };
     };

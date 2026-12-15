@@ -340,17 +340,8 @@ export default function RuneTalismanPage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                     <div className="flex flex-col items-center">
-                      <div className="w-52 h-52 rounded-full bg-mystic-dark border-2 border-mystic-primary/60 shadow-[0_0_35px_rgba(212,175,55,0.2)] flex items-center justify-center p-4">
+                      <div className="w-52 h-52 rounded-full bg-mystic-dark border border-mystic-primary/35 shadow-[0_0_35px_rgba(212,175,55,0.16)] flex items-center justify-center p-4">
                         <svg viewBox="0 0 200 200" className="w-full h-full">
-                          <circle
-                            cx="100"
-                            cy="100"
-                            r="88"
-                            fill="none"
-                            stroke="rgba(212,175,55,0.28)"
-                            strokeWidth="1.5"
-                            strokeDasharray="4 4"
-                          />
                           {activeSeal.segments.map((seg, idx) => {
                             const owners = seg.owners && seg.owners.length > 0 ? seg.owners : [1];
                             const isShared = owners.length > 1;
@@ -435,6 +426,9 @@ export default function RuneTalismanPage() {
                         <div className="text-[10.5px] text-emerald-300/80 mt-0.5">
                           Merkez Denge &amp; Ortak Gövde
                         </div>
+                        <div className="text-[10px] text-amber-200/75 mt-1">
+                          (Kağıda yalnızca merkezdeki sembol çizilir • Çember çizilmez)
+                        </div>
                       </div>
                     </div>
 
@@ -483,6 +477,11 @@ export default function RuneTalismanPage() {
                           {activeSeal.drawingDoctrine.thicknessHierarchyRule && (
                             <p className="text-emerald-200/90 leading-relaxed pt-1 border-t border-[#D4AF37]/20">
                               ✒️ {activeSeal.drawingDoctrine.thicknessHierarchyRule}
+                            </p>
+                          )}
+                          {activeSeal.drawingDoctrine.openFieldNoCircleRule && (
+                            <p className="text-sky-200/90 leading-relaxed pt-1 border-t border-[#D4AF37]/20">
+                              ◯ {activeSeal.drawingDoctrine.openFieldNoCircleRule}
                             </p>
                           )}
                         </div>

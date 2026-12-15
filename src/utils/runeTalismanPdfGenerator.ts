@@ -166,6 +166,14 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
       180,
       4.7
     );
+    y += 1;
+    doc.setTextColor(30, 64, 175);
+    writeLines(
+      '5. Cembersiz Acik Cizim Yasasi: Kagida veya dogal malzemeye islerken sembolun etrafina kapali daire/cember cizmeyin; kapali cember frekansi kendi icine hapseder. Enerjinin serbestce yayilmasi icin yalnizca merkezdeki birlesik run cizgilerini acik olarak cizin.',
+      15,
+      180,
+      4.7
+    );
     y += 5;
   }
 
@@ -194,13 +202,11 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
         y = 20;
       }
 
-      // Draw Vector Seal Box (48x48mm)
+      // Draw Vector Seal Box (48x48mm — open field without enclosing gold circle)
       const boxSize = 48;
       doc.setFillColor(15, 23, 42);
       doc.roundedRect(15, y, boxSize, boxSize, 3.5, 3.5, 'F');
       doc.setDrawColor(212, 175, 55);
-      doc.setLineWidth(0.45);
-      doc.circle(15 + boxSize / 2, y + boxSize / 2, 20.5, 'S');
 
       for (const seg of seal.segments) {
         const lw =
