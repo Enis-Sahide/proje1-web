@@ -253,7 +253,7 @@ export interface CareerAnalysisResult {
   topSectors: CareerSectorMatch[];
   secondarySectors: SecondarySectorMatch[];
   planetaryInsights: PlanetaryPlacementCareerInsight[];
-  soulCareer: SoulCareerData;
+  soulCareer: SoulCareerData | null;
   musicalAffinity: MusicalAffinityData;
   craftsmanshipMaterial: CraftsmanshipMaterialData;
   parsFortunaWealth: ParsFortunaWealthData;

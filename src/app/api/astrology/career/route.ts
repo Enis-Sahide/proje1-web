@@ -114,41 +114,13 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 3. Ücretsiz Üye Önizlemesi: Yalnızca 4 kısa mizaç rozeti + 1. Baskın Sektör özeti döner; kalan %85 sunucuda maskelenir
-    const firstSector = fullResult.topSectors?.[0];
-    const previewResult = {
-      personalInfo: fullResult.personalInfo,
-      summaryBadges: {
-        leadershipStyle: fullResult.summaryBadges.leadershipStyle,
-        workDynamic: fullResult.summaryBadges.workDynamic,
-        coreAsset: fullResult.summaryBadges.coreAsset,
-        decisionMotto: fullResult.summaryBadges.decisionMotto,
-        decisionExplanation: '',
-      },
-      topSectors: firstSector
-        ? [
-            {
-              id: firstSector.id,
-              title: firstSector.title,
-              shortTitle: firstSector.shortTitle,
-              category: firstSector.category,
-              fitScore: 0,
-              percentage: 0,
-              color: firstSector.color,
-              recommendedRoles: [],
-              description: firstSector.description,
-            },
-          ]
-        : [],
-      secondarySectors: [],
-      planetaryInsights: [],
-      actionableGuidance: [],
-      superPower: '',
-      shadowPitfalls: '',
+    // 3. Ücretsiz Üyelere 1. Madde Dünyası Haritasının TAMAMI açıktır; yalnızca 2. Ruh Haritası (Drakonik / soulCareer) ve PDF indirme yetkisi (isUnlocked) sunucuda kilitli tutulur.
+    const { soulCareer: _maskedSoulCareer, ...materialWorldResult } = fullResult;
+    return NextResponse.json({
+      ...materialWorldResult,
+      soulCareer: null,
       isUnlocked: false,
-    };
-
-    return NextResponse.json(previewResult);
+    });
   } catch (error: unknown) {
     console.error('Career calculation API error:', error);
     const msg = error instanceof Error ? error.message : 'Mesleki analiz hesaplanırken bir hata oluştu.';

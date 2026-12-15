@@ -256,20 +256,20 @@ export default function CareerAnalysisPage() {
       {/* Avantaj Rozetleri */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 max-w-2xl mx-auto text-left">
         <div className="bg-white/5 border border-white/10 p-3 rounded-2xl">
-          <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ 7 SEKTÖR ANALİZİ</span>
-          <span className="text-[11px] text-gray-300">Yüzdelik tekil uyum skoru</span>
+          <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ 7 RUHSAL SEKTÖR</span>
+          <span className="text-[11px] text-gray-300">İçsel doyum & çağrı payı</span>
         </div>
         <div className="bg-white/5 border border-white/10 p-3 rounded-2xl">
-          <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ İLERLETİM DÖNGÜSÜ</span>
-          <span className="text-[11px] text-gray-300">İlerletilmiş Güneş & Ay saati</span>
+          <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ 6 DRAKONİK SÜTUN</span>
+          <span className="text-[11px] text-gray-300">Ruhsal MC, Güneş & Ay</span>
         </div>
         <div className="bg-white/5 border border-white/10 p-3 rounded-2xl">
-          <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ 6 KADİM MODÜL</span>
-          <span className="text-[11px] text-gray-300">Enstrüman, rızık & biyoritm</span>
+          <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ RUH–MADDE KÖPRÜSÜ</span>
+          <span className="text-[11px] text-gray-300">Dünyevi iş ile ilahi çağrı</span>
         </div>
         <div className="bg-white/5 border border-white/10 p-3 rounded-2xl">
           <span className="text-[10px] text-[#D4AF37] font-bold block mb-0.5">✦ ÖZEL PDF RAPORU</span>
-          <span className="text-[11px] text-gray-300">İndirilebilir dijital analiz</span>
+          <span className="text-[11px] text-gray-300">Madde + Ruh tam dosya</span>
         </div>
       </div>
 
@@ -279,7 +279,7 @@ export default function CareerAnalysisPage() {
           className="inline-flex items-center justify-center gap-3 bg-gradient-to-r from-[#D4AF37] via-[#E5C158] to-[#B8860B] hover:opacity-95 text-black font-black py-4 px-8 rounded-2xl transition-all shadow-xl shadow-[#D4AF37]/30 text-sm sm:text-base cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
         >
           <Lock size={18} />
-          <span>Tüm Kilitleri Aç & Özel PDF'i Al (444 TL)</span>
+          <span>Ruh Haritasını & Özel PDF'i Aç (444 TL)</span>
           <ArrowRight size={18} />
         </button>
         <span className="block text-[11px] text-gray-400 mt-2">
@@ -328,13 +328,13 @@ export default function CareerAnalysisPage() {
             <div className="bg-black/75 border border-[#EAB308]/40 rounded-3xl p-6 sm:p-9 backdrop-blur-xl shadow-2xl space-y-6">
               <div className="text-center max-w-2xl mx-auto space-y-2.5">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EAB308]/15 border border-[#EAB308]/40 text-amber-200 text-[11px] font-black uppercase tracking-wider">
-                  <Sparkles size={13} /> ÜCRETSİZ ÜYELERE ÖN ÖZET AÇIK • TAM ERİŞİM 444 TL
+                  <Sparkles size={13} /> ÜCRETSİZ ÜYELERE 1. MADDE DÜNYASI TAMAMEN AÇIK • RUH HARİTASI &amp; PDF 444 TL
                 </span>
                 <h2 className="text-xl sm:text-3xl font-extrabold text-white">
                   Kariyer, Rızık Kapısı ve Ruhsal Çağrı Haritanız
                 </h2>
                 <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                  Bu analiz modülü ziyaretçilere kapalıdır. <strong className="text-white">Ücretsiz üye girişi</strong> yaparak kişisel çalışma mizacınızı ve öne çıkan 1. kariyer alanınızı ücretsiz inceleyebilir; dilerseniz <strong className="text-amber-300">24 saatlik tam erişim (444 TL)</strong> ile tüm sektörleri, meslek rollerini, ruhsal kariyer katmanını ve PDF raporunuzu açabilirsiniz.
+                  Bu analiz modülü ziyaretçilere kapalıdır. <strong className="text-white">Ücretsiz üye girişi</strong> yaparak <strong className="text-emerald-300">1. Madde Dünyası Kariyer Haritanızın tamamını</strong> (7 sektör yüzdesi, ideal meslek rolleri, çalışma modeli, kariyer dönüm yaşları, bereket mıknatısı ve gezegen deşifresi) ücretsiz inceleyebilir; dilerseniz <strong className="text-amber-300">24 saatlik tam erişim (444 TL)</strong> ile <strong className="text-purple-300">2. Ruh Haritası (Drakonik Çağrı)</strong> katmanını ve indirilebilir özel PDF raporunuzu açabilirsiniz.
                 </p>
               </div>
 
@@ -522,7 +522,7 @@ export default function CareerAnalysisPage() {
                     className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B8860B] hover:from-[#E5C158] hover:to-[#D4AF37] text-black font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-amber-500/20 cursor-pointer whitespace-nowrap active:scale-[0.98]"
                   >
                     <Lock size={15} />
-                    <span>Tüm Kilitleri Aç (444 TL)</span>
+                    <span>Ruh Haritası &amp; PDF'i Aç (444 TL)</span>
                   </button>
                 )}
 
@@ -630,6 +630,9 @@ export default function CareerAnalysisPage() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold block truncate">2. Ruh Haritası (Drakonik)</span>
+                    {!isEffectiveUnlocked && (
+                      <Lock size={13} className="text-amber-400 shrink-0" />
+                    )}
                     {activeLayer === 'soul' && (
                       <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-semibold border border-purple-500/30">Aktif</span>
                     )}
@@ -691,7 +694,7 @@ export default function CareerAnalysisPage() {
                     </div>
                   )}
 
-                    <div className={`grid grid-cols-1 ${isEffectiveUnlocked ? 'md:grid-cols-3' : 'md:grid-cols-1'} gap-4 sm:gap-6`}>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
                     {result.topSectors.map((sector, idx) => (
                       <div
                         key={idx}
@@ -715,16 +718,12 @@ export default function CareerAnalysisPage() {
                             >
                               {sector.category}
                             </span>
-                            {isEffectiveUnlocked && sector.percentage > 0 ? (
+                            {sector.percentage > 0 && (
                               <span
                                 className="text-sm sm:text-base font-extrabold px-2.5 py-0.5 rounded-lg bg-white/5 border border-white/10"
                                 style={{ color: sector.color }}
                               >
                                 %{sector.percentage} Pay
-                              </span>
-                            ) : (
-                              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300">
-                                1. Baskın Alan (Ücretsiz Ön Özet)
                               </span>
                             )}
                           </div>
@@ -738,7 +737,7 @@ export default function CareerAnalysisPage() {
                           </p>
                         </div>
 
-                        {isEffectiveUnlocked && sector.recommendedRoles && sector.recommendedRoles.length > 0 ? (
+                        {sector.recommendedRoles && sector.recommendedRoles.length > 0 && (
                           <div className="pt-3.5 border-t border-white/5 space-y-2">
                             <span className="text-[11px] font-semibold text-gray-300 block">Önerilen İdeal Roller:</span>
                             <div className="flex flex-wrap gap-1.5">
@@ -748,11 +747,6 @@ export default function CareerAnalysisPage() {
                                 </span>
                               ))}
                             </div>
-                          </div>
-                        ) : (
-                          <div className="pt-3.5 border-t border-white/5 flex items-center gap-2 text-[11px] text-amber-300/90">
-                            <Lock size={13} />
-                            <span>Spesifik meslek rolleri ve diğer 6 sektör yüzdesi tam erişime dahildir.</span>
                           </div>
                         )}
                       </div>
@@ -806,8 +800,8 @@ export default function CareerAnalysisPage() {
                   )}
                 </div>
 
-                {/* 2. BÜYÜK SENTEZ: İDEAL ÇALIŞMA MODELİ (TAM ERİŞİME ÖZEL) */}
-                {isEffectiveUnlocked && result.idealWorkModel && (
+                {/* 2. BÜYÜK SENTEZ: İDEAL ÇALIŞMA MODELİ (ÜCRETSİZ ÜYELERE AÇIK) */}
+                {result.idealWorkModel && (
                   <div className="bg-gradient-to-br from-[#EAB308]/15 via-black/70 to-black/90 border border-[#EAB308]/40 rounded-3xl p-5 sm:p-8 relative overflow-hidden shadow-2xl">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border-b border-white/10 pb-5 mb-5">
                       <div>
@@ -831,12 +825,8 @@ export default function CareerAnalysisPage() {
                   </div>
                 )}
 
-                {/* KİLİTLİ DURUM: KAPSAMLI KARİYER RAPORU KİLİT VİTRİNİ */}
-                {!isEffectiveUnlocked && renderBigLockedShowcase('material')}
-
-                {/* AÇIK / SATIN ALINMIŞ DURUM: TÜM DERİN MESLEKİ BÖLÜMLER */}
-                {isEffectiveUnlocked && (
-                  <>
+                {/* TÜM DÜNYEVİ MESLEKİ BÖLÜMLER (1. MADDE DÜNYASI HARİTASI TAMAMEN AÇIK) */}
+                <>
                     {/* 3. KRİTİK KARİYER DÖNÜM YAŞLARI & KADERSEL ZAMAN ÇİZELGESİ */}
                     {result.careerTimeline && (
                       <div className="bg-black/60 border border-amber-500/30 p-5 sm:p-7 rounded-3xl relative overflow-hidden shadow-xl space-y-5">
@@ -1622,8 +1612,30 @@ export default function CareerAnalysisPage() {
                         ))}
                       </div>
                     </div>
-                  </>
-                )}
+
+                    {!isEffectiveUnlocked && (
+                      <div className="bg-gradient-to-r from-purple-950/50 via-black/80 to-amber-950/30 border border-purple-400/35 p-5 sm:p-6 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="space-y-1 text-center sm:text-left">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-300 block">
+                            ✦ 2. Katman • Drakonik Ruh Haritası &amp; Tam PDF Raporu
+                          </span>
+                          <h4 className="text-base sm:text-lg font-bold text-white">
+                            Ruhunuzu Besleyen İlahi Çağrıyı ve Ruh–Madde Entegrasyon Köprünüzü Keşfedin
+                          </h4>
+                          <p className="text-xs text-gray-300">
+                            Üstteki sekmeden 2. Ruh Haritası (Drakonik) katmanına geçebilir veya tam PDF dosyanızı açabilirsiniz.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setActiveLayer('soul')}
+                          className="px-5 py-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 font-bold text-xs whitespace-nowrap cursor-pointer"
+                        >
+                          2. Ruh Haritası Sekmesini İncele →
+                        </button>
+                      </div>
+                    )}
+                </>
               </div>
             )}
 
