@@ -66,37 +66,37 @@ const INTENTION_CONFIG: Record<RuneIntentionType, { label: string; catalystRuneI
     label: 'Bolluk, Rızık & Maddi Akış',
     catalystRuneId: 1, // Fehu
     titlePrefix: 'Auðr Galdrı • Kişisel Bereket ve Rızık Mührü',
-    advice: 'Yeşil veya altın tonlu küçük bir parşömene/kağıda yukarıdan aşağıya çizip cüzdanınızda veya çalışma masanızda bulundurun.',
+    advice: 'Yeşil veya altın tonlu küçük bir parşömene/kağıda, kökten göğe yükselen akışla aşağıdan yukarıya doğru çizip cüzdanınızda veya çalışma masanızda bulundurun.',
   },
   protection: {
     label: 'Psişik Kalkan & Aura Korunması',
     catalystRuneId: 15, // Algiz
     titlePrefix: 'Skjaldmær • Kişisel Korunma ve Dokunulmazlık Mührü',
-    advice: 'Beyaz kağıda koyu mürekkeple çizerek çantanızda taşıyabilir veya yaşam alanınızın giriş eşiğine yakın tutabilirsiniz.',
+    advice: 'Beyaz kağıda koyu mürekkeple aşağıdan yukarıya doğru çizerek çantanızda taşıyabilir veya yaşam alanınızın giriş eşiğine yakın tutabilirsiniz.',
   },
   love_harmony: {
     label: 'Kalp Uyumu, Muhabbet & Denge',
     catalystRuneId: 7, // Gebo
     titlePrefix: 'Friðr Galdrı • Kutsal Alma-Verme ve Kalp Birliği Mührü',
-    advice: 'Pembe veya açık yeşil doğal bir kağıda çizip başucunuzda ya da kalbinize yakın bir cepte taşıyabilirsiniz.',
+    advice: 'Pembe veya açık yeşil doğal bir kağıda aşağıdan yukarıya doğru çizip başucunuzda ya da kalbinize yakın bir cepte taşıyabilirsiniz.',
   },
   wisdom_clarity: {
     label: 'Sezgi, İlim & Zihinsel Berraklık',
     catalystRuneId: 4, // Ansuz
     titlePrefix: 'Hugrúnar • İdrak, Hitabet ve Yüksek Rehberlik Mührü',
-    advice: 'Çalışma defterinizin ilk sayfasına veya yastığınızın altına yerleştirerek rüya ve analiz berraklığını destekleyebilirsiniz.',
+    advice: 'Aşağıdan yukarıya doğru çizerek çalışma defterinizin ilk sayfasına veya yastığınızın altına yerleştirip rüya ve analiz berraklığını destekleyebilirsiniz.',
   },
   healing_vitality: {
     label: 'Yaşam Gücü, Şifa & Yenilenme',
     catalystRuneId: 2, // Uruz
     titlePrefix: 'Limrúnar • Bedensel Canlılık ve Topraklanma Mührü',
-    advice: 'Doğal keten kumaş veya kağıt üzerine çizip dinlenme alanınızda ya da su sürahinizin altında konumlandırabilirsiniz.',
+    advice: 'Doğal keten kumaş veya kağıt üzerine aşağıdan yukarıya doğru çizip dinlenme alanınızda ya da su sürahinizin altında konumlandırabilirsiniz.',
   },
   victory_career: {
     label: 'Zafer, Liderlik & Yol Açıcı İrade',
     catalystRuneId: 17, // Tiwaz
     titlePrefix: 'Sigrúnar • Adil Zafer ve Kariyer Yükseliş Mührü',
-    advice: 'Önemli görüşme, sınav ve anlaşmalara giderken gündüz Güneş veya Jüpiter saatinde çizip yanınızda taşıyın.',
+    advice: 'Önemli görüşme, sınav ve anlaşmalara giderken gündüz Güneş veya Jüpiter saatinde aşağıdan yukarıya doğru çizip yanınızda taşıyın.',
   },
 };
 
@@ -167,8 +167,8 @@ function toDetail(id: number): RuneItemDetail {
 }
 
 function buildFusedBindruneSegments(runeIds: [number, number, number]): BindruneSegment[] {
-  // Central backbone Stave
-  const segments: BindruneSegment[] = [{ x1: 100, y1: 26, x2: 100, y2: 174 }];
+  // Central backbone Stave drawn from root to crown (bottom-to-top: y=174 -> y=26)
+  const segments: BindruneSegment[] = [{ x1: 100, y1: 174, x2: 100, y2: 26 }];
 
   // Mirror second rune across x=100 when it shares right-only branches so the Bindrune forms a balanced sacred seal
   runeIds.forEach((id, idx) => {
@@ -273,7 +273,7 @@ export class RuneTalismanEngine {
         formulaNames: [birthSolarRune.name, secondRune.name, catalystRune.name],
         formulaSymbols: [birthSolarRune.symbol, secondRune.symbol, catalystRune.symbol],
         segments,
-        consecrationGuide: `Bu kişisel Bindrune; Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})**, Yükselen/Ruh Runeniz **${secondRune.name} (${secondRune.symbol})** ve seçtiğiniz "${intentMeta.label}" hedefinin anahtarı **${catalystRune.name} (${catalystRune.symbol})** çizgilerinin tek bir merkez omurga (Stave) üzerinde birleştirilmesiyle oluşturulmuştur.`,
+        consecrationGuide: `Bu kişisel Bindrune; Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})**, Yükselen/Ruh Runeniz **${secondRune.name} (${secondRune.symbol})** ve seçtiğiniz "${intentMeta.label}" hedefinin anahtarı **${catalystRune.name} (${catalystRune.symbol})** çizgilerinin tek bir merkez omurga (Stave) üzerinde birleştirilmesiyle oluşturulmuştur. Uygularken enerjiyi Kök Çakra’dan Taç Çakra’ya (topraktan göğe, Yggdrasil’in özsuyu gibi) uyandırıp yükseltmek için önce merkez dikey çıtayı, ardından yan kolları **aşağıdan yukarıya doğru** çizin.`,
         carryingAdvice: intentMeta.advice,
       },
     };
