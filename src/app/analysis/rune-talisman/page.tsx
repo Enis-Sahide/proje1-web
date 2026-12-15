@@ -334,18 +334,29 @@ export default function RuneTalismanPage() {
                             x2={seg.x2}
                             y2={seg.y2}
                             stroke="#FDE68A"
-                            strokeWidth={idx === 0 ? 4.5 : 3.5}
+                            strokeWidth={idx === 0 ? 4.2 : 3.2}
                             strokeLinecap="round"
+                          />
+                        ))}
+                        {(result.bindrune.jointNodes || []).map((nd, nIdx) => (
+                          <circle
+                            key={`nd-${nIdx}`}
+                            cx={nd.x}
+                            cy={nd.y}
+                            r="3.2"
+                            fill="#D4AF37"
+                            stroke="#0B0F19"
+                            strokeWidth="1"
                           />
                         ))}
                       </svg>
                     </div>
                     <div className="mt-3 text-center">
                       <span className="text-lg tracking-widest text-mystic-accent font-bold">
-                        {result.bindrune.formulaSymbols.join('  ✦  ')}
+                        {result.bindrune.formulaSymbols.join('  ↑  ')}
                       </span>
                       <div className="text-[11px] text-mystic-text-muted mt-0.5">
-                        {result.bindrune.formulaNames.join(' + ')}
+                        {result.bindrune.formulaNames.join(' → ')} (Kök → Kalp → Taç)
                       </div>
                     </div>
                   </div>
@@ -360,6 +371,19 @@ export default function RuneTalismanPage() {
                     <p className="text-xs md:text-sm text-mystic-text leading-relaxed">
                       {result.bindrune.consecrationGuide.replace(/\*\*/g, '')}
                     </p>
+                    {result.bindrune.jointFlowSteps && (
+                      <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs space-y-1.5">
+                        <strong className="text-amber-300 uppercase tracking-wider block text-[11px] mb-1">
+                          ↑ Boğum Bağlantıları &amp; Enerji Hareket Sırası (Aşağıdan Yukarıya)
+                        </strong>
+                        {result.bindrune.jointFlowSteps.map((step, sIdx) => (
+                          <p key={sIdx} className="text-white/85 leading-relaxed">
+                            {step}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
                     <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
                       <strong className="text-emerald-300 block mb-1">Uygulama &amp; Taşıma Rehberi:</strong>
                       <span className="text-mystic-text">{result.bindrune.carryingAdvice}</span>

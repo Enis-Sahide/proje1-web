@@ -85,7 +85,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.text(sanitize(data.bindrune.title), 74, y + 2);
     doc.setFontSize(9.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(sanitize(`Baglanan Runeler: ${data.bindrune.formulaNames.join(' + ')}`), 74, y + 9);
+    doc.text(sanitize(`Eklem Akisi (Kok -> Kalp -> Tac): ${data.bindrune.formulaNames.join(' -> ')}`), 74, y + 9);
 
     doc.setFont('LiberationSans', 'normal');
     doc.setFontSize(9);
@@ -95,6 +95,15 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     for (const ln of consLines) {
       doc.text(ln, 74, rightY);
       rightY += 4.8;
+    }
+    if (data.bindrune.jointFlowSteps) {
+      for (const st of data.bindrune.jointFlowSteps) {
+        const stLines = doc.splitTextToSize(sanitize(st), 120);
+        for (const ln of stLines) {
+          doc.text(ln, 74, rightY + 1);
+          rightY += 4.6;
+        }
+      }
     }
     const advLines = doc.splitTextToSize(sanitize(`Uygulama: ${data.bindrune.carryingAdvice}`), 120);
     doc.setTextColor(6, 95, 70);

@@ -55,6 +55,8 @@ export interface RuneTalismanResult {
     formulaNames: [string, string, string];
     formulaSymbols: [string, string, string];
     segments: BindruneSegment[];
+    jointNodes: { x: number; y: number }[];
+    jointFlowSteps: [string, string, string];
     consecrationGuide: string;
     carryingAdvice: string;
     drawingDoctrine: {
@@ -106,33 +108,160 @@ const INTENTION_CONFIG: Record<RuneIntentionType, { label: string; catalystRuneI
   },
 };
 
-// Geometric vector strokes on a 200x200 canvas anchored around central stave x=100, y=30..170
-const RUNE_VECTOR_BRANCHES: Record<number, BindruneSegment[]> = {
-  1: [{ x1: 100, y1: 70, x2: 142, y2: 38 }, { x1: 100, y1: 102, x2: 138, y2: 72 }], // Fehu
-  2: [{ x1: 100, y1: 42, x2: 138, y2: 78 }, { x1: 138, y1: 78, x2: 138, y2: 162 }], // Uruz
-  3: [{ x1: 100, y1: 72, x2: 140, y2: 100 }, { x1: 140, y1: 100, x2: 100, y2: 128 }], // Thurisaz
-  4: [{ x1: 100, y1: 52, x2: 140, y2: 80 }, { x1: 100, y1: 86, x2: 140, y2: 114 }], // Ansuz
-  5: [{ x1: 100, y1: 42, x2: 136, y2: 72 }, { x1: 136, y1: 72, x2: 100, y2: 102 }, { x1: 100, y1: 102, x2: 140, y2: 156 }], // Raidho
-  6: [{ x1: 128, y1: 64, x2: 92, y2: 100 }, { x1: 92, y1: 100, x2: 128, y2: 136 }], // Kenaz
-  7: [{ x1: 64, y1: 58, x2: 136, y2: 142 }, { x1: 136, y1: 58, x2: 64, y2: 142 }], // Gebo
-  8: [{ x1: 100, y1: 42, x2: 140, y2: 72 }, { x1: 140, y1: 72, x2: 100, y2: 102 }], // Wunjo
-  9: [{ x1: 72, y1: 40, x2: 72, y2: 160 }, { x1: 128, y1: 40, x2: 128, y2: 160 }, { x1: 72, y1: 84, x2: 128, y2: 116 }], // Hagalaz
-  10: [{ x1: 66, y1: 78, x2: 134, y2: 122 }], // Nauthiz
-  11: [{ x1: 100, y1: 30, x2: 100, y2: 170 }], // Isa
-  12: [{ x1: 100, y1: 46, x2: 134, y2: 78 }, { x1: 134, y1: 78, x2: 106, y2: 104 }, { x1: 100, y1: 154, x2: 66, y2: 122 }, { x1: 66, y1: 122, x2: 94, y2: 96 }], // Jera
-  13: [{ x1: 100, y1: 36, x2: 136, y2: 68 }, { x1: 100, y1: 164, x2: 64, y2: 132 }], // Eihwaz
-  14: [{ x1: 100, y1: 44, x2: 136, y2: 70 }, { x1: 136, y1: 70, x2: 114, y2: 100 }, { x1: 114, y1: 100, x2: 136, y2: 130 }, { x1: 136, y1: 130, x2: 100, y2: 156 }], // Perthro
-  15: [{ x1: 100, y1: 88, x2: 62, y2: 44 }, { x1: 100, y1: 88, x2: 138, y2: 44 }], // Algiz
-  16: [{ x1: 126, y1: 42, x2: 74, y2: 100 }, { x1: 74, y1: 100, x2: 126, y2: 100 }, { x1: 126, y1: 100, x2: 74, y2: 158 }], // Sowilo
-  17: [{ x1: 100, y1: 34, x2: 64, y2: 72 }, { x1: 100, y1: 34, x2: 136, y2: 72 }], // Tiwaz
-  18: [{ x1: 100, y1: 40, x2: 134, y2: 68 }, { x1: 134, y1: 68, x2: 100, y2: 98 }, { x1: 100, y1: 98, x2: 134, y2: 128 }, { x1: 134, y1: 128, x2: 100, y2: 158 }], // Berkano
-  19: [{ x1: 72, y1: 42, x2: 72, y2: 158 }, { x1: 128, y1: 42, x2: 128, y2: 158 }, { x1: 72, y1: 64, x2: 100, y2: 94 }, { x1: 128, y1: 64, x2: 100, y2: 94 }], // Ehwaz
-  20: [{ x1: 68, y1: 42, x2: 68, y2: 158 }, { x1: 132, y1: 42, x2: 132, y2: 158 }, { x1: 68, y1: 52, x2: 132, y2: 108 }, { x1: 132, y1: 52, x2: 68, y2: 108 }], // Mannaz
-  21: [{ x1: 100, y1: 38, x2: 138, y2: 80 }], // Laguz
-  22: [{ x1: 100, y1: 60, x2: 134, y2: 100 }, { x1: 134, y1: 100, x2: 100, y2: 140 }, { x1: 100, y1: 140, x2: 66, y2: 100 }, { x1: 66, y1: 100, x2: 100, y2: 60 }], // Ingwaz
-  23: [{ x1: 66, y1: 56, x2: 66, y2: 144 }, { x1: 134, y1: 56, x2: 134, y2: 144 }, { x1: 66, y1: 56, x2: 134, y2: 144 }, { x1: 134, y1: 56, x2: 66, y2: 144 }], // Dagaz
-  24: [{ x1: 100, y1: 44, x2: 134, y2: 82 }, { x1: 134, y1: 82, x2: 72, y2: 154 }, { x1: 100, y1: 44, x2: 66, y2: 82 }, { x1: 66, y1: 82, x2: 128, y2: 154 }], // Othala
-};
+/**
+ * Renders any of the 24 Elder Futhark runes inside a dedicated vertical Stave joint [yTop..yBot]
+ * using a unified 45-degree harmonic lattice (x=74..100..126), strictly upright & un-mirrored,
+ * with strokes oriented bottom-to-top.
+ */
+function buildRuneZoneStrokes(runeId: number, yTop: number, yBot: number): BindruneSegment[] {
+  const H = yBot - yTop;
+  const yMid = Math.round((yTop + yBot) / 2);
+  const seg = (x1: number, y1: number, x2: number, y2: number): BindruneSegment => ({
+    x1: Math.round(x1),
+    y1: Math.round(y1),
+    x2: Math.round(x2),
+    y2: Math.round(y2),
+  });
+
+  switch (runeId) {
+    case 1: // Fehu ᚠ (two parallel upward-right 45° branches, never crossing adjacent loops)
+      return [
+        seg(100, yBot - 4, 126, yMid - 4),
+        seg(100, yMid + 2, 126, yTop + 2),
+      ];
+    case 2: // Uruz ᚢ
+      return [
+        seg(126, yBot - 2, 126, yMid - 2),
+        seg(100, yTop + 2, 126, yMid - 2),
+      ];
+    case 3: // Thurisaz ᚦ
+      return [
+        seg(100, yBot - 7, 124, yMid),
+        seg(124, yMid, 100, yTop + 7),
+      ];
+    case 4: // Ansuz ᚨ
+      return [
+        seg(100, yMid - 3, 126, yBot - 5),
+        seg(100, yTop + 2, 126, yMid - 2),
+      ];
+    case 5: // Raidho ᚱ
+      return [
+        seg(100, yMid + 2, 126, yBot - 2),
+        seg(100, yMid + 2, 125, yTop + H * 0.27),
+        seg(125, yTop + H * 0.27, 100, yTop),
+      ];
+    case 6: // Kenaz ᚲ (strictly right-opening '<' anchored to central Stave node)
+      return [
+        seg(125, yBot - 7, 100, yMid),
+        seg(100, yMid, 125, yTop + 7),
+      ];
+    case 7: // Gebo ᚷ
+      return [
+        seg(76, yBot - 4, 124, yTop + 4),
+        seg(124, yBot - 4, 76, yTop + 4),
+      ];
+    case 8: // Wunjo ᚹ
+      return [
+        seg(100, yMid + 4, 125, yTop + H * 0.27),
+        seg(125, yTop + H * 0.27, 100, yTop),
+      ];
+    case 9: // Hagalaz ᚺ
+      return [
+        seg(76, yBot - 3, 76, yTop + 3),
+        seg(124, yBot - 3, 124, yTop + 3),
+        seg(76, yTop + 10, 124, yBot - 10),
+      ];
+    case 10: // Nauthiz ᚾ
+      return [seg(76, yTop + 10, 124, yBot - 10)];
+    case 11: // Isa ᛁ (concentrated crystal focus diamond on the shared Stave)
+      return [
+        seg(100, yMid + 7, 107, yMid),
+        seg(107, yMid, 100, yMid - 7),
+        seg(100, yMid - 7, 93, yMid),
+        seg(93, yMid, 100, yMid + 7),
+      ];
+    case 12: // Jera ᛃ
+      return [
+        seg(98, yBot - 4, 124, yMid + 3),
+        seg(124, yMid + 3, 104, yMid - 7),
+        seg(96, yMid + 7, 76, yMid - 3),
+        seg(76, yMid - 3, 102, yTop + 4),
+      ];
+    case 13: // Eihwaz ᛇ
+      return [
+        seg(76, yBot - 20, 100, yBot - 2),
+        seg(100, yTop + 2, 124, yTop + 20),
+      ];
+    case 14: // Perthro ᛈ
+      return [
+        seg(100, yBot - 2, 124, yBot - 12),
+        seg(124, yBot - 12, 110, yMid),
+        seg(110, yMid, 124, yTop + 12),
+        seg(124, yTop + 12, 100, yTop + 2),
+      ];
+    case 15: // Algiz ᛉ
+      return [
+        seg(100, yMid + 4, 74, yTop + 2),
+        seg(100, yMid + 4, 126, yTop + 2),
+      ];
+    case 16: // Sowilo ᛊ
+      return [
+        seg(80, yBot - 3, 120, yMid),
+        seg(120, yMid, 80, yMid),
+        seg(80, yMid, 120, yTop + 3),
+      ];
+    case 17: // Tiwaz ᛏ
+      return [
+        seg(74, yTop + 21, 100, yTop),
+        seg(126, yTop + 21, 100, yTop),
+      ];
+    case 18: // Berkano ᛒ
+      return [
+        seg(100, yBot, 125, yTop + H * 0.75),
+        seg(125, yTop + H * 0.75, 100, yMid),
+        seg(100, yMid, 125, yTop + H * 0.25),
+        seg(125, yTop + H * 0.25, 100, yTop),
+      ];
+    case 19: // Ehwaz ᛖ
+      return [
+        seg(76, yBot - 3, 76, yTop + 4),
+        seg(124, yBot - 3, 124, yTop + 4),
+        seg(76, yTop + 4, 100, yMid + 2),
+        seg(100, yMid + 2, 124, yTop + 4),
+      ];
+    case 20: // Mannaz ᛗ
+      return [
+        seg(76, yBot - 3, 76, yTop + 4),
+        seg(124, yBot - 3, 124, yTop + 4),
+        seg(76, yTop + 4, 124, yMid + 4),
+        seg(124, yTop + 4, 76, yMid + 4),
+      ];
+    case 21: // Laguz ᛚ
+      return [seg(100, yTop, 126, yTop + 23)];
+    case 22: // Ingwaz ᛜ
+      return [
+        seg(100, yBot - 4, 122, yMid),
+        seg(122, yMid, 100, yTop + 4),
+        seg(100, yTop + 4, 78, yMid),
+        seg(78, yMid, 100, yBot - 4),
+      ];
+    case 23: // Dagaz ᛞ
+      return [
+        seg(76, yBot - 4, 76, yTop + 4),
+        seg(124, yBot - 4, 124, yTop + 4),
+        seg(76, yBot - 4, 124, yTop + 4),
+        seg(124, yBot - 4, 76, yTop + 4),
+      ];
+    case 24: // Othala ᛟ
+    default:
+      return [
+        seg(78, yBot - 2, 122, yMid - 4),
+        seg(122, yMid - 4, 100, yTop + 3),
+        seg(100, yTop + 3, 78, yMid - 4),
+        seg(78, yMid - 4, 122, yBot - 2),
+      ];
+  }
+}
 
 function mod360(x: number): number {
   return ((x % 360) + 360) % 360;
@@ -172,27 +301,26 @@ function toDetail(id: number): RuneItemDetail {
   };
 }
 
-function buildFusedBindruneSegments(runeIds: [number, number, number]): BindruneSegment[] {
-  // Central backbone Stave drawn from root to crown (bottom-to-top: y=174 -> y=26)
-  const segments: BindruneSegment[] = [{ x1: 100, y1: 174, x2: 100, y2: 26 }];
-
-  // Mirror second rune across x=100 when it shares right-only branches so the Bindrune forms a balanced sacred seal
-  runeIds.forEach((id, idx) => {
-    const branches = RUNE_VECTOR_BRANCHES[id] || RUNE_VECTOR_BRANCHES[1];
-    const mirrorLeft = idx === 1;
-    for (const seg of branches) {
-      if (mirrorLeft) {
-        segments.push({
-          x1: 200 - seg.x1,
-          y1: seg.y1,
-          x2: 200 - seg.x2,
-          y2: seg.y2,
-        });
-      } else {
-        segments.push({ ...seg });
-      }
-    }
-  });
+/**
+ * Authentic Samstavsrunor / Bandrúnir 3-Joint Ligature:
+ * Connects [rootSupportRuneId, heartSolarRuneId, crownCatalystRuneId] sequentially bottom-to-top
+ * at shared Stave nodes (100, 126) and (100, 74) with zero mirroring and zero overlapping clutter.
+ */
+function buildFusedBindruneSegments(
+  rootRuneId: number,
+  heartSolarRuneId: number,
+  crownCatalystRuneId: number
+): BindruneSegment[] {
+  const segments: BindruneSegment[] = [
+    // Central backbone Stave drawn bottom-to-top (y=178 -> y=22)
+    { x1: 100, y1: 178, x2: 100, y2: 22 },
+    // 1. Kök Boğumu (Bottom Joint: y=126..172)
+    ...buildRuneZoneStrokes(rootRuneId, 126, 172),
+    // 2. Kalp Boğumu (Center Joint: y=74..126)
+    ...buildRuneZoneStrokes(heartSolarRuneId, 74, 126),
+    // 3. Taç Boğumu (Crown Joint: y=26..74)
+    ...buildRuneZoneStrokes(crownCatalystRuneId, 26, 74),
+  ];
 
   return segments;
 }
@@ -253,7 +381,16 @@ export class RuneTalismanEngine {
     const secondBindId = ascRuneId !== solarRuneId ? ascRuneId : lunarRuneId;
     const secondRune = toDetail(secondBindId);
 
-    const segments = buildFusedBindruneSegments([solarRuneId, secondBindId, catalystRune.id]);
+    const segments = buildFusedBindruneSegments(secondBindId, solarRuneId, catalystRune.id);
+    const jointNodes = [
+      { x: 100, y: 126 },
+      { x: 100, y: 74 },
+    ];
+    const jointFlowSteps: [string, string, string] = [
+      `1. Kök Boğumu (Alt Eklem • ${secondRune.symbol} ${secondRune.name}): Enerjiyi dış auradan ve topraktan yakalayarak merkez çıtaya yükleyen başlatıcı eklemdir.`,
+      `2. Kalp Boğumu (Merkez Eklem • ${birthSolarRune.symbol} ${birthSolarRune.name}): Alt boğumun (100,126) düğümünden yükselen akımı Öz Doğum fıtratınızla yoğurup güçlendiren ana gövdedir.`,
+      `3. Taç Boğumu (Üst Filiz • ${catalystRune.symbol} ${catalystRune.name}): Merkez boğumun tepe düğümünden hiçbir hattı kesmeden filizlenerek gücü "${intentMeta.label}" hedefine açıp mühürler.`,
+    ];
 
     return {
       personalInfo: {
@@ -276,10 +413,12 @@ export class RuneTalismanEngine {
       },
       bindrune: {
         title: intentMeta.titlePrefix,
-        formulaNames: [birthSolarRune.name, secondRune.name, catalystRune.name],
-        formulaSymbols: [birthSolarRune.symbol, secondRune.symbol, catalystRune.symbol],
+        formulaNames: [secondRune.name, birthSolarRune.name, catalystRune.name],
+        formulaSymbols: [secondRune.symbol, birthSolarRune.symbol, catalystRune.symbol],
         segments,
-        consecrationGuide: `Bu kişisel Bindrune; Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})**, Yükselen/Ruh Runeniz **${secondRune.name} (${secondRune.symbol})** ve seçtiğiniz "${intentMeta.label}" hedefinin anahtarı **${catalystRune.name} (${catalystRune.symbol})** çizgilerinin tek bir merkez omurga (Stave) üzerinde birleştirilmesiyle oluşturulmuştur.`,
+        jointNodes,
+        jointFlowSteps,
+        consecrationGuide: `Bu kişisel Bindrune, rastgele üst üste bindirme yerine kadim **Samstavsrunor / Bandrúnir** eklem yasasıyla; alt kök boğumunda **${secondRune.name} (${secondRune.symbol})**, merkez kalp boğumunda Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})** ve tepe taç boğumunda hedef anahtarınız **${catalystRune.name} (${catalystRune.symbol})** ortak 45° rün açılarıyla uç uca kenetlenerek oluşturulmuştur.`,
         carryingAdvice: intentMeta.advice,
         drawingDoctrine: {
           heading: 'Kadim Çizim Yönü & Bilinç Frekansı Yasası',
