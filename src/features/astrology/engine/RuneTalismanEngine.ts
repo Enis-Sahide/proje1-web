@@ -967,10 +967,10 @@ export class RuneTalismanEngine {
       );
       const sharedCount = segments.filter((s) => (s.owners?.length || 0) > 1).length;
       const jointFlowSteps: [string, string, string] = [
-        `1. Merkez Kalp Dengesi (${birthSolarRune.symbol} ${birthSolarRune.name}): 1636 Bureus ortak-gövde ligatür yasasına göre Öz Güneş Runeniz uzun bir direk gibi uzatılmaz; mührün ağırlık merkezini dengede tutan kalp omurgasını kurar.`,
-        `2. Kök & Aura Kenetlenmesi (${rootCompanionRune.symbol} ${rootCompanionRune.name}): Arkasına fazladan dikey (Isa) çubuğu eklenmeden kendi özgün açısıyla ana gövdenin alt/merkez boğumuna kenetlenir.`,
-        `3. Niyet Tacı & Ortak Çıta (${catRune.symbol} ${catRune.name}): Ayrı bir kat çıkmak yerine aynı kompakt ana ekseni ve ortak boğumları paylaşarak gücü "${iMeta.label}" odağına mühürler${
-          sharedCount > 0 ? ` (${sharedCount} ortak paylaşılan kenar aktif)` : ''
+        `1. Merkez Kalp Omurgası (${birthSolarRune.symbol} ${birthSolarRune.name}): Öz Güneş Runeniz, mührün ağırlık merkezini dengede tutan ana yaşam eksenini kurar.`,
+        `2. Kök ve Aura Bağı (${rootCompanionRune.symbol} ${rootCompanionRune.name}): Kendi özgün geometrisiyle ana gövdenin boğumuna kenetlenerek doğum haritanızın sezgisel ve dışsal akışını merkeze bağlar.`,
+        `3. Niyet Mührü (${catRune.symbol} ${catRune.name}): Ana eksen ve ortak birleşim hatlarını paylaşarak frekansı "${iMeta.label}" odağına yönlendirir${
+          sharedCount > 0 ? ` (${sharedCount} ortak birleşim hattı aktif)` : ''
         }.`,
       ];
 
@@ -983,7 +983,7 @@ export class RuneTalismanEngine {
         segments,
         jointNodes,
         jointFlowSteps,
-        consecrationGuide: `Bu kişisel Bindrune, rünleri üst üste uzun bir kule gibi dizmek yerine kadim **merkez-denge ve ortak-gövde ligatür yasasıyla**; **${rootCompanionRune.name} (${rootCompanionRune.symbol})**, Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})** ve hedef niyet anahtarınız **${catRune.name} (${catRune.symbol})** tek bir dengeli merkez ekseninde kenetlenerek oluşturulmuştur.`,
+        consecrationGuide: `Bu kişisel Bindrune, kadim merkez-denge ve ortak-gövde birleşim yasasına göre; ${rootCompanionRune.name} (${rootCompanionRune.symbol}), Öz Güneş Runeniz ${birthSolarRune.name} (${birthSolarRune.symbol}) ve hedef niyet anahtarınız ${catRune.name} (${catRune.symbol}) tek bir dengeli merkez ekseninde kenetlenerek oluşturulmuştur.`,
         carryingAdvice: iMeta.advice,
         drawingDoctrine: {
           heading: 'Kadim Çizim Yönü & Bilinç Frekansı Yasası',

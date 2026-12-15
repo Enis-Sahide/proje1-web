@@ -451,7 +451,7 @@ export default function RuneTalismanPage() {
                       {activeSeal.jointFlowSteps && (
                         <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs space-y-1.5">
                           <strong className="text-amber-300 uppercase tracking-wider block text-[11px] mb-1">
-                            ✦ Merkez Denge &amp; Ortak-Gövde Ligatür Yapısı
+                            ✦ Merkez Denge &amp; Ortak-Gövde Birleşim Yapısı
                           </strong>
                           {activeSeal.jointFlowSteps.map((step, sIdx) => (
                             <p key={sIdx} className="text-white/85 leading-relaxed">

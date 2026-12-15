@@ -224,7 +224,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
       doc.setFontSize(9.1);
       doc.setTextColor(15, 23, 42);
       doc.text(
-        sanitize(`Kompakt Ortak-Govde Ligaturu: ${seal.formulaNames.join(' + ')}`),
+        sanitize(`Merkez Denge & Ortak-Govde Birlesimi: ${seal.formulaNames.join(' + ')}`),
         68,
         rightY
       );
