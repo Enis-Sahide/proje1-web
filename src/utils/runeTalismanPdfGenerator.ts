@@ -219,7 +219,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
       doc.setFontSize(9.1);
       doc.setTextColor(15, 23, 42);
       doc.text(
-        sanitize(`Eklem Akisi (Kok -> Kalp -> Tac): ${seal.formulaNames.join(' -> ')}`),
+        sanitize(`Kompakt Ortak-Govde Ligaturu: ${seal.formulaNames.join(' + ')}`),
         68,
         rightY
       );

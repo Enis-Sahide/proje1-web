@@ -408,7 +408,7 @@ export default function RuneTalismanPage() {
                           {activeSeal.formulaSymbols.join('  ↑  ')}
                         </span>
                         <div className="text-[11px] text-mystic-text-muted mt-0.5">
-                          {activeSeal.formulaNames.join(' → ')} (Kök → Kalp → Taç)
+                          {activeSeal.formulaNames.join(' ✦ ')} (Merkez Denge &amp; Ortak Gövde)
                         </div>
                       </div>
                     </div>
@@ -426,7 +426,7 @@ export default function RuneTalismanPage() {
                       {activeSeal.jointFlowSteps && (
                         <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-xs space-y-1.5">
                           <strong className="text-amber-300 uppercase tracking-wider block text-[11px] mb-1">
-                            ↑ Boğum Bağlantıları &amp; Enerji Hareket Sırası (Aşağıdan Yukarıya)
+                            ✦ Merkez Denge &amp; Ortak-Gövde Ligatür Yapısı
                           </strong>
                           {activeSeal.jointFlowSteps.map((step, sIdx) => (
                             <p key={sIdx} className="text-white/85 leading-relaxed">

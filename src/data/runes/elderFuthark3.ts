@@ -4,135 +4,159 @@ export const elderFuthark3 = [
     name: 'Tiwaz',
     symbol: 'ᛏ',
     element: 'Hava',
-    color: '#FF0000', // Kırmızı
-    stone: 'Mercan',
-    astrology: 'Terazi - Mars',
-    polarite: 'Eril',
+    color: '#EF4444',
+    stone: 'Mercan • Kantaşı',
+    astrology: '7.5°–22.5° Balık • Mars & Jüpiter (Kutup Yıldızı Ekseni)',
+    polarite: 'Eril (Adil İrade & Öz-Fedakârlık)',
     tarot: 'Adalet',
-    mythology: 'Tiw',
-    plant: 'İtboğan - Meşe',
-    animal: 'Kurt',
-    meaning: 'Yolumuzun açılması için bize güç verir. Yolda olanın, yolcunun sembolüdür. Onur, gurur, bağlılık, sadakat enerjileri içerir. Adaletli bir süreç için kullanılmalıdır, adaletin olmadığı hiçbir konuda Tiwaz yardım etmez.',
-    usage: 'Sınav, müsabaka, yarışma gibi alanlarda başarı sağlar. Kararsızsak bize yol gösterici olur. Ruhsal ve bedensel hastalıkları hızla şifalandırır. Hakkımız olan bir şeyde (adli konularda vb.) hızlı sonuçlar istiyorsak Tiwaz kullanılır.',
-    ritual: 'Başarının geldiğini, mücadele ettiğimiz konuların zaferle sonuçlanacağını söyler. Şansın bizden yana olduğunu fısıldar. Atalardan gelen travmaları şifalandırmada, karmamızı temizlemede bize fırsat verir.'
+    mythology: 'Týr (Kozmik Düzen İçin Sağ Elini Feda Eden Tek Elli Adalet Muhafızı)',
+    plant: 'Meşe • Adaçayı',
+    animal: 'Sadık Muhafız Kurdu',
+    meaning:
+      'Proto-Cermen *Tīwaz ("kutup yıldızı, ilahi hukuk ve sarsılmaz onur") kökünden gelir. İzlanda ve Norveç Rune Şiirlerinde geceleyin yönünü asla şaşırmayan Kutup Yıldızı’na ve sözünden dönmeyen Týr’a bağlanır. Üçüncü kuşağın (Bilgelik ve Ustalık Ailesi) açılış rünü olarak; kişisel çıkarın üzerindeki yüksek adaleti, meşru zaferi ve ilkeli liderliği simgeler.',
+    usage:
+      'Haklı mücadelelerde, hukuki ve mesleki sınavlarda, kararlılık ve dürüst liderlik gerektiren adımlarda irade oku olarak Bindrune mühürlerinin tepe tacında kullanılır.',
+    ritual:
+      'Sigrdrífumál’da kılıcın üzerine kazınan zafer rünü Tiwaz, yalnızca niyet adil olduğunda işler. Sözünüzle eyleminizi Kutup Yıldızı gibi tek bir doğruluk ekseninde hizaladığınızda yolunuz açılır.'
   },
   {
     id: 18,
     name: 'Berkano',
     symbol: 'ᛒ',
     element: 'Toprak',
-    color: '#006400', // Koyu Yeşil
-    stone: 'Ay Taşı',
-    astrology: 'Başak',
-    polarite: 'Dişil',
+    color: '#16A34A',
+    stone: 'Ay Taşı • Yeşil Aventurin',
+    astrology: '22.5° Balık – 7.5° Koç (Bahar Ekinoksu) • Ay & Venüs',
+    polarite: 'Dişil (Şefkatli Doğuş & Besleyici Büyüme)',
     tarot: 'İmparatoriçe',
-    mythology: 'Nerthus - Holda',
-    plant: 'Aslan Pençesi - Huş Ağacı',
-    animal: 'Ayı (Anne ayı)',
-    meaning: 'Anne şefkatini, sevgisini, yumuşaklığını ve ilahi sevgiyi simgeler. Yeniden doğuş anlamına da gelir. Yaşanmış sıkıntılardan sonra dönüşüp yeniden doğmayı simgeler. Doğurganlık ve annelik frekansıdır.',
-    usage: 'Çocuklar konusunda oldukça etkilidir, özellikle ergen kız çocuklarının sürecinde güçlü çalışır. Anne ile çocuk arasındaki bağı kuvvetlendirmek için kullanılır. Ticaret yapıyorsak işimizin büyümesi, kazancımızın artması anlamına da gelir.',
-    ritual: 'Bolluk bereket ve anne enerjisi gibi yeni bir başlangıç olduğunu fakat şefkatten ayrılmamamız gerektiğini söyler. Aile kurmak, evlenmek veya hamilelik süreçlerini müjdeler. Sevgi enerjisinden uzaklaşmamamız gerektiğini fısıldar.'
+    mythology: 'Frigg & Nerthus (Kıştan Sonra İlk Yeşeren Kutsal Huş Ağacı)',
+    plant: 'Ak Huş Ağacı (Betula) • Aslanpençesi',
+    animal: 'Anne Ayı • Kuğu',
+    meaning:
+      'Proto-Cermen *Berkanan ("huş ağacı dalı, şefkatli rahim ve bahar filizi") kökünden gelir. Kuzey ormanlarında buzlar erirken ilk yaprak açan huş ağacı gibi; yenilenmeyi, koruyucu şefkati, organik büyümeyi, aile sıcaklığını ve yeni bir fikrin ya da yaşam evresinin güvenle büyütülmesini temsil eder.',
+    usage:
+      'Yeni başlangıçları şefkatle beslemek, aile ve yuva huzurunu desteklemek, duygusal yaraları yumuşakça onarmak ve üretken projeleri büyütmek için kullanılır.',
+    ritual:
+      'Büyük ağaçlar gürültüyle değil, sessiz ve şefkatli bir süreklilikle büyür. Yeni filizlenen süreçlerinize sertlikle değil, koruyucu bir özen ve sabırla alan tutun.'
   },
   {
     id: 19,
     name: 'Ehwaz',
     symbol: 'ᛖ',
     element: 'Toprak',
-    color: '#FFFFFF', // Beyaz
-    stone: 'İzlanda Kristali',
-    astrology: 'İkizler - Merkür',
-    polarite: 'Dişil ve Eril',
-    tarot: 'Savaş Arabası',
-    mythology: 'Sleipnir',
-    plant: 'Kanarya Otu - Dişbudak Ağacı',
-    animal: 'At',
-    meaning: 'Değişim ve hareketle ilgilidir. Aynı zamanda zor ya da güç kazanılan başarıları işaret eder. Durağan seyreden bir durumun, olayın harekete geçeceğini söyler. İletişimle bağlantılıdır.',
-    usage: 'Yardıma ihtiyacımız olduğunda, bir soruya cevap aradığımızda kullanabiliriz (kişinin zihnine bizi düşürür). Yer ve konum değişimiyle hayatımıza güzellik getirir. Doğru bir partnerin hayatımıza gelmesini sağlar.',
-    ritual: 'Değişimden, dönüşümden korkmamamız gerektiğini söyler. Çok hızlı ve olumlu bir değişimin müjdesini verir. Sağlıkla ilgili hızla iyileşme söz konusudur. Bizi emniyetli alana geçmemiz için yönlendirir, harekete geçirir.'
+    color: '#E2E8F0',
+    stone: 'İzlanda Kalsiti • Malakit',
+    astrology: '7.5°–22.5° Koç • Merkür & Venüs',
+    polarite: 'Eril ve Dişil Uyumlu İkililik',
+    tarot: 'Aşıklar • Savaş Arabası',
+    mythology: 'Odin & Sleipnir (Beden ve Ruhun Uyumlu Yol Arkadaşlığı)',
+    plant: 'Dişbudak • Yakı Otu',
+    animal: 'Asil At (Biniciyle Tek Nefes Olan Yol Arkadaşı)',
+    meaning:
+      'Proto-Cermen *Ehwaz ("at, sadık yol arkadaşlığı ve senkronize ilerleme") kökünden gelir. Yan yana duran ve merkezde el sıkışan iki dikey omurga; biniciyle atın, zihinle bedenin ya da iki eşin birbirine zorbalık etmeden güvenle tek ritimde yol almasını simgeler. Haritada sadık işbirliğini, akıcı geçişleri ve güven temelli uyumu gösterir.',
+    usage:
+      'Eşler ve iş ortakları arasında güven ve senkronizasyon kurmak, taşınma/geçiş süreçlerini kolaylaştırmak ve ruh-beden uyumunu güçlendirmek için kullanılır.',
+    ritual:
+      'Gerçek hız, tek başına zorlamakla değil; zihinle kalbin ve yol arkadaşlarının birbirine güvenerek aynı ritimde nefes almasıyla doğar.'
   },
   {
     id: 20,
     name: 'Mannaz',
     symbol: 'ᛗ',
     element: 'Hava',
-    color: '#8B0000', // Koyu Kırmızı
-    stone: 'Garnet Taşı',
-    astrology: 'Jüpiter',
-    polarite: 'Dişil ve Eril',
-    tarot: 'Sihirbaz',
-    mythology: 'Heimdall - Frigg - Odin',
-    plant: 'Kızıl Kök - Çoban Püskülü',
-    animal: 'İnsan',
-    meaning: 'İletişim, destek, ortaklık, işbirliği gibi konularda bize gereken desteği sağlar. Entelektüel zekayı ve bilgeliği temsil eder. Kendimizi bulma sürecimizde en büyük desteğimiz Mannaz\'dır.',
-    usage: 'Sanatsal faaliyetlerde yaratıcılığı artırır. Evlilik bağını güçlendirmek için kullanılır (kadimlerde evlilik yüzüklerinin içine kazınırdı). Sınava hazırlanırken masamızda bulundurursak, konuyu idrak etmemize yardımcı olur.',
-    ritual: 'Bize o gün yardım ve destek geleceğini, tıkandığımız işlerimizin çözüldüğünü haber verir. Riske girmeden eyleme geçmemizi önerir. Ekip çalışması, başkalarının desteği ve bizim çabamızı işaret eder.'
+    color: '#B91C1C',
+    stone: 'Lal (Garnet) • Ametist',
+    astrology: '22.5° Koç – 7.5° Boğa • Jüpiter & Satürn',
+    polarite: 'Eril ve Dişil (Bütüncül İnsan Bilinci)',
+    tarot: 'Dünya • Aziz',
+    mythology: 'Ask & Embla • Heimdall (İlahi Kıvılcım Taşıyan İnsanlık Ailesi)',
+    plant: 'Kızılkök • Çobanpüskülü',
+    animal: 'İnsan (Öz-Farkındalık Sahibi Varlık)',
+    meaning:
+      'Proto-Cermen *Mannaz ("insan, yüksek akıl, vicdan ve kolektif ayna") kökünden gelir. İki dikey sütun arasında kesişen çapraz köprü; insanın hem bireysel öz-farkındalığını hem de diğer insanların birbirine tuttuğu aynayı simgeler. Haritada entelektüel olgunluğu, toplumsal bilinci, hafıza gücünü ve kâmil insan olma yolculuğunu temsil eder.',
+    usage:
+      'Öz-farkındalık, akademik ve felsefi kavrayış, sağlıklı toplumsal dayanışma ve zihnin iki kutbunu (mantık ve sezgi) dengelemek için kullanılır.',
+    ritual:
+      'Başkalarında sizi rahatsız eden ya da hayran bırakan her nitelik kendi iç aynanızdan bir yansımadır. Kendini bilen, insanlık ailesindeki gerçek yerini sükûnetle bulur.'
   },
   {
     id: 21,
     name: 'Laguz',
     symbol: 'ᛚ',
     element: 'Su',
-    color: '#006400', // Koyu Yeşil
-    stone: 'İnci',
-    astrology: 'Ay',
-    polarite: 'Dişil',
-    tarot: 'Yıldız',
-    mythology: 'Nerthus - Njord',
-    plant: 'Pırasa - Sepetçi Söğüdü',
-    animal: 'Yunus',
-    meaning: 'Sezgi, ruhsal gelişim ve rüyalarla bağlantılıdır. Evrensel gizemlerin ve ilahi yasaların uygulanmasını sağlar. Ritüellerin, duaların ve dileklerin de sembolüdür; etkiyi artırır ve hızlandırır.',
-    usage: 'Tereddütte kaldığımızda, ruhsal desteğe ihtiyaç duyduğumuzda, özgüven eksikliği yaşadığımızda Laguz taşınmalıdır. Uyku sorunlarında, kabuslardan korunmada çok etkilidir. Dolunay ve yeni ayda yapılan ritüellerde kullanılır.',
-    ritual: 'Evrenle, ilahi olanla bağlantıda olduğumuzu, hislerimize, sezgilerimize güvenmemizi söyler. Bize rüyalar aracılığıyla ruh rehberlerimizden bilgi geleceğini fısıldar. Bize ruhsal bir kadının destek olacağını söyler.'
+    color: '#0D9488',
+    stone: 'İnci • Akuamarin • Ay Taşı',
+    astrology: '7.5°–22.5° Boğa • Ay & Neptün',
+    polarite: 'Dişil (Derin Sezgi & Akışkan Yaşam Pınarı)',
+    tarot: 'Ay • Yıldız',
+    mythology: 'Njörðr & Nerthus (Hayat Veren Kaynak Suları ve Bilinçaltı Okyanusu)',
+    plant: 'Söğüt Ağacı • Su Nanesi',
+    animal: 'Somon • Yunus',
+    meaning:
+      'Proto-Cermen *Laguz ("akarsu, derin deniz ve yaşam özsuyu") kökünden gelir. Kayaların etrafından yumuşakça dolaşıp sonunda onları şekillendiren su gibi; duru sezgiyi, rüya rehberliğini, duygusal arınmayı ve katı zihinsel direnci bırakarak yaşamın doğal akışıyla uyumlanmayı temsil eder.',
+    usage:
+      'Sezgisel duyarlılığı ve rüya berraklığını desteklemek, duygusal tıkanıklıkları arındırmak ve sanatsal/ruhsal akışa güvenle girmek için kullanılır.',
+    ritual:
+      'Su sert kayayla kavga etmez, yolunu bularak akmaya devam eder. Aşırı kontrol çabasını gevşetip içsel sezgilerinize kulak verdiğinizde en derin engeller kendiliğinden aşılır.'
   },
   {
     id: 22,
     name: 'Ingwaz',
     symbol: 'ᛜ',
-    element: 'Su ve Toprak',
-    color: '#FFFF00', // Sarı
-    stone: 'Kehribar',
-    astrology: 'Yengeç - Yeniay',
-    polarite: 'Eril',
-    tarot: 'Adalet - Yargı',
-    mythology: 'Ing',
-    plant: 'Yara Otu - Elma Ağacı',
-    animal: 'Yaban Domuzu',
-    meaning: 'Denge, huzur, yaşam enerjisi verir. Doğurtkanlık ve doğumla da ilgisi vardır. Fiziksel ve duygusal alanlarımızı tekrar dengelemek için önümüze fırsat çıkacağını söyler. Seçim aşamasında gerekliyi gereksizden ayırır.',
-    usage: 'Evin, iş yerinin huzur ve denge içinde güvenli bir hale gelmesini istiyorsak kullanılır. Psikolojik rahatsızlıkların düzeltilmesinde, yorgun ve bıkkın hissedildiğinde çok etkilidir. Kadınların regl dönemlerinde ağrılara iyi gelir.',
-    ritual: 'Olumlu ve sürpriz gelişmeler olacağını söyler. İlişki sorusu sorduysak kökleneceğimiz yeni bir ilişkiyi işaret eder. Üzerinde çalıştığımız konu ile ilgili sonuç almaya çok yakın olduğumuzu, ilahi yardım geldiğini bildirir.'
+    element: 'Toprak ve Su',
+    color: '#FBBF24',
+    stone: 'Kehribar • Malakit',
+    astrology: '22.5° Boğa – 7.5° İkizler • Venüs & Yeniay Tohumu',
+    polarite: 'Eril (Toprak Altında Demlenen Kutsal Tohum)',
+    tarot: 'Uyanış (Mahkeme) • İmparator',
+    mythology: 'Yngvi-Freyr (Barış, Bereket ve Kuluçkadaki Yaşam Tohumu)',
+    plant: 'Elma Ağacı • Kantaron',
+    animal: 'Altın Yaban Domuzu (Gullinbursti)',
+    meaning:
+      'Proto-Cermen *Ingwaz ("bereket tanrısı Ing ve kapalı elmas tohum odası") kökünden gelir. Dört kenarı tam kapanmış merkez elmas formu; enerjinin dışarıya dağılmadan içeride yoğunlaştığı verimli kuluçka evresini, içsel bütünleşmeyi ve bir dönemi huzurla kapatıp yeni bir doğuşa gebe kalmayı simgeler.',
+    usage:
+      'Dağılan dikkati ve yaşam enerjisini merkezde toplamak, bir projeyi olgunlaşana dek koruma altında büyütmek ve hane içinde köklü huzur tesis etmek için Bindrune mühürlerinin kalp çapası olarak kullanılır.',
+    ritual:
+      'Her büyük sıçramadan önce tohumun karanlık ve sessiz toprakta güç toplama evresi vardır. Enerjinizi zamansızca dışarı saçmayın; içsel demlenme tamamlandığında filizlenme durdurulamaz olur.'
   },
   {
     id: 23,
     name: 'Dagaz',
     symbol: 'ᛞ',
-    element: 'Ateş - Hava',
-    color: '#0000FF', // Mavi
-    stone: 'Sarı Yakut',
-    astrology: 'Dolunay - Arslan',
-    polarite: 'Eril',
-    tarot: 'Denge',
-    mythology: 'Heimdall',
-    plant: 'Ada Çayı - Ladin',
-    animal: 'Kelebek / Horoz',
-    meaning: 'Işık ve aydınlanmayı haber verir. İlahi kozmik bilinci harekete geçirir, kaosu giderir. Uzlaşma ve çok çalışmak anlamına gelir. Keskin davranışlarımız varsa onları yumuşatmamız konusunda bir uyarıdır.',
-    usage: 'Zihinsel yorgunluklarda ve beynimizin sağ-sol loblarını dengelemede oldukça faydalıdır. Çakra dengelemeleri için kullanılır (çakranın üzerinde tutularak). Derin meditasyonlarda ve derin uykularda Dagaz kullanılır. Vücuttaki ağrıları dindirir.',
-    ritual: 'Bir değişiklik olacağını veya bozduğumuz durumların tekrar düzeleceğini, bir fırsat yakalayabileceğimizi fısıldar. Çabamızla elde ettiğimiz başarıda artık sonuç alma zamanının geldiğine işaret eder. Radikal bir dönüşüm müjdeler.'
+    element: 'Ateş ve Hava',
+    color: '#60A5FA',
+    stone: 'Sarı Safir • Ay Taşı • Elmas',
+    astrology: '7.5°–22.5° İkizler • Güneş & Merkür (Şafak Eşiği)',
+    polarite: 'Eril ve Dişil Kutup Birleşimi',
+    tarot: 'Denge • Güneş',
+    mythology: 'Dagr & Skinfaxi (Geceyle Gündüzün Birleştiği Aydınlanma Şafağı)',
+    plant: 'Adaçayı • Çam',
+    animal: 'Kırlangıç • Şafak Kartalı',
+    meaning:
+      'Proto-Cermen *Dagaz ("şafak vakti, kutupların birleştiği sonsuzluk kelebeği ve ani uyanış") kökünden gelir. Geceyle gündüzün birbirine dönüştüğü alacakaranlık eşiği gibi; zıtlıkların çatışmayı bırakıp tek bir yüksek bilinçte birleşmesini, radikal idrak sıçramasını ve karanlık bir döngünün berrak şafakla sonlanmasını temsil eder.',
+    usage:
+      'Bilinç sıçraması, zihinsel kutupluluğun dengelenmesi, köklü perspektif dönüşümü ve yeni bir yaşam sayfasının aydınlıkla açılması için kullanılır.',
+    ritual:
+      'Şafak, gecenin en koyu anının hemen ardından doğar. Olaylara ya-siyah-ya-beyaz kutupluluğundan değil, iki kanadı merkezde birleştiren şafak bilinciyle baktığınızda mucizevi kapılar açılır.'
   },
   {
     id: 24,
     name: 'Othala',
     symbol: 'ᛟ',
-    element: 'Hava',
-    color: '#FFFF00', // Sarı
-    stone: 'Spinel Taşı',
-    astrology: 'Dolunay',
-    polarite: 'Eril',
-    tarot: 'İmparator',
-    mythology: 'Frigg',
-    plant: 'Kızıl Yonca - Alıç Ağacı',
-    animal: 'Kartal',
-    meaning: 'Ruhsal bir bekçi görevi görür. Liderlik yapma vasfı olan gücü temsil eder. Cesareti, komuta etmeyi, kimi zaman saldırganlığı ve liderliği gösterir. Hem annelik hem babalık yapan kadının figürünü de işaret eder.',
-    usage: 'Evimizde kullanabileceğimiz çok önemli bir koruma tılsımıdır. Evden çıkarken kapıya çizilir. Atalardan gelen travmaları atmamızı sağlar. Değerli eşyaların üzerine koyarsak koruma sağladığı gibi bereketini de artırır.',
-    ritual: 'Başladığımız işleri korumamızı, korunarak güvenli olarak hareket etmemiz gerektiğini söyler. Evimizin enerjisini temizlememiz gerektiğini fısıldar. Ailemizin refahının artacağını, bir ev veya mülk edinilebileceğini söyler.'
+    element: 'Toprak',
+    color: '#D4AF37',
+    stone: 'Yakut • Kırmızı Jasper • Kehribar',
+    astrology: '22.5° İkizler – 7.5° Yengeç (Yaz Gündönümü) • Satürn & Ay',
+    polarite: 'Eril ve Dişil (Kutsal Ocak & Ata Mirası)',
+    tarot: 'Dünya • İmparator',
+    mythology: 'Odin & Kutsal Ata Ocağı (Ruhsal ve Soy Mirasının Dokunulmaz Yurdu)',
+    plant: 'Alıç Ağacı • Meşe',
+    animal: 'Kaya Kartalı',
+    meaning:
+      'Proto-Cermen *Ōþalan ("ata yurdu, devredilemez öz miras ve kutsal ocak") kökünden gelir. 24 Elder Futhark yolculuğunun son mührü olarak; Fehu ile başlayan hareketli enerjinin kalıcı bilgeliğe, güvenli yuvaya, soy şifasına ve kişinin kimsenin elinden alamayacağı ruhsal/maddi öz vatanına dönüşmesini simgeler.',
+    usage:
+      'Hane ve aile birliğini korumak, atalardan gelen güçlü yetenekleri onurlandırıp ağır yükleri şifalandırmak ve kalıcı mülk/köklenme niyetlerini mühürlemek için merkez çapa olarak kullanılır.',
+    ritual:
+      'Gerçek miras, geçmişi körü körüne tekrar etmek değil; köklerinizden aldığınız kadim özsuyu arındırarak gelecek nesillere daha aydınlık bir ocak bırakmaktır.'
   }
 ];

@@ -215,55 +215,57 @@ export default function RunePage() {
               </div>
             ) : (
               <div className="space-y-6">
-                {(bindingsData ?? []).map((binding: any) => (
-                  <div key={binding.id || binding.title} className="p-6 md:p-8 bg-mystic-surface/80 border border-mystic-primary/25 rounded-3xl backdrop-blur-md shadow-xl">
-                    <h3 className="text-xl font-bold text-mystic-primary mb-4 flex items-center gap-2">
-                      <Sparkles size={20} />
-                      {binding.title}
-                    </h3>
-
-                    {binding.image && (
-                      <div className="w-full max-w-md mx-auto aspect-square bg-black/45 border border-mystic-primary/20 rounded-2xl mb-6 overflow-hidden flex items-center justify-center p-6 shadow-inner">
-                        <img 
-                          src={binding.image} 
-                          alt={binding.title}
-                          className="max-h-full max-w-full object-contain filter drop-shadow-[0_0_15px_rgba(212,175,55,0.4)]"
-                        />
+                    {!loadingBindings && (bindingsData ?? []).length === 0 ? (
+                      <div className="p-8 bg-mystic-surface/50 border border-mystic-primary/25 rounded-3xl text-center">
+                        <Sparkles className="text-mystic-primary mx-auto mb-3" size={32} />
+                        <h3 className="text-lg font-bold text-white mb-2">
+                          7Layers Özgün Vektörel Bindrune Müfredatı Hazırlanıyor
+                        </h3>
+                        <p className="text-sm text-mystic-text-muted max-w-lg mx-auto leading-relaxed">
+                          Eski derleme kayıtlar ve dış görseller tamamen temizlendi. Kişisel Rune &amp; Bindrune Analizi motorumuzla birebir uyumlu, %100 özgün ortak-gövde ligatür dersleri bu bölüme eklenecektir.
+                        </p>
                       </div>
-                    )}
+                    ) : (
+                      (bindingsData ?? []).map((binding: any) => (
+                        <div key={binding.id || binding.title} className="p-6 md:p-8 bg-mystic-surface/80 border border-mystic-primary/25 rounded-3xl backdrop-blur-md shadow-xl">
+                          <h3 className="text-xl font-bold text-mystic-primary mb-4 flex items-center gap-2">
+                            <Sparkles size={20} />
+                            {binding.title}
+                          </h3>
 
-                    <LessonAudioPlayer
-                      compact
-                      label="Bağlamayı Sesli Dinle"
-                      className="mb-4"
-                      text={[
-                        binding.title || '',
-                        binding.description || '',
-                        binding.usageInstructions ? `Ritüel uygulaması: ${binding.usageInstructions}` : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ')}
-                    />
+                          <LessonAudioPlayer
+                            compact
+                            label="Bağlamayı Sesli Dinle"
+                            className="mb-4"
+                            text={[
+                              binding.title || '',
+                              binding.description || '',
+                              binding.usageInstructions ? `Ritüel uygulaması: ${binding.usageInstructions}` : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' ')}
+                          />
 
-                    <p className="text-mystic-text text-sm md:text-base leading-relaxed mb-6">
-                      {binding.description}
-                    </p>
+                          <p className="text-mystic-text text-sm md:text-base leading-relaxed mb-6">
+                            {binding.description}
+                          </p>
 
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="text-xs font-bold text-mystic-primary uppercase tracking-wider mb-2">Kullanılan Semboller:</h4>
-                        <div className="inline-block bg-black/40 border border-white/10 px-4 py-2 rounded-xl text-sm font-bold text-white tracking-widest font-mono">
-                          {binding.runesUsed}
+                          <div className="space-y-4">
+                            <div>
+                              <h4 className="text-xs font-bold text-mystic-primary uppercase tracking-wider mb-2">Kullanılan Semboller:</h4>
+                              <div className="inline-block bg-black/40 border border-white/10 px-4 py-2 rounded-xl text-sm font-bold text-white tracking-widest font-mono">
+                                {binding.runesUsed}
+                              </div>
+                            </div>
+
+                            <div>
+                              <h4 className="text-xs font-bold text-mystic-primary uppercase tracking-wider mb-1">Ritüel Uygulaması:</h4>
+                              <p className="text-sm text-mystic-text-muted leading-relaxed whitespace-pre-line">{binding.usageInstructions}</p>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-
-                      <div>
-                        <h4 className="text-xs font-bold text-mystic-primary uppercase tracking-wider mb-1">Ritüel Uygulaması:</h4>
-                        <p className="text-sm text-mystic-text-muted leading-relaxed whitespace-pre-line">{binding.usageInstructions}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                      ))
+                    )}
               </div>
             )}
           </div>
