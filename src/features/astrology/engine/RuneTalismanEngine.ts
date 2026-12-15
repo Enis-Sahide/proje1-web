@@ -133,9 +133,9 @@ interface CanonicalRuneDef {
  */
 const CANONICAL_RUNES: Record<number, CanonicalRuneDef> = {
   1: {
-    // Fehu ᚠ
+    // Fehu ᚠ (stave rises flush with the top branch tip at gy=6)
     segs: [
-      [0, 0, 0, 4],
+      [0, 0, 0, 6],
       [0, 2, 2, 4],
       [0, 4, 2, 6],
     ],
