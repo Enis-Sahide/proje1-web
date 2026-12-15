@@ -92,30 +92,14 @@ export async function POST(req: NextRequest) {
 
     const isUnlocked = Boolean(isMasterOrAdmin || hasActivePurchase);
 
-    if (isUnlocked) {
-      return NextResponse.json({ ...fullResult, isUnlocked: true });
+    if (!isUnlocked) {
+      return NextResponse.json(
+        { error: 'Tarot Doğum & Yaşam Arkanası analizine erişmek için 24 saatlik sınırsız erişim paketi veya Usta üyeliği gereklidir.' },
+        { status: 403 }
+      );
     }
 
-    // Ücretsiz üye %15 önizlemesi: Yalnızca Kişilik (Doğum) Arkanası başlığı ve özeti açık; Ruh, Gölge, İsim, Yıllık Arkana ve Patika Sentezi sunucuda maskelenir
-    return NextResponse.json({
-      personalInfo: fullResult.personalInfo,
-      personalityArcana: {
-        ...fullResult.personalityArcana,
-        treeOfLifePath: 'Tam Raporda Açılır',
-        shadowTrap: '',
-        secondaryBoxText: '',
-        spiritualPractice: '',
-        practiceText: '',
-      },
-      soulArcana: null,
-      shadowArcana: null,
-      nameArcana: null,
-      annualArcana: null,
-      annualTimeline: null,
-      trinitySynthesis: '',
-      actionGuidance: [],
-      isUnlocked: false,
-    });
+    return NextResponse.json({ ...fullResult, isUnlocked: true });
   } catch (error: any) {
     console.error('Tarot Arcana API error:', error);
     return NextResponse.json(

@@ -2,8 +2,21 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Layers, Sparkles, Lock, Loader2, Download, CheckCircle2, Eye } from 'lucide-react';
+import {
+  Layers,
+  Sparkles,
+  Lock,
+  Loader2,
+  Download,
+  CheckCircle2,
+  Compass,
+  FileText,
+  Calendar,
+  KeyRound,
+  ShieldAlert,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import { apiFetch } from '@/lib/apiClient';
 import AuthPromptModal from '@/components/AuthPromptModal';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
@@ -40,6 +53,7 @@ const BOX_TONE_CLASSES: Record<string, { wrap: string; title: string }> = {
 export default function TarotArcanaPage() {
   const router = useRouter();
   const { user, isLoading: authLoading, birthProfile } = useAuth();
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('tarot-arcana');
 
   const currentYear = new Date().getFullYear();
   const [givenName, setGivenName] = useState('');
@@ -50,6 +64,17 @@ export default function TarotArcanaPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TarotArcanaAnalysisResult | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState('/checkout/guest?type=tarot-arcana');
+
+  const handleUnlockClick = () => {
+    const targetUrl = '/checkout/guest?type=tarot-arcana';
+    if (!user) {
+      setPendingCheckoutUrl(targetUrl);
+      setShowAuthModal(true);
+      return;
+    }
+    router.push(targetUrl);
+  };
 
   const profileAppliedRef = useRef(false);
   useEffect(() => {
@@ -182,7 +207,7 @@ export default function TarotArcanaPage() {
     );
   };
 
-  if (authLoading) {
+  if (authLoading || accessLoading) {
     return (
       <div className="min-h-screen bg-mystic-dark flex items-center justify-center pt-24">
         <Loader2 className="animate-spin text-mystic-primary" size={32} />
@@ -195,7 +220,7 @@ export default function TarotArcanaPage() {
 
   return (
     <div className="min-h-screen bg-mystic-dark text-mystic-text pt-28 pb-20 px-4 relative overflow-hidden">
-      <div className="max-w-4xl mx-auto relative z-10">
+      <div className="max-w-5xl mx-auto relative z-10">
         <AnalysisBackButton
           hasActiveResult={Boolean(result)}
           onResetResult={result ? () => setResult(null) : undefined}
@@ -213,22 +238,111 @@ export default function TarotArcanaPage() {
           </p>
         </div>
 
-        {!user ? (
-          <div className="bg-mystic-surface/50 backdrop-blur-md border border-mystic-primary/30 rounded-3xl p-8 text-center shadow-2xl">
-            <Layers className="text-pink-400 mx-auto mb-3" size={36} />
-            <h2 className="text-xl font-bold text-white mb-2">
-              Ücretsiz Üye Önizlemesi İçin Giriş Yapın
-            </h2>
-              <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
-              Ücretsiz hesabınızla giriş yaparak Doğum &amp; Kişilik Arkananızı hemen görebilir; Öz Ruh, Gölge Öğretmen, İsim İfade, 3 Yıllık Dönüşüm Üçlemesi (Geçen Yıl – Bu Yıl – Gelecek Yıl) ve tam PDF raporunu 24 saatlik erişimle açabilirsiniz.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-mystic-primary text-black font-extrabold text-sm cursor-pointer"
-            >
-              <Eye size={16} /> Ücretsiz Giriş Yap &amp; Önizlemeyi Gör
-            </button>
+        {!isUnlocked ? (
+          <div className="space-y-7">
+            {/* İÇERİK & METODOLOJİ REHBERİ VİTRİNİ */}
+            <div className="bg-mystic-surface/50 backdrop-blur-md border border-mystic-primary/35 rounded-3xl p-6 md:p-9 shadow-2xl space-y-6">
+              <div className="border-b border-white/10 pb-4">
+                <span className="text-[11px] font-black uppercase tracking-wider text-pink-300 flex items-center gap-1.5">
+                  <Sparkles size={14} /> ANALİZ İÇERİĞİ &amp; KADİM METODOLOJİ REHBERİ
+                </span>
+                <h2 className="text-xl md:text-2xl font-extrabold text-white mt-1">
+                  Bu Analizin İçinde Neler Sunuluyor?
+                </h2>
+                <p className="text-xs md:text-sm text-mystic-text-muted mt-1.5 leading-relaxed">
+                  Rastgele kart çekimi yerine; <strong className="text-white">doğum tarihiniz, çift isim / soyisim harf kodlarınız ve klasik 9 Tarot Takımyıldızı matematiğiyle</strong> değişmez arketip haritanız ve 3 yıllık dönüşüm takviminiz çıkarılır:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-pink-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-pink-300">
+                    <Layers size={16} /> 1. Doğum &amp; Dış Kişilik Arkanası
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Doğum tarihinizin 4 bileşenli kadim indirgemesiyle (<code className="text-amber-200/90">AA + GG + Yüzyıl + YY</code>) dünyaya adım attığınız karakter sahnenizi, karar alma stilinizi, doğal yeteneklerinizi ve dikkat etmeniz gereken eşik tuzaklarını adım adım hesap iziyle ortaya koyar.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-amber-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-amber-300">
+                    <Compass size={16} /> 2. Öz Ruh (Kök) Arkanası
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Görünür kişiliğinizin ardında çalışan saf tek basamaklı ruhsal çekirdeğinizi çözümler; hangi koşullarda içsel huzur bulduğunuzu ve hayat boyu taviz vermemeniz gereken öz misyonunuzu açıklar.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-rose-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-rose-300">
+                    <ShieldAlert size={16} /> 3. Gizli Faktör • Gölge Öğretmen &amp; Gece Kuşağı
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    9 Tarot Takımyıldızı ailenizde doğum hesabınızda gizli kalan 3. halkayı (veya XIV–XVIII Gece Kartları kuşağındaki içselleştirilmiş gölge simyasını) tespit ederek en büyük kör noktanızı en güçlü ustalığınıza nasıl çevireceğinizi gösterir.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-emerald-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-300">
+                    <KeyRound size={16} /> 4. Pisagor Öz Ad &amp; Soyad İfade Arkanası
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Öz adınız (varsa ikinci adınız) ve soyadınız ayrı ayrı kodlanarak her kelimenin Pisagor harf toplamı şeffaf biçimde hesaplanır; isminizin doğum arkanalarınızla kurduğu özel rezonans ve mesleki ifade mührünüz yorumlanır.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-indigo-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-300">
+                    <Calendar size={16} /> 5. 3 Yıllık Dönüşüm Üçlemesi ({currentYear - 1} • {currentYear} • {currentYear + 1})
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Geçen yıldan ({currentYear - 1}) devraldığınız tecrübeyi, bu yılın ({currentYear}) merkezinde çalışan aktif sınav ve fırsat penceresini ve gelecek yılın ({currentYear + 1}) hazırlık kapısını üç ayrı Büyük Arkana kartıyla detaylı olarak inceler.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-mystic-primary/30 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-mystic-accent">
+                    <FileText size={16} /> 6. Hayat Ağacı 22 Patika Sentezi &amp; Tam PDF Raporu
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Her kartınızın İbrani harf karşılığı, Sefirot patikası, astrolojik bağı ve somut günlük uygulama ödevi tek bir yol haritasında birleştirilir. 3 yıllık dönüşüm üçlemenizin tamamını içeren Türkçe PDF raporunu indirip saklayabilirsiniz.
+                  </p>
+                </div>
+              </div>
+
+              {/* SATIN ALMA CTA KARTI */}
+              <div className="rounded-2xl bg-gradient-to-r from-mystic-primary/15 via-pink-500/10 to-mystic-primary/15 border border-mystic-primary/40 p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+                <div className="text-center md:text-left space-y-1">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
+                    Tek Seferlik Alım • Otomatik Yenilenmez • Web + Mobil Ortak Erişim
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white">
+                    333 TL{' '}
+                    <span className="text-xs sm:text-sm font-semibold text-mystic-text-muted">
+                      / 24 Saat Kendiniz &amp; Yakınlarınız İçin Sınırsız Sorgulama + PDF
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={handleUnlockClick}
+                    className="px-7 py-4 rounded-2xl bg-gradient-to-r from-mystic-primary to-amber-500 hover:brightness-110 text-black font-extrabold text-sm shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                  >
+                    <Lock size={16} />
+                    <span>Analizi &amp; PDF Raporu Aç (333 TL)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/membership')}
+                    className="px-4 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-amber-200 cursor-pointer text-center"
+                  >
+                    👑 Usta Üyelikle Ücretsiz Aç
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         ) : !result ? (
           <form onSubmit={handleAnalyze} className="bg-mystic-surface/40 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-surface-light space-y-5 max-w-xl mx-auto">
@@ -400,7 +514,7 @@ export default function TarotArcanaPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        redirectUrl="/analysis/tarot-arcana"
+        redirectUrl={pendingCheckoutUrl}
       />
     </div>
   );

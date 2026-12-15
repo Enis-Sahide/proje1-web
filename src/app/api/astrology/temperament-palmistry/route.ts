@@ -101,29 +101,14 @@ export async function POST(req: NextRequest) {
 
     const isUnlocked = Boolean(isMasterOrAdmin || hasActivePurchase);
 
-    if (isUnlocked) {
-      return NextResponse.json({ ...fullResult, isUnlocked: true });
+    if (!isUnlocked) {
+      return NextResponse.json(
+        { error: 'Beden Mizacı & Kadim El analizine erişmek için 24 saatlik sınırsız erişim paketi veya Usta üyeliği gereklidir.' },
+        { status: 403 }
+      );
     }
 
-    // Ücretsiz üye %15 önizlemesi: Ana Mizaç başlığı, oranlar ve İnteraktif El Atlası açık; tali mizaç sentezi, el çizgileri okuması, beslenme/nefes reçetesi ve doğum haritası çapraz uyumu sunucuda maskelenir
-    return NextResponse.json({
-      personalInfo: fullResult.personalInfo,
-      scores: fullResult.scores,
-      primaryTemperament: {
-        code: fullResult.primaryTemperament.code,
-        title: fullResult.primaryTemperament.title,
-        ottomanTitle: fullResult.primaryTemperament.ottomanTitle,
-        qualities: fullResult.primaryTemperament.qualities,
-        element: fullResult.primaryTemperament.element,
-        ayurvedaDosha: fullResult.primaryTemperament.ayurvedaDosha,
-        summary: fullResult.primaryTemperament.summary,
-      },
-      secondaryTemperament: null,
-      palmReading: null,
-      natalCrossCheck: null,
-      atlasFeatures: fullResult.atlasFeatures,
-      isUnlocked: false,
-    });
+    return NextResponse.json({ ...fullResult, isUnlocked: true });
   } catch (error: any) {
     console.error('Temperament Palmistry API Error:', error);
     return NextResponse.json(

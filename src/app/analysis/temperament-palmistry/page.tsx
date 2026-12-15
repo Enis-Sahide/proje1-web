@@ -2,8 +2,22 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Hand, Sparkles, Lock, Loader2, Download, Eye, MapPin, Flame } from 'lucide-react';
+import {
+  Hand,
+  Sparkles,
+  Lock,
+  Loader2,
+  Download,
+  Eye,
+  MapPin,
+  Flame,
+  Compass,
+  HeartPulse,
+  Leaf,
+  FileText,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import { apiFetch } from '@/lib/apiClient';
 import AuthPromptModal from '@/components/AuthPromptModal';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
@@ -58,6 +72,7 @@ const MOUNT_OPTIONS: { id: PlanetaryMountId; label: string }[] = [
 export default function TemperamentPalmistryPage() {
   const router = useRouter();
   const { user, isLoading: authLoading, birthProfile } = useAuth();
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('temperament-palmistry');
 
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
@@ -82,6 +97,17 @@ export default function TemperamentPalmistryPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<TemperamentPalmistryResult | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState('/checkout/guest?type=temperament-palmistry');
+
+  const handleUnlockClick = () => {
+    const targetUrl = '/checkout/guest?type=temperament-palmistry';
+    if (!user) {
+      setPendingCheckoutUrl(targetUrl);
+      setShowAuthModal(true);
+      return;
+    }
+    router.push(targetUrl);
+  };
 
   const profileAppliedRef = useRef(false);
   useEffect(() => {
@@ -163,24 +189,111 @@ export default function TemperamentPalmistryPage() {
         {/* Interactive Gold-Mystic Vector SVG Palm Atlas (Always Visible Educational & Diagnostic Visual) */}
         <InteractivePalmSvgAtlas highlightedMountId={q.dominantMount} />
 
-        {/* Visitor Locked Showcase */}
-        {!authLoading && !user ? (
-          <div className="rounded-3xl bg-black/70 border border-[#D4AF37]/35 p-8 text-center space-y-5 backdrop-blur-xl">
-            <div className="w-16 h-16 rounded-2xl bg-[#D4AF37]/15 border border-[#D4AF37]/35 flex items-center justify-center mx-auto">
-              <Lock className="text-[#D4AF37]" size={28} />
+        {/* Locked Content Guide Showcase */}
+        {authLoading || accessLoading ? (
+          <div className="py-16 flex items-center justify-center">
+            <Loader2 className="animate-spin text-[#D4AF37]" size={32} />
+          </div>
+        ) : !isUnlocked ? (
+          <div className="rounded-3xl bg-black/75 border border-[#D4AF37]/35 p-6 md:p-9 space-y-6 backdrop-blur-xl shadow-2xl">
+            <div className="border-b border-white/10 pb-4">
+              <span className="text-[11px] font-black uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
+                <Sparkles size={14} /> ANALİZ İÇERİĞİ &amp; İBN SÎNÂ / İLM-İ KEF METODOLOJİ REHBERİ
+              </span>
+              <h2 className="text-xl md:text-2xl font-extrabold text-white mt-1">
+                Bu Analizin İçinde Neler Sunuluyor?
+              </h2>
+              <p className="text-white/70 text-xs md:text-sm mt-1.5 leading-relaxed">
+                İbn Sînâ’nın <strong className="text-white">El-Kânûn fi’t-Tıbb (Ahlât-ı Erbaa / 4 Hılt)</strong> öğretisi, Erzurumlu İbrahim Hakkı’nın <strong className="text-white">İlm-i Kıyâfet &amp; İlm-i Kef (El İlmi)</strong> geleneği ve doğum haritanızın tıbbî element dengesi tek bir bütünsel raporda birleşir:
+              </p>
             </div>
-            <h2 className="text-2xl font-bold text-white">Kişisel Mizaç & El Sentezi Üyelere Özeldir</h2>
-            <p className="text-white/65 max-w-xl mx-auto text-sm leading-relaxed">
-              Ücretsiz giriş yaparak kendi 4 Hılt (Mizaç) dağılımınızı ve ana beden mizacınızı hemen hesaplayabilir; dilerseniz tam İlm-i Kef çizgi okumanızı, İbn Sînâ beslenme/nefes reçetenizi ve doğum haritası çapraz uyum raporunuzu açabilirsiniz.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(true)}
-                className="px-6 py-3 rounded-xl bg-[#D4AF37] text-black font-bold text-sm hover:bg-amber-300 transition cursor-pointer"
-              >
-                Ücretsiz Giriş Yap & Önizlemeyi Aç
-              </button>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-amber-400/25 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-amber-300">
+                  <Flame size={16} /> 1. İbn Sînâ 4 Hılt (Mizaç) Yüzdelik Dağılımı &amp; Tali Mizaç
+                </div>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  Gövde yapınız, ısı-nem tabiatınız (Keyfiye-i Erbaa) ve sindirim/uyku ritminiz üzerinden <strong className="text-white">Demevî, Safravî, Balgamî ve Sevdavî</strong> oranlarınızı, ana ve tali mizaç birleşiminizi ve Ayurveda Dosha karşılığınızı çözümler.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-emerald-400/25 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-300">
+                  <Hand size={16} /> 2. Avuç Element Formu &amp; 7 Gezegen Tepesi (İlm-i Kef)
+                </div>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  Ateş, Toprak, Hava ve Su el formları ile avuç içindeki <strong className="text-white">Jüpiter, Satürn, Güneş (Apollon), Merkür, Venüs, Ay ve Mars</strong> tepelerinin baskınlık haritasını, yetenek ve gölge yönleriyle yorumlar.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-rose-400/25 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-rose-300">
+                  <HeartPulse size={16} /> 3. Temel Avuç Çizgileri Karakter &amp; İrade Okuması
+                </div>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  Hayat Çizgisi (Hatt-ı Hayat), Akıl Çizgisi (Hatt-ı Re’s) ve Kalp Çizgisi (Hatt-ı Kalb) yapılarınızın yaşam enerjisi, zihinsel karar mekanizması ve duygusal bağlanma stilinizle ilişkisini açıklar.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-teal-400/25 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-teal-300">
+                  <Leaf size={16} /> 4. Mizaca Özel Beslenme, Şifalı Bitki &amp; Nefes Reçetesi
+                </div>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  Baskın hıltınızı dengeleyen şifalı besinler ve bitkiler, aşırılık durumunda kaçınmanız gereken gıdalar ve mizacınızı regüle eden Pranayama nefes/tefekkür disiplini sunulur.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-purple-400/25 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-purple-300">
+                  <Compass size={16} /> 5. Göksel Doğum Haritası × Fiziksel Beden Mizacı Çapraz Uyumu
+                </div>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  Doğum tarihiniz girildiğinde göksel yıldız haritanızdaki element ağırlığı ile fiziksel beden/el mizacınız karşılaştırılır; ruhsal fıtratınızla bedensel kabınız arasındaki uyum veya dengeleme yolu çıkarılır.
+                </p>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-white/[0.03] border border-[#D4AF37]/30 space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#FDE68A]">
+                  <FileText size={16} /> 6. Kapsamlı Türkçe PDF Raporu &amp; 24 Saat Sınırsız Erişim
+                </div>
+                <p className="text-xs md:text-sm text-white/70 leading-relaxed">
+                  Tüm mizaç oranlarınızı, el okumanızı ve şifa reçetenizi tek tıkla Türkçe PDF raporu olarak indirebilir; 24 saat boyunca hem kendiniz hem aile bireyleriniz için sınırsız analiz yapabilirsiniz.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl bg-gradient-to-r from-[#D4AF37]/15 via-amber-500/10 to-[#D4AF37]/15 border border-[#D4AF37]/40 p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+              <div className="text-center md:text-left space-y-1">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
+                  Tek Seferlik Alım • Otomatik Yenilenmez • Web + Mobil Ortak Erişim
+                </div>
+                <div className="text-2xl sm:text-3xl font-black text-white">
+                  333 TL{' '}
+                  <span className="text-xs sm:text-sm font-semibold text-white/65">
+                    / 24 Saat Kendiniz &amp; Yakınlarınız İçin Sınırsız Sorgulama + PDF
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                <button
+                  type="button"
+                  onClick={handleUnlockClick}
+                  className="px-7 py-4 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-amber-500 hover:brightness-110 text-black font-extrabold text-sm shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                >
+                  <Lock size={16} />
+                  <span>Analizi &amp; PDF Raporu Aç (333 TL)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => router.push('/membership')}
+                  className="px-4 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-[#FDE68A] cursor-pointer text-center"
+                >
+                  👑 Usta Üyelikle Ücretsiz Aç
+                </button>
+              </div>
             </div>
           </div>
         ) : (
@@ -535,7 +648,7 @@ export default function TemperamentPalmistryPage() {
                   onClick={() => router.push('/checkout/guest?type=temperament-palmistry')}
                   className="px-7 py-3.5 rounded-2xl bg-[#D4AF37] text-black font-extrabold text-sm hover:bg-amber-300 transition cursor-pointer shadow-lg"
                 >
-                  24 Saat Tam Erişimi Aç (444 TL) →
+                  24 Saat Tam Erişimi Aç (333 TL) →
                 </button>
               </div>
             ) : (
@@ -647,7 +760,7 @@ export default function TemperamentPalmistryPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        redirectUrl="/analysis/temperament-palmistry"
+        redirectUrl={pendingCheckoutUrl}
       />
     </div>
   );

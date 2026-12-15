@@ -2,8 +2,21 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { Gem, Sparkles, Lock, Loader2, Download, Eye, MapPin } from 'lucide-react';
+import {
+  Gem,
+  Sparkles,
+  Lock,
+  Loader2,
+  Download,
+  MapPin,
+  Compass,
+  Shield,
+  Layers,
+  PenTool,
+  FileText,
+} from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import { apiFetch } from '@/lib/apiClient';
 import AuthPromptModal from '@/components/AuthPromptModal';
 import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
@@ -32,6 +45,7 @@ const INTENTION_OPTIONS: { id: RuneIntentionType; label: string }[] = [
 export default function RuneTalismanPage() {
   const router = useRouter();
   const { user, role, isLoading: authLoading, birthProfile } = useAuth();
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('rune-talisman');
   const isAdmin = role === 'admin';
 
   const [fullName, setFullName] = useState('');
@@ -50,7 +64,18 @@ export default function RuneTalismanPage() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RuneTalismanResult | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
+  const [pendingCheckoutUrl, setPendingCheckoutUrl] = useState('/checkout/guest?type=rune-talisman');
   const [showLayerColors, setShowLayerColors] = useState(false);
+
+  const handleUnlockClick = () => {
+    const targetUrl = '/checkout/guest?type=rune-talisman';
+    if (!user) {
+      setPendingCheckoutUrl(targetUrl);
+      setShowAuthModal(true);
+      return;
+    }
+    router.push(targetUrl);
+  };
 
   const LAYER_PALETTE = ['#F43F5E', '#F59E0B', '#38BDF8'] as const;
 
@@ -168,7 +193,7 @@ export default function RuneTalismanPage() {
     </div>
   );
 
-  if (authLoading) {
+  if (authLoading || accessLoading) {
     return (
       <div className="min-h-screen bg-mystic-dark flex items-center justify-center pt-24">
         <Loader2 className="animate-spin text-mystic-primary" size={32} />
@@ -178,7 +203,7 @@ export default function RuneTalismanPage() {
 
   return (
     <div className="min-h-screen bg-mystic-dark text-mystic-text pt-28 pb-20 px-4 relative overflow-hidden">
-      <div className="max-w-4xl mx-auto relative z-10">
+      <div className="max-w-5xl mx-auto relative z-10">
         <AnalysisBackButton
           hasActiveResult={Boolean(result)}
           onResetResult={result ? () => setResult(null) : undefined}
@@ -192,26 +217,113 @@ export default function RuneTalismanPage() {
             Kişisel Rune &amp; Tılsım (Bindrune) Analizi
           </h1>
           <p className="text-mystic-text-muted text-sm md:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
-            Doğum anınızdaki Güneş, Ay ve Yükselen boylamlarınıza karşılık gelen Elder Futhark rünlerinizi, 3 Aett dengenizi ve niyetinize özel birleşik Bindrune mührünüzü keşfedin.
+            Doğum anınızdaki Güneş, Ay ve Yükselen boylamlarınıza karşılık gelen Elder Futhark rünlerinizi, 3 Aett dengenizi ve 6 niyet alanına özel birleşik Bindrune mühürlerinizi keşfedin.
           </p>
         </div>
 
-        {!user ? (
-          <div className="bg-mystic-surface/50 backdrop-blur-md border border-emerald-500/30 rounded-3xl p-8 text-center shadow-2xl">
-            <Gem className="text-emerald-400 mx-auto mb-3" size={36} />
-            <h2 className="text-xl font-bold text-white mb-2">
-              Öz Doğum Runenizi Görmek İçin Ücretsiz Giriş Yapın
-            </h2>
-            <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
-              Ücretsiz hesabınızla giriş yaparak **Öz Güneş (Doğum) Runenizi** hemen önizleyebilir; Yükselen/Ay Runelerinizi, 3 Aett dengenizi ve hedef niyetinize göre çizilen **Kişisel Vektörel Bindrune Mührünüzü** 24 saatlik tam erişimle açabilirsiniz.
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowAuthModal(true)}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-mystic-primary text-black font-extrabold text-sm cursor-pointer"
-            >
-              <Eye size={16} /> Ücretsiz Giriş Yap &amp; Önizlemeyi Gör
-            </button>
+        {!isUnlocked ? (
+          <div className="space-y-7">
+            <div className="bg-mystic-surface/50 backdrop-blur-md border border-emerald-500/35 rounded-3xl p-6 md:p-9 shadow-2xl space-y-6">
+              <div className="border-b border-white/10 pb-4">
+                <span className="text-[11px] font-black uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                  <Sparkles size={14} /> ANALİZ İÇERİĞİ &amp; KADİM KUZEY METODOLOJİSİ REHBERİ
+                </span>
+                <h2 className="text-xl md:text-2xl font-extrabold text-white mt-1">
+                  Bu Analizin İçinde Neler Sunuluyor?
+                </h2>
+                <p className="text-xs md:text-sm text-mystic-text-muted mt-1.5 leading-relaxed">
+                  24 Elder Futhark rün çarkının <strong className="text-white">15° ekliptik Güneş, Yükselen ve Ay boylamlarıyla</strong> hassas eşleşmesinden kişisel rün üçlünüz ve kadim ortak-gövde ligatür yasasına göre birleştirilmiş Bindrune mühürleriniz üretilir:
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-amber-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-amber-300">
+                    <Compass size={16} /> 1. Öz Güneş (Doğum) Runeniz
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Doğduğunuz andaki Güneş boylamınızın 15° Kuzey rün menziline göre ana yaşam enerjinizi, doğal taş ve şifalı bitki rezonansınızı, mitolojik kökeninizi ve Büyük Arkana karşılığınızı çözümler.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-emerald-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-emerald-300">
+                    <Shield size={16} /> 2. Yükselen (Saat) &amp; Ruhsal Ay Runeleriniz
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Doğum saatiniz ve şehrinize göre dünyaya açılan dış aura kalkanınızı (Yükselen Runesi) ve bilinçaltı sezgi hafızanızı yöneten içsel rününüzü (Ay Runesi) bütünsel olarak yorumlar.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-teal-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-teal-300">
+                    <Layers size={16} /> 3. Üç Aett (Freyja • Heimdall • Tyr) Frekans Dengesi
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Haritanızdaki rün dağılımının Yaratım &amp; Bereket (1. Aett), Sınav &amp; Dönüşüm (2. Aett) ve İrade &amp; Ruhsal Üstatlık (3. Aett) aileleri arasındaki oranını ve baskın tekamül ekseninizi gösterir.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-pink-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-pink-300">
+                    <Gem size={16} /> 4. 6 Niyet Alanına Özel Vektörel Bindrune Mühürleri
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    <strong className="text-white">Bolluk &amp; Rızık, Psişik Kalkan, Kalp Uyumu, Sezgi &amp; İlim, Yaşam Gücü &amp; Şifa, Zafer &amp; Kariyer</strong> olmak üzere 6 niyetin tamamı için ortak-gövde ligatür yasasıyla kişisel vektörel Bindrune çiziminizi üretir; tek tıkla renkli katman ayrımını gösterir.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-indigo-400/25 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-indigo-300">
+                    <PenTool size={16} /> 5. Bilinç Frekansına Göre Çizim Yönü &amp; Aktivasyon Yasaları
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    Mührünüzü kağıt, ahşap veya doğal taş üzerine işlerken bilincinize uygun çizim yönünü (Kökten Taça Yükseliş vs. Kozmik İndirme), 1636 Bureus kalınlık hiyerarşisini, çembersiz açık çizim kuralını ve nefes aktivasyonunu öğretir.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-white/[0.03] border border-mystic-primary/30 space-y-2">
+                  <div className="inline-flex items-center gap-2 text-xs font-extrabold text-mystic-accent">
+                    <FileText size={16} /> 6. Tüm 6 Mühürlü Türkçe PDF Raporu &amp; 24 Saat Sınırsız Erişim
+                  </div>
+                  <p className="text-xs md:text-sm text-mystic-text-muted leading-relaxed">
+                    İndireceğiniz Türkçe PDF raporunda 3 kişisel doğum rününüz ve 6 niyet Bindrune mührünüzün tamamı vektörel çizimleriyle yer alır. 24 saat boyunca yakınlarınız için de sınırsız sorgulama yapabilirsiniz.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-gradient-to-r from-emerald-500/15 via-mystic-primary/15 to-emerald-500/15 border border-mystic-primary/40 p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+                <div className="text-center md:text-left space-y-1">
+                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300">
+                    Tek Seferlik Alım • Otomatik Yenilenmez • Web + Mobil Ortak Erişim
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-white">
+                    333 TL{' '}
+                    <span className="text-xs sm:text-sm font-semibold text-mystic-text-muted">
+                      / 24 Saat Kendiniz &amp; Yakınlarınız İçin Sınırsız Sorgulama + PDF
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={handleUnlockClick}
+                    className="px-7 py-4 rounded-2xl bg-gradient-to-r from-mystic-primary to-emerald-400 hover:brightness-110 text-black font-extrabold text-sm shadow-lg cursor-pointer inline-flex items-center justify-center gap-2"
+                  >
+                    <Lock size={16} />
+                    <span>Analizi &amp; 6 Bindrune Mührünü Aç (333 TL)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/membership')}
+                    className="px-4 py-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-amber-200 cursor-pointer text-center"
+                  >
+                    👑 Usta Üyelikle Ücretsiz Aç
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         ) : !result ? (
           <form onSubmit={handleAnalyze} className="bg-mystic-surface/40 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-surface-light space-y-5 max-w-2xl mx-auto">
@@ -756,7 +868,7 @@ export default function RuneTalismanPage() {
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        redirectUrl="/analysis/rune-talisman"
+        redirectUrl={pendingCheckoutUrl}
       />
     </div>
   );

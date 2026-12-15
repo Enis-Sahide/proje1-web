@@ -29,6 +29,9 @@ export default function AnalysisPage() {
   const { isUnlocked: isKabbalahUnlocked } = useAnalysisAccess('kabbalah');
   const { isUnlocked: isSymbolUnlocked } = useAnalysisAccess('symbol-codes');
   const { isUnlocked: isSynastryUnlocked } = useAnalysisAccess('synastry');
+  const { isUnlocked: isTarotUnlocked } = useAnalysisAccess('tarot-arcana');
+  const { isUnlocked: isRuneUnlocked } = useAnalysisAccess('rune-talisman');
+  const { isUnlocked: isTemperamentUnlocked } = useAnalysisAccess('temperament-palmistry');
   const [lockedTarget, setLockedTarget] = useState<{ id: string; title: string } | null>(null);
   const [showDailyGuideLockModal, setShowDailyGuideLockModal] = useState(false);
   const [selectedDailyGuidePlan, setSelectedDailyGuidePlan] = useState<'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m'>('daily-guide-12m');
@@ -123,6 +126,22 @@ export default function AnalysisPage() {
       color: '#EAB308',
       link: '/analysis/career'
     },
+
+    // 3. ÖZEL ANALİZ MODÜLLERİ (EN ALT SIRA)
+    {
+      id: 'daily-guide',
+      title: 'Günlük Meditasyon Rehberi',
+      icon: <BookOpen size={22} />,
+      color: '#F59E0B',
+      link: '/analysis/daily-guide'
+    },
+    {
+      id: 'synastry',
+      title: 'İlişki & Ruhsal Kontrat (Sinastri)',
+      icon: <Heart size={22} />,
+      color: '#FB7185',
+      link: '/analysis/synastry'
+    },
     {
       id: 'tarot-arcana',
       title: 'Tarot Doğum & Yaşam Arkanası',
@@ -143,22 +162,6 @@ export default function AnalysisPage() {
       icon: <Hand size={22} />,
       color: '#F59E0B',
       link: '/analysis/temperament-palmistry'
-    },
-
-    // 3. ÖZEL ANALİZ MODÜLLERİ (EN ALT SIRA)
-    {
-      id: 'daily-guide',
-      title: 'Günlük Meditasyon Rehberi',
-      icon: <BookOpen size={22} />,
-      color: '#F59E0B',
-      link: '/analysis/daily-guide'
-    },
-    {
-      id: 'synastry',
-      title: 'İlişki & Ruhsal Kontrat (Sinastri)',
-      icon: <Heart size={22} />,
-      color: '#FB7185',
-      link: '/analysis/synastry'
     },
     {
       id: 'symbol-codes',
@@ -248,7 +251,10 @@ export default function AnalysisPage() {
               (tool.id === 'incarnation' && !isMasterOrAdmin && !isIncarnationUnlocked) ||
               (tool.id === 'kabbalah' && !isMasterOrAdmin && !isKabbalahUnlocked) ||
               (tool.id === 'symbol-codes' && !isMasterOrAdmin && !isSymbolUnlocked) ||
-              (tool.id === 'synastry' && !isMasterOrAdmin && !isSynastryUnlocked);
+              (tool.id === 'synastry' && !isMasterOrAdmin && !isSynastryUnlocked) ||
+              (tool.id === 'tarot-arcana' && !isMasterOrAdmin && !isTarotUnlocked) ||
+              (tool.id === 'rune-talisman' && !isMasterOrAdmin && !isRuneUnlocked) ||
+              (tool.id === 'temperament-palmistry' && !isMasterOrAdmin && !isTemperamentUnlocked);
             return (
               <div
                 key={tool.id}

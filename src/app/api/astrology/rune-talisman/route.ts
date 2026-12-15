@@ -96,25 +96,14 @@ export async function POST(req: NextRequest) {
 
     const isUnlocked = Boolean(isMasterOrAdmin || hasActivePurchase);
 
-    if (isUnlocked) {
-      return NextResponse.json({ ...fullResult, isUnlocked: true });
+    if (!isUnlocked) {
+      return NextResponse.json(
+        { error: 'Kişisel Rune & Bindrune analizine erişmek için 24 saatlik sınırsız erişim paketi veya Usta üyeliği gereklidir.' },
+        { status: 403 }
+      );
     }
 
-    // Ücretsiz üye %15 önizlemesi: Yalnızca Öz Doğum Runesi adı ve özeti açık; Yükselen/Ay Runeleri, 3 Aett ve Kişisel SVG Bindrune sunucuda maskelenir
-    return NextResponse.json({
-      personalInfo: fullResult.personalInfo,
-      birthSolarRune: {
-        ...fullResult.birthSolarRune,
-        usage: '',
-        ritual: '',
-      },
-      soulLunarRune: null,
-      ascendantHourRune: null,
-      aettBalance: null,
-      bindrune: null,
-      allBindrunes: null,
-      isUnlocked: false,
-    });
+    return NextResponse.json({ ...fullResult, isUnlocked: true });
   } catch (error: any) {
     console.error('Rune Talisman API error:', error);
     return NextResponse.json(
