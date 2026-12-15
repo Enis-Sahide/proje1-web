@@ -85,37 +85,37 @@ const INTENTION_CONFIG: Record<RuneIntentionType, { label: string; catalystRuneI
   abundance: {
     label: 'Bolluk, Rızık & Maddi Akış',
     catalystRuneId: 1, // Fehu
-    titlePrefix: 'Auðr Galdrı • Kişisel Bereket ve Rızık Mührü',
+    titlePrefix: 'Kişisel Bereket ve Rızık Mührü',
     advice: 'Yeşil veya altın tonlu küçük bir parşömene/kağıda, kökten göğe yükselen akışla aşağıdan yukarıya doğru çizip cüzdanınızda veya çalışma masanızda bulundurun.',
   },
   protection: {
     label: 'Psişik Kalkan & Aura Korunması',
     catalystRuneId: 15, // Algiz
-    titlePrefix: 'Skjaldmær • Kişisel Korunma ve Dokunulmazlık Mührü',
+    titlePrefix: 'Kişisel Aura Kalkanı ve Korunma Mührü',
     advice: 'Beyaz kağıda koyu mürekkeple aşağıdan yukarıya doğru çizerek çantanızda taşıyabilir veya yaşam alanınızın giriş eşiğine yakın tutabilirsiniz.',
   },
   love_harmony: {
     label: 'Kalp Uyumu, Muhabbet & Denge',
     catalystRuneId: 7, // Gebo
-    titlePrefix: 'Friðr Galdrı • Kutsal Alma-Verme ve Kalp Birliği Mührü',
+    titlePrefix: 'Kalp Birliği ve Kutsal Alma-Verme Mührü',
     advice: 'Pembe veya açık yeşil doğal bir kağıda aşağıdan yukarıya doğru çizip başucunuzda ya da kalbinize yakın bir cepte taşıyabilirsiniz.',
   },
   wisdom_clarity: {
     label: 'Sezgi, İlim & Zihinsel Berraklık',
     catalystRuneId: 4, // Ansuz
-    titlePrefix: 'Hugrúnar • İdrak, Hitabet ve Yüksek Rehberlik Mührü',
+    titlePrefix: 'İdrak, Hitabet ve Yüksek Rehberlik Mührü',
     advice: 'Aşağıdan yukarıya doğru çizerek çalışma defterinizin ilk sayfasına veya yastığınızın altına yerleştirip rüya ve analiz berraklığını destekleyebilirsiniz.',
   },
   healing_vitality: {
     label: 'Yaşam Gücü, Şifa & Yenilenme',
     catalystRuneId: 2, // Uruz
-    titlePrefix: 'Limrúnar • Bedensel Canlılık ve Topraklanma Mührü',
+    titlePrefix: 'Bedensel Canlılık, Şifa ve Köklenme Mührü',
     advice: 'Doğal keten kumaş veya kağıt üzerine aşağıdan yukarıya doğru çizip dinlenme alanınızda ya da su sürahinizin altında konumlandırabilirsiniz.',
   },
   victory_career: {
     label: 'Zafer, Liderlik & Yol Açıcı İrade',
     catalystRuneId: 17, // Tiwaz
-    titlePrefix: 'Sigrúnar • Adil Zafer ve Kariyer Yükseliş Mührü',
+    titlePrefix: 'Adil Zafer ve Kariyer Yükseliş Mührü',
     advice: 'Önemli görüşme, sınav ve anlaşmalara giderken gündüz Güneş veya Jüpiter saatinde aşağıdan yukarıya doğru çizip yanınızda taşıyın.',
   },
 };
@@ -849,7 +849,7 @@ export class RuneTalismanEngine {
         `1. Kök Katmanı (${secondRune.symbol} ${secondRune.name}): Çıtasız veya çıtalı kendi özgün geometrisiyle tabandan enerjiyi başlatır; arkasına fazladan dikey (Isa) çubuğu eklenmez.`,
         `2. Merkez Gövde (${birthSolarRune.symbol} ${birthSolarRune.name}): Kök katmanının üst kenarına/köşesine doğrudan ortak açıyla kenetlenerek Öz Doğum fıtratınızı merkezde çalıştırır.`,
         `3. Taç Filizi (${catRune.symbol} ${catRune.name}): Merkez gövdenin tepe noktasından fazlalık çıkıntı bırakmadan filizlenerek gücü "${iMeta.label}" niyetine mühürler${
-          sharedCount > 0 ? ` (${sharedCount} ortak paylaşılan ligatür kenarı aktif)` : ''
+          sharedCount > 0 ? ` (${sharedCount} ortak paylaşılan kenar aktif)` : ''
         }.`,
       ];
 
@@ -862,17 +862,17 @@ export class RuneTalismanEngine {
         segments,
         jointNodes,
         jointFlowSteps,
-        consecrationGuide: `Bu kişisel Bindrune, rastgele üst üste bindirme yerine kadim **Samstavsrunor / Bandrúnir** eklem yasasıyla; alt kök boğumunda **${secondRune.name} (${secondRune.symbol})**, merkez kalp boğumunda Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})** ve tepe taç boğumunda hedef anahtarınız **${catRune.name} (${catRune.symbol})** ortak 45° rün açılarıyla uç uca kenetlenerek oluşturulmuştur.`,
+        consecrationGuide: `Bu kişisel Bindrune, rastgele üst üste bindirme yerine kadim **ortak-kenar eklem yasasıyla**; alt kök boğumunda **${secondRune.name} (${secondRune.symbol})**, merkez kalp boğumunda Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})** ve tepe taç boğumunda hedef anahtarınız **${catRune.name} (${catRune.symbol})** ortak 45° rün açılarıyla uç uca kenetlenerek oluşturulmuştur.`,
         carryingAdvice: iMeta.advice,
         drawingDoctrine: {
           heading: 'Kadim Çizim Yönü & Bilinç Frekansı Yasası',
           rootToCrownRule:
             '1. Kökten Göğe Çizim (Aşağıdan Yukarıya • Önerilen Güvenli Akış): Günlük yaşam stresinde olan, çakra ve nefes inisiyasyonunu henüz tamamlamamış veya frekansı dalgalanan kişiler sembolü mutlaka Kök Çakra’dan Taç Çakra’ya (önce merkez çıtayı, ardından dalları aşağıdan yukarıya) çizmelidir. Ağacın topraktan filizlenmesi gibi mevcut yaşam enerjinizi uyandırır ve her seviyede güvenle çalışır.',
           crownToRootMasterRule:
-            '2. Gökten Yere Mühürleme (Yukarıdan Aşağıya • Üstat / Yüksek Frekans Ehliyeti): Yukarıdan aşağıya çizim; yalnızca üst çakraları ve kanal iletkenliği tam açılmış, nefs/ego tepkilerinden arınmış ve yüksek kozmik akımı bedeninde taşıma kapasitesine ulaşmış Üstat (3. Derece Erilaz) bilincindeki uygulayıcılara tavsiye edilir.',
+            '2. Gökten Yere Mühürleme (Yukarıdan Aşağıya • Üstat / Yüksek Frekans Ehliyeti): Yukarıdan aşağıya çizim; yalnızca üst çakraları ve kanal iletkenliği tam açılmış, nefs/ego tepkilerinden arınmış ve yüksek kozmik akımı bedeninde taşıma kapasitesine ulaşmış Üstat (3. Derece) bilincindeki uygulayıcılara tavsiye edilir.',
           egoInertWarning:
             '3. Önemli Ego & İşlevsizlik Uyarısı: Henüz bu üst bilinç yetisi ve kanal açıklığı oluşmadığı halde "Ben yukarıdaki gücü aşağı indireyim" düşüncesiyle yukarıdan aşağıya çizim yapılması hiçbir kozmik enerji indirmez; yukarıda temas kurulan açık bir kanal bulunmadığı için yapılan çizim enerjisiz (ölü mürekkep izi) kalır ve hiçbir etki üretmez. Tereddüt ettiğiniz her durumda aşağıdan yukarıya çizim uygulayın.',
-          thicknessHierarchyRule: `4. Kadim Çizgi Kalınlığı Yasası (Stafr & Kvistr): İskandinav Erilaz kazıma geleneğinde dikey ana çıta (Stafr), ortak birleşim kenarı ve hedef niyet runeniz (${catRune.name} ${catRune.symbol}) tılsımın ana nehir yatağı olduğu için kalemle üzerinden iki kez geçilerek daha kalın/belirgin; destekleyici yan dallar (Kvistr) ise tek ve daha zarif çizgiyle işlenir.`,
+          thicknessHierarchyRule: `4. Kadim Çizgi Kalınlığı Yasası (Ana Omurga & Yan Dallar): Kadim Rune kazıma geleneğinde dikey ana çıta, iki runenin ortak birleşim kenarı ve hedef niyet runeniz (${catRune.name} ${catRune.symbol}) tılsımın ana nehir yatağı olduğu için kalemle üzerinden iki kez geçilerek daha kalın/belirgin; destekleyici yan dallar ise tek ve daha zarif çizgiyle işlenir.`,
         },
       };
     };

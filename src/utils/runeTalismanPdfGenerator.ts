@@ -156,7 +156,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFont('LiberationSans', 'normal');
     doc.setTextColor(6, 95, 70);
     writeLines(
-      '4. Kadim Cizgi Kalinligi Yasasi (Stafr & Kvistr): Dikey ana cita (Stafr), iki runenin ortak birlesim kenari ve her niyetin tepe hedef runesi kalemle uzerinden iki kez gecilerek daha kalin; yardimci yan dallar (Kvistr) ise tek ve daha ince cizgiyle islenir.',
+      '4. Kadim Cizgi Kalinligi Yasasi (Ana Omurga & Yan Dallar): Dikey ana cita, iki runenin ortak birlesim kenari ve her niyetin tepe hedef runesi kalemle uzerinden iki kez gecilerek daha kalin; yardimci yan dallar ise tek ve daha ince cizgiyle islenir.',
       15,
       180,
       4.7
