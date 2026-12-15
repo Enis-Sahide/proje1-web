@@ -11,7 +11,6 @@ export const elderFuthark1 = [
     tarot: 'III. İmparatoriçe',
     mythology: 'Freyr ve Freya • Kozmik Besleyici Kaynak',
     plant: 'Mürver Ağacı • Isırgan Otu',
-    animal: 'Evcil Sığır • Hareketli Servet',
     meaning:
       'Kadim Kuzey geleneğinde "hareketli servet, canlı rızık ve yaratıcı ilk kıvılcım" anlamına gelen Fehu; Eski Norveç ve İzlanda Rune Şiirlerinde emeğin ve değerin dolaşımda kaldıkça bereket ürettiğini, istiflendiğinde ise tıkanıklık doğurduğunu hatırlatan ilk yaratılış anahtarıdır. Doğum haritasında fikirleri somut değere, maddi akışa ve yaşamsal sıcaklığa dönüştürme kapasitesini temsil eder.',
     usage:
@@ -31,7 +30,6 @@ export const elderFuthark1 = [
     tarot: 'VIII. Güç',
     mythology: 'İlkel Yaşam Kudreti ve Yaban Öküzü',
     plant: 'Huş Yosunu • İzlanda Likeni',
-    animal: 'Yaban Öküzü',
     meaning:
       'Kadim Kuzey geleneğinde "evcilleştirilmemiş yaban öküzü ve saf yaşam özsuyu" anlamına gelen Uruz; kadim Rune şiirlerinde boynuzlarıyla bozkırı aşan korkusuz ve sarsılmaz doğa kudreti olarak betimlenir. Kişinin bedensel dayanıklılığını, hücresel yaşam enerjisini, organik iradesini ve krizlerden kendi öz gücüyle çıkma potansiyelini simgeler.',
     usage:
@@ -51,7 +49,6 @@ export const elderFuthark1 = [
     tarot: 'IV. İmparator',
     mythology: 'Thor ve Mjölnir • Kozmik Düzeni Koruyan Sınır',
     plant: 'Akdiken • Karadiken Çalısı',
-    animal: 'Dağ Keçisi',
     meaning:
       'Kadim Kuzey geleneğinde "kozmik dev kuvveti ve koruyucu diken" anlamına gelen Thurisaz; gülün dikeni ve Thor’un çekici gibi hem sınır ihlallerini durduran aktif bir kalkan hem de kilitli eşikleri kıran yoğunlaştırılmış güçtür. Haritada keskin sınır bilincini, stratejik savunmayı ve dürtüleri farkındalıkla yönetme sınavını gösterir.',
     usage:
@@ -71,7 +68,6 @@ export const elderFuthark1 = [
     tarot: 'I. Büyücü',
     mythology: 'Odin • Kutsal Nefes, Şiir ve Hikmet Pınarı',
     plant: 'Dişbudak Ağacı',
-    animal: 'Kuzgun • Düşünce ve Hafıza',
     meaning:
       'Kadim Kuzey geleneğinde "ilahi nefes, yüksek bilgelik ve hikmetli söz" anlamına gelen Ansuz; insanlığa bahşedilen bilinç soluğunu, hitabet gücünü, sezgiyle akıl arasındaki köprüyü ve sembolleri okuma yetisini temsil eder. Haritada yüksek öğrenme kabiliyetini, sözün kurucu gücünü ve rehber mesajları doğru çözümleme fıtratını gösterir.',
     usage:
@@ -91,7 +87,6 @@ export const elderFuthark1 = [
     tarot: 'VII. Savaş Arabası',
     mythology: 'Güneş Arabası ve Kozmik Nizam',
     plant: 'Pelin Otu • Meşe Ağacı',
-    animal: 'Yolcu Atı',
     meaning:
       'Kadim Kuzey geleneğinde "doğru yörünge, ritmik yolculuk ve tekerleğin dönüşü" anlamına gelen Raidho; yalnızca fiziksel seyahati değil, mevsimlerin, yıldızların ve insan ömrünün evrensel nizama uyumlu akışını simgeler. Haritada doğru zamanlama bilincini, yaşam yönünü kendi iradesiyle yönetme becerisini ve adil düzen arayışını gösterir.',
     usage:
@@ -111,7 +106,6 @@ export const elderFuthark1 = [
     tarot: 'IX. Ermiş',
     mythology: 'Freya ve Kadim Demircilerin Kutsal Ocak Meşalesi',
     plant: 'Çam Çırası • Çuha Çiçeği',
-    animal: 'Vaşak',
     meaning:
       'Kadim Kuzey geleneğinde "çam meşalesi, ehilleştirilmiş ocak ateşi ve berrak idrak" anlamına gelen Kenaz; kontrolsüz yangının aksine ustanın atölyesini ve bilgenin zihnini aydınlatan yönlendirilmiş ışıktır. Haritada ustalığı, sanatsal üretimi, gizli kalan hakikatleri görme keskinliğini ve karanlığı bilgiye dönüştüren içsel meşaleyi temsil eder.',
     usage:
@@ -131,7 +125,6 @@ export const elderFuthark1 = [
     tarot: 'VI. Âşıklar',
     mythology: 'Odin • Kutsal Konukseverlik ve Armağan Yasası',
     plant: 'Karaağaç • Hercai Menekşe',
-    animal: 'Çift Kuğu',
     meaning:
       'Kadim Kuzey geleneğinde "armağan, kutsal ahit ve karşılıklı onurlandırma" anlamına gelen Gebo; iki eşit çapraz çizginin merkezde buluşmasıyla kimsenin kimseyi gölgelemediği özgür ortaklığı, gönül bağını ve evrensel alma-verme adaletini simgeler. Ters dönmeyen simetrik yapısıyla doğuştan gelen diplomasi, adil paylaşım ve kalp birliği yeteneğini gösterir.',
     usage:
@@ -151,7 +144,6 @@ export const elderFuthark1 = [
     tarot: 'XIX. Güneş',
     mythology: 'Altın Çağ Uyumu ve Gönül Barışı',
     plant: 'Keten Çiçeği • Defne Yaprağı',
-    animal: 'Yunus • Ak Güvercin',
     meaning:
       'Kadim Kuzey geleneğinde "ruhsal sevinç, birlik sancağı ve uyumdan doğan saadet" anlamına gelen Wunjo; ilk sekizli kuşağın zirve tamamlanma noktasıdır. Geçici dışsal hazzı değil, kişinin kendi özüyle ve çevresiyle barış içinde olmasından doğan kalıcı gönül ferahlığını simgeler.',
     usage:

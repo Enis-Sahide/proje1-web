@@ -166,13 +166,12 @@ export default function RunePage() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 pt-4 border-t border-white/5">
-                      {rune.stone && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">💎 {rune.stone}</span>}
-                      {rune.astrology && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">🪐 {rune.astrology}</span>}
-                      {rune.plant && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">🌿 {rune.plant}</span>}
-                      {rune.animal && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">🐾 {rune.animal}</span>}
-                      {rune.mythology && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">📖 {rune.mythology}</span>}
-                      {(rune.polarite || rune.polarity) && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">☯️ {rune.polarite || rune.polarity}</span>}
-                      {rune.tarot && <span className="text-xs px-3 py-1 bg-white/5 border border-white/10 rounded-full text-mystic-text">🃏 {rune.tarot}</span>}
+                      {rune.stone && <span className="text-xs px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-mystic-text">💎 <strong className="text-white/90">Doğal Taş:</strong> {rune.stone}</span>}
+                      {rune.plant && <span className="text-xs px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-mystic-text">🌿 <strong className="text-white/90">Bitki &amp; Ağaç:</strong> {rune.plant}</span>}
+                      {rune.mythology && <span className="text-xs px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-mystic-text">📖 <strong className="text-white/90">Mitolojik Köken:</strong> {rune.mythology}</span>}
+                      {(rune.polarite || rune.polarity) && <span className="text-xs px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-mystic-text">☯️ <strong className="text-white/90">Polarite:</strong> {rune.polarite || rune.polarity}</span>}
+                      {rune.tarot && <span className="text-xs px-3 py-1.5 bg-white/5 border border-white/10 rounded-full text-mystic-text">🃏 <strong className="text-white/90">Büyük Arkana:</strong> {rune.tarot}</span>}
+                      {rune.astrology && <span className="text-xs px-3 py-1.5 bg-emerald-500/10 border border-emerald-500/25 rounded-full text-emerald-200">🪐 {rune.astrology}</span>}
                     </div>
                   </div>
                 ))}

@@ -11,7 +11,6 @@ export const elderFuthark2 = [
     tarot: 'XVI. Yıkılan Kule',
     mythology: 'Urd • Eskiyi Yıkıp Özü Açan Kristal Dolu',
     plant: 'Dişbudak Ağacı • Ardıç',
-    animal: 'Kar Fırtınası Şahini',
     meaning:
       'Kadim Kuzey geleneğinde "dolu tanesi ve kozmik kristal tohum" anlamına gelen Hagalaz; eski Rune şiirlerinde gökten en beyaz tane olarak düşüp sonradan hayat veren suya dönüşen dolu yağışı olarak anlatılır. İkinci kuşağın giriş kapısı olarak; sahte kalıpları kıran, kısıtlayıcı yapıları temizleyen ve krizin içinden saf yaşam suyunu çıkaran ani uyanışı temsil eder.',
     usage:
@@ -31,7 +30,6 @@ export const elderFuthark2 = [
     tarot: 'XV. Şeytan / Gölge',
     mythology: 'Üç Kader Rahibesi • Zaruret Çıkrığı ve İrade Ateşi',
     plant: 'Üvez Ağacı • Karakafes Otu',
-    animal: 'Bozkurt',
     meaning:
       'Kadim Kuzey geleneğinde "zaruret, dar geçit ve sürtünmeyle yakılan ihtiyaç ateşi" anlamına gelen Nauthiz; iki kuru odunun birbirine sürtülmesiyle karanlık kışta ateş yakılmasını simgeler. Haritada kısıtlamaların kişiyi nasıl ustalaştırdığını, sabır ve öz-disiplinle en dar boğazdan en parlak öz-yeterlilik ateşinin çıkarıldığını gösterir.',
     usage:
@@ -51,7 +49,6 @@ export const elderFuthark2 = [
     tarot: 'XII. Asılan Adam',
     mythology: 'Kuzey Buz Diyarı • Yaratılış Öncesi Dingin Merkez',
     plant: 'Kızılağaç • Beyaz Huş',
-    animal: 'Kutup Ayısı • Kuğu',
     meaning:
       'Kadim Kuzey geleneğinde "saf buz, dingin dikey eksen ve duruluk" anlamına gelen Isa; tek bir dikey omurgadan oluşur ve tüm dikmeli rünlerin içinde gizli duran benlik eksenini simgeler. Dağınık duyguları soğutup berraklaştırmayı, fırtınada savrulmadan kendi merkezinde sabit kalmayı ve zamanı gelmemiş eylemi sükûnetle bekletmeyi temsil eder.',
     usage:
@@ -71,7 +68,6 @@ export const elderFuthark2 = [
     tarot: 'X. Kader Çarkı',
     mythology: 'Freyr ve Sif • Mevsimlerin Kutsal Çarkı ve Hasat',
     plant: 'Meşe Ağacı • Biberiye • Buğday Başağı',
-    animal: 'Kırlangıç • Bal Arısı',
     meaning:
       'Kadim Kuzey geleneğinde "bereketli yıl, mevsim döngüsü ve emeğin olgunlaşan hasadı" anlamına gelen Jera; birbirini kesmeden dönen iki mevsim kanadıyla doğada hiçbir tohumun vaktinden önce zorla açmayacağını, ancak doğru ekilen her emeğin şaşmaz kozmik adaletle meyve vereceğini simgeler.',
     usage:
@@ -91,7 +87,6 @@ export const elderFuthark2 = [
     tarot: 'XIII. Ölüm / Dönüşüm',
     mythology: 'Yaşam Ağacı Yggdrasil’in Gövdesi ve Kış Okçusu Ullr',
     plant: 'Porsuk Ağacı',
-    animal: 'Kartal',
     meaning:
       'Kadim Kuzey geleneğinde "bin yıllık porsuk ağacı ve âlemleri bağlayan dikey omurga" anlamına gelen Eihwaz; hem göğe uzanan üst kancası hem toprağın derinliğine inen kök kancasıyla 24 Elder Futhark dizisinin tam orta menteşesidir. Korkuyla yüzleşip ruhsal esneklik kazanmayı, büyük yaşam eşiklerinden sarsılmadan geçmeyi ve derin dayanıklılığı temsil eder.',
     usage:
@@ -111,7 +106,6 @@ export const elderFuthark2 = [
     tarot: 'II. Azize',
     mythology: 'Frigg ve Kader Kuyusu Urd',
     plant: 'Titrek Kavak • Pelin Otu',
-    animal: 'Gece Baykuşu',
     meaning:
       'Kadim Kuzey geleneğinde "kader kadehi, gizli potansiyel rahmi ve hafıza kuyusu" anlamına gelen Perthro; henüz görünür olmamış olasılıkların demlendiği derin bilinç katmanıdır. Haritada kadim ve ezoterik ilimlere doğal yatkınlığı, eşzamanlılıkları okuma sezgisini ve geçmişten gelen karmik kayıtları bilinçli seçimle dönüştürme yetisini gösterir.',
     usage:
@@ -131,7 +125,6 @@ export const elderFuthark2 = [
     tarot: 'XVII. Yıldız',
     mythology: 'Heimdall ve Göksel Muhafızlar',
     plant: 'Keskin Sazlık Kamışı • Üvez Ağacı',
-    animal: 'Kuzey Geyiği • Kuğu',
     meaning:
       'Kadim Kuzey geleneğinde "koruyucu geyik boynuzu, keskin sazlık ve göğe açılan eller" anlamına gelen Algiz; hem kollarını göğe kaldırarak yüksek bilinçle temas kuran insanı hem de yaklaşılmaz koruyucu sınırı simgeler. Elder Futhark sisteminin en saf aura kalkanı, erken sezgi anteni ve ilahi sığınak frekansıdır.',
     usage:
@@ -151,7 +144,6 @@ export const elderFuthark2 = [
     tarot: 'XIX. Güneş',
     mythology: 'Baldr ve Sisleri Dağıtan Güneş Işığı',
     plant: 'Ardıç Ağacı • Sarı Kantaron',
-    animal: 'Altın Kartal',
     meaning:
       'Kadim Kuzey geleneğinde "yol gösteren güneş ışığı ve göksel şimşek" anlamına gelen Sowilo; eski Rune şiirlerinde açık denizdeki gemicilere yön veren kurtarıcı yıldız olarak övülür. İkinci kuşağın tüm sınavlarını aydınlatıp tamamlayan saf yaşam kudretini, öz-bütünlüğü, berrak hedef bilincini ve karanlığı dağıtan ruhsal zaferi temsil eder.',
     usage:

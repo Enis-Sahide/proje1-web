@@ -11,7 +11,6 @@ export const elderFuthark3 = [
     tarot: 'XI. Adalet',
     mythology: 'Tyr • Kutup Yıldızı Ekseni ve İlahi Hukuk Muhafızı',
     plant: 'Meşe Ağacı • Adaçayı',
-    animal: 'Sadık Muhafız Kurdu',
     meaning:
       'Kadim Kuzey geleneğinde "kutup yıldızı, ilahi hukuk ve sarsılmaz onur" anlamına gelen Tiwaz; İzlanda ve Norveç Rune Şiirlerinde geceleyin yönünü asla şaşırmayan Kutup Yıldızı’na ve sözünden dönmeyen adalet muhafızı Tyr’a bağlanır. Üçüncü kuşağın açılış rünü olarak kişisel çıkarın üzerindeki yüksek adaleti, meşru zaferi ve ilkeli liderliği simgeler.',
     usage:
@@ -31,7 +30,6 @@ export const elderFuthark3 = [
     tarot: 'III. İmparatoriçe',
     mythology: 'Frigg ve Toprak Ana • Kıştan Sonra İlk Yeşeren Huş Ağacı',
     plant: 'Ak Huş Ağacı • Aslanpençesi',
-    animal: 'Anne Ayı • Kuğu',
     meaning:
       'Kadim Kuzey geleneğinde "huş ağacı dalı, şefkatli rahim ve bahar filizi" anlamına gelen Berkano; kuzey ormanlarında buzlar erirken ilk yaprak açan huş ağacı gibi yenilenmeyi, koruyucu şefkati, organik büyümeyi, aile sıcaklığını ve yeni bir fikrin ya da yaşam evresinin güvenle büyütülmesini temsil eder.',
     usage:
@@ -51,7 +49,6 @@ export const elderFuthark3 = [
     tarot: '0. Mecnun',
     mythology: 'Odin ve Sleipnir • Ruh ile Bedenin Uyumlu Yol Arkadaşlığı',
     plant: 'Dişbudak Ağacı • Yakı Otu',
-    animal: 'Asil Yolcu Atı',
     meaning:
       'Kadim Kuzey geleneğinde "asil at, sadık yol arkadaşlığı ve eşzamanlı ilerleme" anlamına gelen Ehwaz; yan yana duran ve merkezde el sıkışan iki dikey omurgayla biniciyle atın, zihinle bedenin ya da iki eşin birbirine baskı kurmadan güvenle tek ritimde yol almasını simgeler. Haritada sadık işbirliğini, akıcı geçişleri ve güven temelli uyumu gösterir.',
     usage:
@@ -71,7 +68,6 @@ export const elderFuthark3 = [
     tarot: 'V. Aziz',
     mythology: 'Heimdall • İlahi Kıvılcım Taşıyan İnsanlık Ailesi',
     plant: 'Kızılkök • Çobanpüskülü',
-    animal: 'İnsan • Öz-Farkındalık Sahibi Varlık',
     meaning:
       'Kadim Kuzey geleneğinde "insan, yüksek akıl, vicdan ve kolektif ayna" anlamına gelen Mannaz; iki dikey sütun arasında kesişen çapraz köprüyle insanın hem bireysel öz-farkındalığını hem de insanların birbirine tuttuğu aynayı simgeler. Haritada entelektüel olgunluğu, toplumsal bilinci, hafıza gücünü ve kâmil insan olma yolculuğunu temsil eder.',
     usage:
@@ -91,7 +87,6 @@ export const elderFuthark3 = [
     tarot: 'XVIII. Ay',
     mythology: 'Njord • Hayat Veren Kaynak Suları ve Bilinçaltı Okyanusu',
     plant: 'Söğüt Ağacı • Su Nanesi',
-    animal: 'Somon • Yunus',
     meaning:
       'Kadim Kuzey geleneğinde "akarsu, derin deniz ve yaşam pınarı" anlamına gelen Laguz; kayaların etrafından yumuşakça dolaşıp sonunda onları şekillendiren su gibi duru sezgiyi, rüya rehberliğini, duygusal arınmayı ve katı zihinsel direnci bırakarak yaşamın doğal akışıyla uyumlanmayı temsil eder.',
     usage:
@@ -111,7 +106,6 @@ export const elderFuthark3 = [
     tarot: 'XX. Mahkeme / Uyanış',
     mythology: 'Freyr • Barış, Bereket ve Kuluçkadaki Yaşam Tohumu',
     plant: 'Elma Ağacı • Sarı Kantaron',
-    animal: 'Altın Yaban Domuzu',
     meaning:
       'Kadim Kuzey geleneğinde "içsel bereket cevheri ve kapalı elmas tohum odası" anlamına gelen Ingwaz; dört kenarı tam kapanmış merkez elmas formuyla enerjinin dışarıya dağılmadan içeride yoğunlaştığı verimli kuluçka evresini, içsel bütünleşmeyi ve bir dönemi huzurla kapatıp yeni bir doğuşa hazırlanmayı simgeler.',
     usage:
@@ -131,7 +125,6 @@ export const elderFuthark3 = [
     tarot: 'XIV. Denge',
     mythology: 'Geceyle Gündüzün Birleştiği Aydınlanma Şafağı',
     plant: 'Adaçayı • Çam Ağacı',
-    animal: 'Kırlangıç • Şafak Kartalı',
     meaning:
       'Kadim Kuzey geleneğinde "şafak vakti, kutupların birleştiği sonsuzluk dengesi ve ani uyanış" anlamına gelen Dagaz; geceyle gündüzün birbirine dönüştüğü alacakaranlık eşiği gibi zıtlıkların çatışmayı bırakıp tek bir yüksek bilinçte birleşmesini, radikal idrak sıçramasını ve karanlık bir döngünün berrak şafakla sonlanmasını temsil eder.',
     usage:
@@ -151,7 +144,6 @@ export const elderFuthark3 = [
     tarot: 'XXI. Dünya',
     mythology: 'Odin • Ruhsal ve Soy Mirasının Dokunulmaz Yurdu',
     plant: 'Alıç Ağacı • Meşe Ağacı',
-    animal: 'Kaya Kartalı',
     meaning:
       'Kadim Kuzey geleneğinde "ata yurdu, devredilemez öz miras ve kutsal ocak" anlamına gelen Othala; 24 Elder Futhark yolculuğunun son mührü olarak Fehu ile başlayan hareketli enerjinin kalıcı bilgeliğe, güvenli yuvaya, soy şifasına ve kişinin kimsenin elinden alamayacağı ruhsal ve maddi öz vatanına dönüşmesini simgeler.',
     usage:
