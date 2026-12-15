@@ -103,6 +103,28 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
       rightY += 4.8;
     }
     y = Math.max(y + 56, rightY + 8);
+
+    if (data.bindrune.drawingDoctrine) {
+      if (y > 225) { doc.addPage(); y = 22; }
+      doc.setFillColor(254, 249, 235);
+      doc.roundedRect(15, y - 4, 180, 9, 2, 2, 'F');
+      doc.setFont('LiberationSans', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(146, 108, 21);
+      doc.text(sanitize(data.bindrune.drawingDoctrine.heading), 18, y + 2);
+      y += 10;
+      doc.setFont('LiberationSans', 'normal');
+      doc.setFontSize(8.8);
+      doc.setTextColor(30, 41, 59);
+      writeLines(data.bindrune.drawingDoctrine.rootToCrownRule, 15, 180, 4.7);
+      y += 1;
+      writeLines(data.bindrune.drawingDoctrine.crownToRootMasterRule, 15, 180, 4.7);
+      y += 1;
+      doc.setFont('LiberationSans', 'bold');
+      doc.setTextColor(153, 27, 27);
+      writeLines(data.bindrune.drawingDoctrine.egoInertWarning, 15, 180, 4.7);
+      y += 4;
+    }
   }
 
   const renderRuneBlock = (heading: string, r: RuneItemDetail | null) => {

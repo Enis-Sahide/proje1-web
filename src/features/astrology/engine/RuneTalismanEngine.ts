@@ -57,6 +57,12 @@ export interface RuneTalismanResult {
     segments: BindruneSegment[];
     consecrationGuide: string;
     carryingAdvice: string;
+    drawingDoctrine: {
+      heading: string;
+      rootToCrownRule: string;
+      crownToRootMasterRule: string;
+      egoInertWarning: string;
+    };
   } | null;
   isUnlocked: boolean;
 }
@@ -273,8 +279,17 @@ export class RuneTalismanEngine {
         formulaNames: [birthSolarRune.name, secondRune.name, catalystRune.name],
         formulaSymbols: [birthSolarRune.symbol, secondRune.symbol, catalystRune.symbol],
         segments,
-        consecrationGuide: `Bu kişisel Bindrune; Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})**, Yükselen/Ruh Runeniz **${secondRune.name} (${secondRune.symbol})** ve seçtiğiniz "${intentMeta.label}" hedefinin anahtarı **${catalystRune.name} (${catalystRune.symbol})** çizgilerinin tek bir merkez omurga (Stave) üzerinde birleştirilmesiyle oluşturulmuştur. Uygularken enerjiyi Kök Çakra’dan Taç Çakra’ya (topraktan göğe, Yggdrasil’in özsuyu gibi) uyandırıp yükseltmek için önce merkez dikey çıtayı, ardından yan kolları **aşağıdan yukarıya doğru** çizin.`,
+        consecrationGuide: `Bu kişisel Bindrune; Öz Güneş Runeniz **${birthSolarRune.name} (${birthSolarRune.symbol})**, Yükselen/Ruh Runeniz **${secondRune.name} (${secondRune.symbol})** ve seçtiğiniz "${intentMeta.label}" hedefinin anahtarı **${catalystRune.name} (${catalystRune.symbol})** çizgilerinin tek bir merkez omurga (Stave) üzerinde birleştirilmesiyle oluşturulmuştur.`,
         carryingAdvice: intentMeta.advice,
+        drawingDoctrine: {
+          heading: 'Kadim Çizim Yönü & Bilinç Frekansı Yasası',
+          rootToCrownRule:
+            '1. Kökten Göğe Çizim (Aşağıdan Yukarıya • Önerilen Güvenli Akış): Günlük yaşam stresinde olan, çakra ve nefes inisiyasyonunu henüz tamamlamamış veya frekansı dalgalanan kişiler sembolü mutlaka Kök Çakra’dan Taç Çakra’ya (önce merkez çıtayı, ardından dalları aşağıdan yukarıya) çizmelidir. Ağacın topraktan filizlenmesi gibi mevcut yaşam enerjinizi uyandırır ve her seviyede güvenle çalışır.',
+          crownToRootMasterRule:
+            '2. Gökten Yere Mühürleme (Yukarıdan Aşağıya • Üstat / Yüksek Frekans Ehliyeti): Yukarıdan aşağıya çizim; yalnızca üst çakraları ve kanal iletkenliği tam açılmış, nefs/ego tepkilerinden arınmış ve yüksek kozmik akımı bedeninde taşıma kapasitesine ulaşmış Üstat (3. Derece Erilaz) bilincindeki uygulayıcılara tavsiye edilir.',
+          egoInertWarning:
+            '3. Önemli Ego & İşlevsizlik Uyarısı: Henüz bu üst bilinç yetisi ve kanal açıklığı oluşmadığı halde "Ben yukarıdaki gücü aşağı indireyim" düşüncesiyle yukarıdan aşağıya çizim yapılması hiçbir kozmik enerji indirmez; yukarıda temas kurulan açık bir kanal bulunmadığı için yapılan çizim enerjisiz (ölü mürekkep izi) kalır ve hiçbir etki üretmez. Tereddüt ettiğiniz her durumda aşağıdan yukarıya çizim uygulayın.',
+        },
       },
     };
   }

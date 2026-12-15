@@ -364,6 +364,23 @@ export default function RuneTalismanPage() {
                       <strong className="text-emerald-300 block mb-1">Uygulama &amp; Taşıma Rehberi:</strong>
                       <span className="text-mystic-text">{result.bindrune.carryingAdvice}</span>
                     </div>
+
+                    {result.bindrune.drawingDoctrine && (
+                      <div className="p-4 rounded-2xl bg-amber-500/10 border border-[#D4AF37]/35 text-xs space-y-2">
+                        <strong className="text-[#D4AF37] uppercase tracking-wider block text-[11px]">
+                          ⚖️ {result.bindrune.drawingDoctrine.heading}
+                        </strong>
+                        <p className="text-white/85 leading-relaxed">
+                          {result.bindrune.drawingDoctrine.rootToCrownRule}
+                        </p>
+                        <p className="text-white/80 leading-relaxed">
+                          {result.bindrune.drawingDoctrine.crownToRootMasterRule}
+                        </p>
+                        <p className="text-amber-200/95 leading-relaxed pt-1 border-t border-[#D4AF37]/20 font-medium">
+                          ⚠️ {result.bindrune.drawingDoctrine.egoInertWarning}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
