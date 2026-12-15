@@ -70,8 +70,10 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setDrawColor(212, 175, 55);
     doc.setLineWidth(0.5);
     doc.circle(42, y + 23, 23, 'S');
-    doc.setLineWidth(1.1);
     for (const seg of data.bindrune.segments) {
+      const lw =
+        seg.weightTier === 'stafr' ? 1.45 : seg.weightTier === 'dominant' ? 1.05 : 0.68;
+      doc.setLineWidth(lw);
       const sx1 = 15 + (seg.x1 / 200) * 54;
       const sy1 = (y - 4) + (seg.y1 / 200) * 54;
       const sx2 = 15 + (seg.x2 / 200) * 54;
@@ -132,6 +134,12 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
       doc.setFont('LiberationSans', 'bold');
       doc.setTextColor(153, 27, 27);
       writeLines(data.bindrune.drawingDoctrine.egoInertWarning, 15, 180, 4.7);
+      if (data.bindrune.drawingDoctrine.thicknessHierarchyRule) {
+        y += 1;
+        doc.setFont('LiberationSans', 'normal');
+        doc.setTextColor(6, 95, 70);
+        writeLines(data.bindrune.drawingDoctrine.thicknessHierarchyRule, 15, 180, 4.7);
+      }
       y += 4;
     }
   }

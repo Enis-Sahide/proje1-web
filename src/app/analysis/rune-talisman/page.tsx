@@ -332,8 +332,16 @@ export default function RuneTalismanPage() {
                         {result.bindrune.segments.map((seg, idx) => {
                           const owners = seg.owners && seg.owners.length > 0 ? seg.owners : [1];
                           const isShared = owners.length > 1;
+                          const tierWidth =
+                            seg.weightTier === 'stafr'
+                              ? 4.8
+                              : seg.weightTier === 'dominant'
+                              ? 3.6
+                              : 2.35;
                           const primaryColor = showLayerColors
                             ? LAYER_PALETTE[owners[0] % 3]
+                            : seg.weightTier === 'stafr'
+                            ? '#FEF08A'
                             : '#FDE68A';
                           const secondaryColor =
                             showLayerColors && isShared
@@ -348,7 +356,7 @@ export default function RuneTalismanPage() {
                                   x2={seg.x2}
                                   y2={seg.y2}
                                   stroke={primaryColor}
-                                  strokeWidth={6.5}
+                                  strokeWidth={6.8}
                                   strokeOpacity={0.55}
                                   strokeLinecap="round"
                                 />
@@ -359,7 +367,8 @@ export default function RuneTalismanPage() {
                                 x2={seg.x2}
                                 y2={seg.y2}
                                 stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
-                                strokeWidth={showLayerColors && isShared ? 3 : 3.6}
+                                strokeWidth={showLayerColors && isShared ? 3.2 : tierWidth}
+                                strokeOpacity={!showLayerColors && seg.weightTier === 'kvistr' ? 0.88 : 1}
                                 strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
                                 strokeLinecap="round"
                               />
@@ -435,6 +444,11 @@ export default function RuneTalismanPage() {
                         <p className="text-amber-200/95 leading-relaxed pt-1 border-t border-[#D4AF37]/20 font-medium">
                           ⚠️ {result.bindrune.drawingDoctrine.egoInertWarning}
                         </p>
+                        {result.bindrune.drawingDoctrine.thicknessHierarchyRule && (
+                          <p className="text-emerald-200/90 leading-relaxed pt-1 border-t border-[#D4AF37]/20">
+                            ✒️ {result.bindrune.drawingDoctrine.thicknessHierarchyRule}
+                          </p>
+                        )}
                       </div>
                     )}
                   </div>

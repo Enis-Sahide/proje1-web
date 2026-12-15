@@ -9,6 +9,8 @@ export const ALL_ELDER_FUTHARK = [...elderFuthark1, ...elderFuthark2, ...elderFu
 
 export type RuneIntentionType = 'abundance' | 'protection' | 'love_harmony' | 'wisdom_clarity' | 'healing_vitality' | 'victory_career';
 
+export type BindruneWeightTier = 'stafr' | 'dominant' | 'kvistr';
+
 export interface BindruneSegment {
   x1: number;
   y1: number;
@@ -16,6 +18,8 @@ export interface BindruneSegment {
   y2: number;
   /** Indices (0 = Kök, 1 = Kalp, 2 = Taç) of formula runes that own or share this stroke */
   owners?: number[];
+  /** Authentic Erilaz carving hierarchy: 'stafr' (4.8px), 'dominant' (3.6px), 'kvistr' (2.4px) */
+  weightTier?: BindruneWeightTier;
 }
 
 export interface RuneItemDetail {
@@ -66,6 +70,7 @@ export interface RuneTalismanResult {
       rootToCrownRule: string;
       crownToRootMasterRule: string;
       egoInertWarning: string;
+      thicknessHierarchyRule: string;
     };
   } | null;
   isUnlocked: boolean;
@@ -722,13 +727,21 @@ export function buildFusedBindruneSegments(
   const toSvgX = (gx: number) => Math.round((100 + (gx - cxGrid) * scale) * 10) / 10;
   const toSvgY = (gy: number) => Math.round((100 - (gy - cyGrid) * scale) * 10) / 10;
 
-  const segments: BindruneSegment[] = merged.map((s) => ({
-    x1: toSvgX(s.x1),
-    y1: toSvgY(s.y1),
-    x2: toSvgX(s.x2),
-    y2: toSvgY(s.y2),
-    owners: s.owners,
-  }));
+  const segments: BindruneSegment[] = merged.map((s) => {
+    const isVerticalStave = s.x1 === s.x2;
+    const isSharedEdge = s.owners.length > 1;
+    const isDominantIntent = s.owners.includes(2);
+    const weightTier: BindruneWeightTier =
+      isVerticalStave || isSharedEdge ? 'stafr' : isDominantIntent ? 'dominant' : 'kvistr';
+    return {
+      x1: toSvgX(s.x1),
+      y1: toSvgY(s.y1),
+      x2: toSvgX(s.x2),
+      y2: toSvgY(s.y2),
+      owners: s.owners,
+      weightTier,
+    };
+  });
 
   return { segments, jointNodes: [] };
 }
@@ -833,6 +846,7 @@ export class RuneTalismanEngine {
             '2. Gökten Yere Mühürleme (Yukarıdan Aşağıya • Üstat / Yüksek Frekans Ehliyeti): Yukarıdan aşağıya çizim; yalnızca üst çakraları ve kanal iletkenliği tam açılmış, nefs/ego tepkilerinden arınmış ve yüksek kozmik akımı bedeninde taşıma kapasitesine ulaşmış Üstat (3. Derece Erilaz) bilincindeki uygulayıcılara tavsiye edilir.',
           egoInertWarning:
             '3. Önemli Ego & İşlevsizlik Uyarısı: Henüz bu üst bilinç yetisi ve kanal açıklığı oluşmadığı halde "Ben yukarıdaki gücü aşağı indireyim" düşüncesiyle yukarıdan aşağıya çizim yapılması hiçbir kozmik enerji indirmez; yukarıda temas kurulan açık bir kanal bulunmadığı için yapılan çizim enerjisiz (ölü mürekkep izi) kalır ve hiçbir etki üretmez. Tereddüt ettiğiniz her durumda aşağıdan yukarıya çizim uygulayın.',
+          thicknessHierarchyRule: `4. Kadim Çizgi Kalınlığı Yasası (Stafr & Kvistr): İskandinav Erilaz kazıma geleneğinde dikey ana çıta (Stafr), ortak birleşim kenarı ve hedef niyet runeniz (${catalystRune.name} ${catalystRune.symbol}) tılsımın ana nehir yatağı olduğu için kalemle üzerinden iki kez geçilerek daha kalın/belirgin; destekleyici yan dallar (Kvistr) ise tek ve daha zarif çizgiyle işlenir.`,
         },
       },
     };
