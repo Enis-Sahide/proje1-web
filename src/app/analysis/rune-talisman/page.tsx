@@ -414,12 +414,26 @@ export default function RuneTalismanPage() {
                           <span className="text-white/75">(Çift renkli hat = Ortak Kenar)</span>
                         </div>
                       )}
-                      <div className="mt-2.5 text-center">
-                        <span className="text-lg tracking-widest text-mystic-accent font-bold">
-                          {activeSeal.formulaSymbols.join('  ↑  ')}
-                        </span>
-                        <div className="text-[11px] text-mystic-text-muted mt-0.5">
-                          {activeSeal.formulaNames.join(' ✦ ')} (Merkez Denge &amp; Ortak Gövde)
+                      <div className="mt-3 text-center">
+                        <div className="inline-flex items-center justify-center gap-2">
+                          {activeSeal.formulaSymbols.map((sym, sIdx) => (
+                            <React.Fragment key={sIdx}>
+                              {sIdx > 0 && (
+                                <span className="text-emerald-400 text-xs font-extrabold select-none">
+                                  •
+                                </span>
+                              )}
+                              <span className="px-2.5 py-0.5 rounded-lg bg-white/[0.04] border border-mystic-primary/35 text-lg text-mystic-accent font-bold">
+                                {sym}
+                              </span>
+                            </React.Fragment>
+                          ))}
+                        </div>
+                        <div className="text-xs font-semibold text-white/90 mt-1.5">
+                          {activeSeal.formulaNames.join(' • ')}
+                        </div>
+                        <div className="text-[10.5px] text-emerald-300/80 mt-0.5">
+                          Merkez Denge &amp; Ortak Gövde
                         </div>
                       </div>
                     </div>
