@@ -93,7 +93,7 @@ const DAILY_GUIDE_DEFAULT_PRODUCTS = [
     id: 'tarot-arcana',
     name: 'Tarot Doğum & Yaşam Arkanası Analizi (24 Saat Sınırsız Erişim)',
     description:
-      '24 saat boyunca sınırsız Tarot Doğum, Ruh, Gölge, İsim ve Yıllık Döngü Arkanası sorgulaması, Hayat Ağacı patikası sentezi ve PDF rapor indirme erişimi (Web + Mobil, otomatik yenilenmez).',
+      '24 saat boyunca sınırsız Tarot Doğum, Öz Ruh, Gölge Öğretmen, İsim İfade ve 3 Yıllık Dönüşüm Üçlemesi (Geçen Yıl – Bu Yıl – Gelecek Yıl) sorgulaması, Hayat Ağacı patikası sentezi ve PDF rapor indirme erişimi (Web + Mobil, otomatik yenilenmez).',
     price: '333',
     taxRate: '20',
     currency: 'TRY',

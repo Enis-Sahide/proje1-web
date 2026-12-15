@@ -890,13 +890,15 @@ export class TarotArcanaEngine {
         ? `Doğum toplamınız Gece Kartları kuşağında (${personalityArcana.roman}/${soulArcana.roman}) yer aldığı için gölge öğretmeniniz dışarıda değil, bu iki kartın içsel dengesinde doğuştan bütünleşik çalışıyor.`
         : `Takımyıldız ailenizin gizli halkası olan ${shadowArcana.roman} – ${shadowArcana.name.split(' (')[0]} öğretisini farkındalıkla kucakladığınızda kör noktalarınız en büyük ustalığınıza dönüşür.`;
 
-    const trinitySynthesis = `Klasik Tarot Takımyıldızları hesabına (${birthRed.trace}) göre dış dünyaya ${personalityArcana.roman} – ${personalityArcana.name} (${personalityArcana.treeOfLifePath}) kapısından adım atarken, içsel kökünüzde ${soulArcana.roman} – ${soulArcana.name} bilgeliği çalışıyor. ${shadowSynthesisPhrase} İsim titreşiminiz bu yürüyüşe ${nameArcana.roman} – ${nameArcana.name} imzasıyla eşlik ederken, ${targetYear} yılında aktif büyüme kapınız ${annualArcana.roman} – ${annualArcana.name} olarak açılıyor.`;
+    const prevArcana = annualTimeline[0].arcana;
+    const nextArcana = annualTimeline[2].arcana;
+    const trinitySynthesis = `Klasik Tarot Takımyıldızları hesabına (${birthRed.trace}) göre dış dünyaya ${personalityArcana.roman} – ${personalityArcana.name} (${personalityArcana.treeOfLifePath}) kapısından adım atarken, içsel kökünüzde ${soulArcana.roman} – ${soulArcana.name} bilgeliği çalışıyor. ${shadowSynthesisPhrase} İsim titreşiminiz bu yürüyüşe ${nameArcana.roman} – ${nameArcana.name} imzasıyla eşlik ederken; 3 yıllık dönüşüm üçlemeniz ${targetYear - 1} devir kapısından (${prevArcana.roman} ${prevArcana.name.split(' (')[0]}), ${targetYear} aktif büyüme eşiğine (${annualArcana.roman} ${annualArcana.name.split(' (')[0]}) ve ${targetYear + 1} hazırlık ufkuna (${nextArcana.roman} ${nextArcana.name.split(' (')[0]}) kesintisiz bir tekamül yayı çiziyor.`;
 
     const actionGuidance = [
       `1. Kişilik Pusulası (${personalityArcana.roman} ${personalityArcana.name.split(' (')[0]}): ${personalityArcana.spiritualPractice}`,
       `2. Öz Ruh Besini (${soulArcana.roman} ${soulArcana.name.split(' (')[0]}): ${soulArcana.lightGift} niteliğinizi günlük kararlarınızın merkezinde tutun.`,
       `3. Gölge Dönüşümü (${shadowArcana.roman} ${shadowArcana.name.split(' (')[0]}): "${shadowArcana.shadowTrap}" eğilimi belirdiğinde durup nefes alın; ${shadowArcana.spiritualPractice}`,
-      `4. ${targetYear} Yılı Ödevi (${annualArcana.roman} ${annualArcana.name.split(' (')[0]}): Bu yıl "${annualArcana.subtitle}" temasına somut adımlarla öncelik verin.`,
+      `4. 3 Yıllık Geçiş Ödevi (${targetYear - 1} ${prevArcana.roman} → ${targetYear} ${annualArcana.roman} → ${targetYear + 1} ${nextArcana.roman}): Geçen yıldan devraldığınız deneyimi bu yıl "${annualArcana.subtitle}" odağında somutlaştırarak gelecek yılın kapısına hazırlanın.`,
     ];
 
     return {

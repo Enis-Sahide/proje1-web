@@ -209,7 +209,7 @@ export default function TarotArcanaPage() {
             Tarot Doğum &amp; Yaşam Arkanası Analizi
           </h1>
           <p className="text-mystic-text-muted text-sm md:text-base max-w-2xl mx-auto mt-2 leading-relaxed">
-            Doğum tarihiniz ve isminizde mühürlü olan Kişilik, Öz Ruh, Tamamlayıcı Gölge Sınavı, İsim İfade ve Aktif Yıl Büyük Arkanalarınızı Hayat Ağacı patikalarıyla birlikte keşfedin.
+            Doğum tarihiniz ve isminizde mühürlü olan Kişilik, Öz Ruh, Gölge Öğretmen, İsim İfade Arkanalarınızı ve 3 Yıllık Dönüşüm Üçlemenizi (Geçen Yıl • Bu Yıl • Gelecek Yıl) Hayat Ağacı patikalarıyla birlikte keşfedin.
           </p>
         </div>
 

@@ -65,7 +65,7 @@ const PRODUCT_META: Record<
     title: 'Tarot Doğum & Yaşam Arkanası Analizi',
     durationLabel: '24 Saat Sınırsız Erişim',
     summary:
-      'Ödemeniz onaylandığı anda Tarot Doğum, Öz Ruh, Gölge Sınavı, İsim İfade, Yıllık Dönüşüm Arkanası ve Hayat Ağacı Patika Sentezi hesabınızda 24 saat boyunca tamamen açık görünür.',
+      'Ödemeniz onaylandığı anda Tarot Doğum, Öz Ruh, Gölge Öğretmen, İsim İfade Arkanası, 3 Yıllık Dönüşüm Üçlemesi (Geçen Yıl – Bu Yıl – Gelecek Yıl) ve Hayat Ağacı Patika Sentezi hesabınızda 24 saat boyunca tamamen açık görünür.',
     highlights: [
       '24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız Arkana sorgulaması',
       'Analiz ekranı içinden kapsamlı Türkçe PDF rapor indirme',
