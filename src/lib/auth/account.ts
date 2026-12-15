@@ -19,6 +19,8 @@ export interface BirthCityProfile {
 export interface BirthProfileData {
   fullName: string | null;
   analysisFullName: string | null;
+  analysisGivenName: string | null;
+  analysisSurname: string | null;
   birthDate: string | null;
   birthTime: string | null;
   birthCity: BirthCityProfile | null;
@@ -34,6 +36,8 @@ export interface Account {
   race: string | null;
   avatarUrl: string | null;
   analysisFullName: string | null;
+  analysisGivenName: string | null;
+  analysisSurname: string | null;
   birthDate: string | null;
   birthTime: string | null;
   birthCity: BirthCityProfile | null;
@@ -76,6 +80,8 @@ async function getAccountOnce(userId: string): Promise<Account | null> {
     race: p?.race ?? null,
     avatarUrl: p?.avatarUrl ?? null,
     analysisFullName: p?.analysisFullName ?? null,
+    analysisGivenName: p?.analysisGivenName ?? null,
+    analysisSurname: p?.analysisSurname ?? null,
     birthDate: p?.birthDate ?? null,
     birthTime: p?.birthTime ?? null,
     birthCity: (p?.birthCity as BirthCityProfile | null) ?? null,

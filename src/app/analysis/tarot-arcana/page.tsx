@@ -12,6 +12,7 @@ import type {
   MajorArcanaCard,
 } from '@/features/astrology/engine/TarotArcanaEngine';
 import { downloadTarotArcanaPDF } from '@/utils/tarotArcanaPdfGenerator';
+import { splitGivenAndSurname } from '@/utils/numerologyCalculator';
 
 const BOX_TONE_CLASSES: Record<string, { wrap: string; title: string }> = {
   emerald: {
@@ -41,7 +42,8 @@ export default function TarotArcanaPage() {
   const { user, isLoading: authLoading, birthProfile } = useAuth();
 
   const currentYear = new Date().getFullYear();
-  const [fullName, setFullName] = useState('');
+  const [givenName, setGivenName] = useState('');
+  const [surname, setSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [activeTimelineYear, setActiveTimelineYear] = useState(currentYear);
   const [isLoading, setIsLoading] = useState(false);
@@ -52,7 +54,14 @@ export default function TarotArcanaPage() {
   const profileAppliedRef = useRef(false);
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (birthProfile.analysisGivenName || birthProfile.analysisSurname) {
+      setGivenName(birthProfile.analysisGivenName || '');
+      setSurname(birthProfile.analysisSurname || '');
+    } else if (birthProfile.fullName) {
+      const sp = splitGivenAndSurname(birthProfile.fullName);
+      setGivenName(sp.givenNames);
+      setSurname(sp.surname);
+    }
     if (birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
     profileAppliedRef.current = true;
   }, [birthProfile]);
@@ -63,8 +72,8 @@ export default function TarotArcanaPage() {
       setShowAuthModal(true);
       return;
     }
-    if (!fullName.trim() || !birthDate) {
-      setError('Lütfen Ad Soyad ve Doğum Tarihi bilgilerinizi girin.');
+    if (!givenName.trim() || !surname.trim() || !birthDate) {
+      setError('Lütfen Öz Adınız (varsa 2. adınız), Soyadınız ve Doğum Tarihi bilgilerinizi eksiksiz girin.');
       return;
     }
     setError(null);
@@ -72,7 +81,11 @@ export default function TarotArcanaPage() {
     try {
       const res = await apiFetch<TarotArcanaAnalysisResult>('/api/astrology/tarot-arcana', {
         method: 'POST',
-        body: JSON.stringify({ fullName, birthDate }),
+        body: JSON.stringify({
+          givenName: givenName.trim(),
+          surname: surname.trim(),
+          birthDate,
+        }),
       });
       setResult(res);
       setActiveTimelineYear(res.personalInfo.targetYear);
@@ -219,17 +232,37 @@ export default function TarotArcanaPage() {
           </div>
         ) : !result ? (
           <form onSubmit={handleAnalyze} className="bg-mystic-surface/40 backdrop-blur-md rounded-3xl p-6 md:p-8 border border-mystic-surface-light space-y-5 max-w-xl mx-auto">
-            <div>
-              <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Ad Soyad</label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Örn: Elif Demir"
-                className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">
+                  Öz Adınız (Varsa 2. Adınız) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={givenName}
+                  onChange={(e) => setGivenName(e.target.value)}
+                  placeholder="Örn: Enis Şahide veya Elif"
+                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">
+                  Soyadınız *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={surname}
+                  onChange={(e) => setSurname(e.target.value)}
+                  placeholder="Örn: Kesik veya Demir"
+                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
+                />
+              </div>
             </div>
+            <p className="text-[11px] text-mystic-text-muted/80 -mt-2">
+              Çift isminiz varsa her iki adınızı da sol kutuya, soyadınızı (veya çift soyadınızı) sağ kutuya yazın.
+            </p>
             <div>
               <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Tarihi</label>
               <input

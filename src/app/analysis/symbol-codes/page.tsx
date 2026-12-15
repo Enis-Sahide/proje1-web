@@ -66,13 +66,19 @@ export default function SymbolCodesAnalysisPage() {
     if (!isUnlocked || profilePrefillRef.current) return;
     const fallbackUserName = (user as any)?.fullName || (user as any)?.name || '';
     const rawSavedName = birthProfile?.fullName || fallbackUserName || '';
-    const sp = splitSymbolGivenAndSurname(rawSavedName);
+    const sp =
+      birthProfile?.analysisGivenName || birthProfile?.analysisSurname
+        ? splitSymbolGivenAndSurname(
+            birthProfile.analysisGivenName || '',
+            birthProfile.analysisSurname || ''
+          )
+        : splitSymbolGivenAndSurname(rawSavedName);
     const initGiven = firstName || sp.givenNames;
     const initSurname = surname || sp.surname;
     const initBirth = birthDate || birthProfile?.birthDate || '';
     const initTime = birthTime || birthProfile?.birthTime || '';
 
-    if (!firstName && !surname && rawSavedName) {
+    if (!firstName && !surname && (sp.givenNames || sp.surname)) {
       setFirstName(sp.givenNames);
       setSurname(sp.surname);
     }

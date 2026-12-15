@@ -11,7 +11,18 @@ export const dynamic = 'force-dynamic';
 export async function PATCH(request: Request) {
   const payload = await getAuthPayload(request);
   if (!payload) return errorJson('Yetkisiz', 401);
-  const { fullName, race, avatarUrl, analysisFullName, birthDate, birthTime, birthCity, currentCity } = await request
+  const {
+    fullName,
+    race,
+    avatarUrl,
+    analysisFullName,
+    analysisGivenName,
+    analysisSurname,
+    birthDate,
+    birthTime,
+    birthCity,
+    currentCity,
+  } = await request
     .json()
     .catch(() => ({}));
 
@@ -42,6 +53,8 @@ export async function PATCH(request: Request) {
     race !== undefined ||
     avatarUrl !== undefined ||
     analysisFullName !== undefined ||
+    analysisGivenName !== undefined ||
+    analysisSurname !== undefined ||
     birthDate !== undefined ||
     birthTime !== undefined ||
     birthCity !== undefined ||
@@ -50,7 +63,16 @@ export async function PATCH(request: Request) {
     const patch: Record<string, unknown> = {};
     if (race !== undefined) patch.race = race;
     if (avatarUrl !== undefined) patch.avatarUrl = avatarUrl;
-    if (analysisFullName !== undefined) patch.analysisFullName = analysisFullName ? String(analysisFullName).trim() : null;
+    if (analysisGivenName !== undefined || analysisSurname !== undefined) {
+      const cleanGiven = analysisGivenName ? String(analysisGivenName).trim() : '';
+      const cleanSur = analysisSurname ? String(analysisSurname).trim() : '';
+      patch.analysisGivenName = cleanGiven || null;
+      patch.analysisSurname = cleanSur || null;
+      const combined = [cleanGiven, cleanSur].filter(Boolean).join(' ');
+      patch.analysisFullName = combined || (analysisFullName ? String(analysisFullName).trim() : null);
+    } else if (analysisFullName !== undefined) {
+      patch.analysisFullName = analysisFullName ? String(analysisFullName).trim() : null;
+    }
     if (birthDate !== undefined) patch.birthDate = birthDate ? String(birthDate).trim() : null;
     if (birthTime !== undefined) patch.birthTime = birthTime ? String(birthTime).trim() : null;
     if (birthCity !== undefined) patch.birthCity = birthCity || null;
@@ -65,6 +87,8 @@ export async function PATCH(request: Request) {
     birthProfile: {
       fullName: account.analysisFullName || account.fullName,
       analysisFullName: account.analysisFullName,
+      analysisGivenName: account.analysisGivenName,
+      analysisSurname: account.analysisSurname,
       birthDate: account.birthDate,
       birthTime: account.birthTime,
       birthCity: account.birthCity,

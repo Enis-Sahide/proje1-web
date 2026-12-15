@@ -34,7 +34,9 @@ export const profiles = pgTable('profiles', {
   role: text('role').notNull().default('free'), // free | apprentice | journeyman | master | admin
   race: text('race'), // onboarding (race-reveal)
   avatarUrl: text('avatar_url'),
-  analysisFullName: text('analysis_full_name'), // Analizlerde kullanılacak kimlik Ad Soyad (isteğe bağlı)
+  analysisFullName: text('analysis_full_name'), // Analizlerde kullanılacak birleşik kimlik Ad Soyad (geriye dönük uyumlu)
+  analysisGivenName: text('analysis_given_name'), // Analizlerde kullanılacak Öz Ad (varsa 2. ad)
+  analysisSurname: text('analysis_surname'), // Analizlerde kullanılacak Soyad (varsa çift soyad)
   birthDate: text('birth_date'), // YYYY-MM-DD (isteğe bağlı, analizlerde otomatik doldurma için)
   birthTime: text('birth_time'), // HH:MM
   birthCity: jsonb('birth_city'), // AstroCity JSON

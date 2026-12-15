@@ -9,6 +9,8 @@ export type SynastryContextType = 'romantic' | 'marriage' | 'partnership' | 'sou
 
 export interface SynastryPersonInput {
   fullName: string;
+  givenName?: string;
+  surname?: string;
   birthDate: string; // YYYY-MM-DD
   birthTime: string; // HH:mm
   birthCity: AstroCity;
@@ -338,8 +340,16 @@ export class SynastryEngine {
 
     const lpA = calculateLifePath(personAInput.birthDate);
     const lpB = calculateLifePath(personBInput.birthDate);
-    const nameA = calculateNameAnalysis(personAInput.fullName, lpA.number);
-    const nameB = calculateNameAnalysis(personBInput.fullName, lpB.number);
+    const nameA = calculateNameAnalysis(
+      personAInput.givenName || personAInput.fullName,
+      lpA.number,
+      personAInput.surname
+    );
+    const nameB = calculateNameAnalysis(
+      personBInput.givenName || personBInput.fullName,
+      lpB.number,
+      personBInput.surname
+    );
 
     const getPt = (c: NatalChartData, n: string): AstroPoint =>
       c.planets.find((p) => p.name === n) || c.ascendant;
@@ -351,8 +361,8 @@ export class SynastryEngine {
     const drSunA = getPt(draconicA, 'Güneş');
     const drSunB = getPt(draconicB, 'Güneş');
 
-    const firstA = personAInput.fullName.trim().split(/\s+/)[0] || '1. Kişi';
-    const firstB = personBInput.fullName.trim().split(/\s+/)[0] || '2. Kişi';
+    const firstA = nameA.givenNames || personAInput.fullName.trim().split(/\s+/)[0] || '1. Kişi';
+    const firstB = nameB.givenNames || personBInput.fullName.trim().split(/\s+/)[0] || '2. Kişi';
 
     // 1. ASTROLOGICAL & KARMIC CROSS-ASPECTS
     const coreNames = ['Güneş', 'Ay', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn', 'Plüton', 'Kuzey Ay Düğümü', 'Güney Ay Düğümü'];
@@ -696,7 +706,7 @@ export class SynastryEngine {
       contextType,
       contextLabel: CONTEXT_LABELS[contextType],
       personA: {
-        fullName: personAInput.fullName,
+        fullName: nameA.fullCombined || personAInput.fullName,
         birthDate: personAInput.birthDate,
         birthTime: personAInput.birthTime || '12:00',
         cityName: personAInput.birthCity.name,
@@ -711,7 +721,7 @@ export class SynastryEngine {
         destiny: nameA.destiny,
       },
       personB: {
-        fullName: personBInput.fullName,
+        fullName: nameB.fullCombined || personBInput.fullName,
         birthDate: personBInput.birthDate,
         birthTime: personBInput.birthTime || '12:00',
         cityName: personBInput.birthCity.name,

@@ -93,9 +93,20 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { personA, personB, contextType } = body;
 
-    if (!personA?.fullName || !personA?.birthDate || !personB?.fullName || !personB?.birthDate) {
+    const givenA = personA?.givenName ? String(personA.givenName).trim() : '';
+    const surnameA = personA?.surname ? String(personA.surname).trim() : '';
+    const fullA = [givenA, surnameA].filter(Boolean).join(' ') || (personA?.fullName ? String(personA.fullName).trim() : '');
+
+    const givenB = personB?.givenName ? String(personB.givenName).trim() : '';
+    const surnameB = personB?.surname ? String(personB.surname).trim() : '';
+    const fullB = [givenB, surnameB].filter(Boolean).join(' ') || (personB?.fullName ? String(personB.fullName).trim() : '');
+
+    const missingSeparateA = (personA?.givenName !== undefined || personA?.surname !== undefined) && (!givenA || !surnameA);
+    const missingSeparateB = (personB?.givenName !== undefined || personB?.surname !== undefined) && (!givenB || !surnameB);
+
+    if (missingSeparateA || missingSeparateB || !fullA || !personA?.birthDate || !fullB || !personB?.birthDate) {
       return NextResponse.json(
-        { error: 'Her iki kişinin de Ad Soyad ve Doğum Tarihi bilgileri zorunludur.' },
+        { error: 'Her iki kişinin de Öz Ad (varsa 2. Ad), Soyad ve Doğum Tarihi bilgileri ayrı ayrı girilmelidir.' },
         { status: 400 }
       );
     }
@@ -105,13 +116,17 @@ export async function POST(req: NextRequest) {
 
     const result = await SynastryEngine.analyze(
       {
-        fullName: String(personA.fullName).trim(),
+        fullName: fullA,
+        givenName: givenA || undefined,
+        surname: surnameA || undefined,
         birthDate: String(personA.birthDate).trim(),
         birthTime: String(personA.birthTime || '12:00').trim(),
         birthCity: resolveCity(personA.birthCity),
       },
       {
-        fullName: String(personB.fullName).trim(),
+        fullName: fullB,
+        givenName: givenB || undefined,
+        surname: surnameB || undefined,
         birthDate: String(personB.birthDate).trim(),
         birthTime: String(personB.birthTime || '12:00').trim(),
         birthCity: resolveCity(personB.birthCity),

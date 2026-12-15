@@ -18,6 +18,8 @@ export interface BirthCityProfile {
 export interface BirthProfileData {
   fullName: string | null;
   analysisFullName?: string | null;
+  analysisGivenName?: string | null;
+  analysisSurname?: string | null;
   birthDate: string | null;
   birthTime: string | null;
   birthCity: BirthCityProfile | null;
@@ -29,6 +31,8 @@ export interface AppUser {
   email: string;
   fullName: string | null;
   analysisFullName?: string | null;
+  analysisGivenName?: string | null;
+  analysisSurname?: string | null;
   birthDate?: string | null;
   birthTime?: string | null;
   birthCity?: BirthCityProfile | null;
@@ -77,6 +81,8 @@ interface MeResponse {
     email: string;
     fullName: string | null;
     analysisFullName?: string | null;
+    analysisGivenName?: string | null;
+    analysisSurname?: string | null;
     role: string;
     birthDate?: string | null;
     birthTime?: string | null;
@@ -104,6 +110,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const bp: BirthProfileData = me.birthProfile || {
         fullName: me.user.analysisFullName || me.user.fullName || null,
         analysisFullName: me.user.analysisFullName ?? null,
+        analysisGivenName: me.user.analysisGivenName ?? null,
+        analysisSurname: me.user.analysisSurname ?? null,
         birthDate: me.user.birthDate ?? null,
         birthTime: me.user.birthTime ?? null,
         birthCity: me.user.birthCity ?? null,
@@ -114,6 +122,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         email: me.user.email,
         fullName: me.user.fullName,
         analysisFullName: bp.analysisFullName ?? me.user.analysisFullName ?? null,
+        analysisGivenName: bp.analysisGivenName ?? me.user.analysisGivenName ?? null,
+        analysisSurname: bp.analysisSurname ?? me.user.analysisSurname ?? null,
         birthDate: bp.birthDate,
         birthTime: bp.birthTime,
         birthCity: bp.birthCity,

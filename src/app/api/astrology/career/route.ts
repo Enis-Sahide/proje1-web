@@ -29,11 +29,22 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { fullName, birthDate, birthTime, birthCity } = body;
+    const { fullName, givenName, surname, birthDate, birthTime, birthCity } = body;
 
-    if (!fullName || !birthDate || !birthCity) {
+    const cleanGiven = givenName ? String(givenName).trim() : '';
+    const cleanSurname = surname ? String(surname).trim() : '';
+    const cleanFull = fullName ? String(fullName).trim() : '';
+
+    if (givenName !== undefined || surname !== undefined) {
+      if (!cleanGiven || !cleanSurname || !birthDate || !birthCity) {
+        return NextResponse.json(
+          { error: 'Öz Ad (varsa 2. Ad), Soyad, Doğum Tarihi ve Doğum Yeri zorunludur.' },
+          { status: 400 }
+        );
+      }
+    } else if (!cleanFull || !birthDate || !birthCity) {
       return NextResponse.json(
-        { error: 'Ad Soyad, Doğum Tarihi ve Doğum Yeri zorunludur.' },
+        { error: 'Öz Ad, Soyad, Doğum Tarihi ve Doğum Yeri zorunludur.' },
         { status: 400 }
       );
     }
@@ -44,10 +55,11 @@ export async function POST(req: NextRequest) {
         : birthCity;
 
     const fullResult = await CareerEngine.analyze(
-      fullName.trim(),
+      cleanGiven || cleanFull,
       birthDate,
       birthTime || '12:00',
-      cityData
+      cityData,
+      cleanSurname || undefined
     );
 
     let isMasterOrAdmin = payload.role === 'master' || payload.role === 'admin';

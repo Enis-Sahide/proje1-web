@@ -27,11 +27,22 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { fullName, birthDate } = body;
+    const { fullName, givenName, surname, birthDate } = body;
 
-    if (!fullName || !birthDate) {
+    const cleanGiven = givenName ? String(givenName).trim() : '';
+    const cleanSurname = surname ? String(surname).trim() : '';
+    const cleanFull = fullName ? String(fullName).trim() : '';
+
+    if (givenName !== undefined || surname !== undefined) {
+      if (!cleanGiven || !cleanSurname || !birthDate) {
+        return NextResponse.json(
+          { error: 'Öz Ad (varsa 2. Ad), Soyad ve Doğum Tarihi zorunludur.' },
+          { status: 400 }
+        );
+      }
+    } else if (!cleanFull || !birthDate) {
       return NextResponse.json(
-        { error: 'Ad Soyad ve Doğum Tarihi zorunludur.' },
+        { error: 'Öz Ad, Soyad ve Doğum Tarihi zorunludur.' },
         { status: 400 }
       );
     }
@@ -39,9 +50,10 @@ export async function POST(req: NextRequest) {
     // Always anchor to the real current calendar year (-1 / current / +1 trilogy)
     const centerYear = new Date().getFullYear();
     const fullResult = TarotArcanaEngine.analyze(
-      String(fullName).trim(),
+      cleanGiven || cleanFull,
       String(birthDate).trim(),
-      centerYear
+      centerYear,
+      cleanSurname || undefined
     );
 
     let isMasterOrAdmin = payload.role === 'master' || payload.role === 'admin';

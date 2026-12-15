@@ -177,6 +177,8 @@ function computeWordReducedMetrics(words: string[]) {
   let wordReducedSoulSum = 0;
   let wordReducedPersonaSum = 0;
 
+  const wordBreakdown: Array<{ word: string; rawSum: number; reduced: number }> = [];
+
   for (const rawWord of words) {
     const cleanWord = rawWord.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ]/g, '');
     if (!cleanWord) continue;
@@ -200,12 +202,16 @@ function computeWordReducedMetrics(words: string[]) {
     rawVowelSum += wVowel;
     rawConsonantSum += wCons;
 
-    if (wAll > 0) wordReducedDestinySum += reduceNumber(wAll);
+    const wReduced = wAll > 0 ? reduceNumber(wAll) : 0;
+    if (wAll > 0) {
+      wordReducedDestinySum += wReduced;
+      wordBreakdown.push({ word: cleanWord, rawSum: wAll, reduced: wReduced });
+    }
     if (wVowel > 0) wordReducedSoulSum += reduceNumber(wVowel);
     if (wCons > 0) wordReducedPersonaSum += reduceNumber(wCons);
   }
 
-  const useWordMethod = words.length > 1;
+  const useWordMethod = wordBreakdown.length > 1;
   const effectiveDestinyUnreduced = useWordMethod ? wordReducedDestinySum : rawAllSum;
   const effectiveSoulUnreduced = useWordMethod ? wordReducedSoulSum : rawVowelSum;
   const effectivePersonaUnreduced = useWordMethod ? wordReducedPersonaSum : rawConsonantSum;
@@ -220,6 +226,7 @@ function computeWordReducedMetrics(words: string[]) {
     effectiveDestinyUnreduced,
     effectiveSoulUnreduced,
     effectivePersonaUnreduced,
+    wordBreakdown,
     destiny: effectiveDestinyUnreduced > 0 ? reduceNumber(effectiveDestinyUnreduced) : 1,
     soulUrge: effectiveSoulUnreduced > 0 ? reduceNumber(effectiveSoulUnreduced) : 1,
     personality: effectivePersonaUnreduced > 0 ? reduceNumber(effectivePersonaUnreduced) : 1
@@ -247,9 +254,9 @@ export const calculateNameAnalysis = (
   explicitSurname?: string
 ) => {
   const { givenNames, surname, fullCombined } = splitGivenAndSurname(name, explicitSurname);
-  const allWords = fullCombined.split(/\s+/).filter(Boolean);
-  const givenWords = givenNames.split(/\s+/).filter(Boolean);
-  const surnameWords = surname.split(/\s+/).filter(Boolean);
+  const givenWords = givenNames.split(/[\s-]+/).filter(Boolean);
+  const surnameWords = surname.split(/[\s-]+/).filter(Boolean);
+  const allWords = [...givenWords, ...surnameWords];
 
   const matrix = [0, 0, 0, 0, 0, 0, 0, 0, 0];
   const upperCombined = fullCombined.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİÖŞÜ]/g, '');
@@ -292,6 +299,11 @@ export const calculateNameAnalysis = (
     givenNames,
     surname,
     fullCombined,
+    rawAllSum: fullMetrics.rawAllSum,
+    givenRawSum: givenMetrics ? givenMetrics.rawAllSum : 0,
+    surnameRawSum: surnameMetrics ? surnameMetrics.rawAllSum : 0,
+    givenWordsBreakdown: givenMetrics ? givenMetrics.wordBreakdown : [],
+    surnameWordsBreakdown: surnameMetrics ? surnameMetrics.wordBreakdown : [],
     destinySum: fullMetrics.effectiveDestinyUnreduced,
     soulUrgeSum: fullMetrics.effectiveSoulUnreduced,
     personalitySum: fullMetrics.effectivePersonaUnreduced,

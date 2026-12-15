@@ -24,6 +24,7 @@ import AnalysisBackButton from '@/components/ui/AnalysisBackButton';
 import { ASTRO_CITIES, AstroCity } from '@/features/astrology/engine/AstrologyConstants';
 import type { SynastryAnalysisResult, SynastryContextType } from '@/features/astrology/engine/SynastryEngine';
 import { downloadSynastryPDF } from '@/utils/synastryPdfGenerator';
+import { splitGivenAndSurname } from '@/utils/numerologyCalculator';
 
 const CONTEXT_OPTIONS: { id: SynastryContextType; label: string }[] = [
   { id: 'romantic', label: 'Romantik İlişki & Aşk' },
@@ -40,14 +41,16 @@ export default function SynastryPage() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [contextType, setContextType] = useState<SynastryContextType>('romantic');
 
-  const [nameA, setNameA] = useState('');
+  const [givenNameA, setGivenNameA] = useState('');
+  const [surnameA, setSurnameA] = useState('');
   const [dateA, setDateA] = useState('');
   const [timeA, setTimeA] = useState('12:00');
   const [cityA, setCityA] = useState<AstroCity>(ASTRO_CITIES[0]);
   const [cityQueryA, setCityQueryA] = useState(ASTRO_CITIES[0].name);
   const [showCitiesA, setShowCitiesA] = useState(false);
 
-  const [nameB, setNameB] = useState('');
+  const [givenNameB, setGivenNameB] = useState('');
+  const [surnameB, setSurnameB] = useState('');
   const [dateB, setDateB] = useState('');
   const [timeB, setTimeB] = useState('12:00');
   const [cityB, setCityB] = useState<AstroCity>(ASTRO_CITIES[0]);
@@ -63,7 +66,14 @@ export default function SynastryPage() {
   const profileAppliedRef = useRef(false);
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (birthProfile.fullName) setNameA(birthProfile.fullName);
+    if (birthProfile.analysisGivenName || birthProfile.analysisSurname) {
+      setGivenNameA(birthProfile.analysisGivenName || '');
+      setSurnameA(birthProfile.analysisSurname || '');
+    } else if (birthProfile.fullName) {
+      const sp = splitGivenAndSurname(birthProfile.fullName);
+      setGivenNameA(sp.givenNames);
+      setSurnameA(sp.surname);
+    }
     if (birthProfile.birthDate) setDateA(birthProfile.birthDate);
     if (birthProfile.birthTime) setTimeA(birthProfile.birthTime);
     if (birthProfile.birthCity && typeof birthProfile.birthCity.lat === 'number') {
@@ -96,21 +106,37 @@ export default function SynastryPage() {
 
   const handleAnalyze = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!nameA.trim() || !dateA || !nameB.trim() || !dateB) {
-      setError('Lütfen her iki kişinin de Ad Soyad ve Doğum Tarihi bilgilerini eksiksiz girin.');
+    if (!givenNameA.trim() || !surnameA.trim() || !dateA || !givenNameB.trim() || !surnameB.trim() || !dateB) {
+      setError('Lütfen her iki kişinin de Öz Ad (varsa 2. Ad), Soyad ve Doğum Tarihi bilgilerini ayrı ayrı girin.');
       return;
     }
     setError(null);
     setIsCalculating(true);
     try {
+      const fullA = `${givenNameA.trim()} ${surnameA.trim()}`.trim();
+      const fullB = `${givenNameB.trim()} ${surnameB.trim()}`.trim();
       const res = await apiFetch<{ success: boolean; data: SynastryAnalysisResult; error?: string }>(
         '/api/astrology/synastry',
         {
           method: 'POST',
           body: JSON.stringify({
             contextType,
-            personA: { fullName: nameA, birthDate: dateA, birthTime: timeA || '12:00', birthCity: cityA },
-            personB: { fullName: nameB, birthDate: dateB, birthTime: timeB || '12:00', birthCity: cityB },
+            personA: {
+              fullName: fullA,
+              givenName: givenNameA.trim(),
+              surname: surnameA.trim(),
+              birthDate: dateA,
+              birthTime: timeA || '12:00',
+              birthCity: cityA,
+            },
+            personB: {
+              fullName: fullB,
+              givenName: givenNameB.trim(),
+              surname: surnameB.trim(),
+              birthDate: dateB,
+              birthTime: timeB || '12:00',
+              birthCity: cityB,
+            },
           }),
         }
       );
@@ -247,16 +273,29 @@ export default function SynastryPage() {
                 <div className="flex items-center gap-2 text-mystic-accent font-bold text-sm">
                   <Users size={16} /> 1. Kişi Bilgileri
                 </div>
-                <div>
-                  <label className="block text-xs text-mystic-text-muted mb-1">Ad Soyad</label>
-                  <input
-                    type="text"
-                    required
-                    value={nameA}
-                    onChange={(e) => setNameA(e.target.value)}
-                    placeholder="Örn: Ayşe Yılmaz"
-                    className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-mystic-primary"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-mystic-text-muted mb-1">Öz Ad (Varsa 2. Ad) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={givenNameA}
+                      onChange={(e) => setGivenNameA(e.target.value)}
+                      placeholder="Örn: Enis Şahide veya Ayşe"
+                      className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-mystic-primary"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-mystic-text-muted mb-1">Soyad *</label>
+                    <input
+                      type="text"
+                      required
+                      value={surnameA}
+                      onChange={(e) => setSurnameA(e.target.value)}
+                      placeholder="Örn: Yılmaz"
+                      className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-mystic-primary"
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -321,16 +360,29 @@ export default function SynastryPage() {
                 <div className="flex items-center gap-2 text-rose-300 font-bold text-sm">
                   <Heart size={16} /> 2. Kişi (Partner / Ortak) Bilgileri
                 </div>
-                <div>
-                  <label className="block text-xs text-mystic-text-muted mb-1">Ad Soyad</label>
-                  <input
-                    type="text"
-                    required
-                    value={nameB}
-                    onChange={(e) => setNameB(e.target.value)}
-                    placeholder="Örn: Mehmet Kaya"
-                    className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-mystic-text-muted mb-1">Öz Ad (Varsa 2. Ad) *</label>
+                    <input
+                      type="text"
+                      required
+                      value={givenNameB}
+                      onChange={(e) => setGivenNameB(e.target.value)}
+                      placeholder="Örn: Mehmet Ali veya Mehmet"
+                      className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-mystic-text-muted mb-1">Soyad *</label>
+                    <input
+                      type="text"
+                      required
+                      value={surnameB}
+                      onChange={(e) => setSurnameB(e.target.value)}
+                      placeholder="Örn: Kaya"
+                      className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-400"
+                    />
+                  </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>

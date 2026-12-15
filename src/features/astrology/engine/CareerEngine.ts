@@ -348,18 +348,19 @@ export class CareerEngine {
     fullName: string,
     birthDate: string,
     birthTime: string,
-    birthCity: AstroCity
+    birthCity: AstroCity,
+    explicitSurname?: string
   ): Promise<CareerAnalysisResult> {
     // 1. Doğum Haritası Hesapla (Tüm Gezegenler, Evler ve Açılar)
     const m = moment.tz(`${birthDate} ${birthTime || '12:00'}`, birthCity.tz || 'Europe/Istanbul');
     const dateObj = m.toDate();
     const chart = await generateAstrologyChart(dateObj, birthCity);
 
-    // 2. Numeroloji Hesapla
-    const nameAnalysis = calculateNameAnalysis(fullName);
-    const destinyNum = nameAnalysis.destiny;
+    // 2. Numeroloji Hesapla (Öz Ad + varsa 2. Ad ile Soyadı ayrı kodlanır)
     const lifePath = calculateLifePath(birthDate);
     const lifePathNum = lifePath.number;
+    const nameAnalysis = calculateNameAnalysis(fullName, lifePathNum, explicitSurname);
+    const destinyNum = nameAnalysis.destiny;
     const birthDayNum = parseInt(birthDate.split('-')[2] || '1', 10);
 
     // 3. Human Design Hesapla
@@ -1054,7 +1055,7 @@ export class CareerEngine {
 
     return {
       personalInfo: {
-        fullName,
+        fullName: nameAnalysis.fullCombined || fullName,
         birthDate,
         birthTime: birthTime || '12:00',
         cityName: birthCity.name

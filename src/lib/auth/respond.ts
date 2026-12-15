@@ -12,6 +12,8 @@ function publicUser(a: Account) {
     race: a.race,
     avatarUrl: a.avatarUrl,
     analysisFullName: a.analysisFullName,
+    analysisGivenName: a.analysisGivenName,
+    analysisSurname: a.analysisSurname,
     birthDate: a.birthDate,
     birthTime: a.birthTime,
     birthCity: a.birthCity,

@@ -16,6 +16,7 @@ import AuthPromptModal from '@/components/AuthPromptModal';
 import { AstroCity, ASTRO_CITIES } from '@/features/astrology/engine/AstrologyConstants';
 import type { CareerAnalysisResult } from '@/features/astrology/engine/CareerEngine';
 import { downloadCareerPDF } from '@/utils/careerPdfGenerator';
+import { splitGivenAndSurname } from '@/utils/numerologyCalculator';
 import { useAuth } from '@/context/AuthContext';
 import { useAnalysisAccess } from '@/hooks/useAnalysisAccess';
 import { apiFetch } from '@/lib/apiClient';
@@ -27,7 +28,8 @@ export default function CareerAnalysisPage() {
   const isMasterOrAdmin = role === 'admin' || role === 'master' || isPurchasedOrAdmin;
 
   // Form State
-  const [fullName, setFullName] = useState('');
+  const [givenName, setGivenName] = useState('');
+  const [surname, setSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('12:00');
   const [birthCity, setBirthCity] = useState<AstroCity | null>(null);
@@ -49,7 +51,14 @@ export default function CareerAnalysisPage() {
       const saved = sessionStorage.getItem('7layers_career_draft');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.fullName) setFullName(parsed.fullName);
+        if (parsed.givenName || parsed.surname) {
+          setGivenName(parsed.givenName || '');
+          setSurname(parsed.surname || '');
+        } else if (parsed.fullName) {
+          const sp = splitGivenAndSurname(parsed.fullName);
+          setGivenName(sp.givenNames);
+          setSurname(sp.surname);
+        }
         if (parsed.birthDate) setBirthDate(parsed.birthDate);
         if (parsed.birthTime) setBirthTime(parsed.birthTime);
         if (parsed.birthCity) {
@@ -65,7 +74,16 @@ export default function CareerAnalysisPage() {
   // Load from user profile if exists
   useEffect(() => {
     if (birthProfile) {
-      if (birthProfile.fullName && !fullName) setFullName(birthProfile.fullName);
+      if (!givenName && !surname) {
+        if (birthProfile.analysisGivenName || birthProfile.analysisSurname) {
+          setGivenName(birthProfile.analysisGivenName || '');
+          setSurname(birthProfile.analysisSurname || '');
+        } else if (birthProfile.fullName) {
+          const sp = splitGivenAndSurname(birthProfile.fullName);
+          setGivenName(sp.givenNames);
+          setSurname(sp.surname);
+        }
+      }
       if (birthProfile.birthDate && !birthDate) setBirthDate(birthProfile.birthDate);
       if (birthProfile.birthTime && birthTime === '12:00') setBirthTime(birthProfile.birthTime);
       if (birthProfile.birthCity && !birthCity) {
@@ -81,8 +99,8 @@ export default function CareerAnalysisPage() {
     e.preventDefault();
     setError(null);
 
-    if (!fullName.trim()) {
-      setError('Lütfen Ad ve Soyadınızı giriniz.');
+    if (!givenName.trim() || !surname.trim()) {
+      setError('Lütfen Öz Adınız (varsa 2. adınız) ve Soyadınızı ayrı ayrı giriniz.');
       return;
     }
     if (!birthDate) {
@@ -134,11 +152,14 @@ export default function CareerAnalysisPage() {
     setIsLoading(true);
 
     try {
+      const combinedName = `${givenName.trim()} ${surname.trim()}`.trim();
       try {
         sessionStorage.setItem(
           '7layers_career_draft',
           JSON.stringify({
-            fullName: fullName.trim(),
+            givenName: givenName.trim(),
+            surname: surname.trim(),
+            fullName: combinedName,
             birthDate,
             birthTime: birthTime || '12:00',
             birthCity: resolvedCity
@@ -151,7 +172,9 @@ export default function CareerAnalysisPage() {
       const data = await apiFetch<CareerAnalysisResult>('/api/astrology/career', {
         method: 'POST',
         body: JSON.stringify({
-          fullName: fullName.trim(),
+          givenName: givenName.trim(),
+          surname: surname.trim(),
+          fullName: combinedName,
           birthDate,
           birthTime: birthTime || '12:00',
           birthCity: resolvedCity
@@ -190,8 +213,9 @@ export default function CareerAnalysisPage() {
     if (!result) return;
     try {
       setIsPdfLoading(true);
+      const combinedName = [givenName.trim(), surname.trim()].filter(Boolean).join(' ');
       await downloadCareerPDF(result, {
-        fullName: fullName.trim() || result.personalInfo.fullName,
+        fullName: combinedName || result.personalInfo.fullName,
         birthDate: birthDate || result.personalInfo.birthDate,
         birthTime: birthTime || result.personalInfo.birthTime,
         cityName: birthCity?.name || result.personalInfo.cityName,
@@ -366,19 +390,37 @@ export default function CareerAnalysisPage() {
         ) : !result && (
           <div className="max-w-xl mx-auto bg-black/60 border border-white/10 p-6 sm:p-8 rounded-3xl backdrop-blur-xl shadow-2xl relative">
             <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="text-xs font-semibold text-gray-300 mb-1.5 block">
-                  Adınız ve Soyadınız
-                </label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Örn: Baha Yılmaz"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:border-[#EAB308] transition-colors"
-                  required
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-semibold text-gray-300 mb-1.5 block">
+                    Öz Adınız (Varsa 2. Adınız) *
+                  </label>
+                  <input
+                    type="text"
+                    value={givenName}
+                    onChange={(e) => setGivenName(e.target.value)}
+                    placeholder="Örn: Enis Şahide veya Baha"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:border-[#EAB308] transition-colors"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-300 mb-1.5 block">
+                    Soyadınız *
+                  </label>
+                  <input
+                    type="text"
+                    value={surname}
+                    onChange={(e) => setSurname(e.target.value)}
+                    placeholder="Örn: Kesik veya Yılmaz"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-base sm:text-sm text-white focus:outline-none focus:border-[#EAB308] transition-colors"
+                    required
+                  />
+                </div>
               </div>
+              <p className="text-[11px] text-gray-400 -mt-2">
+                Çift isminiz varsa her iki adınızı da sol kutuya, soyadınızı (veya çift soyadınızı) sağ kutuya yazın.
+              </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>

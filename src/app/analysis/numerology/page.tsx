@@ -73,10 +73,15 @@ export default function NumerologyPage() {
 
   useEffect(() => {
     if (!birthProfile || profilePrefillRef.current) return;
-    if (!name && !surname && birthProfile.fullName) {
-      const sp = splitGivenAndSurname(birthProfile.fullName);
-      setName(sp.givenNames);
-      setSurname(sp.surname);
+    if (!name && !surname) {
+      if (birthProfile.analysisGivenName || birthProfile.analysisSurname) {
+        setName(birthProfile.analysisGivenName || '');
+        setSurname(birthProfile.analysisSurname || '');
+      } else if (birthProfile.fullName) {
+        const sp = splitGivenAndSurname(birthProfile.fullName);
+        setName(sp.givenNames);
+        setSurname(sp.surname);
+      }
     }
     if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
     profilePrefillRef.current = true;

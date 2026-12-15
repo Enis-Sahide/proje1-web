@@ -19,6 +19,8 @@ export async function GET(request: Request) {
     birthProfile: {
       fullName: account.analysisFullName || account.fullName,
       analysisFullName: account.analysisFullName,
+      analysisGivenName: account.analysisGivenName,
+      analysisSurname: account.analysisSurname,
       birthDate: account.birthDate,
       birthTime: account.birthTime,
       birthCity: account.birthCity,

@@ -8,6 +8,7 @@ import { ArrowLeft, User, Mail, Check, Loader2, Award, Lock, LogOut, Receipt, Ch
 import SafeTimePicker from '@/components/ui/SafeTimePicker';
 import LocationAutocomplete from '@/components/LocationAutocomplete';
 import { AstroCity } from '@/features/astrology/engine/AstrologyConstants';
+import { splitGivenAndSurname } from '@/utils/numerologyCalculator';
 
 const ROLE_LABELS: Record<string, { label: string; style: string }> = {
   free: { label: 'Ücretsiz Üyelik', style: 'border-white/10 text-mystic-text-muted bg-white/5' },
@@ -23,7 +24,8 @@ export default function ProfilePage() {
   const todayIso = new Date().toISOString().split('T')[0];
 
   const [name, setName] = useState('');
-  const [analysisFullName, setAnalysisFullName] = useState('');
+  const [analysisGivenName, setAnalysisGivenName] = useState('');
+  const [analysisSurname, setAnalysisSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthCity, setBirthCity] = useState<AstroCity | null>(null);
@@ -45,7 +47,14 @@ export default function ProfilePage() {
       setName(user.user_metadata?.full_name || user.fullName || '');
     }
     if (birthProfile) {
-      setAnalysisFullName(birthProfile.analysisFullName || '');
+      if (birthProfile.analysisGivenName || birthProfile.analysisSurname) {
+        setAnalysisGivenName(birthProfile.analysisGivenName || '');
+        setAnalysisSurname(birthProfile.analysisSurname || '');
+      } else if (birthProfile.analysisFullName) {
+        const sp = splitGivenAndSurname(birthProfile.analysisFullName);
+        setAnalysisGivenName(sp.givenNames);
+        setAnalysisSurname(sp.surname);
+      }
       setBirthDate(birthProfile.birthDate || '');
       setBirthTime(birthProfile.birthTime || '');
       setBirthCity((birthProfile.birthCity as AstroCity | null) || null);
@@ -73,11 +82,16 @@ export default function ProfilePage() {
 
     setLoading(true);
     try {
+      const combinedAnalysisName = [analysisGivenName.trim(), analysisSurname.trim()]
+        .filter(Boolean)
+        .join(' ');
       await apiFetch('/api/auth/profile', {
         method: 'PATCH',
         body: JSON.stringify({
           fullName: name.trim(),
-          analysisFullName: analysisFullName.trim() || null,
+          analysisGivenName: analysisGivenName.trim() || null,
+          analysisSurname: analysisSurname.trim() || null,
+          analysisFullName: combinedAnalysisName || null,
           birthDate: birthDate.trim() || null,
           birthTime: birthTime.trim() || null,
           birthCity: birthCity || null,
@@ -219,18 +233,36 @@ export default function ProfilePage() {
               </p>
             </div>
 
-            <div>
-              <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider flex items-center gap-1">
-                <User size={11} /> Analizde Kullanılacak Ad Soyad
-              </label>
-              <input
-                type="text"
-                value={analysisFullName}
-                onChange={(e) => setAnalysisFullName(e.target.value)}
-                className="w-full px-3 py-2.5 bg-mystic-dark/80 border border-mystic-surface-light rounded-xl text-mystic-text focus:border-mystic-primary outline-none text-xs"
-                placeholder="Kimlikteki tam ad soyad (boşsa profil adı kullanılır)"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider flex items-center gap-1">
+                  <User size={11} /> Analiz Öz Adınız (Varsa 2. Ad)
+                </label>
+                <input
+                  type="text"
+                  value={analysisGivenName}
+                  onChange={(e) => setAnalysisGivenName(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-mystic-dark/80 border border-mystic-surface-light rounded-xl text-mystic-text focus:border-mystic-primary outline-none text-xs"
+                  placeholder="Örn: Enis Şahide veya Ayşe"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-semibold text-mystic-text-muted mb-1.5 uppercase tracking-wider flex items-center gap-1">
+                  <User size={11} /> Analiz Soyadınız
+                </label>
+                <input
+                  type="text"
+                  value={analysisSurname}
+                  onChange={(e) => setAnalysisSurname(e.target.value)}
+                  className="w-full px-3 py-2.5 bg-mystic-dark/80 border border-mystic-surface-light rounded-xl text-mystic-text focus:border-mystic-primary outline-none text-xs"
+                  placeholder="Örn: Kesik veya Yılmaz Demir"
+                />
+              </div>
             </div>
+            <p className="text-[10px] text-mystic-text-muted/75 -mt-2 leading-relaxed">
+              Çift isminiz varsa her iki adınızı da sol kutuya, soyadınızı (veya çift soyadınızı) sağ kutuya yazın. İsim hesaplamalı analizlerde harf kodlaması bu ayrıma göre yapılır.
+            </p>
 
             <div className="space-y-3">
               <div>

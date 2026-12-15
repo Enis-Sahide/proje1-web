@@ -42,6 +42,8 @@ export interface AnnualArcanaTimelineItem {
 export interface TarotArcanaAnalysisResult {
   personalInfo: {
     fullName: string;
+    givenName?: string;
+    surname?: string;
     birthDate: string;
     targetYear: number;
   };
@@ -727,7 +729,8 @@ export class TarotArcanaEngine {
   public static analyze(
     fullName: string,
     birthDate: string,
-    targetYear: number = new Date().getFullYear()
+    targetYear: number = new Date().getFullYear(),
+    explicitSurname?: string
   ): Omit<TarotArcanaAnalysisResult, 'isUnlocked'> {
     const parts = birthDate.split('-');
     const year = parseInt(parts[0] || '1990', 10);
@@ -798,12 +801,35 @@ export class TarotArcanaEngine {
       );
     }
 
-    // 4. Name Expression Arcana (Pythagorean full name vibration)
+    // 4. Name Expression Arcana (Pythagorean given names + surname vibration)
     const lp = calculateLifePath(birthDate);
-    const nameMetrics = calculateNameAnalysis(fullName, lp.number);
-    const rawNameSum = nameMetrics.destinySum || nameMetrics.destiny;
+    const nameMetrics = calculateNameAnalysis(fullName, lp.number, explicitSurname);
+    const rawNameSum = nameMetrics.rawAllSum || nameMetrics.destinySum || nameMetrics.destiny;
     const nameIdx = reduceToArcana(rawNameSum);
     const nameBase = MAJOR_ARCANA_DATA[nameIdx];
+
+    const givenWordsFmt = nameMetrics.givenWordsBreakdown
+      .map((w) => `${w.word} (${w.rawSum})`)
+      .join(' + ');
+    const surnameWordsFmt = nameMetrics.surnameWordsBreakdown
+      .map((w) => `${w.word} (${w.rawSum})`)
+      .join(' + ');
+    const namePartsLabel = [
+      givenWordsFmt ? `Öz Ad: ${givenWordsFmt}` : '',
+      surnameWordsFmt ? `Soyad: ${surnameWordsFmt}` : '',
+    ]
+      .filter(Boolean)
+      .join(' • ');
+
+    let reductionTrace = '';
+    let tempVal = rawNameSum;
+    while (tempVal > 22) {
+      const digits = String(tempVal).split('');
+      const nextVal = digits.reduce((acc, d) => acc + parseInt(d, 10), 0);
+      reductionTrace += ` → ${digits.join(' + ')} = ${nextVal}`;
+      tempVal = nextVal;
+    }
+
     let nameResonance: string | undefined;
     if (nameIdx === personalityIdx) {
       nameResonance =
@@ -815,10 +841,13 @@ export class TarotArcanaEngine {
       nameResonance =
         'Özel Takımyıldız Tamamlaması: İsminizin frekansı, doğum hesabınızda gizli kalan Gölge Öğretmen kartınızı açığa çıkararak takımyıldız ailenizin tüm halkalarını tamamlıyor!';
     }
+    const nameCalcTrace = namePartsLabel
+      ? `${namePartsLabel} → Toplam: ${rawNameSum}${reductionTrace} (${nameBase.roman})`
+      : `Pisagor Harf Toplamı: ${rawNameSum}${reductionTrace} (${nameBase.roman})`;
     const nameArcana = buildContextualSlotCard(
       nameBase,
       'name',
-      `Ad Soyad Pisagor Harf Toplamı: ${rawNameSum} → ${nameBase.roman}`,
+      nameCalcTrace,
       { resonanceNote: nameResonance }
     );
 
@@ -872,7 +901,9 @@ export class TarotArcanaEngine {
 
     return {
       personalInfo: {
-        fullName,
+        fullName: nameMetrics.fullCombined || fullName,
+        givenName: nameMetrics.givenNames,
+        surname: nameMetrics.surname,
         birthDate,
         targetYear,
       },
