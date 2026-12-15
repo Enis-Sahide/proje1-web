@@ -479,20 +479,28 @@ export default function RuneTalismanPage() {
 
                 {result.aettBalance && (
                   <div className="bg-mystic-surface/50 rounded-3xl p-6 border border-white/10 space-y-4">
-                    <h3 className="text-lg font-extrabold text-mystic-accent">
-                      3 Aett (Sekizli Rune Kuşağı) Dağılımınız
-                    </h3>
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">
-                        <div className="text-[11px] text-mystic-text-muted">1. Freya Aett</div>
+                    <div>
+                      <h3 className="text-lg font-extrabold text-mystic-accent">
+                        3 Rune Ailesi (Sekizli Tekâmül Kuşağı / Aett) Dağılımınız
+                      </h3>
+                      <p className="text-xs text-mystic-text-muted mt-1 leading-relaxed">
+                        Kadim İskandinav yazıtlarında 24 Rune, 8’erli 3 tekâmül ailesine (<em>Aett</em> = Sekizli Soy/Hane) ayrılır: Fiziksel yaratılış ve rızık (1. Aile), sınavlarla güçlenme (2. Aile) ve ruhsal ustalık (3. Aile).
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                      <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                        <div className="text-xs font-bold text-white">1. Madde &amp; Bereket Ailesi</div>
+                        <div className="text-[10px] text-mystic-text-muted mb-1">Freya Aett • 1–8. Runeler</div>
                         <div className="text-xl font-extrabold text-emerald-400">%{result.aettBalance.freyaPercent}</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">
-                        <div className="text-[11px] text-mystic-text-muted">2. Heimdall Aett</div>
+                      <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                        <div className="text-xs font-bold text-white">2. Sınav &amp; Dönüşüm Ailesi</div>
+                        <div className="text-[10px] text-mystic-text-muted mb-1">Heimdall Aett • 9–16. Runeler</div>
                         <div className="text-xl font-extrabold text-amber-400">%{result.aettBalance.heimdallPercent}</div>
                       </div>
-                      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10">
-                        <div className="text-[11px] text-mystic-text-muted">3. Tyr Aett</div>
+                      <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
+                        <div className="text-xs font-bold text-white">3. Bilgelik &amp; Ustalık Ailesi</div>
+                        <div className="text-[10px] text-mystic-text-muted mb-1">Tyr Aett • 17–24. Runeler</div>
                         <div className="text-xl font-extrabold text-sky-400">%{result.aettBalance.tyrPercent}</div>
                       </div>
                     </div>

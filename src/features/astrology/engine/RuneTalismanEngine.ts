@@ -392,9 +392,9 @@ function longitudeToRuneId(lon: number): number {
 }
 
 function getAettName(id: number): string {
-  if (id <= 8) return '1. Aett (Freya’nın Aett’i • Yaratılış & Madde)';
-  if (id <= 16) return '2. Aett (Heimdall’ın Aett’i • Dönüşüm & Sınav)';
-  return '3. Aett (Tyr’ın Aett’i • Ruhsal Nizam & Üstatlık)';
+  if (id <= 8) return '1. Rune Ailesi: Madde & Bereket Kuşağı (Freya Aett • 1–8. Runeler)';
+  if (id <= 16) return '2. Rune Ailesi: Sınav & Dönüşüm Kuşağı (Heimdall Aett • 9–16. Runeler)';
+  return '3. Rune Ailesi: Bilgelik & Ustalık Kuşağı (Tyr Aett • 17–24. Runeler)';
 }
 
 function toDetail(id: number): RuneItemDetail {
@@ -792,14 +792,40 @@ export class RuneTalismanEngine {
     const heimdallPercent = Math.round((heimdall / total) * 100);
     const tyrPercent = Math.max(0, 100 - freyaPercent - heimdallPercent);
 
-    let dominantAettTitle = 'Freya’nın Aett’i • Yaratıcı Tezahür & Bereket';
-    let dominantAettSummary = 'Haritanızdaki gezegen yerleşimleri ağırlıklı olarak ilk 8 Rune halkasında toplanıyor; fikirleri somut maddeye, sanata ve yaşamsal berekete dönüştürme gücünüz baskın.';
-    if (heimdall >= freya && heimdall >= tyr) {
-      dominantAettTitle = 'Heimdall’ın Aett’i • Simyasal Dayanıklılık & Kriz Dönüşümü';
-      dominantAettSummary = 'Gezegenleriniz ağırlıklı olarak ikinci 8 Rune kuşağını aktive ediyor; fırtınalardan güçlenerek çıkma, psişik korunma ve köklü dönüşüm ustalığınız öne çıkıyor.';
-    } else if (tyr > freya && tyr > heimdall) {
-      dominantAettTitle = 'Tyr’ın Aett’i • Adalet, Bilgelik & Kolektif Rehberlik';
-      dominantAettSummary = 'Gezegenleriniz üçüncü 8 Rune halkasında yoğunlaşıyor; toplumsal sorumluluk, ruhsal olgunluk, aile mirası ve yüksek adalet bilinciniz baskın.';
+    const maxCount = Math.max(freya, heimdall, tyr);
+    const topFamilies: string[] = [];
+    if (freya === maxCount) topFamilies.push('freya');
+    if (heimdall === maxCount) topFamilies.push('heimdall');
+    if (tyr === maxCount) topFamilies.push('tyr');
+
+    let dominantAettTitle = '1. Kuşak Baskın • Madde, Yaratılış & Bereket Ailesi (Freya Aett)';
+    let dominantAettSummary =
+      'Haritanızdaki gezegen yerleşimleri ağırlıklı olarak ilk 8 Rune ailesinde toplanıyor; fikirleri somut maddeye, sanata, bedensel canlılığa ve rızık bereketine dönüştürme gücünüz baskın.';
+
+    if (topFamilies.length === 2 && topFamilies.includes('freya') && topFamilies.includes('heimdall')) {
+      dominantAettTitle = 'Dengeli Çift Kuşak • Madde İnşası (1. Aile) & Kriz Dönüşümü (2. Aile) Dengesi';
+      dominantAettSummary =
+        'Haritanızda 1. Kuşak (Madde & Bereket — Freya) ile 2. Kuşak (Sınav & Dönüşüm — Heimdall) eşit ağırlıkta çalışıyor. Hem somut dünyada üretip köklenme hem de hayatın fırtınalarını simyasal bir sıçrama tahtasına çevirme yeteneğini bir arada taşıyorsunuz.';
+    } else if (topFamilies.length === 2 && topFamilies.includes('freya') && topFamilies.includes('tyr')) {
+      dominantAettTitle = 'Dengeli Çift Kuşak • Yaratıcı Bereket (1. Aile) & Ruhsal Ustalık (3. Aile) Dengesi';
+      dominantAettSummary =
+        'Haritanızda 1. Kuşak (Madde & Bereket — Freya) ile 3. Kuşak (Bilgelik & Nizam — Tyr) eşit ağırlıkta buluşuyor. Dünyevi üretim ve maddi bereketi yüksek ahlaki adalet ve toplumsal rehberlikle birleştiren dengeli bir yapıdasınız.';
+    } else if (topFamilies.length === 2 && topFamilies.includes('heimdall') && topFamilies.includes('tyr')) {
+      dominantAettTitle = 'Dengeli Çift Kuşak • Simyasal Dönüşüm (2. Aile) & Ruhsal Üstatlık (3. Aile) Dengesi';
+      dominantAettSummary =
+        'Haritanızda 2. Kuşak (Sınav & Dönüşüm — Heimdall) ile 3. Kuşak (Bilgelik & Nizam — Tyr) eşit güçte çalışıyor. Zorlu yaşam eşiklerinden geçerek kazandığınız içsel dayanıklılığı doğrudan bilgelik, adalet ve kolektif rehberliğe dönüştürüyorsunuz.';
+    } else if (topFamilies.length === 3) {
+      dominantAettTitle = 'Tam Üçlü Denge • Madde, Dönüşüm ve Üstatlık Kuşakları Eşit';
+      dominantAettSummary =
+        'Gezegenleriniz üç sekizli Rune ailesine de dengeli dağılmış durumda; maddi tezahür, kriz yönetimi ve ruhsal bilgelik basamakları arasında doğal bir köprü kurabiliyorsunuz.';
+    } else if (topFamilies[0] === 'heimdall') {
+      dominantAettTitle = '2. Kuşak Baskın • Sınav, Korunma & Simyasal Dönüşüm Ailesi (Heimdall Aett)';
+      dominantAettSummary =
+        'Gezegenleriniz ağırlıklı olarak ikinci 8 Rune ailesini aktive ediyor; fırtınalardan güçlenerek çıkma, psişik korunma ve krizleri köklü bir uyanışa çevirme ustalığınız öne çıkıyor.';
+    } else if (topFamilies[0] === 'tyr') {
+      dominantAettTitle = '3. Kuşak Baskın • Adalet, Bilgelik & Ustalık Ailesi (Tyr Aett)';
+      dominantAettSummary =
+        'Gezegenleriniz üçüncü 8 Rune ailesinde yoğunlaşıyor; toplumsal sorumluluk, ruhsal olgunluk, aile mirası ve yüksek adalet bilinciniz baskın.';
     }
 
     const orderedIntentions: RuneIntentionType[] = [

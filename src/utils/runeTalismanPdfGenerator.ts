@@ -116,13 +116,13 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFont('LiberationSans', 'bold');
     doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(sanitize(`3 Aett Dagilimi: ${data.aettBalance.dominantAettTitle}`), 18, y + 2);
+    doc.text(sanitize(`3 Rune Ailesi (Aett = Sekizli Kusak) Dagilimi: ${data.aettBalance.dominantAettTitle}`), 18, y + 2);
     y += 10;
     doc.setFont('LiberationSans', 'normal');
-    doc.setFontSize(9.2);
+    doc.setFontSize(9.1);
     doc.setTextColor(51, 65, 85);
     writeLines(
-      `Freya Aett: %${data.aettBalance.freyaPercent} | Heimdall Aett: %${data.aettBalance.heimdallPercent} | Tyr Aett: %${data.aettBalance.tyrPercent}`
+      `1. Madde & Bereket Ailesi (Freya, 1-8): %${data.aettBalance.freyaPercent} | 2. Sinav & Donusum Ailesi (Heimdall, 9-16): %${data.aettBalance.heimdallPercent} | 3. Bilgelik & Ustalik Ailesi (Tyr, 17-24): %${data.aettBalance.tyrPercent}`
     );
     writeLines(data.aettBalance.dominantAettSummary);
     y += 4;
