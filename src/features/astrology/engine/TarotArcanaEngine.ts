@@ -34,6 +34,8 @@ export interface MajorArcanaCard {
 
 export interface AnnualArcanaTimelineItem {
   year: number;
+  offset: -1 | 0 | 1;
+  periodLabel: string;
   arcana: MajorArcanaCard;
 }
 
@@ -577,6 +579,7 @@ function buildContextualSlotCard(
   calculationNote: string,
   opts: {
     targetYear?: number;
+    yearOffset?: -1 | 0 | 1;
     resonanceNote?: string;
   } = {}
 ): MajorArcanaCard {
@@ -656,21 +659,66 @@ function buildContextualSlotCard(
 
   // role === 'annual'
   const yr = opts.targetYear || new Date().getFullYear();
+  const offset = opts.yearOffset ?? 0;
+
+  if (offset === -1) {
+    return {
+      ...base,
+      slotRole: 'annual',
+      slotBadgeLabel: `5A. ${yr} Geçen Yılın Devir & Kapanış Arkanası`,
+      calculationNote,
+      resonanceNote: opts.resonanceNote,
+      positionSummary: `Geride bıraktığınız ${yr} yılının Büyüme Arkanası olan ${base.roman} – ${shortName}; bugünkü halinize hangi deneyimlerden geçerek geldiğinizi, geçen yıldan bu yıla devreden ruhsal mirası ve artık tamamlamanız gereken açık dosyaları gösterir.${
+        opts.resonanceNote ? ` ${opts.resonanceNote}` : ''
+      }`,
+      primaryBoxTitle: `✓ ${yr} Yılından Devraldığınız Kazanım & Miras`,
+      primaryBoxTone: 'indigo',
+      primaryBoxText: `Geçen yıl "${base.subtitle}" dersinden kazandığınız ve bu yıl yanınızda taşıdığınız güç: ${base.lightGift}`,
+      secondaryBoxTitle: `🕯️ Geçen Yıldan Taşınmaması Gereken Yük`,
+      secondaryBoxTone: 'amber',
+      secondaryBoxText: `${yr} döngüsünü sağlıklı kapatmak için geride bırakmanız gereken yorgunluk/tuzak: ${base.shadowTrap}`,
+      practiceTitle: `${yr} → ${yr + 1} Devir & Kapanış Anahtarı`,
+      practiceText: `Geçen yılın muhasebesini şükürle kapatmak için: ${base.spiritualPractice}`,
+    };
+  }
+
+  if (offset === 1) {
+    return {
+      ...base,
+      slotRole: 'annual',
+      slotBadgeLabel: `5C. ${yr} Gelecek Yılın Hazırlık & Tohum Arkanası`,
+      calculationNote,
+      resonanceNote: opts.resonanceNote,
+      positionSummary: `Önümüzdeki ${yr} yılında açılacak Büyüme Arkananız olan ${base.roman} – ${shortName}; şimdiden hangi becerileri güçlendirmeniz, hangi tohumları ekmeniz ve gelecek yılın ana dalgasına nasıl hazırlıklı girmeniz gerektiğini haber verir.${
+        opts.resonanceNote ? ` ${opts.resonanceNote}` : ''
+      }`,
+      primaryBoxTitle: `🌱 ${yr} Yılında Açılacak Yeni Ufuk & Fırsat`,
+      primaryBoxTone: 'emerald',
+      primaryBoxText: `Gelecek yıl hayatınızda büyüyecek ana alan (${base.subtitle}): ${base.lightGift}`,
+      secondaryBoxTitle: `🧭 Şimdiden Tedbir Alınacak Hassas Nokta`,
+      secondaryBoxTone: 'amber',
+      secondaryBoxText: `${yr} kapısına girerken hazırlıksız yakalanmamak için dikkat edilecek gölge eğilim: ${base.shadowTrap}`,
+      practiceTitle: `${yr} Yılına Şimdiden Hazırlık Önerisi`,
+      practiceText: base.spiritualPractice,
+    };
+  }
+
   return {
     ...base,
     slotRole: 'annual',
+    slotBadgeLabel: `5B. ${yr} İçinde Bulunduğunuz Aktif Yıl Arkanası`,
     calculationNote,
     resonanceNote: opts.resonanceNote,
-    positionSummary: `${yr} Yıllık Dönüşüm Arkananız olarak ${base.roman} – ${shortName}; bu yıl boyunca karşınıza çıkacak ana dersleri, büyüme fırsatlarını ve hayatın sizi hangi tema üzerinden olgunlaştıracağını gösterir.${
+    positionSummary: `İçinde bulunduğunuz ${yr} yılının Aktif Dönüşüm Arkanası olan ${base.roman} – ${shortName}; şu an hayatınızın merkezinde çalışan ana sınavları, büyüme fırsatlarını ve bu yılı en yüksek verimle geçirmek için odaklanmanız gereken kapıyı gösterir.${
       opts.resonanceNote ? ` ${opts.resonanceNote}` : ''
     }`,
-    primaryBoxTitle: `🌟 ${yr} Yılı Fırsat Penceresi & Ana Tema`,
+    primaryBoxTitle: `🌟 ${yr} Aktif Yıl Fırsat Penceresi & Ana Tema`,
     primaryBoxTone: 'emerald',
-    primaryBoxText: `${yr} yılında desteklenen büyüme alanı (${base.subtitle}): ${base.lightGift}`,
+    primaryBoxText: `Bu yıl desteklenen büyüme alanı (${base.subtitle}): ${base.lightGift}`,
     secondaryBoxTitle: `🧭 ${yr} Yılında Kaçınılması Gereken Tuzak`,
     secondaryBoxTone: 'rose',
     secondaryBoxText: `Bu yıl enerjinizi tüketebilecek dikkat noktası: ${base.shadowTrap}`,
-    practiceTitle: `${yr} Yılı Somut Eylem Ödevi`,
+    practiceTitle: `${yr} Aktif Yıl Somut Eylem Ödevi`,
     practiceText: base.spiritualPractice,
   };
 }
@@ -774,41 +822,39 @@ export class TarotArcanaEngine {
       { resonanceNote: nameResonance }
     );
 
-    // 5. Authentic Annual Growth Card Timeline (MM + DD + TargetCentury + TargetYY)
-    const buildYearCard = (yr: number): MajorArcanaCard => {
+    // 5. Authentic 3-Year Annual Growth Trilogy: Previous (-1), Current Active (0), Next (+1)
+    const buildYearCard = (yr: number, offset: -1 | 0 | 1): MajorArcanaCard => {
       const yrRed = computeGreerDateReduction(month, day, yr);
       const annualIdx = yrRed.cardIdx;
       const annualBase = MAJOR_ARCANA_DATA[annualIdx];
       let yrResonance: string | undefined;
       if (annualIdx === personalityIdx) {
-        yrResonance = `Büyük Öz-Arkana Kavşak Yılı: ${yr} yılı doğrudan kendi Doğum Kişilik Arkananızla birleşiyor; kendi öz kimliğinizi yenilediğiniz kurucu bir eşik yılındasınız.`;
+        yrResonance = `Büyük Öz-Arkana Kavşak Yılı: ${yr} yılı doğrudan kendi Doğum Kişilik Arkananızla birleşiyor; kendi öz kimliğinizi yenilediğiniz kurucu bir eşik yılıdır.`;
       } else if (annualIdx === soulRoot) {
         yrResonance = `Ruhsal Kök Yılı: ${yr} yılı doğrudan Öz Ruh Arkananızla aynı frekansta çalışıyor; kalbinizin asıl çağrısına yönelmek için çok güçlü bir içsel hizalanma dönemidir.`;
       } else if (unseenInConstellation.includes(annualIdx)) {
-        yrResonance = `Gizli Öğretmen Yılı: ${yr} yılı doğum ailenizin görünmeyen halkası olan Gölge Öğretmen kartınızı aktive ediyor; kör noktalarınızı ustalığa çevireceğiniz özel bir sıçrama yılıdır.`;
+        yrResonance = `Gizli Öğretmen Yılı: ${yr} yılı doğum ailenizin görünmeyen halkası olan Gölge Öğretmen kartınızı aktive ediyor; kör noktalarınızı ustalığa çevireceğiniz özel bir sıçrama dönemidir.`;
       }
       return buildContextualSlotCard(
         annualBase,
         'annual',
         `Yıllık Büyüme Hesabı (AA + GG + Yüzyıl + YY): ${yrRed.trace} (${annualBase.roman})`,
-        { targetYear: yr, resonanceNote: yrResonance }
+        { targetYear: yr, yearOffset: offset, resonanceNote: yrResonance }
       );
     };
 
-    const timelineYears = [
-      targetYear - 1,
-      targetYear,
-      targetYear + 1,
-      targetYear + 2,
-      targetYear + 3,
-      targetYear + 4,
+    const trilogyDefs: Array<{ year: number; offset: -1 | 0 | 1; periodLabel: string }> = [
+      { year: targetYear - 1, offset: -1, periodLabel: 'Geçen Yıl • Devir' },
+      { year: targetYear, offset: 0, periodLabel: 'Bu Yıl • Aktif Kapı' },
+      { year: targetYear + 1, offset: 1, periodLabel: 'Gelecek Yıl • Hazırlık' },
     ];
-    const annualTimeline: AnnualArcanaTimelineItem[] = timelineYears.map((yr) => ({
-      year: yr,
-      arcana: buildYearCard(yr),
+    const annualTimeline: AnnualArcanaTimelineItem[] = trilogyDefs.map((d) => ({
+      year: d.year,
+      offset: d.offset,
+      periodLabel: d.periodLabel,
+      arcana: buildYearCard(d.year, d.offset),
     }));
-    const annualArcana =
-      annualTimeline.find((item) => item.year === targetYear)?.arcana || buildYearCard(targetYear);
+    const annualArcana = annualTimeline[1].arcana;
 
     const shadowSynthesisPhrase =
       unseenInConstellation.length === 0 && birthRed.primaryNum >= 14 && birthRed.primaryNum <= 18

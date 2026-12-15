@@ -57,7 +57,9 @@ export async function downloadTarotArcanaPDF(data: TarotArcanaAnalysisResult) {
   doc.setFontSize(10);
   doc.setTextColor(226, 232, 240);
   doc.text(
-    sanitize(`${data.personalInfo.fullName} - Doğum: ${data.personalInfo.birthDate} - Odak Yılı: ${data.personalInfo.targetYear}`),
+    sanitize(
+      `${data.personalInfo.fullName} - Doğum: ${data.personalInfo.birthDate} - 3 Yıllık Dönem: ${data.personalInfo.targetYear - 1} / ${data.personalInfo.targetYear} / ${data.personalInfo.targetYear + 1}`
+    ),
     15,
     34
   );
@@ -125,29 +127,17 @@ export async function downloadTarotArcanaPDF(data: TarotArcanaAnalysisResult) {
   renderCardSection('2. Öz Ruh (Kök) Arkanası', data.soulArcana);
   renderCardSection('3. Gizli Faktör & Gölge Öğretmen Arkanası', data.shadowArcana);
   renderCardSection('4. İsim İfade Arkanası', data.nameArcana);
-  renderCardSection(`5. ${data.personalInfo.targetYear} Yıllık Dönüşüm Arkanası`, data.annualArcana);
 
-  if (data.annualTimeline && data.annualTimeline.length > 1) {
-    if (y > 235) {
-      doc.addPage();
-      y = 22;
-    }
-    doc.setFillColor(244, 247, 252);
-    doc.roundedRect(15, y - 4, 180, 9.5, 2, 2, 'F');
-    doc.setFont('LiberationSans', 'bold');
-    doc.setFontSize(10.5);
-    doc.setTextColor(15, 23, 42);
-    doc.text('6 Yıllık Kişisel Dönüşüm Arkanası Takviminiz', 18, y + 2.2);
-    y += 10;
-    doc.setFont('LiberationSans', 'normal');
-    doc.setFontSize(9.0);
-    doc.setTextColor(30, 41, 59);
+  // Render ALL 3 Annual Trilogy Cards (-1 Previous Year, 0 Current Active Year, +1 Next Year) in FULL detail!
+  if (data.annualTimeline && data.annualTimeline.length > 0) {
     for (const item of data.annualTimeline) {
-      writeLines(
-        `${item.year} Yılı: ${item.arcana.roman} - ${item.arcana.name} (${item.arcana.subtitle})`
+      renderCardSection(
+        item.arcana.slotBadgeLabel || `5. ${item.year} Yıllık Dönüşüm Arkanası`,
+        item.arcana
       );
     }
-    y += 3;
+  } else if (data.annualArcana) {
+    renderCardSection(`5. ${data.personalInfo.targetYear} Yıllık Dönüşüm Arkanası`, data.annualArcana);
   }
 
   if (data.trinitySynthesis) {

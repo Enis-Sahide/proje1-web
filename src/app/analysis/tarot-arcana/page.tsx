@@ -43,7 +43,6 @@ export default function TarotArcanaPage() {
   const currentYear = new Date().getFullYear();
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
-  const [targetYear, setTargetYear] = useState(currentYear);
   const [activeTimelineYear, setActiveTimelineYear] = useState(currentYear);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,7 +72,7 @@ export default function TarotArcanaPage() {
     try {
       const res = await apiFetch<TarotArcanaAnalysisResult>('/api/astrology/tarot-arcana', {
         method: 'POST',
-        body: JSON.stringify({ fullName, birthDate, targetYear }),
+        body: JSON.stringify({ fullName, birthDate }),
       });
       setResult(res);
       setActiveTimelineYear(res.personalInfo.targetYear);
@@ -207,8 +206,8 @@ export default function TarotArcanaPage() {
             <h2 className="text-xl font-bold text-white mb-2">
               Ücretsiz Üye Önizlemesi İçin Giriş Yapın
             </h2>
-            <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
-              Ücretsiz hesabınızla giriş yaparak Doğum &amp; Kişilik Arkananızı hemen görebilir; Öz Ruh, Gölge Sınavı, İsim İfade, 6 Yıllık Dönüşüm Takvimi ve PDF raporunu 24 saatlik tam erişimle açabilirsiniz.
+              <p className="text-xs md:text-sm text-mystic-text-muted max-w-lg mx-auto mb-6 leading-relaxed">
+              Ücretsiz hesabınızla giriş yaparak Doğum &amp; Kişilik Arkananızı hemen görebilir; Öz Ruh, Gölge Öğretmen, İsim İfade, 3 Yıllık Dönüşüm Üçlemesi (Geçen Yıl – Bu Yıl – Gelecek Yıl) ve tam PDF raporunu 24 saatlik erişimle açabilirsiniz.
             </p>
             <button
               type="button"
@@ -231,28 +230,15 @@ export default function TarotArcanaPage() {
                 className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Tarihi</label>
-                <input
-                  type="date"
-                  required
-                  value={birthDate}
-                  onChange={(e) => setBirthDate(e.target.value)}
-                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary [color-scheme:dark]"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Başlangıç Dönüşüm Yılı</label>
-                <input
-                  type="number"
-                  min={2020}
-                  max={2040}
-                  value={targetYear}
-                  onChange={(e) => setTargetYear(Number(e.target.value) || currentYear)}
-                  className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold text-mystic-text-muted mb-1.5">Doğum Tarihi</label>
+              <input
+                type="date"
+                required
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className="w-full bg-mystic-dark/70 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-mystic-primary [color-scheme:dark]"
+              />
             </div>
 
             {error && (
@@ -304,22 +290,26 @@ export default function TarotArcanaPage() {
                     {result.annualTimeline && result.annualTimeline.length > 1 && (
                       <div className="bg-mystic-surface/40 border border-white/10 rounded-2xl p-4">
                         <span className="block text-[11px] font-extrabold uppercase tracking-wider text-mystic-primary mb-2.5">
-                          ✦ Yıllık Dönüşüm Takvimi — Yılı Seçerek Dönemsel Arkananızı İnceleyin
+                          ✦ 3 Yıllık Dönüşüm Üçlemeniz (Geçen Yıl • Bu Yıl • Gelecek Yıl)
                         </span>
-                        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <div className="grid grid-cols-3 gap-2.5">
                           {result.annualTimeline.map((item) => (
                             <button
                               key={item.year}
                               type="button"
                               onClick={() => setActiveTimelineYear(item.year)}
-                              className={`py-2 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
+                              className={`py-2.5 px-3 rounded-xl text-xs font-extrabold border transition cursor-pointer ${
                                 activeTimelineYear === item.year
                                   ? 'bg-mystic-primary/20 border-mystic-primary text-amber-200 shadow-md'
                                   : 'bg-white/[0.03] border-white/10 text-mystic-text-muted hover:text-white'
                               }`}
                             >
-                              <div>{item.year}</div>
-                              <div className="text-[10px] opacity-80">{item.arcana.roman}</div>
+                              <div className="text-[10px] uppercase tracking-wider opacity-80">
+                                {item.periodLabel}
+                              </div>
+                              <div className="text-sm mt-0.5">
+                                {item.year} • {item.arcana.roman}
+                              </div>
                             </button>
                           ))}
                         </div>
@@ -355,10 +345,10 @@ export default function TarotArcanaPage() {
               <div className="rounded-3xl bg-gradient-to-br from-mystic-surface/80 to-pink-500/10 border border-mystic-primary/40 p-7 text-center shadow-2xl">
                 <Lock className="text-mystic-accent mx-auto mb-3" size={28} />
                 <h3 className="text-xl font-extrabold text-white mb-2">
-                  Öz Ruh, Gölge Sınavı, 6 Yıllık Dönüşüm &amp; Hayat Ağacı Patikaları Kilitli
+                  Öz Ruh, Gölge Öğretmen, 3 Yıllık Dönüşüm Üçlemesi &amp; Hayat Ağacı Patikaları Kilitli
                 </h3>
                 <p className="text-xs md:text-sm text-mystic-text-muted max-w-xl mx-auto mb-5 leading-relaxed">
-                  Ücretsiz önizlemede yalnızca 1. Kişilik Arkananızın özet başlığı gösterilir. 24 saat boyunca hem kendiniz hem yakınlarınız için 5 katmanlı tam Arkana sentezini, 6 yıllık dönüşüm takvimini ve PDF raporunu açabilirsiniz.
+                  Ücretsiz önizlemede yalnızca 1. Kişilik Arkananızın özet başlığı gösterilir. 24 saat boyunca hem kendiniz hem yakınlarınız için 5 katmanlı tam Arkana sentezini, 3 yıllık dönüşüm üçlemesini ve detaylı PDF raporunu açabilirsiniz.
                 </p>
                 <button
                   type="button"

@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { fullName, birthDate, targetYear } = body;
+    const { fullName, birthDate } = body;
 
     if (!fullName || !birthDate) {
       return NextResponse.json(
@@ -36,10 +36,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Always anchor to the real current calendar year (-1 / current / +1 trilogy)
+    const centerYear = new Date().getFullYear();
     const fullResult = TarotArcanaEngine.analyze(
       String(fullName).trim(),
       String(birthDate).trim(),
-      Number(targetYear) || new Date().getFullYear()
+      centerYear
     );
 
     let isMasterOrAdmin = payload.role === 'master' || payload.role === 'admin';
