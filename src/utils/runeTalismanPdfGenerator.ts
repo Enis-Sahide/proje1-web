@@ -18,7 +18,11 @@ const sanitize = (raw: string): string =>
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/[\u16A0-\u16FF]/g, '')
     .replace(/\*\*/g, '')
-    .replace(/[✦•↑→]/g, '-')
+    .replace(/[✦•↑→◯]/g, '-')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/[ \t]{2,}/g, ' ')
     .trim();
 
 export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
@@ -44,15 +48,15 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
   doc.setFont('LiberationSans', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(212, 175, 55);
-  doc.text('7LAYERS KADIM BILGILER AKADEMISI • ELDER FUTHARK & 6 BINDRUNE KOLEKSIYONU', 15, 14);
+  doc.text('7LAYERS KADİM BİLGİLER AKADEMİSİ - ELDER FUTHARK & 6 BİNDRUNE KOLEKSİYONU', 15, 14);
   doc.setFontSize(17);
   doc.setTextColor(255, 255, 255);
-  doc.text('Kisisel Rune & 6 Niyet Tilsimi (Bindrune) Raporu', 15, 24);
+  doc.text('Kişisel Rune & 6 Niyet Tılsımı (Bindrune) Raporu', 15, 24);
   doc.setFont('LiberationSans', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(226, 232, 240);
   doc.text(
-    sanitize(`${data.personalInfo.fullName} • ${data.personalInfo.birthDate} ${data.personalInfo.birthTime} (${data.personalInfo.cityName})`),
+    sanitize(`${data.personalInfo.fullName} - ${data.personalInfo.birthDate} ${data.personalInfo.birthTime} (${data.personalInfo.cityName})`),
     15,
     34
   );
@@ -89,27 +93,27 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFontSize(9.1);
     doc.setTextColor(71, 85, 105);
     writeLines(
-      `Element: ${r.element} | Tas: ${r.stone} | Bitki: ${r.plant}${r.tarot ? ` | Buyuk Arkana: ${r.tarot}` : ''}`
+      `Element: ${r.element} | Doğal Taş: ${r.stone} | Bitki & Ağaç: ${r.plant}${r.tarot ? ` | Büyük Arkana: ${r.tarot}` : ''}`
     );
     if (r.astrology) {
-      writeLines(`Astronomik & Gezegensel Karsilik: ${r.astrology}`);
+      writeLines(`Astronomik & Gezegensel Karşılık: ${r.astrology}`);
     }
     doc.setTextColor(15, 23, 42);
-    writeLines(`Oz Anlam: ${r.meaning}`);
+    writeLines(`Öz Anlam: ${r.meaning}`);
     if (r.usage) {
       doc.setTextColor(6, 95, 70);
-      writeLines(`Kullanim & Sifa Alani: ${r.usage}`);
+      writeLines(`Kullanım & Şifa Alanı: ${r.usage}`);
     }
     if (r.ritual) {
       doc.setTextColor(51, 65, 85);
-      writeLines(`Kadim Mesaj: ${r.ritual}`);
+      writeLines(`Kadim Rehberlik: ${r.ritual}`);
     }
     y += 3;
   };
 
-  renderRuneBlock('1. Oz Gunes (Dogum) Runeniz', data.birthSolarRune);
-  renderRuneBlock('2. Yukselen (Saat & Dis Aura) Runeniz', data.ascendantHourRune);
-  renderRuneBlock('3. Ruhsal Ay (Ic Sezgi) Runeniz', data.soulLunarRune);
+  renderRuneBlock('1. Öz Güneş (Doğum) Runeniz', data.birthSolarRune);
+  renderRuneBlock('2. Yükselen (Saat & Dış Aura) Runeniz', data.ascendantHourRune);
+  renderRuneBlock('3. Ruhsal Ay (İç Sezgi) Runeniz', data.soulLunarRune);
 
   if (data.aettBalance) {
     if (y > 245) {
@@ -121,22 +125,22 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFont('LiberationSans', 'bold');
     doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(sanitize(`3 Rune Ailesi (Aett = Sekizli Kusak) Dagilimi: ${data.aettBalance.dominantAettTitle}`), 18, y + 2);
+    doc.text(sanitize(`3 Rune Ailesi (Aett = Sekizli Kuşak) Dağılımı: ${data.aettBalance.dominantAettTitle}`), 18, y + 2);
     y += 10;
     doc.setFont('LiberationSans', 'normal');
     doc.setFontSize(9.1);
     doc.setTextColor(51, 65, 85);
     writeLines(
-      `1. Madde & Bereket Ailesi (Freya, 1-8): %${data.aettBalance.freyaPercent} | 2. Sinav & Donusum Ailesi (Heimdall, 9-16): %${data.aettBalance.heimdallPercent} | 3. Bilgelik & Ustalik Ailesi (Tyr, 17-24): %${data.aettBalance.tyrPercent}`
+      `1. Madde & Bereket Ailesi (Freya, 1-8): %${data.aettBalance.freyaPercent} | 2. Sınav & Dönüşüm Ailesi (Heimdall, 9-16): %${data.aettBalance.heimdallPercent} | 3. Bilgelik & Ustalık Ailesi (Tyr, 17-24): %${data.aettBalance.tyrPercent}`
     );
     writeLines(data.aettBalance.dominantAettSummary);
     y += 4;
   }
 
-  // Part 2: Universal Drawing Direction & Stafr/Kvistr Thickness Doctrine
+  // Part 2: Universal Drawing Direction, Thickness & Open-Field Doctrine
   const sampleDoctrine = data.allBindrunes?.[0]?.drawingDoctrine || data.bindrune?.drawingDoctrine;
   if (sampleDoctrine) {
-    if (y > 215) {
+    if (y > 210) {
       doc.addPage();
       y = 22;
     }
@@ -161,7 +165,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFont('LiberationSans', 'normal');
     doc.setTextColor(6, 95, 70);
     writeLines(
-      '4. Kadim Cizgi Kalinligi Yasasi (Ana Omurga & Yan Dallar): Dikey ana cita, iki runenin ortak birlesim kenari ve her niyetin tepe hedef runesi kalemle uzerinden iki kez gecilerek daha kalin; yardimci yan dallar ise tek ve daha ince cizgiyle islenir.',
+      '4. Kadim Çizgi Kalınlığı Yasası (Ana Omurga & Yan Dallar): Dikey ana çıta, iki runenin ortak birleşim kenarı ve her niyetin hedef runesi kalemle üzerinden iki kez geçilerek daha kalın; yardımcı yan dallar ise tek ve daha zarif çizgiyle işlenir.',
       15,
       180,
       4.7
@@ -169,7 +173,8 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     y += 1;
     doc.setTextColor(30, 64, 175);
     writeLines(
-      '5. Cembersiz Acik Cizim Yasasi: Kagida veya dogal malzemeye islerken sembolun etrafina kapali daire/cember cizmeyin; kapali cember frekansi kendi icine hapseder. Enerjinin serbestce yayilmasi icin yalnizca merkezdeki birlesik run cizgilerini acik olarak cizin.',
+      sampleDoctrine.openFieldNoCircleRule ||
+        '5. Çembersiz Açık Çizim Yasası: Kağıda veya doğal malzemeye işlerken sembolün etrafına kapalı daire/çember çizmeyin; kapalı çember frekansı kendi içine hapseder. Enerjinin serbestçe yayılması için yalnızca merkezdeki birleşik rün çizgilerini açık olarak çizin.',
       15,
       180,
       4.7
@@ -193,7 +198,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
     doc.setFont('LiberationSans', 'bold');
     doc.setFontSize(11.5);
     doc.setTextColor(212, 175, 55);
-    doc.text('KISISEL 6 NIYET BINDRUNE TILSIM KOLEKSIYONUNUZ', 19, y + 2.8);
+    doc.text('KİŞİSEL 6 NİYET BİNDRUNE TILSIM KOLEKSİYONUNUZ', 19, y + 2.8);
     y += 14;
 
     seals.forEach((seal, idx) => {
@@ -224,13 +229,13 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
       doc.setFont('LiberationSans', 'bold');
       doc.setFontSize(10.3);
       doc.setTextColor(146, 108, 21);
-      doc.text(sanitize(`${idx + 1}. ${seal.intentionLabel} — ${seal.title}`), 68, rightY);
+      doc.text(sanitize(`${idx + 1}. ${seal.intentionLabel} - ${seal.title}`), 68, rightY);
       rightY += 5.5;
 
       doc.setFontSize(9.1);
       doc.setTextColor(15, 23, 42);
       doc.text(
-        sanitize(`Merkez Denge & Ortak-Govde Birlesimi: ${seal.formulaNames.join(' + ')}`),
+        sanitize(`Merkez Denge & Ortak-Gövde Birleşimi: ${seal.formulaNames.join(' + ')}`),
         68,
         rightY
       );
@@ -249,7 +254,7 @@ export async function downloadRuneTalismanPDF(data: RuneTalismanResult) {
 
       doc.setFont('LiberationSans', 'bold');
       doc.setTextColor(6, 95, 70);
-      const advLines = doc.splitTextToSize(sanitize(`Uygulama & Tasima: ${seal.carryingAdvice}`), 126);
+      const advLines = doc.splitTextToSize(sanitize(`Uygulama & Taşıma: ${seal.carryingAdvice}`), 126);
       for (const ln of advLines) {
         doc.text(ln, 68, rightY + 0.8);
         rightY += 4.3;

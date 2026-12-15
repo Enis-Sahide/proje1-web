@@ -511,8 +511,8 @@ function segViolatesBox(seg: GridSeg, box: PlacedRuneBox): boolean {
   const midX = (seg.x1 + seg.x2) / 2;
   const midY = (seg.y1 + seg.y2) / 2;
 
-  // Never allow a vertical stave from another rune to span behind Kenaz '<' open mouth
-  if (box.runeId === 6 && seg.x1 === seg.x2 && seg.x1 === box.minX) {
+  // Never allow a vertical stave from another rune to span behind Kenaz '<' apex OR close its open mouth '<|'
+  if (box.runeId === 6 && seg.x1 === seg.x2 && (seg.x1 === box.minX || seg.x1 === box.maxX)) {
     if (midY > box.minY && midY < box.maxY) return true;
   }
 
@@ -736,30 +736,61 @@ export function buildFusedBindruneSegments(
         const unionCenterX = (unionMinX + unionMaxX) / 2;
         const candCenterY = (sBox.minY + sBox.maxY) / 2;
 
+        // Crown-Flush Law: Summit/horn runes (Tiwaz 17, Algiz 15, Fehu 1) belong at the top of their stave column,
+        // never buried underneath a taller vertical pole on the same x-axis.
+        let crownSummitBonus = 0;
+        if (runeId === 1 || runeId === 15 || runeId === 17) {
+          const candStaveX = runeId === 1 ? sBox.minX : (sBox.minX + sBox.maxX) / 2;
+          const existingColVertYs = acc
+            .filter((es) => es.x1 === es.x2 && es.x1 === candStaveX)
+            .flatMap((es) => [es.y1, es.y2]);
+          if (existingColVertYs.length > 0) {
+            const colMaxVertY = Math.max(...existingColVertYs);
+            if (sBox.maxY >= colMaxVertY) {
+              crownSummitBonus = runeId === 1 ? 115 : 135;
+            } else {
+              crownSummitBonus = -140;
+            }
+          }
+        }
+        // Conversely, if a non-summit rune tries to extend a vertical pole above an already-placed crown rune on the same x
+        for (const b of boxes) {
+          if (b.runeId === 1 || b.runeId === 15 || b.runeId === 17) {
+            const bStaveX = b.runeId === 1 ? b.minX : (b.minX + b.maxX) / 2;
+            const extendsAboveCrown = shifted.some(
+              (ns) => ns.x1 === ns.x2 && ns.x1 === bStaveX && Math.max(ns.y1, ns.y2) > b.maxY
+            );
+            if (extendsAboveCrown) {
+              crownSummitBonus -= 150;
+            }
+          }
+        }
+
         // Subtle role bias: Root (0) prefers lower/heart half, Crown Catalyst (2) prefers upper/heart half
         const roleBias =
           ownerIdx === 2
             ? candCenterY >= accCenterY
-              ? 16
-              : -8
+              ? 22
+              : -12
             : ownerIdx === 0
             ? candCenterY <= accCenterY
-              ? 16
-              : -6
+              ? 18
+              : -8
             : 12 - Math.abs(candCenterY - accCenterY) * 4;
 
-        // Compact Balanced-Center Scoring (Bureus 1636 + Center-Point Equilibrium)
+        // Compact Balanced-Center Scoring
         const heightPenalty =
-          Math.max(0, unionSpanY - 8) * 34 + Math.max(0, unionSpanY - 10) * 26;
-        const widthPenalty = Math.max(0, unionSpanX - 4) * 22;
+          Math.max(0, unionSpanY - 9) * 28 + Math.max(0, unionSpanY - 12) * 30;
+        const widthPenalty = Math.max(0, unionSpanX - 4) * 26;
         const centerBalancePenalty =
-          Math.abs(unionCenterX) * 14 + Math.abs(candCenterY - accCenterY) * 7;
+          Math.abs(unionCenterX) * 14 + Math.abs(candCenterY - accCenterY) * 6;
 
         const score =
           sharedDiagonals * 155 +
           Math.min(sharedVerticals, 6) * 82 +
           Math.min(vertexTouches, 4) * 34 +
-          roleBias -
+          roleBias +
+          crownSummitBonus -
           heightPenalty -
           widthPenalty -
           centerBalancePenalty;
